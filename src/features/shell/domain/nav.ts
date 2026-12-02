@@ -1,0 +1,227 @@
+import type { PermissionKey } from '@/shared/auth/permission-keys'
+
+export type ViewKey =
+  | 'quick'
+  | 'drivers'
+  | 'dashboard'
+  | 'ticketing'
+  | 'dispatch'
+  | 'fleet'
+  | 'finance'
+  | 'marketing'
+  | 'ctv-khach'
+  | 'hr'
+
+export type IconName =
+  | 'zap'
+  | 'layout-dashboard'
+  | 'ticket'
+  | 'bus'
+  | 'battery-charging'
+  | 'wallet'
+  | 'hand-coins'
+  | 'users'
+  | 'user-plus'
+
+export type NavGroup = 'top' | 'van-hanh' | 'tien-ctv' | 'he-thong'
+
+export type NavItem = {
+  key: ViewKey
+  href: string
+  label: string
+  icon?: IconName
+  emoji?: string
+  group: NavGroup
+  /** Có MỘT trong các quyền này thì thấy mục (ẩn nút không phải bảo mật — trang và RPC vẫn kiểm lại, AGENTS 6). */
+  anyOf: readonly PermissionKey[]
+}
+
+/** Thứ tự và câu chữ theo sidebar legacy (03_GIAO_DIEN §2). "Khách CTV" là mục mới, cạnh CTV & Hoa hồng. */
+export const NAV_ITEMS: readonly NavItem[] = [
+  {
+    key: 'quick',
+    href: '/ban-nhanh',
+    label: 'BÁN NHANH (Quầy)',
+    icon: 'zap',
+    group: 'top',
+    anyOf: ['ticket.sell'],
+  },
+  {
+    key: 'drivers',
+    href: '/lai-xe',
+    label: 'Lái xe & Hàng lượt',
+    emoji: '🚦',
+    group: 'top',
+    anyOf: ['queue.self'],
+  },
+  {
+    key: 'dashboard',
+    href: '/tong-quan',
+    label: '1. Tổng quan',
+    icon: 'layout-dashboard',
+    group: 'van-hanh',
+    anyOf: ['report.view', 'ticket.view'],
+  },
+  {
+    key: 'ticketing',
+    href: '/ban-ve',
+    label: '2. Bán vé',
+    icon: 'ticket',
+    group: 'van-hanh',
+    anyOf: ['ticket.view'],
+  },
+  {
+    key: 'dispatch',
+    href: '/dieu-xe',
+    label: '3. Điều xe',
+    icon: 'bus',
+    group: 'van-hanh',
+    anyOf: ['dispatch.assign'],
+  },
+  {
+    key: 'fleet',
+    href: '/doi-xe',
+    label: '4. Đội xe',
+    icon: 'battery-charging',
+    group: 'van-hanh',
+    anyOf: ['fleet.view'],
+  },
+  {
+    key: 'finance',
+    href: '/doi-soat',
+    label: '5. Đối soát tiền',
+    icon: 'wallet',
+    group: 'tien-ctv',
+    anyOf: ['finance.mark_paid', 'finance.reconcile'],
+  },
+  {
+    key: 'marketing',
+    href: '/ctv',
+    label: '6. CTV & Hoa hồng',
+    icon: 'hand-coins',
+    group: 'tien-ctv',
+    anyOf: ['commission.view_all', 'commission.view_own', 'lead.report'],
+  },
+  {
+    key: 'ctv-khach',
+    href: '/khach-ctv',
+    label: 'Khách CTV',
+    icon: 'user-plus',
+    group: 'tien-ctv',
+    anyOf: ['lead.create', 'lead.lookup'],
+  },
+  {
+    key: 'hr',
+    href: '/nhan-su',
+    label: '7. Nhân sự & Bảng giá',
+    icon: 'users',
+    group: 'he-thong',
+    anyOf: ['hr.view', 'pricing.edit'],
+  },
+]
+
+export const GROUP_LABEL: Record<Exclude<NavGroup, 'top'>, string> = {
+  'van-hanh': 'Vận hành',
+  'tien-ctv': 'Tiền & Cộng tác viên',
+  'he-thong': 'Hệ thống',
+}
+
+/** NGUYÊN VĂN `VIEW_META` của legacy (03_GIAO_DIEN §3). */
+export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle: string }> = {
+  quick: {
+    badge: 'Quầy vé',
+    title: 'Bán nhanh',
+    subtitle: 'Chọn số khách → gói → thanh toán → BÁN. Xe tự giao, xe về bấm XE VỀ',
+  },
+  drivers: {
+    badge: 'Lái xe',
+    title: 'Lái xe & Hàng lượt',
+    subtitle: 'Vào ca → nhận xe → điểm danh lượt → đón khách → trả khách. Hàng chung tại Điện Thái Hòa',
+  },
+  dashboard: {
+    badge: 'Mục 1/7',
+    title: 'Tổng quan vận hành',
+    subtitle: 'Doanh thu, số khách, hàng chờ, xe đang chạy và cảnh báo tự động',
+  },
+  ticketing: {
+    badge: 'Mục 2/7',
+    title: 'Bán vé',
+    subtitle: 'Tạo đơn, tra cứu 3 số cuối SĐT, nguồn khách và CTV giới thiệu',
+  },
+  dispatch: {
+    badge: 'Mục 3/7',
+    title: 'Điều xe',
+    subtitle: 'Hàng chờ, gợi ý xe chạy ít chuyến, đồng hồ đếm ngược và cảnh báo quá giờ',
+  },
+  fleet: {
+    badge: 'Mục 4/7',
+    title: 'Đội xe',
+    subtitle: 'Thêm/sửa xe, biển số, tài xế phụ trách, trạng thái sạc và bảo trì',
+  },
+  finance: {
+    badge: 'Mục 5/7',
+    title: 'Đối soát tiền',
+    subtitle: 'Giao dịch tiền mặt / chuyển khoản, chi phí và đối soát cuối ca',
+  },
+  marketing: {
+    badge: 'Mục 6/7',
+    title: 'CTV & Hoa hồng',
+    subtitle: 'Hoa hồng tự động theo số xe cho 5 cộng tác viên, xuất Excel',
+  },
+  'ctv-khach': {
+    badge: 'CTV',
+    title: 'Khách CTV giữ chỗ',
+    subtitle: 'Ghi SĐT khách đã tư vấn ngoài cổng → quầy gõ 3 số cuối là bán được',
+  },
+  hr: {
+    badge: 'Mục 7/7',
+    title: 'Nhân sự & Bảng giá',
+    subtitle: 'Danh sách nhân sự và bảng giá tuyến (sửa giá trực tiếp)',
+  },
+}
+
+/** Tên vai trò hiển thị ở khối "Vai trò" của sidebar. */
+export const ROLE_LABEL: Record<string, string> = {
+  giam_doc: 'Ban Giám đốc',
+  ke_toan: 'Kế toán',
+  dieu_hanh: 'Điều hành',
+  ban_ve: 'Nhân viên Bán vé',
+  lai_xe: 'Lái xe',
+  kinh_doanh: 'Kinh doanh',
+  ctv: 'Cộng tác viên',
+  ky_thuat: 'Kỹ thuật',
+}
+
+/** Lái xe và CTV dùng màn riêng, KHÔNG có sidebar (03_GIAO_DIEN §2). */
+export function hasSidebar(role: string): boolean {
+  return role !== 'lai_xe' && role !== 'ctv'
+}
+
+export function visibleNav(permissions: readonly string[]): NavItem[] {
+  const has = new Set(permissions)
+  return NAV_ITEMS.filter((item) => item.anyOf.some((p) => has.has(p)))
+}
+
+export function findNav(key: ViewKey): NavItem {
+  const item = NAV_ITEMS.find((i) => i.key === key)
+  if (!item) throw new Error(`Không có màn ${key}`)
+  return item
+}
+
+export function viewKeyFromPath(pathname: string): ViewKey | null {
+  const seg = `/${pathname.split('/').filter(Boolean)[0] ?? ''}`
+  return NAV_ITEMS.find((i) => i.href === seg)?.key ?? null
+}
+
+/** Màn đầu tiên người dùng được vào. Lái xe → lái xe; CTV → khách CTV; còn lại theo thứ tự sidebar. */
+export function homeHref(role: string, permissions: readonly string[]): string | null {
+  const nav = visibleNav(permissions)
+  const prefer: ViewKey | null = role === 'lai_xe' ? 'drivers' : role === 'ctv' ? 'ctv-khach' : null
+  const first =
+    (prefer && nav.find((i) => i.key === prefer)) || nav.find((i) => i.key === 'dashboard') || nav[0]
+  return first?.href ?? null
+}
+
+export function canView(key: ViewKey, permissions: readonly string[]): boolean {
+  return visibleNav(permissions).some((i) => i.key === key)
+}

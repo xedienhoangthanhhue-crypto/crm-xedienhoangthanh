@@ -14,3 +14,12 @@
 - pgTAP: `01` (13 mục của 99_tu_kiem_tra + kích hoạt + mã đơn), `02` (ma trận vai trò × quyền, override, MFA).
 - `pnpm db:check`: chạy toàn bộ migration + seed + test trên PGlite khi không có Docker (shim pgTAP). CI chạy pgTAP thật.
 - Mật khẩu tối thiểu 8 ký tự (02 §5).
+
+## Bước 4 — Khung giao diện (03_GIAO_DIEN)
+- `src/features/shell`: sidebar (288px, royal-gradient) + header theo legacy; mục sidebar ẩn/hiện theo quyền từ `my_access()` (AGENTS 7); lái xe và CTV không có sidebar; điện thoại: sidebar trượt + lớp phủ.
+- Tiêu đề/phụ đề từng màn lấy NGUYÊN VĂN `VIEW_META` (có test). Thêm mục "Khách CTV" cạnh "CTV & Hoa hồng".
+- `src/shared/ui`: `Modal` (thẻ `<dialog>`, đầu royal-gradient, Esc/click nền để đóng), `Toast` (3 loại, tự tắt 4 giây, có ✕).
+- Đường dẫn: `/ban-nhanh /lai-xe /tong-quan /ban-ve /dieu-xe /doi-xe /doi-soat /ctv /khach-ctv /nhan-su`. Mỗi trang gọi `requireView()`; chưa đủ quyền → về màn đầu tiên được phép. Nội dung từng màn là khung chờ, thay dần ở M02–M13.
+- Kích hoạt tài khoản dùng khoá máy chủ (`auth.admin.createUser`) vì Supabase đám mây từ chối email ảo khi `signUp` công khai.
+- Bỏ so với legacy (03 §5): nút "Đổi" vai trò giả lập, badge đếm số liệu (cần dữ liệu thật, làm ở các module).
+- Chưa làm ở khung: ô "Tra nhanh 3 số cuối SĐT" (đang vô hiệu, làm ở M04) và nút "📍 Điểm danh" (M05).

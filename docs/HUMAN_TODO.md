@@ -30,3 +30,8 @@
 - [ ] Danh sách 30 mã xe thật (mã trên GPS) — legacy đã xoá khỏi `index.html`; seed đang dùng "01"–"30" giả.
 - [ ] Giới hạn thử sai mã kích hoạt: trigger `link_staff_on_signup` raise làm rollback nên không đếm được ở DB; đang dựa vào rate limit của Supabase Auth. Cần quyết có làm bộ đếm riêng (Server Action) hay không.
 - [ ] Giám đốc / kế toán phải đăng ký MFA TOTP trước khi dùng các quyền nhạy cảm (settings.roles, pricing.edit, report.export…).
+
+## Phát sinh từ bước 4 (khung giao diện)
+- [ ] Chụp màn hình bản cũ (`docs/legacy/index.html`, 1440px và 375px) đặt cạnh bản mới cho: khung có sidebar, màn lái xe, màn CTV (AGENTS 36). Chưa so bằng mắt được ở bước này.
+- [ ] Cho quầy bán vé / lái xe / CTV duyệt: mục sidebar mỗi vai trò thấy (bảng quyền → mục nằm trong `src/features/shell/domain/nav.ts`).
+- [ ] Chốt tên hiển thị vai trò (`ROLE_LABEL`): legacy gộp vai trò DB thành 5 nhãn, bản mới hiện đúng vai trò thật.

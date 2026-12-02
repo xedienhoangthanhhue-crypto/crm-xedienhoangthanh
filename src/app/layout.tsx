@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google'
+import { ToastProvider } from '@/shared/ui/toast'
 import './globals.css'
 
 const beVietnam = Be_Vietnam_Pro({
@@ -23,7 +24,9 @@ export const viewport: Viewport = { themeColor: '#3b0764' }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={`${beVietnam.variable} ${playfair.variable}`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   )
 }

@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest'
+import { canView, hasSidebar, homeHref, NAV_ITEMS, VIEW_META, viewKeyFromPath, visibleNav } from './nav'
+
+// Quyền mặc định theo 02_DATABASE_PHAN_QUYEN §5 (giống supabase/tests/database/02_phan_quyen.test.sql)
+const BAN_VE = [
+  'ticket.sell',
+  'ticket.view',
+  'ticket.invoice',
+  'dispatch.assign',
+  'dispatch.complete',
+  'finance.mark_paid',
+  'queue.reorder',
+  'queue.pass_other',
+  'lead.lookup',
+  'fleet.view',
+  'fleet.gps',
+]
+const LAI_XE = ['queue.self']
+const CTV = ['lead.create', 'commission.view_own']
+const KE_TOAN = [
+  'ticket.view',
+  'finance.mark_paid',
+  'finance.reconcile',
+  'finance.edit_money',
+  'report.view',
+  'commission.view_all',
+  'audit.view',
+]
+
+const keys = (perms: string[]) => visibleNav(perms).map((i) => i.key)
+
+describe('sidebar theo quyền', () => {
+  it('quầy bán vé thấy Bán nhanh, Bán vé, Điều xe, Đội xe, Đối soát, Khách CTV; không thấy Nhân sự', () => {
+    expect(keys(BAN_VE)).toEqual([
+      'quick',
+      'dashboard',
+      'ticketing',
+      'dispatch',
+      'fleet',
+      'finance',
+      'ctv-khach',
+    ])
+  })
+  it('lái xe chỉ thấy màn Lái xe', () => {
+    expect(keys(LAI_XE)).toEqual(['drivers'])
+  })
+  it('CTV thấy CTV & Hoa hồng và Khách CTV', () => {
+    expect(keys(CTV)).toEqual(['marketing', 'ctv-khach'])
+  })
+  it('kế toán không thấy Bán nhanh', () => {
+    expect(keys(KE_TOAN)).not.toContain('quick')
+    expect(keys(KE_TOAN)).toContain('finance')
+  })
+  it('không có quyền nào → không có mục nào', () => {
+    expect(visibleNav([])).toEqual([])
+  })
+  it('thứ tự các mục giữ như sidebar legacy', () => {
+    expect(NAV_ITEMS.map((i) => i.key)).toEqual([
+      'quick',
+      'drivers',
+      'dashboard',
+      'ticketing',
+      'dispatch',
+      'fleet',
+      'finance',
+      'marketing',
+      'ctv-khach',
+      'hr',
+    ])
+  })
+})
+
+describe('khung trang', () => {
+  it('lái xe và CTV không có sidebar, vai trò khác có', () => {
+    expect(hasSidebar('lai_xe')).toBe(false)
+    expect(hasSidebar('ctv')).toBe(false)
+    expect(hasSidebar('ban_ve')).toBe(true)
+    expect(hasSidebar('giam_doc')).toBe(true)
+  })
+  it('màn đầu tiên theo vai trò', () => {
+    expect(homeHref('lai_xe', LAI_XE)).toBe('/lai-xe')
+    expect(homeHref('ctv', CTV)).toBe('/khach-ctv')
+    expect(homeHref('ban_ve', BAN_VE)).toBe('/tong-quan')
+    expect(homeHref('ban_ve', [])).toBeNull()
+  })
+  it('canView và viewKeyFromPath', () => {
+    expect(canView('hr', BAN_VE)).toBe(false)
+    expect(canView('quick', BAN_VE)).toBe(true)
+    expect(viewKeyFromPath('/doi-xe')).toBe('fleet')
+    expect(viewKeyFromPath('/doi-xe/chi-tiet')).toBe('fleet')
+    expect(viewKeyFromPath('/khong-co')).toBeNull()
+  })
+  it('tiêu đề màn lấy nguyên văn legacy', () => {
+    expect(VIEW_META.quick.subtitle).toBe(
+      'Chọn số khách → gói → thanh toán → BÁN. Xe tự giao, xe về bấm XE VỀ',
+    )
+    expect(VIEW_META['ctv-khach'].title).toBe('Khách CTV giữ chỗ')
+  })
+})
