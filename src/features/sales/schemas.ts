@@ -24,6 +24,7 @@ export const sellSchema = z
     customerName: z.string().trim().max(120).optional(),
     phone: z.string().transform(normalizePhone).optional(),
     invoice: invoiceSchema.optional(),
+    leadId: z.string().uuid().optional(),
   })
   .refine((v) => v.source !== 'CTV' || !!v.ctvCode, {
     message: 'Chọn CTV đã giới thiệu khách',

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { LeadLookup, type LeadMatch } from '@/features/leads'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
@@ -29,7 +30,7 @@ function groupedSources() {
   return [...groups.entries()]
 }
 
-export function QuickSell({ data }: { data: QuickSaleData }) {
+export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLookupLeads: boolean }) {
   const router = useRouter()
   const toast = useToast()
   const [pending, start] = useTransition()
@@ -48,6 +49,7 @@ export function QuickSell({ data }: { data: QuickSaleData }) {
   const [inv, setInv] = useState({ company: '', tax: '', address: '', phone: '' })
   const [moreOpen, setMoreOpen] = useState(false)
   const [error, setError] = useState('')
+  const [lead, setLead] = useState<LeadMatch | null>(null)
   const [qrOpen, setQrOpen] = useState(false)
   // Mã chống bấm đúp: giữ nguyên cho tới khi bán thành công (thử lại khi mất mạng vẫn là MỘT đơn).
   const requestId = useRef(crypto.randomUUID())
@@ -74,6 +76,16 @@ export function QuickSell({ data }: { data: QuickSaleData }) {
     setGuests(g)
     setGuestText(String(g))
   }, [])
+
+  function pickLead(m: LeadMatch) {
+    setLead(m)
+    setGuestsTo(m.guests)
+    if (data.routes.some((r) => r.code === m.routeCode)) setRouteCode(m.routeCode)
+    setSource('CTV')
+    setCtvCode(m.ctvCode)
+    setName(m.customerName)
+    setPhone('')
+  }
 
   function validate(): string {
     if (!route) return 'Chọn gói'
@@ -153,6 +165,7 @@ export function QuickSell({ data }: { data: QuickSaleData }) {
         setInv({ company: '', tax: '', address: '', phone: '' })
         setSource('Khách tự đến')
         setCtvCode('')
+        setLead(null)
         setMoreOpen(false)
         router.refresh()
       } catch {
@@ -236,6 +249,23 @@ export function QuickSell({ data }: { data: QuickSaleData }) {
           📍 Xem xe ở đâu
         </a>
       </div>
+
+      {canLookupLeads && <LeadLookup onPick={pickLead} />}
+      {lead && (
+        <div className="flex items-center gap-2 p-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-xs">
+          <span className="flex-1 font-semibold text-emerald-900">
+            Đang bán cho khách CTV {lead.customerName || ''} ({lead.phoneMasked}) · CTV{' '}
+            {lead.ctvName || lead.ctvCode}
+          </span>
+          <button
+            type="button"
+            onClick={() => setLead(null)}
+            className="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"
+          >
+            Bỏ
+          </button>
+        </div>
+      )}
 
       <div className="bg-white rounded-xl p-4 border border-slate-200">
         <div className="text-xs font-bold text-slate-500 mb-2">① SỐ KHÁCH</div>

@@ -32,3 +32,10 @@
 - pgTAP `03_ban_nhanh` (26 mục: mã đơn, tiền, giao xe, chống bấm đúp, hết xe, hàng lượt, từ chối vai trò/đầu vào) và `04_cap_quyen_bang`.
 - Khác legacy: nội dung QR chuyển khoản là mã tạm `HT-XXXXXX` (mã đơn do máy chủ cấp chỉ có SAU khi lưu — AGENTS 20), cần đối chiếu theo số tiền + giờ.
 - Chưa có ở màn Bán nhanh: nút XE VỀ (M07), duyệt khách dọc đường (M06), "Lái xe đã nộp" (M07), chọn khách CTV giữ chỗ (M04), bản đồ xe (M08).
+
+## M04 — Khách CTV giữ chỗ
+- `0008_khach_ctv_giu_cho.sql`: RPC `lead_create` (SĐT chuẩn hoá, báo "đã được CTV … ghi lúc …" khi trùng), `my_leads_today` (CTV thấy SĐT đầy đủ của khách mình), `lead_cancel`, `lead_lookup` (3 số cuối, SĐT che `090****456`, giới hạn 60 lần/phút/người bằng `private.lookup_hits`), `private.expire_leads` (pg_cron 23:59 nếu bật; không có thì lead cũ vẫn không hiện vì mọi truy vấn lọc theo hôm nay). `sell_order` thêm `p_lead_id`: khoá lead trong cùng giao dịch, lấy CTV + SĐT từ lead, chuyển `da_mua`.
+- `src/features/leads`: màn `/khach-ctv` (form CTV nút to, danh sách "Khách tôi tư vấn hôm nay", huỷ qua hộp thoại), ô "Khách CTV: 3 số cuối SĐT" trong Bán nhanh (tra sau 250ms, bấm Dùng điền sẵn số khách/gói/CTV/tên).
+- Quy ước mới: feature có thêm `server.ts` cho phần chỉ chạy ở máy chủ (client không import được `index.ts` nếu index kéo theo `server-only`). Luật dependency-cruiser cho phép `index.ts` và `server.ts`.
+- pgTAP `05_khach_ctv` (30 mục: cô lập giữa CTV, SĐT không đọc trực tiếp, tra 3 số, lead hôm qua, giới hạn tần suất, bán gắn lead, 2 quầy cùng lead, hoa hồng).
+- Chưa làm: thống kê chuyển đổi theo CTV (M10); ô "Tra nhanh 3 số cuối" trên header vẫn vô hiệu (dùng ô trong Bán nhanh).

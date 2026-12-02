@@ -10,17 +10,17 @@ module.exports = {
     },
     {
       name: 'feature-qua-index',
-      comment: 'Feature khác chỉ import qua src/features/<feature>/index.ts',
+      comment: 'Feature khác chỉ import qua src/features/<feature>/index.ts (client-safe) hoặc server.ts (chỉ chạy ở máy chủ)',
       severity: 'error',
       from: { path: '^src/features/([^/]+)/' },
-      to: { path: '^src/features/([^/]+)/(?!index\.ts$)', pathNot: '^src/features/$1/' },
+      to: { path: '^src/features/([^/]+)/(?!(index|server)\.ts$)', pathNot: '^src/features/$1/' },
     },
     {
       name: 'app-qua-index',
-      comment: 'src/app chỉ import feature qua index.ts',
+      comment: 'src/app chỉ import feature qua index.ts hoặc server.ts',
       severity: 'error',
       from: { path: '^src/app/' },
-      to: { path: '^src/features/[^/]+/(?!index\.ts$)' },
+      to: { path: '^src/features/[^/]+/(?!(index|server)\.ts$)' },
     },
     {
       name: 'components-khong-data',

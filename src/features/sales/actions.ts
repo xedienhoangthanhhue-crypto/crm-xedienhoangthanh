@@ -42,6 +42,7 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
           phone: v.invoice.phone ?? v.phone ?? '',
         }
       : null,
+    p_lead_id: v.leadId ?? null,
   })
   if (error) return fail(mapError(error.code, error.message))
 
