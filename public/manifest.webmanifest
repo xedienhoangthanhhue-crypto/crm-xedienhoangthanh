@@ -1,0 +1,9 @@
+{
+  "name": "Hoàng Thành CRM",
+  "short_name": "Hoàng Thành",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#3b0764",
+  "theme_color": "#3b0764",
+  "lang": "vi"
+}

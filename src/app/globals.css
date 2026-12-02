@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-be-vietnam), Inter, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --color-imperial-50: #faf7f2;
+  --color-imperial-100: #f3ecf9;
+  --color-imperial-500: #6b21a8;
+  --color-imperial-600: #581c87;
+  --color-imperial-700: #4c1d95;
+  --color-imperial-800: #3b0764;
+  --color-imperial-900: #1a0533;
+  --color-royalGold-400: #f5c842;
+  --color-royalGold-500: #d4a017;
+  --color-royalGold-600: #b4820c;
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+}
+.royal-gradient {
+  background: linear-gradient(135deg, #1a0533 0%, #3b0764 55%, #4c1d95 100%);
+}
+.gold-gradient {
+  background: linear-gradient(135deg, #d4a017 0%, #f5c842 100%);
+}
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(212, 160, 23, 0.22), rgba(212, 160, 23, 0.05));
+  color: #f5c842;
+  border-left: 3px solid #f5c842;
+  font-weight: 600;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(107, 33, 168, 0.25);
+  border-radius: 9999px;
+}
