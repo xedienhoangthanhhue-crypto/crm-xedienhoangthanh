@@ -1,0 +1,26 @@
+# Việc NGƯỜI phải quyết / làm (không giao cho agent)
+
+## Cần Sếp / anh Huy chốt trước khi code phần liên quan
+- [ ] Duyệt làm bản v2 (phương án B, ~12 tuần) — ai làm, ngân sách, quyền sở hữu mã nguồn, bảo hành.
+- [ ] Quy tắc bù giờ: quầy được miễn/giảm tối đa bao nhiêu? Ai duyệt miễn toàn bộ?
+- [ ] Ai được HỦY đơn, ai được hoàn tiền, cách ghi hoàn tiền.
+- [ ] Khách CTV giữ chỗ: giữ trong ngày hay theo giờ? 1 khách 2 CTV cùng ghi thì tính cho ai (đề xuất: người ghi trước)?
+- [ ] CTV: Best Seller 200k/tháng, lịch ca G1/G2, điểm danh CTV — làm đợt nào?
+- [ ] Chốt ca: quầy chốt mấy lần/ngày, ai đếm tiền, chênh lệch xử lý thế nào.
+- [ ] Ước tính phút gói T06/T07/T08 (đang 20/25/25) — xác nhận.
+- [ ] Ranh giới với Quy chế: kỷ luật (nhắc nhở → cam kết → đình chỉ) chỉ ghi nhận hay hệ thống tự xử lý?
+- [ ] Tính lương: công thức (chưa có).
+- [ ] Xác nhận chuyển khoản tự động: hỏi BIDV có API / dịch vụ báo có không, chi phí.
+- [ ] Hoá đơn điện tử: kế toán dùng nhà cung cấp nào (MISA, Viettel…)?
+- [ ] Thời hạn lưu SĐT khách, ảnh trả khách (luật sư / kế toán xác nhận) — mặc định đề xuất: ảnh 90 ngày, SĐT 2 năm.
+
+## Việc làm tay
+- [ ] Nâng Supabase Pro (thanh toán) — người dùng tự làm.
+- [ ] Vercel Pro cho project v2 — người dùng tự làm.
+- [ ] Nhập GPS_APIKEY, GPS_APIKEY_2, SUPABASE_SECRET_KEY vào Vercel v2 — người dùng tự nhập.
+- [ ] Tạo bản ghi DNS `app.` (rồi `crm.`) tại PA Việt Nam.
+- [ ] Nhập lại vào máy chủ: nhân sự / CTV thêm tay trên máy ở legacy (nếu có), xác nhận danh sách 47 người + SĐT.
+- [ ] Cấp lại mã kích hoạt cho người chưa kích hoạt (Sếp NS-01, lái xe, quầy NS-11/12/13).
+- [ ] Xoá tài khoản test NS-99 khi go-live; chạy dọn dữ liệu thử còn sót.
+- [ ] In hướng dẫn A4 theo vai trò; buổi tập huấn cho quầy và lái xe.
+- [ ] Bật 2FA tài khoản Vercel, Supabase (GitHub), Google.
