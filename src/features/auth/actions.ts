@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import type { ActionResult } from '@/shared/errors'
 import { fail } from '@/shared/errors'
@@ -26,21 +27,28 @@ export async function activateAction(input: unknown): Promise<ActionResult> {
   const parsed = activateSchema.safeParse(input)
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? vi.login.badPhone)
   const { phone, code, password } = parsed.data
-  const supabase = await createClient()
-  // Mã kích hoạt do trigger ở DB kiểm (bước 3); lỗi trả chung để không lộ tài khoản nào tồn tại.
-  const { data, error } = await supabase.auth.signUp({
+  // Supabase đám mây từ chối email ảo (kiểm MX) khi signUp công khai, nên tạo tài khoản bằng khoá máy chủ
+  // (đúng phạm vi AGENTS 8: chỉ tạo/khoá tài khoản). Mã kích hoạt vẫn do trigger ở DB kiểm khi chèn auth.users;
+  // lỗi trả chung để không lộ tài khoản nào tồn tại.
+  const { error } = await createAdminClient().auth.admin.createUser({
     email: phoneToEmail(phone, domain()),
     password,
-    options: { data: { phone, code } },
+    email_confirm: true,
+    user_metadata: { phone, code },
   })
   if (error) {
     return fail(
-      /already registered|already exists/i.test(error.message)
+      /already registered|already exists|email_exists/i.test(`${error.code ?? ''} ${error.message}`)
         ? vi.login.alreadyActivated
         : vi.login.wrongCode,
     )
   }
-  if (!data.session) return fail(vi.login.wrongCode)
+  const supabase = await createClient()
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: phoneToEmail(phone, domain()),
+    password,
+  })
+  if (signInError) return fail(vi.login.wrongLogin)
   redirect('/')
 }
 
