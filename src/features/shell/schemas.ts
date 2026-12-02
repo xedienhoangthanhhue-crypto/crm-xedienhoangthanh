@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 /** Hình dạng `public.my_access()` (migration 0005). */
 export const accessSchema = z.object({
-  staff_id: z.string(),
+  staff_id: z.number(),
   code: z.string(),
   full_name: z.string(),
   role: z.string(),
