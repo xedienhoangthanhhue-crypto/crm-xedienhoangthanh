@@ -1,0 +1,41 @@
+# Cấu hình Supabase local/staging. Giá trị production đặt trên dashboard (không chép khoá vào đây).
+project_id = "hoang-thanh-crm-v2"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]   # schema `private` KHÔNG mở ra API
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]
+jwt_expiry = 3600
+enable_signup = true                 # kích hoạt bằng mã 6 số; trigger link_staff_on_signup từ chối người lạ
+minimum_password_length = 8
+password_requirements = ""
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false         # tài khoản dùng email giả từ SĐT, không có hộp thư
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.rate_limit]
+sign_in_sign_ups = 30                # giới hạn thử sai mã kích hoạt / mật khẩu theo IP (5 phút)
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"

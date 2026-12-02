@@ -110,7 +110,7 @@ export function AuthCard({ mode }: { mode: 'login' | 'activate' }) {
                     type="password"
                     autoComplete="new-password"
                     required
-                    minLength={6}
+                    minLength={8}
                     className={input}
                   />
                 </div>
@@ -124,7 +124,7 @@ export function AuthCard({ mode }: { mode: 'login' | 'activate' }) {
                     type="password"
                     autoComplete="new-password"
                     required
-                    minLength={6}
+                    minLength={8}
                     className={input}
                   />
                 </div>

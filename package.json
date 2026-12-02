@@ -14,7 +14,8 @@
     "e2e": "playwright test",
     "db:types": "supabase gen types typescript --local > src/shared/db/types.ts",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db"
+    "db:test": "supabase test db",
+    "db:check": "node scripts/check-migrations.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
+    "@electric-sql/pglite": "^0.6.1",
     "@swc/core": "^1.16.22",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",

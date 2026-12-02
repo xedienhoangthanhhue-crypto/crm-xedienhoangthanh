@@ -24,3 +24,9 @@
 - [ ] Xoá tài khoản test NS-99 khi go-live; chạy dọn dữ liệu thử còn sót.
 - [ ] In hướng dẫn A4 theo vai trò; buổi tập huấn cho quầy và lái xe.
 - [ ] Bật 2FA tài khoản Vercel, Supabase (GitHub), Google.
+
+## Phát sinh từ bước 3 (database)
+- [ ] Chạy `supabase db dump --schema-only` trên production, đối chiếu với `0001_baseline.sql` (ghi chú trong SO_GHI_THAY_DOI.md). Chỉ sau đó mới `supabase migration repair --status applied 0001`.
+- [ ] Danh sách 30 mã xe thật (mã trên GPS) — legacy đã xoá khỏi `index.html`; seed đang dùng "01"–"30" giả.
+- [ ] Giới hạn thử sai mã kích hoạt: trigger `link_staff_on_signup` raise làm rollback nên không đếm được ở DB; đang dựa vào rate limit của Supabase Auth. Cần quyết có làm bộ đếm riêng (Server Action) hay không.
+- [ ] Giám đốc / kế toán phải đăng ký MFA TOTP trước khi dùng các quyền nhạy cảm (settings.roles, pricing.edit, report.export…).

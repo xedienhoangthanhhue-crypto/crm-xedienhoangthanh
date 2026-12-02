@@ -19,7 +19,7 @@ export const activateSchema = z
       .string()
       .trim()
       .regex(/^\d{6}$/, vi.login.badCode),
-    password: z.string().min(6, vi.login.shortPassword),
+    password: z.string().min(8, vi.login.shortPassword),
     password2: z.string(),
   })
   .refine((v) => v.password === v.password2, { message: vi.login.mismatch, path: ['password2'] })
