@@ -35,3 +35,9 @@
 - [ ] Chụp màn hình bản cũ (`docs/legacy/index.html`, 1440px và 375px) đặt cạnh bản mới cho: khung có sidebar, màn lái xe, màn CTV (AGENTS 36). Chưa so bằng mắt được ở bước này.
 - [ ] Cho quầy bán vé / lái xe / CTV duyệt: mục sidebar mỗi vai trò thấy (bảng quyền → mục nằm trong `src/features/shell/domain/nav.ts`).
 - [ ] Chốt tên hiển thị vai trò (`ROLE_LABEL`): legacy gộp vai trò DB thành 5 nhãn, bản mới hiện đúng vai trò thật.
+
+## Phát sinh từ M02/M03 (Bán nhanh, vé)
+- [ ] Nhập tài khoản nhận chuyển khoản mặc định (bảng `app_settings`: `bank_code`, `bank_acc`, `bank_name`) — màn nhập là M13; tới lúc đó nhờ chạy SQL. Chưa có thì QR báo "chưa cài tài khoản".
+- [ ] Chốt cách đối chiếu tiền chuyển khoản: QR dùng nội dung `HT-XXXXXX` (không phải mã đơn). Hoặc làm "giữ mã đơn" trước khi hiện QR (tốn 1 số thứ tự nếu khách không chuyển).
+- [ ] In thử vé trên máy in 80mm thật, đặt cạnh vé legacy (nghiệm thu M03).
+- [ ] Ghi chú nền tảng: project Supabase mới không tự cấp quyền bảng; mọi bảng/hàm mới phải kèm `grant` tường minh (đã thêm `0007`).

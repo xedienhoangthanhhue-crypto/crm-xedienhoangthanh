@@ -1,0 +1,505 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { formatVnd } from '@/shared/lib/format-vnd'
+import { Modal } from '@/shared/ui/modal'
+import { useToast } from '@/shared/ui/toast'
+import { sellAction } from '../actions'
+import { vietQrUrl } from '../domain/receipt'
+import {
+  COUNTERS,
+  carsFor,
+  clampGuests,
+  cleanTax,
+  displayTotal,
+  isValidTax,
+  type Payment,
+  SOURCES,
+  shortRouteName,
+} from '../domain/sale'
+import type { QuickSaleData } from '../domain/types'
+
+const COUNTER_KEY = 'ht_counter'
+const field = 'px-3 py-2 rounded-lg border border-slate-300'
+
+function groupedSources() {
+  const groups = new Map<string, (typeof SOURCES)[number][]>()
+  for (const s of SOURCES) groups.set(s.group, [...(groups.get(s.group) ?? []), s])
+  return [...groups.entries()]
+}
+
+export function QuickSell({ data }: { data: QuickSaleData }) {
+  const router = useRouter()
+  const toast = useToast()
+  const [pending, start] = useTransition()
+  const [guests, setGuests] = useState(1)
+  const [guestText, setGuestText] = useState('1')
+  const [routeCode, setRouteCode] = useState(
+    data.routes.find((r) => r.code === 'T02')?.code ?? data.routes[0]?.code ?? '',
+  )
+  const [payment, setPayment] = useState<Payment>('Tiền mặt')
+  const [counter, setCounter] = useState<string>(COUNTERS[0].value)
+  const [source, setSource] = useState<string>('Khách tự đến')
+  const [ctvCode, setCtvCode] = useState('')
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [invOn, setInvOn] = useState(false)
+  const [inv, setInv] = useState({ company: '', tax: '', address: '', phone: '' })
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [error, setError] = useState('')
+  const [qrOpen, setQrOpen] = useState(false)
+  // Mã chống bấm đúp: giữ nguyên cho tới khi bán thành công (thử lại khi mất mạng vẫn là MỘT đơn).
+  const requestId = useRef(crypto.randomUUID())
+  const busy = useRef(false)
+
+  useEffect(() => {
+    const saved = localStorage.getItem(COUNTER_KEY)
+    if (saved && COUNTERS.some((c) => c.value === saved)) setCounter(saved)
+  }, [])
+
+  // Cập nhật danh sách đơn đang chạy/chờ mỗi 15 giây
+  useEffect(() => {
+    const t = setInterval(() => router.refresh(), 15000)
+    return () => clearInterval(t)
+  }, [router])
+
+  const cars = carsFor(guests)
+  const route = data.routes.find((r) => r.code === routeCode)
+  const total = route ? displayTotal(route.price, guests) : 0
+  const qrRef = `HT-${requestId.current.slice(0, 6).toUpperCase()}`
+
+  const setGuestsTo = useCallback((v: number) => {
+    const g = clampGuests(v)
+    setGuests(g)
+    setGuestText(String(g))
+  }, [])
+
+  function validate(): string {
+    if (!route) return 'Chọn gói'
+    if (source === 'CTV' && !ctvCode) return 'Chọn CTV đã giới thiệu khách'
+    if (invOn && (!inv.company.trim() || !isValidTax(inv.tax) || !inv.address.trim())) {
+      setMoreOpen(true)
+      return 'Hóa đơn điện tử: nhập đủ tên công ty, mã số thuế (10 số trở lên), địa chỉ'
+    }
+    return ''
+  }
+
+  function sell(paymentConfirmed = false) {
+    if (busy.current) return
+    const problem = validate()
+    if (problem) {
+      setError(problem)
+      toast(problem, 'warning')
+      return
+    }
+    // Chuyển khoản: cho khách quét QR trước, quầy thấy tiền về mới xuất vé
+    if (payment !== 'Tiền mặt' && !paymentConfirmed) {
+      setError('')
+      setQrOpen(true)
+      return
+    }
+    setQrOpen(false)
+    setError('')
+    busy.current = true
+    start(async () => {
+      try {
+        const res = await sellAction({
+          requestId: requestId.current,
+          counter,
+          guests,
+          routeCode,
+          payment,
+          source,
+          ctvCode: source === 'CTV' ? ctvCode : undefined,
+          customerName: name || undefined,
+          phone: phone || undefined,
+          invoice: invOn
+            ? {
+                company: inv.company,
+                tax: cleanTax(inv.tax),
+                address: inv.address,
+                phone: inv.phone || undefined,
+              }
+            : undefined,
+        })
+        if (!res.ok) {
+          setError(res.error)
+          toast(res.error, 'error')
+          return
+        }
+        const r = res.data
+        toast(
+          r.vehicleCodes
+            ? `Đã bán ${r.code} — giao xe ${r.vehicleCodes}`
+            : r.driverCodes
+              ? `Đã bán ${r.code} — đã giao cho người đầu hàng lượt`
+              : `Đã bán ${r.code} — đang chờ xe`,
+          r.vehicleCodes || r.driverCodes ? 'success' : 'warning',
+        )
+        // Vé chỉ in SAU khi máy chủ lưu thành công (AGENTS 20)
+        const w = window.open(
+          `/in/ve/${encodeURIComponent(r.code)}?print=1`,
+          '_blank',
+          'width=420,height=700',
+        )
+        if (!w) toast('Trình duyệt chặn cửa sổ in — cho phép pop-up rồi mở lại vé ở danh sách đơn', 'warning')
+        // Về mặc định cho khách tiếp theo
+        requestId.current = crypto.randomUUID()
+        setGuestsTo(1)
+        setName('')
+        setPhone('')
+        setInvOn(false)
+        setInv({ company: '', tax: '', address: '', phone: '' })
+        setSource('Khách tự đến')
+        setCtvCode('')
+        setMoreOpen(false)
+        router.refresh()
+      } catch {
+        const msg = 'CHƯA LƯU ĐƯỢC VÉ. Kiểm tra mạng rồi bấm BÁN lại — không in vé khi chưa lưu được.'
+        setError(msg)
+        toast(msg, 'error')
+      } finally {
+        busy.current = false
+      }
+    })
+  }
+
+  // Phím tắt trên máy tính quầy: 1–8 chọn gói, +/- số khách, Enter = BÁN (giống legacy)
+  const sellRef = useRef(sell)
+  sellRef.current = sell
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (qrOpen) return
+      const el = e.target as HTMLElement
+      const tag = el.tagName.toLowerCase()
+      const inGuestBox = el.id === 'qs-guests'
+      if (['input', 'select', 'textarea'].includes(tag) && !inGuestBox) return
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        sellRef.current()
+        return
+      }
+      if (inGuestBox) return
+      const idx = /^[1-8]$/.test(e.key) ? Number(e.key) - 1 : -1
+      const pick = data.routes[idx]
+      if (pick) setRouteCode(pick.code)
+      else if (e.key === '+' || e.key === '=') setGuestsTo(guests + 1)
+      else if (e.key === '-') setGuestsTo(guests - 1)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [qrOpen, guests, data.routes, setGuestsTo])
+
+  const hint = data.queueActive
+    ? data.queueSize >= cars
+      ? 'Sẽ giao cho người đứng đầu hàng lượt'
+      : `🔥 Hàng lượt còn ${data.queueSize}/${cars} người — đơn chờ, lái xe trả khách về là tự nhận.`
+    : data.readyCars >= cars
+      ? `Còn ${data.readyCars} xe sẵn sàng — xe sẽ được giao tự động.`
+      : `Chỉ còn ${data.readyCars}/${cars} xe sẵn sàng — đơn sẽ vào hàng chờ, xe về sẽ giao.`
+  const hintBad = data.queueActive ? data.queueSize < cars : data.readyCars < cars
+  const qr = vietQrUrl(data.bank, total, qrRef)
+  const payOn = 'border-imperial-700 bg-purple-50 text-imperial-800'
+  const payOff = 'border-slate-200 text-slate-500'
+
+  return (
+    <div className="space-y-3">
+      <div className="bg-white rounded-xl p-3 border border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+        <label htmlFor="qs-counter" className="font-semibold text-slate-600">
+          📍 Quầy:
+        </label>
+        <select
+          id="qs-counter"
+          value={counter}
+          onChange={(e) => {
+            setCounter(e.target.value)
+            localStorage.setItem(COUNTER_KEY, e.target.value)
+          }}
+          className="px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
+        >
+          {COUNTERS.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+        <span className="ml-auto font-semibold text-emerald-700">
+          {data.queueActive ? `${data.queueSize} người đang chờ lượt` : `${data.readyCars} xe sẵn sàng`}
+        </span>
+        <a
+          href="https://anhminhgps.com/map/online"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white hover:bg-emerald-700"
+        >
+          📍 Xem xe ở đâu
+        </a>
+      </div>
+
+      <div className="bg-white rounded-xl p-4 border border-slate-200">
+        <div className="text-xs font-bold text-slate-500 mb-2">① SỐ KHÁCH</div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <button
+            type="button"
+            aria-label="Giảm số khách"
+            onClick={() => setGuestsTo(guests - 1)}
+            className="w-14 h-14 rounded-xl bg-slate-100 hover:bg-slate-200 text-3xl font-bold"
+          >
+            −
+          </button>
+          <input
+            id="qs-guests"
+            type="number"
+            min={1}
+            max={99}
+            value={guestText}
+            aria-label="Số khách"
+            onChange={(e) => {
+              setGuestText(e.target.value)
+              setGuests(clampGuests(Number(e.target.value)))
+            }}
+            onBlur={() => setGuestText(String(guests))}
+            className="w-20 h-14 text-center text-3xl font-extrabold rounded-xl border-2 border-imperial-600"
+          />
+          <button
+            type="button"
+            aria-label="Tăng số khách"
+            onClick={() => setGuestsTo(guests + 1)}
+            className="w-14 h-14 rounded-xl bg-slate-100 hover:bg-slate-200 text-3xl font-bold"
+          >
+            +
+          </button>
+          <div className="text-sm">
+            → <b className="text-imperial-700 text-lg">{cars} xe</b>
+          </div>
+          <div className="flex gap-1.5 ml-auto">
+            {[2, 4, 7, 14].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setGuestsTo(n)}
+                className="px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold"
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="text-[11px] text-slate-500 mt-2">👶 Trẻ dưới 6 tuổi ngồi chân người lớn không tính.</p>
+      </div>
+
+      <div className="bg-white rounded-xl p-4 border border-slate-200">
+        <div className="text-xs font-bold text-slate-500 mb-2">
+          ② CHỌN GÓI <span className="font-normal">(phím 1–8)</span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          {data.routes.map((r, i) => {
+            const on = r.code === routeCode
+            return (
+              <button
+                key={r.code}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setRouteCode(r.code)}
+                className={`p-2.5 rounded-xl border-2 text-left ${on ? 'border-imperial-700 bg-purple-50 ring-2 ring-imperial-600' : 'border-slate-200 hover:border-imperial-500'}`}
+              >
+                <div className="text-[10px] text-slate-400 font-bold">{i + 1}</div>
+                <div className="text-xs font-bold text-slate-900 leading-tight">{shortRouteName(r.name)}</div>
+                <div className="text-sm font-extrabold text-imperial-700 mt-1">
+                  {formatVnd(r.price * cars)}
+                </div>
+                {cars > 1 && (
+                  <div className="text-[10px] text-slate-500">
+                    {cars} × {formatVnd(r.price)}
+                  </div>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl p-4 border border-slate-200">
+        <div className="text-xs font-bold text-slate-500 mb-2">③ THANH TOÁN</div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            aria-pressed={payment === 'Tiền mặt'}
+            onClick={() => setPayment('Tiền mặt')}
+            className={`py-3 rounded-xl border-2 text-base font-bold ${payment === 'Tiền mặt' ? payOn : payOff}`}
+          >
+            💵 Tiền mặt
+          </button>
+          <button
+            type="button"
+            aria-pressed={payment !== 'Tiền mặt'}
+            onClick={() => setPayment('Chuyển khoản QR')}
+            className={`py-3 rounded-xl border-2 text-base font-bold ${payment !== 'Tiền mặt' ? payOn : payOff}`}
+          >
+            🏦 Chuyển khoản
+          </button>
+        </div>
+        <details open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} className="mt-3 text-xs">
+          <summary className="cursor-pointer text-imperial-700 font-semibold">
+            + Thông tin khách (không bắt buộc: khách đoàn, CTV…)
+          </summary>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+            <input
+              aria-label="Tên khách"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Tên khách / trưởng đoàn"
+              className={field}
+            />
+            <input
+              aria-label="Số điện thoại"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              type="tel"
+              placeholder="Số điện thoại"
+              className={field}
+            />
+            <select
+              aria-label="Nguồn khách"
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              className={`${field} bg-white`}
+            >
+              {groupedSources().map(([group, items]) => (
+                <optgroup key={group} label={group}>
+                  {items.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            {source === 'CTV' && (
+              <select
+                aria-label="CTV"
+                value={ctvCode}
+                onChange={(e) => setCtvCode(e.target.value)}
+                className={`${field} bg-white`}
+              >
+                <option value="">-- Chọn CTV --</option>
+                {data.ctvs.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} · {c.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          <label className="flex items-center gap-2 mt-2 font-semibold text-slate-700">
+            <input
+              type="checkbox"
+              checked={invOn}
+              onChange={(e) => setInvOn(e.target.checked)}
+              className="w-4 h-4"
+            />{' '}
+            🧾 Khách lấy hóa đơn điện tử (đoàn / HDV)
+          </label>
+          {invOn && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200">
+              <input
+                aria-label="Tên công ty"
+                value={inv.company}
+                onChange={(e) => setInv({ ...inv, company: e.target.value })}
+                placeholder="Tên công ty *"
+                className={`${field} sm:col-span-2`}
+              />
+              <input
+                aria-label="Mã số thuế"
+                value={inv.tax}
+                onChange={(e) => setInv({ ...inv, tax: e.target.value })}
+                placeholder="Mã số thuế *"
+                inputMode="numeric"
+                className={field}
+              />
+              <input
+                aria-label="SĐT liên hệ"
+                value={inv.phone}
+                onChange={(e) => setInv({ ...inv, phone: e.target.value })}
+                type="tel"
+                placeholder="SĐT liên hệ"
+                className={field}
+              />
+              <input
+                aria-label="Địa chỉ công ty"
+                value={inv.address}
+                onChange={(e) => setInv({ ...inv, address: e.target.value })}
+                placeholder="Địa chỉ công ty *"
+                className={`${field} sm:col-span-2`}
+              />
+            </div>
+          )}
+        </details>
+      </div>
+
+      <button
+        type="button"
+        disabled={pending || !route}
+        onClick={() => sell()}
+        className="w-full py-5 rounded-2xl text-xl font-extrabold text-slate-900 gold-gradient shadow-md hover:opacity-95 disabled:opacity-60"
+      >
+        {pending ? 'ĐANG LƯU…' : `BÁN · ${formatVnd(total)}  (Enter)`}
+      </button>
+      <p className={`text-center text-xs ${hintBad ? 'text-rose-600 font-semibold' : 'text-slate-600'}`}>
+        {hint}
+      </p>
+      <p role="alert" className="text-center text-xs font-semibold text-rose-700 min-h-[1rem]">
+        {error}
+      </p>
+
+      <Modal
+        open={qrOpen}
+        onClose={() => setQrOpen(false)}
+        title="🏦 Khách quét mã chuyển khoản"
+        subtitle="Chỉ xuất vé khi đã thấy tiền về"
+        size="max-w-sm"
+      >
+        {qrOpen && (
+          <div className="text-center">
+            <div className="text-3xl font-extrabold text-imperial-700 my-2">{formatVnd(total)}</div>
+            {qr ? (
+              <>
+                {/* biome-ignore lint/performance/noImgElement: ảnh QR VietQR từ dịch vụ ngoài */}
+                <img src={qr} alt="QR chuyển khoản" className="mx-auto w-56 h-auto" />
+                <div className="text-xs text-slate-600 font-semibold">
+                  {data.bank?.bankCode} · {data.bank?.bankAcc} · {data.bank?.bankName}
+                </div>
+                <div className="text-xs text-slate-500">
+                  Nội dung: <b>{qrRef}</b>
+                </div>
+              </>
+            ) : (
+              <div className="p-3 rounded-lg bg-amber-50 text-amber-800 text-xs">
+                Chưa cài tài khoản nhận chuyển khoản (Nhân sự &amp; Bảng giá) — đưa khách số tài khoản công
+                ty.
+              </div>
+            )}
+            <p className="text-xs text-rose-700 font-semibold mt-3">
+              Chỉ bấm khi đã thấy tiền về hoặc khách đưa màn hình báo chuyển THÀNH CÔNG.
+            </p>
+            <button
+              type="button"
+              onClick={() => sell(true)}
+              className="w-full mt-2 py-4 rounded-xl bg-emerald-600 text-white text-lg font-extrabold"
+            >
+              ✅ ĐÃ NHẬN TIỀN · XUẤT VÉ
+            </button>
+            <button
+              type="button"
+              onClick={() => setQrOpen(false)}
+              className="w-full mt-2 py-2.5 rounded-xl border border-slate-300 font-semibold"
+            >
+              Hủy · khách chưa chuyển
+            </button>
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+}

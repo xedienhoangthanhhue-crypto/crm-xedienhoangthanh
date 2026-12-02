@@ -1,0 +1,130 @@
+import { formatTimeDate } from '@/shared/lib/format-datetime'
+import { formatVnd } from '@/shared/lib/format-vnd'
+import {
+  type Bank,
+  COMPANY,
+  type ReceiptMode,
+  type ReceiptOrder,
+  receiptView,
+  vndInWords,
+} from '../domain/receipt'
+
+const wrap = { fontFamily: 'Arial,sans-serif', color: '#111', fontSize: 12, lineHeight: 1.4 } as const
+const dash = { borderTop: '1px dashed #999', margin: '8px 0' } as const
+
+function Row({ a, b, bold }: { a: string; b: string; bold?: boolean }) {
+  return (
+    <tr>
+      <td style={{ padding: '2px 0', color: '#555' }}>{a}</td>
+      <td style={{ padding: '2px 0', textAlign: 'right', fontWeight: bold ? 700 : undefined }}>{b}</td>
+    </tr>
+  )
+}
+
+/** Bố cục, cỡ chữ, thứ tự dòng y hệt `receiptHtml` của legacy (M03). Tiền lấy từ máy chủ. */
+export function ReceiptView({
+  order,
+  mode,
+  bank,
+}: {
+  order: ReceiptOrder
+  mode: ReceiptMode
+  bank: Bank | null
+}) {
+  const x = receiptView(order, mode, bank)
+  return (
+    <div style={wrap}>
+      <div style={{ textAlign: 'center' }}>
+        <div style={{ fontWeight: 700, fontSize: 13 }}>{COMPANY.brand}</div>
+        <div style={{ fontSize: 11 }}>{COMPANY.name}</div>
+        <div style={{ fontSize: 11 }}>
+          MST: {COMPANY.mst} · ĐT: {COMPANY.phone}
+        </div>
+        <div style={{ fontSize: 11 }}>{COMPANY.addr}</div>
+        <div style={{ fontWeight: 800, fontSize: 16, marginTop: 8, letterSpacing: 1 }}>{x.title}</div>
+        {x.sub && <div style={{ fontSize: 10, color: '#555' }}>{x.sub}</div>}
+        <div style={{ fontSize: 11 }}>
+          Số: <b>{x.no}</b> · {formatTimeDate(x.when)}
+        </div>
+      </div>
+      <div style={dash} />
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+        <tbody>
+          <Row a="Khách hàng" b={order.customerName || 'Khách lẻ'} />
+          {order.phone && <Row a="Điện thoại" b={order.phone} />}
+          <Row a="Mã đơn" b={order.code} />
+          <Row a="Tuyến" b={order.routeName} />
+          <Row a="Số khách" b={`${order.guests} khách`} />
+          <Row a="Xe" b={`${x.cars} xe${order.vehicleCodes ? ` (${order.vehicleCodes})` : ''}`} />
+        </tbody>
+      </table>
+      <div style={dash} />
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+        <tbody>
+          {mode === 'bugio' ? (
+            <Row a={`Đi quá ${order.overtimeMin || ''} phút so với gói (${x.cars} xe)`} b={formatVnd(x.ot)} />
+          ) : (
+            <Row a={`Tiền xe: ${x.cars} × ${formatVnd(x.unit)}`} b={formatVnd(x.base)} />
+          )}
+          <tr>
+            <td style={{ padding: '6px 0 2px', fontWeight: 800, fontSize: 14 }}>
+              {mode === 'bugio' ? 'THU THÊM' : 'TỔNG CỘNG'}
+            </td>
+            <td style={{ padding: '6px 0 2px', textAlign: 'right', fontWeight: 800, fontSize: 15 }}>
+              {formatVnd(x.total)}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div style={{ fontSize: 11, fontStyle: 'italic', color: '#444' }}>Bằng chữ: {vndInWords(x.total)}</div>
+      <div style={{ fontSize: 11, marginTop: 4 }}>
+        Hình thức: <b>{order.paymentMethod || '—'}</b>
+        {!order.paid && mode !== 'bugio' && !x.isRoad && <b style={{ color: '#b91c1c' }}> · CHƯA THU TIỀN</b>}
+      </div>
+      {x.isRoad && mode !== 'bugio' && (
+        <div style={{ fontSize: 10, color: '#555' }}>
+          Khách dọc đường · lái xe {order.driverCodes} thu tiền mặt, nộp lại quầy
+        </div>
+      )}
+      {order.invoice && mode !== 'bugio' && (
+        <div style={{ fontSize: 11, marginTop: 4, padding: 4, border: '1px solid #999' }}>
+          Xuất HĐĐT cho: <b>{order.invoice.company}</b>
+          <br />
+          MST: {order.invoice.tax} · {order.invoice.address}
+          {order.invoice.phone && (
+            <>
+              <br />
+              ĐT: {order.invoice.phone}
+            </>
+          )}
+        </div>
+      )}
+      {mode === 'bugio' && (
+        <div style={{ fontSize: 10, color: '#555', marginTop: 2 }}>
+          Vé gốc {order.code}: {formatVnd(x.base)} (đã thu trước khi lên xe)
+        </div>
+      )}
+      {x.qr ? (
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          {/* biome-ignore lint/performance/noImgElement: ảnh QR VietQR bên ngoài, in 80mm */}
+          <img src={x.qr} alt="QR chuyển khoản" style={{ width: 170, height: 'auto' }} />
+          <div style={{ fontSize: 10, color: '#555' }}>Quét mã để chuyển khoản · Nội dung: {x.ref}</div>
+        </div>
+      ) : (
+        x.needBankSetup && (
+          <div style={{ marginTop: 6, fontSize: 10, color: '#b45309' }}>
+            Chưa cài tài khoản nhận chuyển khoản (mục Nhân sự &amp; Bảng giá)
+          </div>
+        )
+      )}
+      <div style={dash} />
+      <div style={{ fontSize: 11 }}>Nhân viên thu: {order.cashier}</div>
+      <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
+        Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.
+      </div>
+      <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 6 }}>
+        Cảm ơn Quý khách! Hẹn gặp lại 🌸
+      </div>
+    </div>
+  )
+}

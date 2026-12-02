@@ -1,0 +1,19 @@
+import 'server-only'
+import { createClient } from '@/lib/supabase/server'
+import type { ActionResult } from '@/shared/errors'
+import { fail, ok } from '@/shared/errors'
+import type { PermissionKey } from './permission-keys'
+
+/**
+ * Bước 2 của Server Action (AGENTS 6): kiểm quyền hiệu lực qua `my_access()`.
+ * Kiểm lần nữa trong RPC bằng `private.assert_perm`. Không xác định được → TỪ CHỐI (AGENTS 7).
+ */
+export async function requirePermission(key: PermissionKey): Promise<ActionResult> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('my_access')
+  const perms = (data as { permissions?: unknown } | null)?.permissions
+  if (error || !Array.isArray(perms) || !perms.includes(key)) {
+    return fail('Bạn không có quyền thực hiện thao tác này')
+  }
+  return ok(undefined)
+}

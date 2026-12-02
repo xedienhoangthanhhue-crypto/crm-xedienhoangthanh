@@ -1,0 +1,130 @@
+export type Bank = { bankCode: string; bankAcc: string; bankName: string }
+
+export type ReceiptOrder = {
+  code: string
+  createdAt: string
+  endedAt: string | null
+  routeName: string
+  customerName: string
+  phone: string
+  guests: number
+  vehicles: number
+  vehicleCodes: string
+  amount: number
+  overtimeMin: number
+  overtimeAmount: number
+  paymentMethod: string
+  paid: boolean
+  driverCodes: string
+  cashier: string
+  invoice: { company: string; tax: string; address: string; phone: string } | null
+}
+
+export type ReceiptMode = 've' | 'bugio'
+
+export const COMPANY = {
+  name: 'CÔNG TY CP ĐTTM HOÀNG THÀNH',
+  brand: 'XE ĐIỆN HOÀNG THÀNH HUẾ',
+  mst: '3301463399',
+  addr: '19/14 Trần Văn Kỳ, TP. Huế',
+  phone: '090 581 1101',
+}
+
+export const ROAD_PAY = 'Khách dọc đường'
+
+/** Đọc số tiền bằng chữ (giống `vndInWords` của legacy). */
+export function vndInWords(input: number): string {
+  let n = Math.round(Number(input) || 0)
+  if (n === 0) return 'Không đồng'
+  const d = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
+  const read3 = (x: number, full: boolean) => {
+    const h = Math.floor(x / 100)
+    const t = Math.floor((x % 100) / 10)
+    const u = x % 10
+    const out: string[] = []
+    if (full || h) out.push(`${d[h]} trăm`)
+    if (t > 1) out.push(`${d[t]} mươi`)
+    else if (t === 1) out.push('mười')
+    else if (u && (full || h)) out.push('linh')
+    if (u) out.push(u === 1 && t > 1 ? 'mốt' : u === 5 && t ? 'lăm' : u === 4 && t > 1 ? 'tư' : (d[u] ?? ''))
+    return out.join(' ')
+  }
+  const units = ['', ' nghìn', ' triệu', ' tỷ']
+  const groups: number[] = []
+  while (n > 0) {
+    groups.push(n % 1000)
+    n = Math.floor(n / 1000)
+  }
+  const parts: string[] = []
+  for (let i = groups.length - 1; i >= 0; i--) {
+    const g = groups[i] ?? 0
+    if (g === 0) continue
+    parts.push(read3(g, i < groups.length - 1) + (units[i] ?? ''))
+  }
+  const s = `${parts.join(' ')} đồng`
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+/** QR VietQR (M03). Trả '' nếu chưa cài tài khoản. */
+export function vietQrUrl(bank: Bank | null, amount: number, ref: string): string {
+  if (!bank?.bankCode || !bank.bankAcc) return ''
+  const q = new URLSearchParams({ amount: String(amount), addInfo: ref, accountName: bank.bankName })
+  return `https://img.vietqr.io/image/${encodeURIComponent(bank.bankCode)}-${encodeURIComponent(bank.bankAcc)}-compact2.png?${q}`
+}
+
+export function receiptView(o: ReceiptOrder, mode: ReceiptMode, bank: Bank | null) {
+  const cars = o.vehicles || 1
+  const ot = o.overtimeAmount
+  const base = o.amount - ot
+  const total = mode === 'bugio' ? ot : base
+  const ref = mode === 'bugio' ? `${o.code}-BG` : o.code
+  const isTransfer = /chuyển|ví/i.test(o.paymentMethod)
+  const isRoad = o.paymentMethod === ROAD_PAY
+  // Vé chuyển khoản chỉ in SAU khi đã nhận tiền → không cần QR; QR chỉ còn cho bù giờ hoặc đơn chưa thu.
+  const qr = isTransfer && total > 0 && (mode === 'bugio' || !o.paid) ? vietQrUrl(bank, total, ref) : ''
+  return {
+    mode,
+    ref,
+    total,
+    base,
+    ot,
+    cars,
+    unit: Math.round(base / cars),
+    qr,
+    isTransfer,
+    isRoad,
+    no: `${mode === 'bugio' ? 'BG-' : 'VE-'}${o.code.replace(/^HD-?/, '')}`,
+    title: mode === 'bugio' ? 'PHIẾU THU BÙ GIỜ' : 'VÉ XE ĐIỆN',
+    sub: mode === 'bugio' ? '' : 'Kiêm phiếu thu · Trình vé khi lên xe',
+    when: mode === 'bugio' ? (o.endedAt ?? o.createdAt) : o.createdAt,
+    // Cảnh báo "chưa cài tài khoản" chỉ khi thật sự cần quét QR (lỗi legacy #17: vé CK đã thu không in dòng này).
+    needBankSetup: isTransfer && !qr && total > 0 && (mode === 'bugio' || !o.paid),
+  }
+}
+
+export function receiptText(
+  o: ReceiptOrder,
+  mode: ReceiptMode,
+  bank: Bank | null,
+  when: string,
+  fmt: (n: number) => string,
+): string {
+  const v = receiptView(o, mode, bank)
+  return [
+    `${mode === 'bugio' ? '⏱️' : '🎫'} ${v.title} ${v.no} – ${COMPANY.brand}`,
+    `Thời gian: ${when}`,
+    `Khách: ${o.customerName || 'Khách lẻ'}`,
+    `Tuyến: ${o.routeName}`,
+    mode === 'bugio'
+      ? `Đi quá ${o.overtimeMin} phút: ${fmt(v.ot)}`
+      : `Tiền xe: ${v.cars} xe × ${fmt(v.unit)} = ${fmt(v.base)}`,
+    `${mode === 'bugio' ? 'THU THÊM' : 'TỔNG CỘNG'}: ${fmt(v.total)} (${vndInWords(v.total)})`,
+    `Hình thức: ${o.paymentMethod}`,
+    v.isTransfer && bank?.bankAcc
+      ? `Chuyển khoản: ${bank.bankCode} ${bank.bankAcc} – ${bank.bankName} – ND: ${v.ref}`
+      : '',
+    `Cảm ơn Quý khách! Hotline ${COMPANY.phone}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}

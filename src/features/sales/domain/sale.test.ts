@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { COMPANY, type ReceiptOrder, receiptView, vietQrUrl, vndInWords } from './receipt'
+import { carsFor, clampGuests, cleanTax, displayTotal, isValidTax, minutesLeft, shortRouteName } from './sale'
+
+describe('số xe và tiền hiển thị', () => {
+  it('ceil(khách / 7)', () => {
+    expect([1, 7, 8, 14, 15, 99].map(carsFor)).toEqual([1, 1, 2, 2, 3, 15])
+  })
+  it('kẹp số khách 1–99, giá trị rác về 1', () => {
+    expect(clampGuests(0)).toBe(1)
+    expect(clampGuests(500)).toBe(99)
+    expect(clampGuests(Number.NaN)).toBe(1)
+    expect(clampGuests(3.9)).toBe(3)
+  })
+  it('giá × số xe', () => {
+    expect(displayTotal(400000, 15)).toBe(1200000)
+  })
+  it('tên gói rút gọn giống legacy', () => {
+    expect(shortRouteName('Gói 60 phút (Chủ lực)')).toBe('Gói 60 phút')
+  })
+  it('mã số thuế cần ≥ 10 chữ số', () => {
+    expect(cleanTax('0123 456-789a')).toBe('0123456-789')
+    expect(isValidTax('0123456789')).toBe(true)
+    expect(isValidTax('12345')).toBe(false)
+  })
+  it('phút còn lại / quá giờ', () => {
+    const now = new Date('2026-01-01T10:00:00Z').getTime()
+    expect(minutesLeft('2026-01-01T09:30:00Z', 60, now)).toBe(30)
+    expect(minutesLeft('2026-01-01T08:30:00Z', 60, now)).toBe(-30)
+    expect(minutesLeft(null, 60, now)).toBeNull()
+    expect(minutesLeft('2026-01-01T09:30:00Z', null, now)).toBeNull()
+  })
+})
+
+describe('đọc tiền bằng chữ', () => {
+  it.each([
+    [0, 'Không đồng'],
+    [250000, 'Hai trăm năm mươi nghìn đồng'],
+    [1200000, 'Một triệu hai trăm nghìn đồng'],
+    [105000, 'Một trăm linh năm nghìn đồng'],
+    [21000, 'Hai mươi mốt nghìn đồng'],
+  ])('%i → %s', (n, s) => {
+    expect(vndInWords(n)).toBe(s)
+  })
+})
+
+const order: ReceiptOrder = {
+  code: 'HD-261202-0001',
+  createdAt: '2026-12-02T03:00:00Z',
+  endedAt: null,
+  routeName: 'Gói 60 phút',
+  customerName: 'Khách lẻ',
+  phone: '',
+  guests: 2,
+  vehicles: 1,
+  vehicleCodes: '07',
+  amount: 400000,
+  overtimeMin: 0,
+  overtimeAmount: 0,
+  paymentMethod: 'Chuyển khoản QR',
+  paid: true,
+  driverCodes: '',
+  cashier: 'Quầy',
+  invoice: null,
+}
+const bank = { bankCode: 'VCB', bankAcc: '123456789', bankName: 'CTY HOANG THANH' }
+
+describe('vé / phiếu thu', () => {
+  it('số vé và tiêu đề', () => {
+    const v = receiptView(order, 've', bank)
+    expect(v.no).toBe('VE-261202-0001')
+    expect(v.title).toBe('VÉ XE ĐIỆN')
+    expect(v.total).toBe(400000)
+  })
+  it('vé chuyển khoản ĐÃ thu: không QR, không cảnh báo chưa cài tài khoản (lỗi legacy #17)', () => {
+    const v = receiptView(order, 've', null)
+    expect(v.qr).toBe('')
+    expect(v.needBankSetup).toBe(false)
+  })
+  it('phiếu bù giờ: thu thêm đúng số bù giờ máy chủ chốt, QR nội dung <mã>-BG', () => {
+    const v = receiptView({ ...order, amount: 450000, overtimeAmount: 50000, overtimeMin: 7 }, 'bugio', bank)
+    expect(v.no).toBe('BG-261202-0001')
+    expect(v.total).toBe(50000)
+    expect(v.base).toBe(400000)
+    expect(v.qr).toContain('addInfo=HD-261202-0001-BG')
+    expect(v.qr).toContain('amount=50000')
+  })
+  it('bù giờ chuyển khoản mà chưa có tài khoản → cảnh báo', () => {
+    expect(
+      receiptView({ ...order, amount: 450000, overtimeAmount: 50000 }, 'bugio', null).needBankSetup,
+    ).toBe(true)
+  })
+  it('VietQR rỗng khi chưa cài tài khoản', () => {
+    expect(vietQrUrl(null, 1, 'x')).toBe('')
+    expect(vietQrUrl(bank, 1000, 'HD-1')).toContain('VCB-123456789')
+  })
+  it('thông tin công ty giữ nguyên legacy', () => {
+    expect(COMPANY.mst).toBe('3301463399')
+  })
+})

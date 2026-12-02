@@ -1,0 +1,87 @@
+import 'server-only'
+import { createClient } from '@/lib/supabase/server'
+import type { Bank, ReceiptOrder } from '../domain/receipt'
+
+type Row = {
+  code: string
+  created_at: string
+  ended_at: string | null
+  route_code: string
+  customer_name: string | null
+  customer_phone: string | null
+  guests: number
+  vehicles_needed: number
+  vehicle_codes: string | null
+  amount: number
+  overtime_min: number
+  overtime_amount: number
+  payment_method: string | null
+  paid: boolean
+  driver_codes: string | null
+  created_by: number | null
+  invoice_company: string | null
+  invoice_tax_code: string | null
+  invoice_address: string | null
+  invoice_phone: string | null
+}
+
+/** Dữ liệu vé: đọc từ máy chủ SAU khi đơn đã lưu (AGENTS 20). Người thu = NGƯỜI TẠO ĐƠN, không phải người đang xem. */
+export async function getReceiptOrder(
+  code: string,
+): Promise<{ order: ReceiptOrder; bank: Bank | null } | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('orders')
+    .select(
+      'code,created_at,ended_at,route_code,customer_name,customer_phone,guests,vehicles_needed,vehicle_codes,amount,overtime_min,overtime_amount,payment_method,paid,driver_codes,created_by,invoice_company,invoice_tax_code,invoice_address,invoice_phone',
+    )
+    .eq('code', code)
+    .maybeSingle()
+  const o = data as Row | null
+  if (!o) return null
+
+  const [route, cashier, settings] = await Promise.all([
+    supabase.from('routes').select('name').eq('code', o.route_code).maybeSingle(),
+    o.created_by == null
+      ? Promise.resolve({ data: null })
+      : supabase.from('staff').select('full_name').eq('id', o.created_by).maybeSingle(),
+    supabase.from('app_settings').select('key,value').in('key', ['bank_code', 'bank_acc', 'bank_name']),
+  ])
+  const set = new Map(
+    ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
+  )
+  const bankCode = set.get('bank_code') ?? ''
+  const bankAcc = set.get('bank_acc') ?? ''
+  const bank: Bank | null =
+    bankCode && bankAcc ? { bankCode, bankAcc, bankName: set.get('bank_name') ?? '' } : null
+
+  return {
+    bank,
+    order: {
+      code: o.code,
+      createdAt: o.created_at,
+      endedAt: o.ended_at,
+      routeName: (route.data as { name: string } | null)?.name ?? o.route_code,
+      customerName: o.customer_name ?? 'Khách lẻ',
+      phone: o.customer_phone ?? '',
+      guests: o.guests,
+      vehicles: o.vehicles_needed,
+      vehicleCodes: o.vehicle_codes ?? '',
+      amount: o.amount,
+      overtimeMin: o.overtime_min,
+      overtimeAmount: o.overtime_amount,
+      paymentMethod: o.payment_method ?? '',
+      paid: o.paid,
+      driverCodes: o.driver_codes ?? '',
+      cashier: (cashier.data as { full_name: string } | null)?.full_name ?? '',
+      invoice: o.invoice_company
+        ? {
+            company: o.invoice_company,
+            tax: o.invoice_tax_code ?? '',
+            address: o.invoice_address ?? '',
+            phone: o.invoice_phone ?? '',
+          }
+        : null,
+    },
+  }
+}

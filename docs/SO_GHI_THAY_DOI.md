@@ -23,3 +23,12 @@
 - Kích hoạt tài khoản dùng khoá máy chủ (`auth.admin.createUser`) vì Supabase đám mây từ chối email ảo khi `signUp` công khai.
 - Bỏ so với legacy (03 §5): nút "Đổi" vai trò giả lập, badge đếm số liệu (cần dữ liệu thật, làm ở các module).
 - Chưa làm ở khung: ô "Tra nhanh 3 số cuối SĐT" (đang vô hiệu, làm ở M04) và nút "📍 Điểm danh" (M05).
+
+## M02 + M03 — Bán nhanh, vé 80mm
+- `0006_ban_nhanh.sql`: cột `orders.request_id` (unique) + RPC `sell_order` — `assert_perm('ticket.sell')`, mã đơn do máy chủ, tiền = giá × số xe (trigger `orders_guard`), khoá advisory khi chọn xe, giao xe ít chuyến/pin cao nhất hoặc chuyển cho `queue_dispatch` khi có hàng lượt, bấm BÁN 2 lần cùng `request_id` chỉ ra 1 đơn.
+- `0007_cap_quyen_bang.sql`: **Supabase đám mây mới không tự cấp quyền bảng** (legacy dựa vào cấp mặc định) → trang báo "permission denied for table orders". Cấp SELECT cho `authenticated` ở các bảng nghiệp vụ, thu hồi TRUNCATE/TRIGGER/REFERENCES, bỏ quyền bảng của `anon`.
+- `src/features/sales`: màn `/ban-nhanh` (số khách, 8 gói, tiền mặt/QR, thông tin khách, hoá đơn công ty, phím tắt 1–8 / +- / Enter), danh sách xe đang chạy (đếm ngược, quá giờ đỏ) và đơn chờ; Server Action `sellAction` (Zod → quyền → RPC → map lỗi); mất mạng → "CHƯA LƯU ĐƯỢC VÉ", không mở vé.
+- `/in/ve/[code]`: vé 80mm đọc từ máy chủ sau khi lưu; `?mode=bugio` = phiếu thu bù giờ; QR VietQR; copy gửi Zalo. Người thu = người tạo đơn.
+- pgTAP `03_ban_nhanh` (26 mục: mã đơn, tiền, giao xe, chống bấm đúp, hết xe, hàng lượt, từ chối vai trò/đầu vào) và `04_cap_quyen_bang`.
+- Khác legacy: nội dung QR chuyển khoản là mã tạm `HT-XXXXXX` (mã đơn do máy chủ cấp chỉ có SAU khi lưu — AGENTS 20), cần đối chiếu theo số tiền + giờ.
+- Chưa có ở màn Bán nhanh: nút XE VỀ (M07), duyệt khách dọc đường (M06), "Lái xe đã nộp" (M07), chọn khách CTV giữ chỗ (M04), bản đồ xe (M08).

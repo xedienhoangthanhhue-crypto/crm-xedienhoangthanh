@@ -1,0 +1,95 @@
+import 'server-only'
+import { createClient } from '@/lib/supabase/server'
+import { todayVn } from '@/shared/lib/today-vn'
+import type { Bank } from '../domain/receipt'
+import type { QuickSaleData } from '../domain/types'
+
+type RouteRow = { code: string; name: string; price: number; duration_min: number | null }
+type RunningRow = {
+  code: string
+  route_code: string
+  guests: number
+  vehicle_codes: string | null
+  started_at: string | null
+  paid: boolean
+  payment_method: string | null
+}
+type WaitingRow = {
+  code: string
+  customer_name: string | null
+  vehicles_needed: number
+  created_at: string
+  driver_codes: string | null
+}
+
+export async function getQuickSaleData(): Promise<QuickSaleData> {
+  const supabase = await createClient()
+  const day = todayVn()
+  const [routes, running, waiting, ready, queue, ctvs, settings] = await Promise.all([
+    supabase.from('routes').select('code,name,price,duration_min').eq('active', true).order('code'),
+    supabase
+      .from('orders')
+      .select('code,route_code,guests,vehicle_codes,started_at,paid,payment_method')
+      .eq('status', 'Đang chạy')
+      .order('started_at'),
+    supabase
+      .from('orders')
+      .select('code,customer_name,vehicles_needed,created_at,driver_codes')
+      .eq('status', 'Chờ điều xe')
+      .order('created_at'),
+    supabase.from('vehicles').select('code', { count: 'exact', head: true }).eq('status', 'Sẵn sàng'),
+    supabase.from('driver_status').select('staff_code,state').eq('day', day),
+    supabase
+      .from('staff')
+      .select('code,full_name')
+      .eq('active', true)
+      .in('role', ['ctv', 'kinh_doanh'])
+      .order('code'),
+    supabase.from('app_settings').select('key,value').in('key', ['bank_code', 'bank_acc', 'bank_name']),
+  ])
+
+  const routeRows = (routes.data ?? []) as RouteRow[]
+  const routeByCode = new Map(routeRows.map((r) => [r.code, r]))
+  const queueRows = (queue.data ?? []) as { staff_code: string; state: string }[]
+  const set = new Map(
+    ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
+  )
+  const bankCode = set.get('bank_code') ?? ''
+  const bankAcc = set.get('bank_acc') ?? ''
+  const bank: Bank | null =
+    bankCode && bankAcc ? { bankCode, bankAcc, bankName: set.get('bank_name') ?? '' } : null
+
+  return {
+    routes: routeRows.map((r) => ({
+      code: r.code,
+      name: r.name,
+      price: r.price,
+      durationMin: r.duration_min,
+    })),
+    running: ((running.data ?? []) as RunningRow[]).map((o) => ({
+      code: o.code,
+      routeName: routeByCode.get(o.route_code)?.name ?? o.route_code,
+      durationMin: routeByCode.get(o.route_code)?.duration_min ?? null,
+      guests: o.guests,
+      vehicleCodes: o.vehicle_codes ?? '',
+      startedAt: o.started_at,
+      paid: o.paid,
+      paymentMethod: o.payment_method ?? '',
+    })),
+    waiting: ((waiting.data ?? []) as WaitingRow[]).map((o) => ({
+      code: o.code,
+      customerName: o.customer_name ?? 'Khách lẻ',
+      vehicles: o.vehicles_needed,
+      createdAt: o.created_at,
+      driverCodes: o.driver_codes ?? '',
+    })),
+    readyCars: ready.count ?? 0,
+    queueSize: queueRows.filter((q) => q.state === 'cho').length,
+    queueActive: queueRows.some((q) => ['cho', 'toi_luot', 'dang_chay'].includes(q.state)),
+    ctvs: ((ctvs.data ?? []) as { code: string; full_name: string }[]).map((c) => ({
+      code: c.code,
+      name: c.full_name,
+    })),
+    bank,
+  }
+}
