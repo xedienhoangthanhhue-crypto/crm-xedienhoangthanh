@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Portal } from '@/shared/ui/portal'
 import { clockText, PHOTO_MAX_EDGE, photoStamp, scaleToFit } from '../domain/driver'
 
 type Props = {
@@ -98,71 +99,73 @@ export function CameraCapture({ orderCode, staffCode, carCode, onCancel, onSend 
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Chụp ảnh trả khách"
-      className="fixed inset-0 z-[70] bg-black overflow-hidden"
-    >
-      <video ref={video} autoPlay playsInline muted className="absolute inset-0 w-full h-full object-cover">
-        <track kind="captions" />
-      </video>
-      <div className="absolute inset-x-0 top-0 px-3 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] bg-black/55 text-white text-center">
-        <div className="text-sm font-semibold">📷 Chụp khách vừa xuống xe · {orderCode}</div>
-        <div className="text-lg font-extrabold text-yellow-300">{clock}</div>
-        {error && (
-          <p role="alert" className="text-xs font-semibold text-rose-300">
-            {error}
-          </p>
-        )}
-      </div>
-      {!shot && (
-        <div className="absolute inset-x-0 bottom-0 flex gap-3 p-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-black/55">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 py-4 rounded-2xl bg-white/25 text-white text-lg font-bold"
-          >
-            Hủy
-          </button>
-          <button
-            type="button"
-            onClick={capture}
-            className="flex-[2] py-4 rounded-2xl bg-emerald-500 text-white text-2xl font-extrabold shadow-lg"
-          >
-            📸 CHỤP
-          </button>
+    <Portal>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Chụp ảnh trả khách"
+        className="fixed inset-0 z-[70] bg-black overflow-hidden"
+      >
+        <video ref={video} autoPlay playsInline muted className="absolute inset-0 w-full h-full object-cover">
+          <track kind="captions" />
+        </video>
+        <div className="absolute inset-x-0 top-0 px-3 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] bg-black/55 text-white text-center">
+          <div className="text-sm font-semibold">📷 Chụp khách vừa xuống xe · {orderCode}</div>
+          <div className="text-lg font-extrabold text-yellow-300">{clock}</div>
+          {error && (
+            <p role="alert" className="text-xs font-semibold text-rose-300">
+              {error}
+            </p>
+          )}
         </div>
-      )}
-      {shot && (
-        <div className="absolute inset-0 bg-black">
-          <div className="absolute inset-x-0 top-0 px-3 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] bg-black/60 text-white text-center text-sm font-semibold">
-            👀 Xem lại ảnh — rõ khách xuống xe chưa?
-          </div>
-          {/* biome-ignore lint/performance/noImgElement: ảnh blob cục bộ, không qua tối ưu hoá của Next */}
-          <img
-            src={shot.url}
-            alt="Ảnh vừa chụp"
-            className="absolute inset-x-0 top-14 bottom-28 w-full h-[calc(100%-10.5rem)] object-contain"
-          />
-          <div className="absolute inset-x-0 bottom-0 flex gap-3 p-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-black/60">
+        {!shot && (
+          <div className="absolute inset-x-0 bottom-0 flex gap-3 p-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-black/55">
             <button
               type="button"
-              onClick={() => setShot(null)}
+              onClick={onCancel}
               className="flex-1 py-4 rounded-2xl bg-white/25 text-white text-lg font-bold"
             >
-              ↺ Chụp lại
+              Hủy
             </button>
             <button
               type="button"
-              onClick={() => onSend(shot.blob)}
-              className="flex-[2] py-4 rounded-2xl bg-emerald-500 text-white text-xl font-extrabold shadow-lg"
+              onClick={capture}
+              className="flex-[2] py-4 rounded-2xl bg-emerald-500 text-white text-2xl font-extrabold shadow-lg"
             >
-              ✅ GỬI ẢNH · XONG CHUYẾN
+              📸 CHỤP
             </button>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+        {shot && (
+          <div className="absolute inset-0 bg-black">
+            <div className="absolute inset-x-0 top-0 px-3 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] bg-black/60 text-white text-center text-sm font-semibold">
+              👀 Xem lại ảnh — rõ khách xuống xe chưa?
+            </div>
+            {/* biome-ignore lint/performance/noImgElement: ảnh blob cục bộ, không qua tối ưu hoá của Next */}
+            <img
+              src={shot.url}
+              alt="Ảnh vừa chụp"
+              className="absolute inset-x-0 top-14 bottom-28 w-full  object-contain"
+            />
+            <div className="absolute inset-x-0 bottom-0 flex gap-3 p-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-black/60">
+              <button
+                type="button"
+                onClick={() => setShot(null)}
+                className="flex-1 py-4 rounded-2xl bg-white/25 text-white text-lg font-bold"
+              >
+                ↺ Chụp lại
+              </button>
+              <button
+                type="button"
+                onClick={() => onSend(shot.blob)}
+                className="flex-[2] py-4 rounded-2xl bg-emerald-500 text-white text-xl font-extrabold shadow-lg"
+              >
+                ✅ GỬI ẢNH · XONG CHUYẾN
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Portal>
   )
 }
