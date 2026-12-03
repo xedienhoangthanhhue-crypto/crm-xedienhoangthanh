@@ -54,8 +54,8 @@ export async function checkinAction(input: unknown): Promise<ActionResult> {
   if (!allowed.ok) return allowed
   const supabase = await createClient()
   const { error } = await supabase.rpc('driver_checkin', {
-    p_lat: parsed.data.lat,
-    p_lng: parsed.data.lng,
+    p_lat: parsed.data.lat ?? null,
+    p_lng: parsed.data.lng ?? null,
     p_accuracy: parsed.data.accuracy ?? null,
   })
   if (error) return fail(mapError(error.code, error.message))

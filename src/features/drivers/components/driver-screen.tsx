@@ -39,6 +39,7 @@ type Props = {
   canPassOther: boolean
   canConfirm: boolean
   canFixCar: boolean
+  locationCheck: boolean
   events: DriverEvent[]
   roster: { code: string; name: string }[]
   routes: RoadRoute[]
@@ -54,6 +55,7 @@ export function DriverScreen({
   canPassOther,
   canConfirm,
   canFixCar,
+  locationCheck,
   events,
   roster,
   routes,
@@ -72,6 +74,13 @@ export function DriverScreen({
 
   function checkin() {
     unlockSound()
+    if (!locationCheck) {
+      start(async () => {
+        const res = await checkinAction({})
+        toast(res.ok ? 'Đã điểm danh lượt' : res.error, res.ok ? 'success' : 'warning')
+      })
+      return
+    }
     if (!navigator.geolocation) {
       toast('Điện thoại không có định vị — không điểm danh lượt được', 'error')
       return

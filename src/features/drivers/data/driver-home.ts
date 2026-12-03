@@ -11,6 +11,13 @@ export async function getDriverHome(): Promise<DriverHome | null> {
   return mapHome(data)
 }
 
+/** Công tắc kiểm tra vị trí điểm danh (app_settings.depot_check). Mặc định bật khi chưa cài. */
+export async function getLocationCheck(): Promise<boolean> {
+  const supabase = await createClient()
+  const { data } = await supabase.from('app_settings').select('value').eq('key', 'depot_check').maybeSingle()
+  return (data?.value ?? 'on') !== 'off'
+}
+
 export async function getDriverExtras(canSelf: boolean): Promise<{
   events: DriverEvent[]
   roster: { code: string; name: string }[]

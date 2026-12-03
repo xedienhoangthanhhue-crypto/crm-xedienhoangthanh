@@ -1,5 +1,5 @@
 import { DriverScreen, SwRegister } from '@/features/drivers'
-import { getDriverExtras, getDriverHome } from '@/features/drivers/server'
+import { getDriverExtras, getDriverHome, getLocationCheck } from '@/features/drivers/server'
 import { requireView } from '@/features/shell'
 
 export default async function LaiXePage() {
@@ -13,7 +13,7 @@ export default async function LaiXePage() {
     )
   }
   const has = (k: string) => access.permissions.includes(k)
-  const extras = await getDriverExtras(has('queue.self'))
+  const [extras, locationCheck] = await Promise.all([getDriverExtras(has('queue.self')), getLocationCheck()])
   return (
     <>
       <SwRegister />
@@ -24,6 +24,7 @@ export default async function LaiXePage() {
         canPassOther={has('queue.pass_other')}
         canConfirm={has('queue.confirm_swap')}
         canFixCar={has('fleet.edit')}
+        locationCheck={locationCheck}
         events={extras.events}
         roster={extras.roster}
         routes={extras.routes}

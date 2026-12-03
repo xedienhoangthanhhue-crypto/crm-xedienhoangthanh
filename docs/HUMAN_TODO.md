@@ -48,3 +48,4 @@
 - [ ] Logo công ty để làm icon cài app (`public/icon.svg` đang là biểu tượng tạm).
 - [ ] Quyết thời điểm cắt chuyển: gỡ policy ghi trực tiếp `driver_status` (`ds_insert`, `ds_update`) để bắt buộc đi qua RPC — từ đó điểm danh từ xa mới bị chặn tuyệt đối. Làm khi tắt legacy cho lái xe.
 - [ ] Máy dev của tôi hiện không có đường IPv6 tới `db.<ref>.supabase.co`; kết nối trực tiếp DB đang qua pooler IPv4 (`aws-1-ap-northeast-1`). Vercel không bị ảnh hưởng. Cân nhắc dùng Session pooler string trong `.env.local`.
+- [ ] Kiểm tra vị trí điểm danh đang TẮT (`depot_check = off`). Quyết định bật lại hay bỏ hẳn trước go-live (bật: `update app_settings set value='on' where key='depot_check'`).

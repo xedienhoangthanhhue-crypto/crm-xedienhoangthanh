@@ -55,3 +55,7 @@
 - Giao diện `/lai-xe`: ô "Có khách dọc đường" (hộp thoại xác nhận thu tiền), "Báo hỏng xe · làm thay ca", bảng nhật ký hôm nay có nút Xác nhận / Xe sửa xong.
 - pgTAP `07_nhat_ky_lai_xe` (33 mục). Lỗi tự bắt: `PERFORM set_config` làm mất `FOUND` → dùng `GET DIAGNOSTICS`.
 - Đổi xe vẫn đổi ngay + ghi chờ xác nhận (giống legacy); chưa làm kiểu "xe cũ vẫn tính tới khi xác nhận". Danh sách "chưa nộp tiền" ở quầy thuộc M07.
+
+## Điều chỉnh M05 — tắt kiểm tra vị trí điểm danh (theo yêu cầu chủ, 03/12/2026)
+- `0011_tat_kiem_tra_vi_tri.sql`: công tắc `app_settings.depot_check` (`on`/`off`). Đặt `off` → `driver_checkin` bỏ qua kiểm tra khoảng cách; app không xin GPS. Luật 250 m vẫn còn trong code, bật lại bằng `update app_settings set value='on' where key='depot_check'`.
+- Đang để `off` trên Supabase. pgTAP kiểm cả hai chế độ.

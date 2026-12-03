@@ -95,5 +95,19 @@ select throws_ok($$select public.driver_road_order(2, 'T02')$$, '42501', null, '
 select throws_ok($$select public.driver_report_fault('x y z')$$, '42501', null, 'Quầy không báo hỏng thay lái xe');
 reset role;
 
+-- Công tắc kiểm tra vị trí: TẮT thì điểm danh ở xa vẫn được; BẬT lại thì bị chặn
+insert into public.app_settings (key, value) values ('depot_check', 'off') on conflict (key) do update set value = 'off';
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_checkin(null, null)$$, 'Tắt kiểm tra vị trí: điểm danh không cần toạ độ');
+reset role;
+select is((select state from public.driver_status where staff_code = 'NK-L2'), 'cho', 'Đã vào hàng khi tắt kiểm tra vị trí');
+update public.app_settings set value = 'on' where key = 'depot_check';
+update public.driver_status set state = 'nghi' where staff_code = 'NK-L2';
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.driver_checkin(16.4783, 107.5777, 10)$$, 'P0001', null, 'Bật lại kiểm tra: cách ~1 km bị từ chối');
+reset role;
+
 select * from finish();
 rollback;

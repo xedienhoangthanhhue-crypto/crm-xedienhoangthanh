@@ -95,8 +95,8 @@ export const takeCarSchema = z.object({
 })
 
 export const checkinSchema = z.object({
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
   accuracy: z.number().min(0).max(100000).optional(),
 })
 

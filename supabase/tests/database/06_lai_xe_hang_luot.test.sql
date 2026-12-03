@@ -17,6 +17,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000e5', 'ct@test.local', '{"phone":"0955000005","code":"1"}');
 
 update public.vehicles set status = 'Bảo trì';
+insert into public.app_settings (key, value) values ('depot_check', 'on') on conflict (key) do update set value = 'on';
 insert into public.vehicles (code, status, battery) values
   ('HL1', 'Sẵn sàng', 90), ('HL2', 'Sẵn sàng', 80), ('HL3', 'Sẵn sàng', 70), ('HL4', 'Bảo trì', 60);
 
