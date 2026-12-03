@@ -14,25 +14,50 @@ import {
 } from '../actions'
 import {
   countdownText,
+  type DriverEvent,
   type DriverHome,
   minutesLeft,
   photoPath,
   queueOf,
+  type RoadRoute,
   STATE_LABEL,
 } from '../domain/driver'
 import { CameraCapture } from './camera-capture'
 import { CarForm } from './car-form'
+import { EventsPanel } from './events-panel'
+import { FaultForm } from './fault-form'
 import { QueueView } from './queue-view'
+import { RoadForm } from './road-form'
 import { SupervisorBoard } from './supervisor-board'
 import { TurnAlert } from './turn-alert'
 import { useDriverLive, useNow, useTurnAlert, useWakeLock } from './use-driver-live'
 
-type Props = { home: DriverHome; canSelf: boolean; canReorder: boolean; canPassOther: boolean }
+type Props = {
+  home: DriverHome
+  canSelf: boolean
+  canReorder: boolean
+  canPassOther: boolean
+  canConfirm: boolean
+  canFixCar: boolean
+  events: DriverEvent[]
+  roster: { code: string; name: string }[]
+  routes: RoadRoute[]
+}
 
 const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:opacity-60'
 
 /** Màn Lái xe & Hàng lượt: nút TO, dùng một tay. Mọi bước đi qua Server Action → RPC (máy chủ giữ luật). */
-export function DriverScreen({ home, canSelf, canReorder, canPassOther }: Props) {
+export function DriverScreen({
+  home,
+  canSelf,
+  canReorder,
+  canPassOther,
+  canConfirm,
+  canFixCar,
+  events,
+  roster,
+  routes,
+}: Props) {
   const toast = useToast()
   const [pending, start] = useTransition()
   const [camera, setCamera] = useState(false)
@@ -217,6 +242,8 @@ export function DriverScreen({ home, canSelf, canReorder, canPassOther }: Props)
               🏁 TAN CA
             </button>
           </div>
+          <RoadForm routes={routes} />
+          <FaultForm roster={roster} />
           <details className="rounded-xl border border-slate-200 bg-white p-1">
             <summary className="cursor-pointer p-2 text-sm font-semibold text-slate-700">🔁 Đổi xe</summary>
             <CarForm cars={home.cars} currentCar={me.carCode} rejoin={false} />
@@ -289,6 +316,8 @@ export function DriverScreen({ home, canSelf, canReorder, canPassOther }: Props)
           onSend={sendDropoff}
         />
       )}
+
+      <EventsPanel events={events} canConfirm={canConfirm} canFixCar={canFixCar} />
 
       {(canReorder || canPassOther) && (
         <SupervisorBoard

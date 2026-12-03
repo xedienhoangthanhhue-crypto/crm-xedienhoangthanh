@@ -113,3 +113,35 @@ export const reorderSchema = z.object({
 })
 
 export const staffCodeSchema = z.string().min(1).max(40)
+
+const eventRow = z.object({
+  id: z.number(),
+  at: z.string(),
+  staff_code: z.string(),
+  full_name: z.string().nullable(),
+  kind: z.enum(['kiem_xe', 'doi_xe', 'lam_thay', 'doc_duong']),
+  car_code: z.string().nullable(),
+  ok: z.boolean().nullable(),
+  data: z.record(z.string(), z.unknown()).nullable(),
+  status: z.string().nullable(),
+  order_code: z.string().nullable(),
+  handled_by: z.string().nullable(),
+})
+export const eventRows = z.array(eventRow)
+export const rosterRows = z.array(z.object({ code: z.string(), full_name: z.string() }))
+
+export const faultSchema = z.object({
+  description: z
+    .string()
+    .trim()
+    .min(3, 'Mô tả lỗi của xe (ví dụ: lốp sau xẹp, đèn trái không sáng)')
+    .max(500),
+})
+export const coverSchema = z.object({ staff: z.string().min(1, 'Chọn người bạn làm thay').max(40) })
+export const roadSchema = z.object({
+  guests: z.number().int().min(1, 'Số khách từ 1 đến 7').max(7, 'Số khách từ 1 đến 7'),
+  route: z.string().min(1, 'Chọn gói khách muốn đi'),
+  note: z.string().trim().max(200).optional(),
+})
+export const carCodeSchema = z.string().min(1).max(40)
+export const eventIdSchema = z.number().int().positive()

@@ -6,9 +6,14 @@ import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import {
+  carCodeSchema,
   checkinSchema,
+  coverSchema,
+  eventIdSchema,
+  faultSchema,
   photoSchema,
   reorderSchema,
+  roadSchema,
   setStateSchema,
   staffCodeSchema,
   takeCarSchema,
@@ -150,4 +155,72 @@ export async function reorderAction(input: unknown): Promise<ActionResult> {
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)
+}
+
+export async function reportFaultAction(input: unknown): Promise<ActionResult> {
+  const parsed = faultSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('driver_report_fault', { p_description: parsed.data.description })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+export async function coverAction(input: unknown): Promise<ActionResult> {
+  const parsed = coverSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('driver_cover', { p_for: parsed.data.staff })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+export async function confirmEventAction(id: unknown): Promise<ActionResult> {
+  const parsed = eventIdSchema.safeParse(id)
+  if (!parsed.success) return fail('Mục nhật ký không hợp lệ')
+  const allowed = await requirePermission('queue.confirm_swap')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('event_confirm', { p_id: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+export async function markCarReadyAction(car: unknown): Promise<ActionResult> {
+  const parsed = carCodeSchema.safeParse(car)
+  if (!parsed.success) return fail('Mã xe không hợp lệ')
+  const allowed = await requirePermission('fleet.edit')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('vehicle_mark_ready', { p_car: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+/** Khách dọc đường: không cần quầy duyệt. Máy chủ tạo đơn, lái xe thu tiền mặt rồi về nộp quầy. */
+export async function roadOrderAction(
+  input: unknown,
+): Promise<ActionResult<{ code: string; amount: number }>> {
+  const parsed = roadSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_road_order', {
+    p_guests: parsed.data.guests,
+    p_route: parsed.data.route,
+    p_note: parsed.data.note ?? null,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  const r = (data ?? {}) as { code?: string; amount?: number }
+  done()
+  return ok({ code: r.code ?? '', amount: Number(r.amount ?? 0) })
 }

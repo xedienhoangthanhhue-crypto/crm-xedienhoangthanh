@@ -49,3 +49,9 @@
 - Quầy bán vé thấy thêm mục "Lái xe & Hàng lượt" (có `queue.reorder`) như legacy.
 - pgTAP `06_lai_xe_hang_luot` (60 mục): nhận xe, từ xa 1 km bị từ chối, vào hàng đúng thứ tự, tự sửa trips/state bị chặn, tới lượt, đón/trả, ảnh người khác không tính, đoàn 2 xe (ảnh cả 2 còn), tan ca/quay lại, sắp hàng, nhường/chuyển lượt, CTV bị từ chối.
 - Chưa làm của M05 (đợt sau): "Làm thay ca" + báo hỏng + khách dọc đường (M06), chia tổ (`set_staff_team`) trên bảng hàng, kéo-thả, Web Push, mô phỏng 100 lượt/29 lái xe, E2E 375×812.
+
+## M06 — Nhật ký lái xe
+- `0010_nhat_ky_lai_xe.sql`: `driver_report_fault` (báo hỏng CHÍNH xe đang giữ → xe Bảo trì, rời hàng; không báo khi đang có khách), `vehicle_mark_ready` (fleet.edit: Bảo trì → Sẵn sàng), `driver_cover` (làm thay ca, chờ xác nhận, không ghi trùng), `event_confirm` (queue.confirm_swap), `driver_events_today` (lái xe chỉ thấy của mình), `driver_roster`, `driver_road_order` (khách dọc đường không cần duyệt; **mã đơn do `next_order_code()`** thay cho mã `HD-yymmdd-hhmmss+ngẫu nhiên` của legacy; tiền theo bảng giá, tiền mặt lái xe thu, chưa nộp).
+- Giao diện `/lai-xe`: ô "Có khách dọc đường" (hộp thoại xác nhận thu tiền), "Báo hỏng xe · làm thay ca", bảng nhật ký hôm nay có nút Xác nhận / Xe sửa xong.
+- pgTAP `07_nhat_ky_lai_xe` (33 mục). Lỗi tự bắt: `PERFORM set_config` làm mất `FOUND` → dùng `GET DIAGNOSTICS`.
+- Đổi xe vẫn đổi ngay + ghi chờ xác nhận (giống legacy); chưa làm kiểu "xe cũ vẫn tính tới khi xác nhận". Danh sách "chưa nộp tiền" ở quầy thuộc M07.

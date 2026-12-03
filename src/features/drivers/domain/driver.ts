@@ -174,3 +174,50 @@ export function vnDay(now: Date): string {
   const p = vnParts(now)
   return `${p.y}-${p.mo}-${p.d}`
 }
+
+export type EventKind = 'kiem_xe' | 'doi_xe' | 'lam_thay' | 'doc_duong'
+export type DriverEvent = {
+  id: number
+  at: string
+  staffCode: string
+  fullName: string
+  kind: EventKind
+  carCode: string
+  ok: boolean | null
+  data: Record<string, unknown>
+  status: string | null
+  orderCode: string
+  handledBy: string
+}
+export type RoadRoute = { code: string; name: string; price: number }
+
+export const EVENT_LABEL: Record<EventKind, string> = {
+  kiem_xe: 'Kiểm xe',
+  doi_xe: 'Đổi xe',
+  lam_thay: 'Làm thay ca',
+  doc_duong: 'Khách dọc đường',
+}
+export const EVENT_STATUS_LABEL: Record<string, string> = {
+  cho_xac_nhan: 'Chờ xác nhận',
+  da_xac_nhan: 'Đã xác nhận',
+  da_duyet: 'Đã tạo vé',
+  cho_duyet: 'Chờ duyệt',
+  tu_choi: 'Từ chối',
+}
+
+/** Dòng mô tả ngắn của một mục nhật ký. */
+export function describeEvent(e: DriverEvent): string {
+  const d = e.data
+  switch (e.kind) {
+    case 'kiem_xe':
+      return e.ok === false
+        ? `Báo hỏng xe ${e.carCode}: ${String(d.loi ?? '')}`
+        : `Kiểm xe ${e.carCode} · pin ${String(d.battery ?? '?')}%`
+    case 'doi_xe':
+      return `Đổi ${String(d.tu_xe ?? '?')} → ${e.carCode} · ${String(d.ly_do ?? '')}`
+    case 'lam_thay':
+      return `Làm thay ca cho ${String(d.ten ?? d.thay_cho ?? '')}`
+    case 'doc_duong':
+      return `${String(d.guests ?? '?')} khách dọc đường · đơn ${e.orderCode}`
+  }
+}

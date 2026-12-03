@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import type { DriverHome } from '../domain/driver'
-import { mapHome } from '../schemas'
+import type { DriverEvent, DriverHome, RoadRoute } from '../domain/driver'
+import { eventRows, mapHome, rosterRows } from '../schemas'
 
 /** Một lần gọi RPC cho cả màn lái xe và bảng hàng lượt (4G). Không có SĐT khách. */
 export async function getDriverHome(): Promise<DriverHome | null> {
@@ -9,4 +9,40 @@ export async function getDriverHome(): Promise<DriverHome | null> {
   const { data, error } = await supabase.rpc('driver_home')
   if (error) return null
   return mapHome(data)
+}
+
+export async function getDriverExtras(canSelf: boolean): Promise<{
+  events: DriverEvent[]
+  roster: { code: string; name: string }[]
+  routes: RoadRoute[]
+}> {
+  const supabase = await createClient()
+  const [ev, ro, rt] = await Promise.all([
+    supabase.rpc('driver_events_today'),
+    canSelf ? supabase.rpc('driver_roster') : Promise.resolve({ data: [] }),
+    canSelf
+      ? supabase.from('routes').select('code,name,price').eq('active', true).order('code')
+      : Promise.resolve({ data: [] }),
+  ])
+  const events = eventRows.safeParse(ev.data ?? [])
+  const roster = rosterRows.safeParse(ro.data ?? [])
+  return {
+    events: events.success
+      ? events.data.map((e) => ({
+          id: e.id,
+          at: e.at,
+          staffCode: e.staff_code,
+          fullName: e.full_name ?? e.staff_code,
+          kind: e.kind,
+          carCode: e.car_code ?? '',
+          ok: e.ok,
+          data: e.data ?? {},
+          status: e.status,
+          orderCode: e.order_code ?? '',
+          handledBy: e.handled_by ?? '',
+        }))
+      : [],
+    roster: roster.success ? roster.data.map((r) => ({ code: r.code, name: r.full_name })) : [],
+    routes: ((rt.data ?? []) as RoadRoute[]).map((r) => ({ code: r.code, name: r.name, price: r.price })),
+  }
 }

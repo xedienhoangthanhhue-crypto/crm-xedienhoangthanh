@@ -1,1 +1,1 @@
-export { getDriverHome } from './data/driver-home'
+export { getDriverExtras, getDriverHome } from './data/driver-home'
