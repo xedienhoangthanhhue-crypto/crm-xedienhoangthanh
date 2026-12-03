@@ -1,0 +1,153 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { createClient } from '@/lib/supabase/server'
+import { requirePermission } from '@/shared/auth/require-permission'
+import type { ActionResult } from '@/shared/errors'
+import { fail, ok } from '@/shared/errors'
+import {
+  checkinSchema,
+  photoSchema,
+  reorderSchema,
+  setStateSchema,
+  staffCodeSchema,
+  takeCarSchema,
+} from './schemas'
+
+function mapError(code: string | undefined, message: string): string {
+  if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
+  if (code === 'P0001' && message) return message
+  return 'Không thực hiện được, kiểm tra mạng rồi thử lại'
+}
+
+const first = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? 'Dữ liệu chưa đúng'
+const done = () => revalidatePath('/lai-xe')
+
+export async function takeCarAction(input: unknown): Promise<ActionResult> {
+  const parsed = takeCarSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const v = parsed.data
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('driver_take_car', {
+    p_car: v.car,
+    p_battery: v.battery,
+    p_checks: v.checks,
+    p_reason: v.reason ?? null,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+/** Toạ độ chỉ đi qua Server Action → RPC để máy chủ so khoảng cách; không lưu, không log (AGENTS 9). */
+export async function checkinAction(input: unknown): Promise<ActionResult> {
+  const parsed = checkinSchema.safeParse(input)
+  if (!parsed.success) return fail('Không lấy được vị trí — bật GPS và cho phép dùng vị trí')
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('driver_checkin', {
+    p_lat: parsed.data.lat,
+    p_lng: parsed.data.lng,
+    p_accuracy: parsed.data.accuracy ?? null,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+export async function pickupAction(): Promise<ActionResult> {
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('driver_pickup')
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+/** Sau khi ảnh đã nằm trong kho riêng tư: gắn vào đơn (máy chủ NỐI THÊM, không ghi đè). */
+export async function attachPhotoAction(input: unknown): Promise<ActionResult> {
+  const parsed = photoSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('order_add_dropoff_photo', {
+    p_code: parsed.data.orderCode,
+    p_path: parsed.data.path,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  return ok(undefined)
+}
+
+export type DropoffResult = {
+  busy: boolean
+  trips: number
+  finished: boolean
+  overtimeMin: number
+  overtimeAmount: number
+}
+
+export async function dropoffAction(): Promise<ActionResult<DropoffResult>> {
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_dropoff')
+  if (error) return fail(mapError(error.code, error.message))
+  const r = (data ?? {}) as Record<string, unknown>
+  done()
+  return ok({
+    busy: r.busy === true,
+    trips: Number(r.trips ?? 0),
+    finished: r.finished === true,
+    overtimeMin: Number(r.overtime_min ?? 0),
+    overtimeAmount: Number(r.overtime_amount ?? 0),
+  })
+}
+
+export async function setStateAction(input: unknown): Promise<ActionResult<{ carLost: boolean }>> {
+  const parsed = setStateSchema.safeParse(input)
+  if (!parsed.success) return fail('Trạng thái không hợp lệ')
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_set_state', { p_state: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok({ carLost: (data as { car_lost?: boolean } | null)?.car_lost === true })
+}
+
+/** `staff` bỏ trống = tự nhường lượt (queue.self); có mã = chuyển lượt người vắng (queue.pass_other). */
+export async function passAction(staff?: unknown): Promise<ActionResult> {
+  let target: string | null = null
+  if (staff !== undefined && staff !== null) {
+    const parsed = staffCodeSchema.safeParse(staff)
+    if (!parsed.success) return fail('Mã lái xe không hợp lệ')
+    target = parsed.data
+  }
+  const allowed = await requirePermission(target ? 'queue.pass_other' : 'queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('driver_pass', { p_staff: target })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+export async function reorderAction(input: unknown): Promise<ActionResult> {
+  const parsed = reorderSchema.safeParse(input)
+  if (!parsed.success) return fail('Dữ liệu chưa đúng')
+  const allowed = await requirePermission('queue.reorder')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('queue_reorder', {
+    p_staff: parsed.data.staff,
+    p_dir: parsed.data.dir,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}

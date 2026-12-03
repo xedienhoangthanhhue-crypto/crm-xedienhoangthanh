@@ -1,0 +1,196 @@
+-- M05 Lái xe & Hàng lượt: nhận xe, điểm danh (máy chủ kiểm khoảng cách), tới lượt, đón/trả khách (bắt buộc ảnh),
+-- đoàn nhiều xe, tạm nghỉ/tan ca, sắp xếp hàng, chống sửa trực tiếp.
+begin;
+select no_plan();
+
+insert into public.staff (code, full_name, phone, dept, role, activation_code) values
+  ('HL-L1', 'HL Lái 1',  '0955000001', 'Lái xe', 'lai_xe', '1'),
+  ('HL-L2', 'HL Lái 2',  '0955000002', 'Lái xe', 'lai_xe', '1'),
+  ('HL-L3', 'HL Lái 3',  '0955000003', 'Lái xe', 'lai_xe', '1'),
+  ('HL-BV', 'HL Quầy',   '0955000004', 'Bán vé', 'ban_ve', '1'),
+  ('HL-CT', 'HL CTV',    '0955000005', 'CTV',    'ctv',    '1');
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000e1', 'l1@test.local', '{"phone":"0955000001","code":"1"}'),
+  ('00000000-0000-0000-0000-0000000000e2', 'l2@test.local', '{"phone":"0955000002","code":"1"}'),
+  ('00000000-0000-0000-0000-0000000000e3', 'l3@test.local', '{"phone":"0955000003","code":"1"}'),
+  ('00000000-0000-0000-0000-0000000000e4', 'bv@test.local', '{"phone":"0955000004","code":"1"}'),
+  ('00000000-0000-0000-0000-0000000000e5', 'ct@test.local', '{"phone":"0955000005","code":"1"}');
+
+update public.vehicles set status = 'Bảo trì';
+insert into public.vehicles (code, status, battery) values
+  ('HL1', 'Sẵn sàng', 90), ('HL2', 'Sẵn sàng', 80), ('HL3', 'Sẵn sàng', 70), ('HL4', 'Bảo trì', 60);
+
+-- ================= Lái xe 1: nhận xe =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.driver_take_car('HL1', 80, '{"tires":true}'::jsonb)$$, 'P0001', null, 'Chưa kiểm đủ → từ chối');
+select throws_ok($$select public.driver_take_car('HL1', 150, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb)$$,
+  'P0001', null, 'Pin 150% → từ chối');
+select throws_ok($$select public.driver_take_car('HL4', 80, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb)$$,
+  'P0001', null, 'Xe bảo trì không nhận được');
+select lives_ok($$select public.driver_take_car('HL1', 80, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb)$$,
+  'Kiểm đủ → nhận xe HL1');
+-- điểm danh từ xa (~1 km) bị MÁY CHỦ từ chối
+select throws_ok($$select public.driver_checkin(16.4783, 107.5777, 10)$$, 'P0001', null, 'Điểm danh cách bãi ~1 km → máy chủ từ chối');
+select lives_ok($$select public.driver_checkin(16.4693, 107.5777, 10)$$, 'Điểm danh tại bãi → vào hàng');
+reset role;
+select is((select state from public.driver_status where staff_code = 'HL-L1' and day = (now() at time zone 'Asia/Ho_Chi_Minh')::date),
+  'cho', 'Lái 1 đang chờ lượt');
+select is((select battery from public.vehicles where code = 'HL1'), 80, 'Pin xe cập nhật từ lúc nhận xe');
+
+-- ================= Lái xe 2: xe bị giữ, nhận xe khác, vào hàng sau =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.driver_take_car('HL1', 80, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb)$$,
+  'P0001', null, 'Xe HL1 đang do Lái 1 giữ → từ chối');
+select lives_ok($$select public.driver_take_car('HL2', 70, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb)$$, 'Lái 2 nhận HL2');
+select pg_sleep(0.01);
+select lives_ok($$select public.driver_checkin(16.4694, 107.5778, 20)$$, 'Lái 2 điểm danh');
+create temp table _home2 as select public.driver_home() as h;
+reset role;
+select is((select h -> 'rows' -> 0 ->> 'staff_code' from _home2), 'HL-L1', 'Hàng: Lái 1 đứng đầu (vào trước)');
+select is((select h -> 'rows' -> 1 ->> 'staff_code' from _home2), 'HL-L2', 'Hàng: Lái 2 đứng thứ hai');
+select ok(not (select h::text like '%customer_phone%' from _home2), 'driver_home không chứa SĐT khách');
+
+-- ================= Lái xe không sửa trực tiếp được trips/thứ tự (trigger legacy vẫn chặn) =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+set local role authenticated;
+update public.driver_status set trips = 99, state = 'toi_luot', order_code = 'HD-GIA' where staff_code = 'HL-L2';
+reset role;
+select is((select trips from public.driver_status where staff_code = 'HL-L2'), 0, 'Sửa trực tiếp trips bị chặn');
+select is((select state from public.driver_status where staff_code = 'HL-L2'), 'cho', 'Tự đặt "tới lượt" bị chặn');
+
+-- ================= Quầy bán vé → giao khách cho người đầu hàng =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
+set local role authenticated;
+create temp table _s1 as select public.sell_order('aaaaaaaa-0000-0000-0000-000000000001', 'Sau Điện Thái Hòa', 3, 'T02', 'Tiền mặt') as r;
+reset role;
+select is((select state from public.driver_status where staff_code = 'HL-L1'), 'toi_luot', 'Có khách → Lái 1 (đầu hàng) tới lượt');
+select is((select state from public.driver_status where staff_code = 'HL-L2'), 'cho', 'Lái 2 vẫn chờ');
+
+-- Lái 2 không đón thay được
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chưa tới lượt của bạn', 'Chưa tới lượt không đón được');
+select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Bạn chưa có chuyến đang chạy', 'Chưa chạy không trả khách được');
+reset role;
+
+-- Lái 1 đón khách
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_pickup()$$, 'Lái 1 đã đón khách');
+select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Chụp ảnh khách xuống xe trước khi báo đã trả khách', 'Chưa có ảnh → không trả khách được');
+reset role;
+select is((select status from public.orders where code = (select r ->> 'code' from _s1)), 'Đang chạy', 'Đơn Đang chạy');
+select ok((select started_at is not null from public.orders where code = (select r ->> 'code' from _s1)), 'Giờ bắt đầu do máy chủ ghi');
+select is((select status from public.vehicles where code = 'HL1'), 'Đang chạy', 'Xe Đang chạy');
+
+-- Ảnh của người khác không tính
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
+set local role authenticated;
+select public.order_add_dropoff_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L9_101010.jpg');
+select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Chụp ảnh khách xuống xe trước khi báo đã trả khách', 'Ảnh mang tên người khác không đủ điều kiện');
+select public.order_add_dropoff_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L1_101011.jpg');
+create temp table _d1 as select public.driver_dropoff() as r;
+reset role;
+select is((select r ->> 'trips' from _d1), '1', 'Máy chủ +1 chuyến');
+select is((select r ->> 'finished' from _d1), 'true', 'Đơn 1 xe: trả khách → Hoàn tất');
+select is((select status from public.orders where code = (select r ->> 'code' from _s1)), 'Hoàn tất', 'Đơn Hoàn tất');
+select is((select state from public.driver_status where staff_code = 'HL-L1'), 'nghi', 'Không có khách chờ → Lái 1 nghỉ, khỏi tự vào hàng');
+select is((select status from public.vehicles where code = 'HL1'), 'Sẵn sàng', 'Xe về Sẵn sàng');
+select ok((select location like 'Đang về bãi · trả khách %' from public.vehicles where code = 'HL1'), 'Ghi vị trí đang về bãi');
+
+-- ================= Đoàn 2 xe: xe CUỐI trả khách mới hoàn tất =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_take_car('HL3', 60, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb)$$, 'Lái 3 nhận HL3');
+select lives_ok($$select public.driver_checkin(16.4693, 107.5777, 5)$$, 'Lái 3 vào hàng');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
+set local role authenticated;
+create temp table _s2 as select public.sell_order('aaaaaaaa-0000-0000-0000-000000000002', 'Sau Điện Thái Hòa', 10, 'T02', 'Tiền mặt') as r;
+reset role;
+select is((select (r ->> 'vehicles')::int from _s2), 2, '10 khách → 2 xe');
+select is((select count(*)::int from public.driver_status where order_code = (select r ->> 'code' from _s2) and state = 'toi_luot'), 2,
+  'Hai người đầu hàng cùng tới lượt');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+set local role authenticated;
+select public.driver_pickup();
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
+set local role authenticated;
+select public.driver_pickup();
+select public.order_add_dropoff_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L3_101012.jpg');
+create temp table _d3 as select public.driver_dropoff() as r;
+reset role;
+select is((select r ->> 'finished' from _d3), 'false', 'Xe thứ nhất trả khách: đơn CHƯA hoàn tất (còn xe đang chạy)');
+select is((select status from public.orders where code = (select r ->> 'code' from _s2)), 'Đang chạy', 'Đơn vẫn Đang chạy');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+set local role authenticated;
+select public.order_add_dropoff_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L2_101013.jpg');
+create temp table _d2 as select public.driver_dropoff() as r;
+reset role;
+select is((select r ->> 'finished' from _d2), 'true', 'Xe CUỐI trả khách → đơn Hoàn tất');
+select ok((select dropoff_photos like '%HL-L3%' and dropoff_photos like '%HL-L2%' from public.orders where code = (select r ->> 'code' from _s2)),
+  'Ảnh của cả 2 xe đều còn (nối thêm, không ghi đè)');
+
+-- ================= Tạm nghỉ / tan ca =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_set_state('tam_nghi')$$, 'Tạm nghỉ khi rảnh');
+select lives_ok($$select public.driver_set_state('tan_ca')$$, 'Tan ca');
+select throws_ok($$select public.driver_checkin(16.4693, 107.5777)$$, 'P0001', 'Bạn đã tan ca, bấm Quay lại ca trước', 'Tan ca rồi không điểm danh thẳng được');
+reset role;
+select is((select status from public.vehicles where code = 'HL2'), 'Đang sạc', 'Tan ca → xe Đang sạc');
+-- xe HL2 có người khác nhận trong lúc Lái 2 đã tan ca
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_take_car('HL2', 90, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb, 'Xe cũ hết pin')$$,
+  'Lái 1 đổi sang xe HL2 (lý do ghi nhận)');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+set local role authenticated;
+select is((select (public.driver_set_state('nghi') ->> 'car_lost')::boolean), true, 'Quay lại sau tan ca: xe đã có người nhận → phải nhận xe lại');
+reset role;
+
+-- ================= Sắp xếp hàng (quầy) =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_checkin(16.4693, 107.5777)$$, 'Lái 3 vào hàng lại');
+select throws_ok($$select public.queue_reorder('HL-L3', 'up')$$, '42501', null, 'Lái xe không có quyền sắp xếp hàng');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_checkin(16.4693, 107.5777)$$, 'Lái 1 vào hàng (sau Lái 3)');
+reset role;
+select is((select staff_code from public.driver_status where state = 'cho' order by queued_at limit 1), 'HL-L3', 'Lái 3 đứng đầu');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.queue_reorder('HL-L1', 'up')$$, 'Quầy đẩy Lái 1 lên 1 bậc');
+reset role;
+select is((select staff_code from public.driver_status where state = 'cho' order by queued_at limit 1), 'HL-L1', 'Lái 1 lên đầu hàng');
+select is((select count(*)::int from public.change_log where tbl = 'driver_status' and op = 'REORDER'), 1, 'Sắp xếp được ghi nhật ký');
+
+-- ================= Nhường / chuyển lượt có kiểm quyền =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_pass()$$,'Lái xe tự nhường lượt (không tới lượt thì không đổi gì)');
+select throws_ok($$select public.driver_pass('HL-L1')$$, '42501', null, 'Lái xe không chuyển lượt của người khác');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.driver_pass('HL-L1')$$,'Quầy chuyển lượt người khác');
+reset role;
+select is((select count(*)::int from public.change_log where tbl = 'driver_status' and op = 'PASS'), 2, 'Nhường / chuyển lượt được ghi nhật ký');
+
+-- ================= CTV không dùng được =================
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e5","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.driver_home()$$, '42501', null, 'CTV không đọc được màn lái xe');
+select throws_ok($$select public.driver_checkin(16.4693, 107.5777)$$, '42501', null, 'CTV không điểm danh được');
+select throws_ok($$select public.driver_pass()$$, '42501', null, 'CTV không nhường lượt được');
+reset role;
+
+select * from finish();
+rollback;

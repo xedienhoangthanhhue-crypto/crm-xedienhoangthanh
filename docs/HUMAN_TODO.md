@@ -41,3 +41,10 @@
 - [ ] Chốt cách đối chiếu tiền chuyển khoản: QR dùng nội dung `HT-XXXXXX` (không phải mã đơn). Hoặc làm "giữ mã đơn" trước khi hiện QR (tốn 1 số thứ tự nếu khách không chuyển).
 - [ ] In thử vé trên máy in 80mm thật, đặt cạnh vé legacy (nghiệm thu M03).
 - [ ] Ghi chú nền tảng: project Supabase mới không tự cấp quyền bảng; mọi bảng/hàm mới phải kèm `grant` tường minh (đã thêm `0007`).
+
+## Phát sinh từ M05 (Lái xe & Hàng lượt)
+- [ ] Thử trên điện thoại thật (Android Chrome + iPhone Safari): vào ca → nhận xe → điểm danh ở bãi → có khách → chuông/rung → đón → chụp ảnh → trả. Chưa thử được camera/GPS/chuông trong môi trường dev.
+- [ ] Xác nhận toạ độ bãi Thái Hòa (đang dùng toạ độ trong legacy: 16.4693, 107.5777, bán kính 250 m; đổi ở bảng `app_settings`, màn sửa là M13).
+- [ ] Logo công ty để làm icon cài app (`public/icon.svg` đang là biểu tượng tạm).
+- [ ] Quyết thời điểm cắt chuyển: gỡ policy ghi trực tiếp `driver_status` (`ds_insert`, `ds_update`) để bắt buộc đi qua RPC — từ đó điểm danh từ xa mới bị chặn tuyệt đối. Làm khi tắt legacy cho lái xe.
+- [ ] Máy dev của tôi hiện không có đường IPv6 tới `db.<ref>.supabase.co`; kết nối trực tiếp DB đang qua pooler IPv4 (`aws-1-ap-northeast-1`). Vercel không bị ảnh hưởng. Cân nhắc dùng Session pooler string trong `.env.local`.

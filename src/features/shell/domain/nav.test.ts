@@ -30,9 +30,10 @@ const KE_TOAN = [
 const keys = (perms: string[]) => visibleNav(perms).map((i) => i.key)
 
 describe('sidebar theo quyền', () => {
-  it('quầy bán vé thấy Bán nhanh, Bán vé, Điều xe, Đội xe, Đối soát, Khách CTV; không thấy Nhân sự', () => {
+  it('quầy bán vé thấy Bán nhanh, Lái xe (sắp hàng), Bán vé, Điều xe, Đội xe, Đối soát, Khách CTV; không thấy Nhân sự', () => {
     expect(keys(BAN_VE)).toEqual([
       'quick',
+      'drivers',
       'dashboard',
       'ticketing',
       'dispatch',

@@ -1,9 +1,16 @@
 {
   "name": "Hoàng Thành CRM",
   "short_name": "Hoàng Thành",
+  "description": "Xe điện Hoàng Thành — lái xe & hàng lượt",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#3b0764",
   "theme_color": "#3b0764",
-  "lang": "vi"
+  "lang": "vi",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
 }

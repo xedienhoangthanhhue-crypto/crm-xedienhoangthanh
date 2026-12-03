@@ -52,7 +52,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Lái xe & Hàng lượt',
     emoji: '🚦',
     group: 'top',
-    anyOf: ['queue.self'],
+    anyOf: ['queue.self', 'queue.reorder'],
   },
   {
     key: 'dashboard',
