@@ -59,3 +59,17 @@
 ## Điều chỉnh M05 — tắt kiểm tra vị trí điểm danh (theo yêu cầu chủ, 03/12/2026)
 - `0011_tat_kiem_tra_vi_tri.sql`: công tắc `app_settings.depot_check` (`on`/`off`). Đặt `off` → `driver_checkin` bỏ qua kiểm tra khoảng cách; app không xin GPS. Luật 250 m vẫn còn trong code, bật lại bằng `update app_settings set value='on' where key='depot_check'`.
 - Đang để `off` trên Supabase. pgTAP kiểm cả hai chế độ.
+
+## Điều chỉnh M05 — camera trả khách trên iPhone / Zalo (04/12/2026)
+- Trình duyệt trong Zalo (iOS) ép mọi luồng camera `getUserMedia` thành trình phát video toàn màn hình (nút ▶, "Phát trực tiếp"). iPhone/Zalo → dùng **camera gốc** của máy qua `<input type="file" accept="image/*" capture="environment">`; bấm ĐÃ TRẢ KHÁCH là hiện camera có nút chụp. Ảnh vẫn được đóng dấu "mã đơn · lái xe · xe · ngày giờ", nén 1280 px JPEG q0.7, xem lại rồi mới gửi.
+- Android / máy tính vẫn dùng camera trong trang, nhưng hiển thị bằng canvas (thẻ video ẩn) nên không bị chèn nút phát.
+- Chủ đã thử trên iPhone: chụp → xem lại → gửi → đơn Hoàn tất.
+
+## M07 (đợt 1) — Điều xe
+- `0012_dieu_xe_xe_ve.sql`: `dispatch_board` (1 lần gọi: hàng chờ, xe đang chạy, xe sẵn sàng, đội xe — KHÔNG có SĐT khách), `assign_cars` (giao xe tay: khoá advisory `queue_dispatch` → từng xe theo thứ tự mã → đơn; đủ số xe, không trùng, xe vừa bị quầy khác giao → "Xe X vừa được giao cho đơn khác, chọn xe khác"; không giao tay xe đang nằm trong hàng lượt, không giao tay đơn đã giao cho hàng lượt), `trip_preview` (số phút quá, trần bù giờ, đơn "quên bấm"), `complete_trip` (**XE VỀ**), `road_cash_pending` + `road_cash_received` (tiền lái xe thu dọc đường).
+- `complete_trip`: bù giờ = `ceil(price / duration_min × phút quá × số xe / 1000) × 1000` tính bằng giờ máy chủ; quầy nhập vượt trần → máy chủ kẹp. Giảm/miễn cần quyền `dispatch.overtime_waive` + lý do (ghi `change_log` op `WAIVE_OT`); riêng đơn ngày trước hoặc quá 3 giờ (khả năng quên bấm) quầy ghi 0đ kèm lý do được mà không cần quyền miễn. Chỉ nhả xe không còn chạy đơn khác; chỉ trả lái xe về nghỉ khi họ vẫn ở ĐÚNG đơn này (không đá mất lượt mới). Đơn đã Hoàn tất bấm lại → từ chối.
+- Khác legacy: ghi đơn/xe/lái xe nằm trong MỘT giao dịch ở máy chủ (legacy lưu đơn trước rồi ghi xe/lái xe từng bước từ trình duyệt, mất mạng giữa chừng sẽ lệch).
+- `src/features/dispatch`: màn `/dieu-xe` — hàng chờ ("Thứ tự #n", "⏱ Đã chờ X phút", đỏ khi ≥ 10 phút, dự kiến giờ có xe, ô chọn xe gợi ý ⭐), xe đang chạy (đếm ngược, đỏ khi quá giờ, "🔔 Sắp về bãi" ≤ 5 phút), đội xe ("🔙 Đang về bãi"), khung "Quy tắc Điều phối công bằng", hộp "Khách đi quá giờ" (Modal), phiếu bù giờ chỉ in SAU khi máy chủ lưu xong, panel "💵 Khách dọc đường — lái xe thu, quầy chưa nhận". Tự tải lại mỗi 15 giây.
+- pgTAP `08_dieu_xe_xe_ve` (51 mục). Vitest `dispatch.test.ts` (17 mục: ước giờ có xe, đếm ngược, xe đang về).
+- Thử trên DB thật (giao dịch hoàn lại): 3 đơn thử cũ (HD-261202-0001, HD-261203-0001, HD-261203-0002) được nhận ra là "quên bấm" và gợi ý 0đ — chủ bấm "Hoàn tất chuyến" cho từng đơn ở /dieu-xe để dọn.
+- Chưa làm của M07 (đợt 2): danh sách đơn Bán vé có bộ lọc, tra 3 số cuối / tên / mã đơn, Hủy đơn (lý do), xem ảnh trả khách (link ký), "📷 Kho ảnh trả khách", "✅ Khách đã đi", modal "Tạo khách hàng & xuất vé" (đoàn/đặt trước), in lại vé.

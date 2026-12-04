@@ -1,0 +1,155 @@
+/** Điều xe: hàm thuần (không React / Next / Supabase). Số tiền do máy chủ tính, ở đây chỉ hiển thị và ước giờ. */
+
+export const WAIT_ALERT_MIN = 10
+/** Gói không tính giờ: thời gian ƯỚC TÍNH để đoán giờ xe về bến (giữ như legacy). */
+export const ROUTE_EST_MINUTES: Record<string, number> = { T06: 20, T07: 25, T08: 25 }
+/** Xe vừa trả khách hiện nhãn "Đang về bãi" tối đa chừng này phút. */
+export const RETURNING_MAX_MIN = 30
+
+export type WaitingOrder = {
+  code: string
+  customer: string
+  guests: number
+  vehicles: number
+  routeCode: string
+  routeName: string
+  pickup: string
+  source: string
+  createdAt: string
+  inQueue: boolean
+}
+
+export type ActiveOrder = {
+  code: string
+  customer: string
+  guests: number
+  vehicles: number
+  routeCode: string
+  routeName: string
+  durationMin: number | null
+  cars: string
+  startedAt: string | null
+  drivers: string
+  hasPhoto: boolean
+}
+
+export type ReadyCar = { code: string; battery: number | null; driver: string; trips: number }
+export type FleetCar = {
+  code: string
+  status: string
+  battery: number | null
+  location: string
+  driver: string
+}
+
+export type DispatchBoard = {
+  nowMs: number
+  waiting: WaitingOrder[]
+  active: ActiveOrder[]
+  ready: ReadyCar[]
+  fleet: FleetCar[]
+}
+
+export type TripPreview = {
+  status: string
+  planned: number | null
+  used: number
+  overtimeMin: number
+  maxAmount: number
+  suggest: number
+  odd: boolean
+  warn: string
+  vehicles: number
+  perMin: number | null
+  canWaive: boolean
+}
+
+export const minutesSince = (iso: string | null, nowMs: number): number =>
+  iso ? Math.max(0, Math.floor((nowMs - new Date(iso).getTime()) / 60000)) : 0
+
+/** Số phút còn lại của chuyến (âm = quá giờ). Gói không tính giờ → dùng thời gian ước tính; không có → null. */
+export function tripLeft(o: ActiveOrder, nowMs: number): { left: number; exact: boolean } | null {
+  if (!o.startedAt) return null
+  const elapsed = Math.floor((nowMs - new Date(o.startedAt).getTime()) / 60000)
+  if (o.durationMin && o.durationMin > 0) return { left: o.durationMin - elapsed, exact: true }
+  const est = ROUTE_EST_MINUTES[o.routeCode]
+  return est ? { left: est - elapsed, exact: false } : null
+}
+
+export const carList = (cars: string): string[] =>
+  cars
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+export type Eta = { at: number; cars: string[]; est: boolean }
+
+/**
+ * Dự kiến giờ có xe cho từng đoàn đang chờ (theo thứ tự hàng): xe sẵn sàng dùng ngay,
+ * rồi tới xe đang chạy về sớm nhất (giờ khởi hành + thời gian gói).
+ */
+export function queueEtas(
+  waiting: WaitingOrder[],
+  readyCount: number,
+  active: ActiveOrder[],
+  nowMs: number,
+): Record<string, Eta | null> {
+  const pool: { at: number; car: string; est: boolean }[] = Array.from({ length: readyCount }, () => ({
+    at: nowMs,
+    car: '',
+    est: false,
+  }))
+  const back: { at: number; car: string; est: boolean }[] = []
+  for (const o of active) {
+    if (!o.startedAt) continue
+    const exact = o.durationMin && o.durationMin > 0 ? o.durationMin : null
+    const mins = exact ?? ROUTE_EST_MINUTES[o.routeCode]
+    if (!mins) continue
+    const at = Math.max(nowMs, new Date(o.startedAt).getTime() + mins * 60000)
+    for (const car of carList(o.cars)) back.push({ at, car, est: exact === null })
+  }
+  back.sort((a, b) => a.at - b.at)
+  pool.push(...back)
+  const res: Record<string, Eta | null> = {}
+  let i = 0
+  for (const w of waiting) {
+    const need = Math.max(1, w.vehicles)
+    const slice = pool.slice(i, i + need)
+    i += need
+    res[w.code] =
+      slice.length < need
+        ? null
+        : {
+            at: Math.max(...slice.map((s) => s.at)),
+            cars: slice.map((s) => s.car).filter(Boolean),
+            est: slice.some((s) => s.est),
+          }
+  }
+  return res
+}
+
+/** "Đang về bãi · trả khách 09:05" (do máy chủ ghi) → số phút từ lúc trả; null nếu không phải hoặc đã quá lâu. */
+export function returningMinutes(location: string, nowMs: number): number | null {
+  const m = /^Đang về bãi · (?:trả khách|xe về) (\d{1,2}):(\d{2})/.exec(location)
+  if (!m) return null
+  // giờ Việt Nam hiện tại (UTC+7)
+  const vn = new Date(nowMs + 7 * 3600000)
+  const nowMin = vn.getUTCHours() * 60 + vn.getUTCMinutes()
+  const mins = nowMin - (Number(m[1]) * 60 + Number(m[2]))
+  return mins >= 0 && mins <= RETURNING_MAX_MIN ? mins : null
+}
+
+export const hhmmVn = (ms: number): string => {
+  const d = new Date(ms + 7 * 3600000)
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
+}
+
+export type RoadCash = {
+  code: string
+  amount: number
+  guests: number
+  routeName: string
+  status: string
+  createdAt: string
+  driver: string
+}

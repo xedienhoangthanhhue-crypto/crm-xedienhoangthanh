@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest'
+import {
+  type ActiveOrder,
+  carList,
+  hhmmVn,
+  minutesSince,
+  queueEtas,
+  returningMinutes,
+  tripLeft,
+  type WaitingOrder,
+} from './dispatch'
+
+const NOW = Date.parse('2026-12-04T02:00:00Z') // 09:00 giờ Việt Nam
+
+const waiting = (code: string, vehicles = 1): WaitingOrder => ({
+  code,
+  customer: '',
+  guests: 3,
+  vehicles,
+  routeCode: 'T02',
+  routeName: '',
+  pickup: '',
+  source: '',
+  createdAt: '2026-12-04T01:50:00Z',
+  inQueue: false,
+})
+const active = (over: Partial<ActiveOrder>): ActiveOrder => ({
+  code: 'A',
+  customer: '',
+  guests: 3,
+  vehicles: 1,
+  routeCode: 'T02',
+  routeName: '',
+  durationMin: 60,
+  cars: '01',
+  startedAt: '2026-12-04T01:30:00Z',
+  drivers: '',
+  hasPhoto: false,
+  ...over,
+})
+
+describe('thời gian', () => {
+  it('đếm phút chờ', () => expect(minutesSince('2026-12-04T01:50:00Z', NOW)).toBe(10))
+  it('không có mốc → 0', () => expect(minutesSince(null, NOW)).toBe(0))
+  it('giờ Việt Nam', () => expect(hhmmVn(NOW)).toBe('09:00'))
+})
+
+describe('tripLeft', () => {
+  it('gói 60 phút đã đi 30 → còn 30', () =>
+    expect(tripLeft(active({}), NOW)).toEqual({ left: 30, exact: true }))
+  it('quá giờ → âm', () =>
+    expect(tripLeft(active({ startedAt: '2026-12-04T00:30:00Z' }), NOW)?.left).toBe(-30))
+  it('gói không tính giờ dùng ước tính', () =>
+    expect(
+      tripLeft(active({ durationMin: null, routeCode: 'T06', startedAt: '2026-12-04T01:50:00Z' }), NOW),
+    ).toEqual({
+      left: 10,
+      exact: false,
+    }))
+  it('không ước tính được → null', () =>
+    expect(tripLeft(active({ durationMin: null, routeCode: 'T99' }), NOW)).toBeNull())
+})
+
+describe('queueEtas', () => {
+  it('có xe sẵn sàng → có ngay', () => {
+    const r = queueEtas([waiting('W1')], 1, [], NOW)
+    expect(r.W1?.at).toBe(NOW)
+  })
+  it('hết xe → chờ xe đang chạy về sớm nhất', () => {
+    const r = queueEtas([waiting('W1')], 0, [active({ cars: '07' })], NOW)
+    expect(r.W1?.cars).toEqual(['07'])
+    expect(r.W1?.at).toBe(Date.parse('2026-12-04T02:30:00Z'))
+    expect(r.W1?.est).toBe(false)
+  })
+  it('không đủ xe cho đoàn → null', () => {
+    expect(queueEtas([waiting('W1', 2)], 1, [], NOW).W1).toBeNull()
+  })
+  it('đoàn sau lấy xe sau đoàn trước', () => {
+    const r = queueEtas([waiting('W1'), waiting('W2')], 1, [active({ cars: '07' })], NOW)
+    expect(r.W1?.at).toBe(NOW)
+    expect(r.W2?.cars).toEqual(['07'])
+  })
+  it('gói ước tính được đánh dấu est', () => {
+    const r = queueEtas(
+      [waiting('W1')],
+      0,
+      [active({ routeCode: 'T07', durationMin: null, cars: '03' })],
+      NOW,
+    )
+    expect(r.W1?.est).toBe(true)
+  })
+})
+
+describe('returningMinutes', () => {
+  it('vừa trả 5 phút trước', () => expect(returningMinutes('Đang về bãi · trả khách 08:55', NOW)).toBe(5))
+  it('XE VỀ ở quầy cũng tính', () => expect(returningMinutes('Đang về bãi · xe về 08:50', NOW)).toBe(10))
+  it('quá 30 phút → bỏ nhãn', () => expect(returningMinutes('Đang về bãi · trả khách 08:00', NOW)).toBeNull())
+  it('vị trí khác → null', () => expect(returningMinutes('Sau Điện Thái Hòa', NOW)).toBeNull())
+})
+
+describe('carList', () => {
+  it('tách mã xe', () => expect(carList('01, 02 ,')).toEqual(['01', '02']))
+})

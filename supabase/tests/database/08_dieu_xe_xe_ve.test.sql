@@ -1,0 +1,141 @@
+-- M07 đợt 1: bảng điều xe, giao xe tay, XE VỀ (bù giờ do máy chủ tính), tiền lái xe thu dọc đường.
+begin;
+select no_plan();
+
+insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
+  ('DX-BV', 'DX Quầy', '0955000001', 'Bán vé', 'ban_ve', '1', false),
+  ('DX-DH', 'DX Điều hành', '0955000002', 'Điều hành', 'dieu_hanh', '1', false),
+  ('DX-L1', 'DX Lái 1', '0955000003', 'Lái xe', 'lai_xe', '1', false),
+  ('DX-L2', 'DX Lái 2', '0955000004', 'Lái xe', 'lai_xe', '1', false);
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000a1', 'bv@dx.local', '{"phone":"0955000001","code":"1"}'),
+  ('00000000-0000-0000-0000-0000000000a2', 'dh@dx.local', '{"phone":"0955000002","code":"1"}'),
+  ('00000000-0000-0000-0000-0000000000a3', 'l1@dx.local', '{"phone":"0955000003","code":"1"}'),
+  ('00000000-0000-0000-0000-0000000000a4', 'l2@dx.local', '{"phone":"0955000004","code":"1"}');
+
+insert into public.routes (code, name, route_group, duration_min, price) values ('ZT1', 'Gói thử 60 phút', 'Nhóm 1', 60, 300000);
+update public.vehicles set status = 'Bảo trì';
+insert into public.vehicles (code, status, battery) values
+  ('DX1', 'Sẵn sàng', 90), ('DX2', 'Sẵn sàng', 80), ('DX3', 'Sẵn sàng', 70), ('DX4', 'Sẵn sàng', 60);
+
+-- đơn thử (chạy bằng quyền hệ thống nên không bị trigger đổi số)
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid) values
+  ('HD-990101-0001', 'ZT1', 10, 2, 600000, 'Chờ điều xe', 'Đoàn thử', true),
+  ('HD-990101-0002', 'ZT1', 3, 1, 300000, 'Chờ điều xe', 'Khách thử', true);
+
+-- lái xe không xem được bảng điều xe
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.dispatch_board()$$, '42501', null, 'Lái xe không xem bảng điều xe');
+select throws_ok($$select public.assign_cars('HD-990101-0001', array['DX1','DX2'])$$, '42501', null, 'Lái xe không giao xe tay');
+select throws_ok($$select public.complete_trip('HD-990101-0001')$$, '42501', null, 'Lái xe không bấm XE VỀ');
+reset role;
+
+-- quầy giao xe tay
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+create temp table _b as select public.dispatch_board() as b;
+select is((select jsonb_array_length(b -> 'waiting') from _b), 2, 'Bảng điều xe: 2 đơn đang chờ');
+select ok((select b::text !~ '0[0-9]{9}' from _b), 'Bảng điều xe không có số điện thoại khách');
+select is((select jsonb_array_length(b -> 'ready') from _b), 4, 'Có 4 xe sẵn sàng');
+select throws_ok($$select public.assign_cars('HD-990101-0001', array['DX1'])$$, 'P0001', null, 'Đoàn cần 2 xe, chọn 1 bị từ chối');
+select throws_ok($$select public.assign_cars('HD-990101-0001', array['DX1','DX1'])$$, 'P0001', null, 'Chọn trùng một xe bị từ chối');
+select lives_ok($$select public.assign_cars('HD-990101-0001', array['DX2','DX1'])$$, 'Giao 2 xe cho đoàn');
+select throws_ok($$select public.assign_cars('HD-990101-0001', array['DX3','DX4'])$$, 'P0001', null, 'Đơn đã Đang chạy không giao lại');
+select throws_ok($$select public.assign_cars('HD-990101-0002', array['DX1'])$$, 'P0001', 'Xe DX1 vừa được giao cho đơn khác, chọn xe khác', 'Xe vừa bị đơn khác giao → báo rõ');
+reset role;
+select is((select status from public.orders where code = 'HD-990101-0001'), 'Đang chạy', 'Đơn chuyển Đang chạy');
+select is((select vehicle_codes from public.orders where code = 'HD-990101-0001'), 'DX1, DX2', 'Mã xe sắp theo thứ tự');
+select ok((select started_at is not null from public.orders where code = 'HD-990101-0001'), 'Giờ chạy do máy chủ ghi');
+select is((select count(*)::int from public.vehicles where code in ('DX1','DX2') and status = 'Đang chạy'), 2, 'Cả 2 xe Đang chạy');
+
+select set_config('request.jwt.claims', '{}', true);
+-- xe đang do lái xe giữ trong hàng lượt: không giao tay
+select set_config('app.queue_sys', '1', true);
+insert into public.driver_status (day, staff_code, car_code, state, queued_at)
+values ((now() at time zone 'Asia/Ho_Chi_Minh')::date, 'DX-L2', 'DX3', 'cho', now());
+select set_config('app.queue_sys', '0', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.assign_cars('HD-990101-0002', array['DX3'])$$, 'P0001', null, 'Xe đang trong hàng lượt không giao tay');
+select lives_ok($$select public.assign_cars('HD-990101-0002', array['DX4'])$$, 'Giao xe tự do DX4');
+reset role;
+
+select set_config('request.jwt.claims', '{}', true);
+-- XE VỀ: quá giờ 60 phút → trần 300.000đ / xe; đoàn 2 xe → 600.000đ
+update public.orders set started_at = now() - interval '120 minutes' where code = 'HD-990101-0001';
+-- một lái xe vẫn ở đúng đơn này, một lái xe đã nhận lượt khác
+select set_config('app.queue_sys', '1', true);
+insert into public.driver_status (day, staff_code, car_code, state, order_code, queued_at)
+values ((now() at time zone 'Asia/Ho_Chi_Minh')::date - 1, 'DX-L1', 'DX1', 'dang_chay', 'HD-990101-0001', now());
+update public.driver_status set state = 'dang_chay', order_code = 'HD-990101-0002' where staff_code = 'DX-L2';
+select set_config('app.queue_sys', '0', true);
+update public.orders set driver_codes = 'DX-L1' where code = 'HD-990101-0001';
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+create temp table _p as select public.trip_preview('HD-990101-0001') as p;
+select is((select (p ->> 'overtime_min')::int from _p), 60, 'Xem trước: quá 60 phút');
+select is((select (p ->> 'max_amount')::int from _p), 600000, 'Xem trước: bù giờ 2 xe = 600.000đ (máy chủ tính)');
+select is((select (p ->> 'suggest')::int from _p), 600000, 'Gợi ý thu đủ');
+select is((select (p ->> 'can_waive')::boolean from _p), false, 'Quầy không có quyền miễn bù giờ');
+select throws_ok($$select public.complete_trip('HD-990101-0001', 0)$$, 'P0001', null, 'Miễn bù giờ không lý do bị từ chối');
+select throws_ok($$select public.complete_trip('HD-990101-0001', 0, 'khách quen')$$, '42501', null, 'Quầy không có quyền miễn bù giờ');
+select lives_ok($$select public.complete_trip('HD-990101-0001', 999999999)$$, 'Nhập vượt trần → máy chủ kẹp, vẫn hoàn tất');
+reset role;
+select is((select status from public.orders where code = 'HD-990101-0001'), 'Hoàn tất', 'Đơn Hoàn tất');
+select is((select overtime_amount from public.orders where code = 'HD-990101-0001'), 600000, 'Bù giờ bị kẹp đúng trần 600.000đ');
+select is((select amount from public.orders where code = 'HD-990101-0001'), 1200000, 'Tổng tiền = vé + bù giờ');
+select ok((select ended_at is not null from public.orders where code = 'HD-990101-0001'), 'Giờ về do máy chủ ghi');
+select is((select reconciled from public.orders where code = 'HD-990101-0001'), false, 'Có bù giờ → cần đối soát lại');
+select is((select count(*)::int from public.vehicles where code in ('DX1','DX2') and status = 'Sẵn sàng'), 2, 'Xe về Sẵn sàng');
+select is((select state from public.driver_status where staff_code = 'DX-L1'), 'nghi', 'Lái xe ở đúng đơn → về nghỉ');
+select is((select trips from public.driver_status where staff_code = 'DX-L1'), 1, 'Tính 1 chuyến cho lái xe đó');
+select is((select state from public.driver_status where staff_code = 'DX-L2'), 'dang_chay', 'Lái xe đã nhận chuyến khác không bị đá');
+select throws_ok($$select public.complete_trip('HD-990101-0001')$$, 'P0001', null, 'Bấm XE VỀ lần 2 bị từ chối (chống trùng)');
+
+select set_config('request.jwt.claims', '{}', true);
+-- Điều hành miễn bù giờ có lý do → ghi nhật ký
+update public.orders set started_at = now() - interval '90 minutes' where code = 'HD-990101-0002';
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.complete_trip('HD-990101-0002', 0, 'Xe hỏng giữa đường, khách đợi')$$, 'Điều hành miễn bù giờ (có lý do)');
+reset role;
+select is((select overtime_amount from public.orders where code = 'HD-990101-0002'), 0, 'Đã miễn bù giờ');
+select is((select amount from public.orders where code = 'HD-990101-0002'), 300000, 'Tiền vé giữ nguyên');
+select is((select overtime_min from public.orders where code = 'HD-990101-0002'), 30, 'Vẫn ghi số phút quá');
+select is((select count(*)::int from public.change_log where tbl = 'orders' and row_key = 'HD-990101-0002' and op = 'WAIVE_OT'), 1, 'Nhật ký miễn bù giờ');
+
+select set_config('request.jwt.claims', '{}', true);
+-- đơn "quên bấm" từ ngày trước: quầy ghi 0đ kèm lý do được; không lý do thì không
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at, vehicle_codes)
+values ('HD-990101-0003', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Đơn cũ', true, now() - interval '2 days', 'DX4');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+select is((select (public.trip_preview('HD-990101-0003') ->> 'odd')::boolean), true, 'Đơn ngày trước: cảnh báo quên bấm');
+select is((select (public.trip_preview('HD-990101-0003') ->> 'suggest')::int), 0, 'Gợi ý 0đ');
+select throws_ok($$select public.complete_trip('HD-990101-0003', 0)$$, 'P0001', null, 'Ghi 0đ cần lý do');
+select lives_ok($$select public.complete_trip('HD-990101-0003', 0, 'Đơn hôm trước quên bấm')$$, 'Quầy ghi 0đ cho đơn quên bấm');
+reset role;
+select is((select overtime_amount from public.orders where code = 'HD-990101-0003'), 0, 'Đơn cũ không bị thu bù giờ');
+
+select set_config('request.jwt.claims', '{}', true);
+-- khách dọc đường lái xe thu tiền: quầy nhận tiền
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, payment_method, driver_codes)
+values ('HD-990101-0004', 'ZT1', 2, 1, 300000, 'Hoàn tất', 'Khách dọc đường', false, 'Tiền mặt (lái xe thu)', 'DX-L1');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.road_cash_pending()$$, '42501', null, 'Lái xe không xem danh sách tiền chờ nộp');
+select throws_ok($$select public.road_cash_received('HD-990101-0004')$$, '42501', null, 'Lái xe không tự xác nhận đã nộp');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+select is((select jsonb_array_length(public.road_cash_pending())), 1, 'Quầy thấy 1 khoản lái xe chưa nộp');
+select lives_ok($$select public.road_cash_received('HD-990101-0004')$$, 'Quầy nhận tiền lái xe nộp');
+select throws_ok($$select public.road_cash_received('HD-990101-0004')$$, 'P0001', null, 'Nhận 2 lần bị từ chối');
+select is((select jsonb_array_length(public.road_cash_pending())), 0, 'Danh sách chờ nộp trống');
+reset role;
+select is((select paid from public.orders where code = 'HD-990101-0004'), true, 'Đơn đã thu');
+
+select * from finish();
+rollback;
