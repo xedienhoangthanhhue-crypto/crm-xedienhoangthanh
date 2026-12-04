@@ -19,6 +19,7 @@ type Props = {
  */
 export function CameraCapture({ orderCode, staffCode, carCode, onCancel, onSend }: Props) {
   const video = useRef<HTMLVideoElement>(null)
+  const preview = useRef<HTMLCanvasElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const [error, setError] = useState('')
   const [paused, setPaused] = useState(false)
@@ -69,6 +70,25 @@ export function CameraCapture({ orderCode, staffCode, carCode, onCancel, onSend 
     }
   }, [])
 
+  // Vẽ từng khung hình từ video ẩn lên canvas hiển thị
+  useEffect(() => {
+    let raf = 0
+    const draw = () => {
+      const v = video.current
+      const c = preview.current
+      if (v && c && v.videoWidth > 0 && v.readyState >= 2) {
+        if (c.width !== v.videoWidth || c.height !== v.videoHeight) {
+          c.width = v.videoWidth
+          c.height = v.videoHeight
+        }
+        c.getContext('2d')?.drawImage(v, 0, 0)
+      }
+      raf = requestAnimationFrame(draw)
+    }
+    raf = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
   useEffect(() => {
     return () => {
       if (shot) URL.revokeObjectURL(shot.url)
@@ -116,16 +136,19 @@ export function CameraCapture({ orderCode, staffCode, carCode, onCancel, onSend 
         aria-label="Chụp ảnh trả khách"
         className="fixed inset-0 z-[70] bg-black overflow-hidden"
       >
+        {/* Video chạy ngầm (ẩn) — Zalo/iOS gắn trình phát + nút ▶ lên mọi <video> nhìn thấy được, nên hiển thị bằng canvas */}
         <video
           ref={video}
           autoPlay
           playsInline
           muted
+          disablePictureInPicture
           onPlaying={() => setPaused(false)}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0"
         >
           <track kind="captions" />
         </video>
+        <canvas ref={preview} className="absolute inset-0 h-full w-full object-cover" />
         {paused && !shot && (
           <button
             type="button"
