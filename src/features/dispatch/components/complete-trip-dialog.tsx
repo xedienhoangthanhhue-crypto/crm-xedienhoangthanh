@@ -60,9 +60,9 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
             {preview.dropoffAt
               ? `📷 Tính đến giờ lái xe gửi ảnh trả khách (${hhmmVn(Date.parse(preview.dropoffAt))}) — bấm XE VỀ trễ không làm giảm tiền.`
               : 'Chưa có ảnh trả khách của lái xe — tính đến bây giờ.'}{' '}
-            Trừ {preview.allowanceMin} phút khách xuống xe, chào hỏi → tính tiền {dot(preview.countedMin)}{' '}
-            phút
-            {preview.graceMin > 0 ? ` (chỉ thu khi trên ${preview.graceMin} phút)` : ''}.
+            {preview.allowanceMin > 0
+              ? `Trừ ${preview.allowanceMin} phút khách xuống xe, chào hỏi → tính tiền ${dot(preview.countedMin)} phút${preview.graceMin > 0 ? ` (chỉ thu khi trên ${preview.graceMin} phút)` : ''}.`
+              : `Du di ${preview.graceMin} phút khách xuống xe, chào hỏi: quá trên ${preview.graceMin} phút thì thu đủ ${dot(preview.countedMin)} phút.`}
           </div>
           <div className="text-xs text-slate-600">
             🛺 Xe <b>{order.cars || '—'}</b>

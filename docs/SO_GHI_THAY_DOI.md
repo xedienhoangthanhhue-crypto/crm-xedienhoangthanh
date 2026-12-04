@@ -102,3 +102,7 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 ## M07 — Chốt du di 7 phút (04/12/2026, theo chủ)
 - `0016_du_di_7_phut.sql`: gộp thành **một** mức du di: `overtime_allowance_min = 7`, `overtime_grace_min = 0` (bỏ ngưỡng 10 phút riêng và mức 5 phút trước đó). Phút tính tiền = quá − 7 (không âm). Quá ≤ 7 phút → không thu; quá 8 phút → tính 1 phút; quá 25 phút → tính 18 phút (gói 60 phút, 300.000đ → 90.000đ). Máy chủ kẹp du di trong 0–10 phút. Số phút quá thật vẫn lưu ở `orders.overtime_min`.
 - pgTAP `08` (96 mục) kiểm cả cơ chế (du di 0 / 5 / ngưỡng 10) lẫn cấu hình thật (7 phút, không ngưỡng).
+
+## M07 — Chốt cuối: du di 5 phút (04/12/2026, theo chủ) — thay thế mục "du di 7 phút" và "du di xuống xe" ở trên
+- `0017_du_di_5_phut.sql`: `overtime_grace_min = 5`, `overtime_allowance_min = 0`. **Quá ≤ 5 phút → không thu; quá trên 5 phút → thu ĐỦ số phút thật** (không trừ 5). Gói 60 phút (300.000đ, 5.000đ/phút): quá 5 → 0đ; quá 6 → 30.000đ; quá 25 → 125.000đ.
+- Cơ chế "trừ du di" (`overtime_allowance_min`) vẫn còn trong code nhưng đặt 0. Chỉnh sau bằng `app_settings` (màn Cài đặt ở M13). pgTAP `08` (102 mục) kiểm cả 4 cấu hình đã từng dùng.

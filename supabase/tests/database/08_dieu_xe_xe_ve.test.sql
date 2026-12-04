@@ -254,5 +254,23 @@ select lives_ok($$select public.complete_trip('HD-990101-0012')$$, 'Hoàn tất 
 reset role;
 select is((select overtime_amount from public.orders where code = 'HD-990101-0012'), 90000, 'Thu 90.000đ');
 
+-- ===== Cấu hình chủ chốt cuối: du di 5 phút, quá hơn thì thu đủ số phút thật =====
+select set_config('request.jwt.claims', '{}', true);
+insert into public.app_settings (key, value) values ('overtime_allowance_min', '0'), ('overtime_grace_min', '5')
+  on conflict (key) do update set value = excluded.value;
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at) values
+  ('HD-990101-0013', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 5 phút', true, now() - interval '65 minutes'),
+  ('HD-990101-0014', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 6 phút', true, now() - interval '66 minutes'),
+  ('HD-990101-0015', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 25 phút', true, now() - interval '85 minutes');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+select is((select (public.trip_preview('HD-990101-0013') ->> 'max_amount')::int), 0, 'Du di 5 phút: quá 5 phút không thu');
+select is((select (public.trip_preview('HD-990101-0014') ->> 'max_amount')::int), 30000, 'Quá 6 phút: thu đủ 6 phút = 30.000đ (không trừ)');
+select is((select (public.trip_preview('HD-990101-0015') ->> 'max_amount')::int), 125000, 'Quá 25 phút: thu đủ 25 phút = 125.000đ');
+select lives_ok($$select public.complete_trip('HD-990101-0015')$$, 'Hoàn tất chuyến quá 25 phút');
+reset role;
+select is((select overtime_amount from public.orders where code = 'HD-990101-0015'), 125000, 'Thu 125.000đ');
+select is((select overtime_min from public.orders where code = 'HD-990101-0015'), 25, 'Ghi 25 phút quá');
+
 select * from finish();
 rollback;
