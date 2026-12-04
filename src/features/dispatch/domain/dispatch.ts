@@ -209,6 +209,10 @@ export type TripFeedRow = {
   waiveAmount: number
   waiveBy: string
   waiveDecidedBy: string
+  /** Giờ máy chủ ghi khi lái xe gửi ảnh vé lúc đón; null = chưa có. */
+  pickupPhotoAt: string | null
+  /** Chuyến bắt đầu sau khi bật tính năng → bắt buộc có ảnh vé. */
+  pickupRequired: boolean
 }
 
 export type TripOutcome = {

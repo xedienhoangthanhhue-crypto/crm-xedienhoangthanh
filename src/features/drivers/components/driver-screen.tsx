@@ -6,6 +6,7 @@ import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
 import {
   attachPhotoAction,
+  attachPickupPhotoAction,
   checkinAction,
   dropoffAction,
   passAction,
@@ -18,6 +19,7 @@ import {
   type DriverHome,
   minutesLeft,
   photoPath,
+  pickupPhotoPath,
   queueOf,
   type RoadRoute,
   STATE_LABEL,
@@ -62,7 +64,7 @@ export function DriverScreen({
 }: Props) {
   const toast = useToast()
   const [pending, start] = useTransition()
-  const [camera, setCamera] = useState(false)
+  const [camera, setCamera] = useState<'pickup' | 'dropoff' | null>(null)
   // iPhone/Zalo: camera trong trang bị ép thành trình phát video → dùng camera gốc của máy
   const [native, setNative] = useState(false)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
@@ -105,8 +107,28 @@ export function DriverScreen({
     )
   }
 
-  function pickup() {
+  /** Ảnh vé vào kho riêng tư → gắn vào đơn (máy chủ ghi giờ) → báo ĐÃ ĐÓN KHÁCH. */
+  function sendPickup(blob: Blob) {
+    if (!me?.orderCode || !me.carCode) return
+    setCamera(null)
+    setPhotoFile(null)
+    const orderCode = me.orderCode
     start(async () => {
+      toast('📷 Đang gửi ảnh vé…', 'warning')
+      const path = pickupPhotoPath(orderCode, home.myCode, new Date())
+      const up = await createClient().storage.from('tra-khach').upload(path, blob, {
+        contentType: 'image/jpeg',
+        upsert: false,
+      })
+      if (up.error) {
+        toast('Chưa gửi được ảnh vé. Kiểm tra mạng rồi bấm CHỤP VÉ lại.', 'error')
+        return
+      }
+      const attached = await attachPickupPhotoAction({ orderCode, path })
+      if (!attached.ok) {
+        toast(`Đã lưu ảnh nhưng chưa gắn vào đơn: ${attached.error}`, 'error')
+        return
+      }
       const res = await pickupAction()
       toast(res.ok ? 'Bắt đầu chuyến — chúc chạy an toàn!' : res.error, res.ok ? 'success' : 'error')
     })
@@ -133,7 +155,7 @@ export function DriverScreen({
   /** Ảnh vào kho riêng tư (ngoại lệ duy nhất cho phép client ghi Storage) → gắn vào đơn → báo trả khách. */
   function sendDropoff(blob: Blob) {
     if (!me?.orderCode || !me.carCode) return
-    setCamera(false)
+    setCamera(null)
     setPhotoFile(null)
     const orderCode = me.orderCode
     start(async () => {
@@ -317,7 +339,7 @@ export function DriverScreen({
                   e.target.value = ''
                   if (f) {
                     setPhotoFile(f)
-                    setCamera(true)
+                    setCamera('dropoff')
                   }
                 }}
               />
@@ -326,7 +348,7 @@ export function DriverScreen({
             <button
               type="button"
               disabled={pending}
-              onClick={() => setCamera(true)}
+              onClick={() => setCamera('dropoff')}
               className={`${big} bg-blue-600 text-white`}
             >
               📷 ĐÃ TRẢ KHÁCH
@@ -339,7 +361,17 @@ export function DriverScreen({
       )}
 
       {canSelf && state === 'toi_luot' && (
-        <TurnAlert order={order} pending={pending} onPickup={pickup} onPass={pass} />
+        <TurnAlert
+          order={order}
+          pending={pending}
+          native={native}
+          onOpenCamera={() => setCamera('pickup')}
+          onPickFile={(f) => {
+            setPhotoFile(f)
+            setCamera('pickup')
+          }}
+          onPass={pass}
+        />
       )}
 
       {camera && me?.orderCode && me.carCode && (
@@ -347,13 +379,14 @@ export function DriverScreen({
           orderCode={me.orderCode}
           staffCode={home.myCode}
           carCode={me.carCode}
+          kind={camera}
           file={native ? photoFile : undefined}
           onPickFile={setPhotoFile}
           onCancel={() => {
-            setCamera(false)
+            setCamera(null)
             setPhotoFile(null)
           }}
-          onSend={sendDropoff}
+          onSend={camera === 'pickup' ? sendPickup : sendDropoff}
         />
       )}
 

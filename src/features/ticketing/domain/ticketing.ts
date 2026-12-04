@@ -35,9 +35,14 @@ export type GalleryItem = {
   status: string
   startedAt: string | null
   dropoffAt: string | null
-  /** Đường dẫn ảnh trong kho riêng tư (đã ký ngắn hạn ở máy chủ). */
+  /** Link ảnh khách xuống xe (đã ký ngắn hạn ở máy chủ). */
   photos: string[]
+  /** Link ảnh vé lúc đón khách (đầu kia để đối chiếu). */
+  pickupPhotos: string[]
+  pickupAt: string | null
 }
+
+export type OrderPhotos = { pickup: string[]; dropoff: string[] }
 
 export const splitPhotos = (s: string | null | undefined): string[] =>
   (s ?? '')

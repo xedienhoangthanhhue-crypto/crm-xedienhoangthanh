@@ -8,6 +8,8 @@ type Props = {
   orderCode: string
   staffCode: string
   carCode: string
+  /** 'pickup' = ảnh vé lúc đón khách; mặc định 'dropoff' = ảnh khách xuống xe. */
+  kind?: 'pickup' | 'dropoff'
   /** iPhone/Zalo: ảnh đã chụp bằng camera gốc của máy (input capture). Không có → dùng camera trong trang. */
   file?: File | null | undefined
   /** Chế độ camera gốc: chụp lại → nhận ảnh mới. */
@@ -49,7 +51,16 @@ async function stampToBlob(
  * Có hai đường: camera trong trang (Android/máy tính) và camera gốc qua input capture (iPhone/Zalo,
  * vì Zalo ép mọi luồng camera trong trang thành trình phát video toàn màn hình).
  */
-export function CameraCapture({ orderCode, staffCode, carCode, file, onPickFile, onCancel, onSend }: Props) {
+export function CameraCapture({
+  orderCode,
+  staffCode,
+  carCode,
+  kind = 'dropoff',
+  file,
+  onPickFile,
+  onCancel,
+  onSend,
+}: Props) {
   const fileMode = file !== undefined
   const video = useRef<HTMLVideoElement>(null)
   const preview = useRef<HTMLCanvasElement>(null)
@@ -135,7 +146,7 @@ export function CameraCapture({ orderCode, staffCode, carCode, file, onPickFile,
         img,
         img.naturalWidth,
         img.naturalHeight,
-        photoStamp(orderCode, staffCode, carCode, new Date()),
+        `${kind === 'pickup' ? 'ĐÓN' : 'TRẢ'} · ${photoStamp(orderCode, staffCode, carCode, new Date())}`,
       )
       URL.revokeObjectURL(url)
       if (cancelled) return
@@ -154,7 +165,7 @@ export function CameraCapture({ orderCode, staffCode, carCode, file, onPickFile,
     return () => {
       cancelled = true
     }
-  }, [file, orderCode, staffCode, carCode])
+  }, [file, orderCode, staffCode, carCode, kind])
 
   useEffect(() => {
     return () => {
@@ -172,7 +183,7 @@ export function CameraCapture({ orderCode, staffCode, carCode, file, onPickFile,
       v,
       v.videoWidth,
       v.videoHeight,
-      photoStamp(orderCode, staffCode, carCode, new Date()),
+      `${kind === 'pickup' ? 'ĐÓN' : 'TRẢ'} · ${photoStamp(orderCode, staffCode, carCode, new Date())}`,
     )
     if (!blob) {
       setError('Chụp không được, bấm CHỤP lại')
@@ -198,7 +209,7 @@ export function CameraCapture({ orderCode, staffCode, carCode, file, onPickFile,
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Chụp ảnh trả khách"
+        aria-label={kind === 'pickup' ? 'Chụp ảnh vé khi đón khách' : 'Chụp ảnh trả khách'}
         className="fixed inset-0 z-[70] bg-black overflow-hidden"
       >
         {!fileMode && (
@@ -266,7 +277,9 @@ export function CameraCapture({ orderCode, staffCode, carCode, file, onPickFile,
         {shot && (
           <div className="absolute inset-0 bg-black">
             <div className="absolute inset-x-0 top-0 px-3 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] bg-black/60 text-white text-center text-sm font-semibold">
-              👀 Xem lại ảnh — rõ khách xuống xe chưa?
+              {kind === 'pickup'
+                ? '👀 Xem lại ảnh — đọc rõ mã vé chưa?'
+                : '👀 Xem lại ảnh — rõ khách xuống xe chưa?'}
             </div>
             {/* biome-ignore lint/performance/noImgElement: ảnh blob cục bộ, không qua tối ưu hoá của Next */}
             <img

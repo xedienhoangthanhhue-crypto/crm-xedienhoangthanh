@@ -79,12 +79,17 @@ reset role;
 -- Lái 1 đón khách
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
 set local role authenticated;
+select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chụp ảnh vé của khách trước khi báo đã đón khách', 'Chưa có ảnh vé → không đón được');
+select throws_ok($$select public.order_add_pickup_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L9_090000.jpg')$$, 'P0001', 'Ảnh không phải do bạn chụp', 'Ảnh vé mang tên người khác bị từ chối');
+select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chụp ảnh vé của khách trước khi báo đã đón khách', 'Vẫn chưa đủ điều kiện đón');
+select lives_ok($$select public.order_add_pickup_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L1_090001.jpg')$$, 'Lái 1 gắn ảnh vé lúc đón');
 select lives_ok($$select public.driver_pickup()$$, 'Lái 1 đã đón khách');
 select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Chụp ảnh khách xuống xe trước khi báo đã trả khách', 'Chưa có ảnh → không trả khách được');
 reset role;
 select is((select status from public.orders where code = (select r ->> 'code' from _s1)), 'Đang chạy', 'Đơn Đang chạy');
 select ok((select started_at is not null from public.orders where code = (select r ->> 'code' from _s1)), 'Giờ bắt đầu do máy chủ ghi');
 select is((select status from public.vehicles where code = 'HL1'), 'Đang chạy', 'Xe Đang chạy');
+select ok((select pickup_photo_at is not null from public.orders where code = (select r ->> 'code' from _s1)), 'Giờ ảnh vé do máy chủ ghi');
 
 -- Ảnh của người khác không tính
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
@@ -117,10 +122,12 @@ select is((select count(*)::int from public.driver_status where order_code = (se
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
 set local role authenticated;
+select public.order_add_pickup_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L2_090002.jpg');
 select public.driver_pickup();
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
 set local role authenticated;
+select public.order_add_pickup_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L3_090003.jpg');
 select public.driver_pickup();
 select public.order_add_dropoff_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L3_101012.jpg');
 create temp table _d3 as select public.driver_dropoff() as r;

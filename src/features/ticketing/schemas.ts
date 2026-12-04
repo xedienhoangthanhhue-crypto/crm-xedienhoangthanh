@@ -78,10 +78,15 @@ const galleryRow = z.object({
   started_at: z.string().nullable(),
   dropoff_at: z.string().nullable(),
   photos: z.string().nullable(),
+  pickup_photos: z.string().nullable(),
+  pickup_photo_at: z.string().nullable(),
 })
 export const galleryPayload = z.object({ day: z.string(), rows: z.array(galleryRow) })
 
-export type GalleryRaw = Omit<GalleryItem, 'photos'> & { rawPhotos: string[] }
+export type GalleryRaw = Omit<GalleryItem, 'photos' | 'pickupPhotos'> & {
+  rawPhotos: string[]
+  rawPickup: string[]
+}
 
 export function mapGallery(rows: z.infer<typeof galleryRow>[]): GalleryRaw[] {
   return rows.map((r) => ({
@@ -92,6 +97,8 @@ export function mapGallery(rows: z.infer<typeof galleryRow>[]): GalleryRaw[] {
     status: r.status,
     startedAt: r.started_at,
     dropoffAt: r.dropoff_at,
+    pickupAt: r.pickup_photo_at,
     rawPhotos: splitPhotos(r.photos),
+    rawPickup: splitPhotos(r.pickup_photos),
   }))
 }

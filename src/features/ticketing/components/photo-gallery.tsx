@@ -31,28 +31,43 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {rows.map((r) => (
             <div key={r.code} className="rounded-lg border border-slate-200 overflow-hidden text-[11px]">
-              {r.photos.length === 0 ? (
-                <div className="h-28 flex items-center justify-center bg-slate-50 text-slate-400">
-                  Không tải được ảnh
-                </div>
-              ) : (
-                <a href={r.photos[0]} target="_blank" rel="noreferrer">
-                  {/* biome-ignore lint/performance/noImgElement: ảnh riêng tư ký ngắn hạn */}
-                  <img
-                    src={r.photos[0]}
-                    alt={`Ảnh trả khách ${r.code}`}
-                    loading="lazy"
-                    className="h-28 w-full object-cover"
-                  />
-                </a>
-              )}
+              <div className="grid grid-cols-2">
+                {(
+                  [
+                    ['🎫 Vé', r.pickupPhotos],
+                    ['📷 Xuống xe', r.photos],
+                  ] as const
+                ).map(([label, urls]) =>
+                  urls[0] ? (
+                    <a key={label} href={urls[0]} target="_blank" rel="noreferrer" className="relative block">
+                      {/* biome-ignore lint/performance/noImgElement: ảnh riêng tư ký ngắn hạn */}
+                      <img
+                        src={urls[0]}
+                        alt={`${label} ${r.code}`}
+                        loading="lazy"
+                        className="h-28 w-full object-cover"
+                      />
+                      <span className="absolute left-0 bottom-0 bg-black/60 text-white px-1">{label}</span>
+                    </a>
+                  ) : (
+                    <div
+                      key={label}
+                      className="h-28 flex items-center justify-center bg-amber-50 text-amber-800 text-center px-1"
+                    >
+                      Thiếu ảnh {label.slice(2).toLowerCase()}
+                    </div>
+                  ),
+                )}
+              </div>
               <div className="p-2">
                 <div className="font-bold text-imperial-800">{r.code}</div>
                 <div className="text-slate-600">
                   Xe {r.cars || '—'} · {r.guests} khách
-                  {r.photos.length > 1 ? ` · ${r.photos.length} ảnh` : ''}
                 </div>
-                <div className="text-slate-500">{formatTimeDate(r.dropoffAt ?? r.startedAt)}</div>
+                <div className="text-slate-500">
+                  {r.pickupAt ? `Đón ${formatTimeDate(r.pickupAt)} · ` : ''}
+                  Trả {formatTimeDate(r.dropoffAt ?? r.startedAt)}
+                </div>
               </div>
             </div>
           ))}

@@ -1,10 +1,18 @@
 import { Portal } from '@/shared/ui/portal'
 import type { MyOrder } from '../domain/driver'
 
-type Props = { order: MyOrder | null; pending: boolean; onPickup: () => void; onPass: () => void }
+type Props = {
+  order: MyOrder | null
+  pending: boolean
+  /** iPhone/Zalo: dùng camera gốc của máy (input capture), còn lại mở camera trong trang. */
+  native: boolean
+  onOpenCamera: () => void
+  onPickFile: (f: File) => void
+  onPass: () => void
+}
 
 /** TỚI LƯỢT: phủ toàn màn hình màu vàng. KHÔNG hiện SĐT khách (AGENTS 13). */
-export function TurnAlert({ order, pending, onPickup, onPass }: Props) {
+export function TurnAlert({ order, pending, native, onOpenCamera, onPickFile, onPass }: Props) {
   return (
     <Portal>
       <div
@@ -29,14 +37,33 @@ export function TurnAlert({ order, pending, onPickup, onPass }: Props) {
           </div>
         </div>
         <div className="space-y-3">
-          <button
-            type="button"
-            disabled={pending}
-            onClick={onPickup}
-            className="w-full py-5 rounded-2xl text-2xl font-extrabold text-white bg-emerald-600 shadow-lg disabled:opacity-60"
-          >
-            ✅ ĐÃ ĐÓN KHÁCH
-          </button>
+          {native ? (
+            <label className="block w-full py-5 rounded-2xl text-2xl font-extrabold text-white bg-emerald-600 shadow-lg text-center">
+              📷 CHỤP VÉ &amp; ĐÃ ĐÓN KHÁCH
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                disabled={pending}
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (f) onPickFile(f)
+                }}
+              />
+            </label>
+          ) : (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={onOpenCamera}
+              className="w-full py-5 rounded-2xl text-2xl font-extrabold text-white bg-emerald-600 shadow-lg disabled:opacity-60"
+            >
+              📷 CHỤP VÉ &amp; ĐÃ ĐÓN KHÁCH
+            </button>
+          )}
+          <p className="text-center text-xs font-semibold">Chụp rõ VÉ của khách trước khi chạy.</p>
           <button
             type="button"
             disabled={pending}

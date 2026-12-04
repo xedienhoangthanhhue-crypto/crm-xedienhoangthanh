@@ -130,3 +130,11 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 ## M07 — Không hủy chuyến khi xe đã chạy (04/12/2026, theo chủ)
 - `0020_khong_huy_don_dang_chay.sql`: `order_cancel` chỉ hủy được đơn **Chờ điều xe**. Đơn Đang chạy (khách đã lên xe) bị từ chối với mọi vai trò, kể cả Giám đốc; muốn kết thúc thì bấm XE VỀ (tính theo giờ thực tế). Nút ✕ Hủy đơn chỉ hiện ở đơn chờ xe. Xe đã giao cho đơn chờ nhưng chưa chạy thì được trả về Sẵn sàng khi hủy.
 - Còn chờ chủ chốt: hoàn tiền khi khách đã chuyển khoản mà hủy lúc chưa chạy, phí hủy, ai được hoàn, và đổi gói/số khách khi xe chưa chạy.
+
+## M07 — Ảnh vé lúc đón khách, đối chiếu hai đầu (04/12/2026, chủ đề xuất)
+- Lái xe **chụp ảnh vé của khách trước khi báo ĐÃ ĐÓN KHÁCH**, rồi chụp ảnh khách xuống xe khi trả → hai ảnh, hai giờ do máy chủ ghi, đối chiếu được.
+- `0021_anh_ve_luc_don.sql`: `orders.pickup_photos`, `orders.pickup_photo_at` (giờ máy chủ, quầy / lái xe không sửa được qua trigger); `order_add_pickup_photo` (chỉ lái xe đang tới lượt đơn đó, đường dẫn phải mang mã của chính mình); **`driver_pickup` từ chối nếu chưa có ảnh vé của chính lái xe** ("Chụp ảnh vé của khách trước khi báo đã đón khách"). `app_settings.pickup_photo_since` = thời điểm bật: chuyến cũ hơn không bị coi là thiếu ảnh. `trip_feed` thêm `pickup_photo_at`, `pickup_required`; `dropoff_gallery` trả thêm ảnh vé; danh sách đơn tính "có ảnh" cả hai đầu.
+- Lái xe: nút ở màn TỚI LƯỢT đổi thành **📷 CHỤP VÉ & ĐÃ ĐÓN KHÁCH** (iPhone / Zalo dùng camera gốc, nơi khác camera trong trang); ảnh đóng dấu "ĐÓN · mã đơn · lái xe · xe · giờ", ảnh trả khách đóng dấu "TRẢ · …". Ảnh vé lưu ở `tra-khach/<ngày>/ve/…`.
+- Quầy / điều hành: bảng tin chuyến ghi "🎫 Ảnh vé lúc HH:mm" hoặc **⚠ Thiếu ảnh vé lúc đón**; hộp "Ảnh vé & ảnh trả khách" hiện hai ảnh cạnh nhau; kho ảnh hiện cặp ảnh theo đơn, thiếu đầu nào báo đầu đó.
+- pgTAP: `06` sửa theo luật mới (+5 mục), `11` mới (7 mục); tổng 746 đạt. Vitest +1.
+- ⚠ Triển khai: migration chạy trước, app sau. Lái xe dùng bản app cũ sẽ bấm ĐÃ ĐÓN KHÁCH bị từ chối cho tới khi app mới lên (cần tải lại trang). Legacy không đi qua `driver_pickup` nên không ảnh hưởng.

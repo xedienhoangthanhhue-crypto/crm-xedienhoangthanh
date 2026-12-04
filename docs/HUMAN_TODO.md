@@ -62,3 +62,5 @@
 - [ ] Quyết định có cấp `ticket.cancel` cho Quầy bán vé không (hiện chỉ Giám đốc hủy được). Nếu cấp, nên kèm giới hạn: đơn đã thu tiền thì chỉ Giám đốc / Kế toán.
 - [ ] Hủy đơn đã thu tiền: hệ thống chỉ cảnh báo và ghi nhật ký, chưa có phiếu hoàn tiền (thuộc M09).
 - [ ] Thử trên máy thật: hộp "Tạo khách hàng & xuất vé" (biểu mẫu bán trong hộp thoại) trên điện thoại.
+- [ ] Ảnh vé lúc đón: thử trên iPhone / Android / Zalo thật; dặn lái xe đưa VÉ vào khung hình, rõ mã. Hiện hệ thống chỉ bắt buộc có ảnh, chưa tự đọc mã vé (cần OCR / Gemini nếu muốn tự đối chiếu — nằm ngoài M07).
+- [ ] Quy tắc xử lý khi lái xe báo không chụp được ảnh vé (hết pin, hỏng camera): hiện KHÔNG có đường vòng; điều hành cần quy trình thay thế.

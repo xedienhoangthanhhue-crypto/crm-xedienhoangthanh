@@ -8,6 +8,7 @@ import {
   missingChecks,
   photoPath,
   photoStamp,
+  pickupPhotoPath,
   queueOf,
   queueSpot,
   scaleToFit,
@@ -99,6 +100,11 @@ describe('ảnh trả khách', () => {
     expect(p).toBe('2026-12-03/HD-261203-0001_NS-14_100405.jpg')
     expect(p).toMatch(/^[A-Za-z0-9._/-]{5,200}$/)
     expect(p).toContain('_NS-14_')
+  })
+  it('ảnh vé lúc đón nằm thư mục riêng, có mã lái xe', () => {
+    const p = pickupPhotoPath('HD-261203-0001', 'NS-14', t)
+    expect(p).toBe('2026-12-03/ve/HD-261203-0001_NS-14_100405.jpg')
+    expect(p).toMatch(/^[A-Za-z0-9._/-]{5,200}$/)
   })
   it('dấu chữ trên ảnh', () => {
     expect(photoStamp('HD-1', 'NS-14', '07', t)).toBe('HD-1 · NS-14 · xe 07 · 03/12/2026 10:04:05')

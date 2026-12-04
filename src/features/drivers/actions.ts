@@ -88,6 +88,21 @@ export async function attachPhotoAction(input: unknown): Promise<ActionResult> {
   return ok(undefined)
 }
 
+/** Ảnh vé lúc đón khách (ngoại lệ Storage như ảnh trả khách): gắn vào đơn trước khi báo ĐÃ ĐÓN KHÁCH. */
+export async function attachPickupPhotoAction(input: unknown): Promise<ActionResult> {
+  const parsed = photoSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('order_add_pickup_photo', {
+    p_code: parsed.data.orderCode,
+    p_path: parsed.data.path,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  return ok(undefined)
+}
+
 export type DropoffResult = {
   busy: boolean
   trips: number

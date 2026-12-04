@@ -44,7 +44,7 @@ export function OrdersPanel({
   const [q, setQ] = useState('')
   const [found, setFound] = useState<OrderItem[] | null>(null)
   const [selling, setSelling] = useState(false)
-  const [photos, setPhotos] = useState<{ code: string; urls: string[] } | null>(null)
+  const [photos, setPhotos] = useState<{ code: string; pickup: string[]; dropoff: string[] } | null>(null)
   const [cancelling, setCancelling] = useState<OrderItem | null>(null)
   const [reason, setReason] = useState('')
 
@@ -89,7 +89,7 @@ export function OrdersPanel({
         toast(res.error, 'error')
         return
       }
-      setPhotos({ code: o.code, urls: res.data })
+      setPhotos({ code: o.code, ...res.data })
     })
   }
 
@@ -266,7 +266,7 @@ export function OrdersPanel({
                     onClick={() => viewPhotos(o)}
                     className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
                   >
-                    📷 Ảnh trả khách
+                    📷 Ảnh vé &amp; ảnh trả khách
                   </button>
                 )}
                 {canCancel && canCancelStatus(o.status) && (
@@ -302,12 +302,31 @@ export function OrdersPanel({
         title={`Ảnh trả khách · ${photos?.code ?? ''}`}
         size="max-w-2xl"
       >
-        <div className="space-y-2">
-          {photos?.urls.map((u) => (
-            // biome-ignore lint/performance/noImgElement: ảnh riêng tư ký ngắn hạn, không qua tối ưu ảnh của Next
-            <img key={u} src={u} alt="Ảnh trả khách" className="w-full rounded-lg border border-slate-200" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {(
+            [
+              ['🎫 Vé lúc đón khách', photos?.pickup ?? []],
+              ['📷 Khách xuống xe', photos?.dropoff ?? []],
+            ] as const
+          ).map(([title, urls]) => (
+            <div key={title} className="space-y-2">
+              <div className="text-xs font-bold text-slate-700">{title}</div>
+              {urls.length === 0 ? (
+                <div className="p-4 text-center text-xs bg-amber-50 border border-amber-200 rounded-lg text-amber-800">
+                  Chưa có ảnh
+                </div>
+              ) : (
+                urls.map((u) => (
+                  // biome-ignore lint/performance/noImgElement: ảnh riêng tư ký ngắn hạn, không qua tối ưu ảnh của Next
+                  <img key={u} src={u} alt={title} className="w-full rounded-lg border border-slate-200" />
+                ))
+              )}
+            </div>
           ))}
-          <p className="text-[11px] text-slate-500">Link xem chỉ có hiệu lực vài phút.</p>
+          <p className="sm:col-span-2 text-[11px] text-slate-500">
+            Đối chiếu: mã vé ở ảnh đầu phải khớp mã đơn; số khách và xe ở hai ảnh phải giống nhau. Link xem
+            chỉ có hiệu lực vài phút.
+          </p>
         </div>
       </Modal>
 

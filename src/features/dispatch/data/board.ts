@@ -106,6 +106,8 @@ export async function getTripFeed(day?: string): Promise<{ nowMs: number; rows: 
       waiveAmount: r.waive_amount ?? 0,
       waiveBy: r.waive_by ?? '',
       waiveDecidedBy: r.waive_decided_by ?? '',
+      pickupPhotoAt: r.pickup_photo_at,
+      pickupRequired: r.pickup_required,
     })),
   }
 }

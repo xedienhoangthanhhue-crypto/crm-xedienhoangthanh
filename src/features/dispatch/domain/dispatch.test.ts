@@ -155,6 +155,8 @@ describe('tripOutcome', () => {
     waiveAmount: 0,
     waiveBy: '',
     waiveDecidedBy: '',
+    pickupPhotoAt: null,
+    pickupRequired: false,
     ...over,
   })
   it('đúng giờ', () => expect(tripOutcome(row({}), NOW).tone).toBe('ok'))

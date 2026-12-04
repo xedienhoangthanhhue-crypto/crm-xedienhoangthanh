@@ -42,7 +42,11 @@ export async function getGallery(day?: string): Promise<{ day: string; rows: Gal
   const rows = mapGallery(p.data.rows).slice(0, MAX_GALLERY)
   const withUrls = await Promise.all(
     rows.map(
-      async ({ rawPhotos, ...r }): Promise<GalleryItem> => ({ ...r, photos: await signPhotos(rawPhotos) }),
+      async ({ rawPhotos, rawPickup, ...r }): Promise<GalleryItem> => ({
+        ...r,
+        photos: await signPhotos(rawPhotos),
+        pickupPhotos: await signPhotos(rawPickup),
+      }),
     ),
   )
   return { day: p.data.day, rows: withUrls }

@@ -1,5 +1,6 @@
 export {
   attachPhotoAction,
+  attachPickupPhotoAction,
   checkinAction,
   dropoffAction,
   passAction,

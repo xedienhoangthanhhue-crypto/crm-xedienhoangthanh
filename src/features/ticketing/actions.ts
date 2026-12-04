@@ -6,7 +6,7 @@ import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import { getOrders, signPhotos } from './data/orders'
-import type { OrderItem } from './domain/ticketing'
+import type { OrderItem, OrderPhotos } from './domain/ticketing'
 import { splitPhotos } from './domain/ticketing'
 import { cancelSchema, listQuery, orderCode } from './schemas'
 
@@ -49,8 +49,8 @@ export async function cancelOrderAction(
   return ok({ paid: r.paid ?? false, amount: r.amount ?? 0 })
 }
 
-/** Link ảnh trả khách của một đơn, ký 5 phút. Quyền xem ảnh theo chính sách kho (RLS), không theo nút ẩn/hiện. */
-export async function orderPhotosAction(code: unknown): Promise<ActionResult<string[]>> {
+/** Link ảnh hai đầu của một đơn (vé lúc đón + khách xuống xe), ký 5 phút. Quyền xem theo chính sách kho (RLS). */
+export async function orderPhotosAction(code: unknown): Promise<ActionResult<OrderPhotos>> {
   const parsed = orderCode.safeParse(code)
   if (!parsed.success) return fail(first(parsed.error))
   const allowed = await requirePermission('ticket.view')
@@ -58,10 +58,14 @@ export async function orderPhotosAction(code: unknown): Promise<ActionResult<str
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('orders')
-    .select('dropoff_photos')
+    .select('dropoff_photos,pickup_photos')
     .eq('code', parsed.data)
     .maybeSingle()
   if (error || !data) return fail('Không tìm thấy đơn')
-  const urls = await signPhotos(splitPhotos((data as { dropoff_photos: string | null }).dropoff_photos))
-  return urls.length > 0 ? ok(urls) : fail('Đơn này chưa có ảnh trả khách')
+  const row = data as { dropoff_photos: string | null; pickup_photos: string | null }
+  const [pickup, dropoff] = await Promise.all([
+    signPhotos(splitPhotos(row.pickup_photos)),
+    signPhotos(splitPhotos(row.dropoff_photos)),
+  ])
+  return pickup.length + dropoff.length > 0 ? ok({ pickup, dropoff }) : fail('Đơn này chưa có ảnh')
 }
