@@ -23,7 +23,7 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
   const [reason, setReason] = useState('')
 
   useEffect(() => {
-    if (preview) setAmount(dot(preview.suggest))
+    if (preview) setAmount(dot(preview.maxAmount)) // mặc định hiện sẵn số máy chủ tính; muốn giảm thì chọn "Không thu"
     setReason(preview?.odd ? `${preview.warn} — quên bấm Hoàn tất` : '')
   }, [preview])
 
@@ -62,7 +62,7 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
           </div>
           {warn && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
-              ⚠ {warn} — có thể đã quên bấm "Hoàn tất". Đề xuất KHÔNG thu bù giờ.
+              ⚠ {warn} — có thể đã quên bấm "Hoàn tất". Nếu đúng vậy, bấm "Không thu (0đ)".
             </div>
           )}
           <div>
@@ -74,6 +74,7 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
                 id="ot-amount"
                 inputMode="numeric"
                 value={amount}
+                onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => setAmount(dot(Math.min(digits(e.target.value), max)))}
                 className="flex-1 px-4 py-3 text-2xl font-extrabold text-slate-900 outline-none"
               />
