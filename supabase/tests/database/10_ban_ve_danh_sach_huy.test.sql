@@ -62,21 +62,21 @@ set local role authenticated;
 select throws_ok($$select public.order_cancel('HD-990103-0001', '')$$, 'P0001', null, 'Hủy không lý do bị từ chối');
 select throws_ok($$select public.order_cancel('HD-990103-0003', 'nhầm')$$, 'P0001', null, 'Không hủy đơn Hoàn tất');
 select lives_ok($$select public.order_cancel('HD-990103-0001', 'khách đổi ý, chưa lên xe')$$, 'Giám đốc hủy đơn chờ xe');
-select lives_ok($$select public.order_cancel('HD-990103-0002', 'nhập nhầm số khách')$$, 'Giám đốc hủy đơn đang chạy');
+select throws_ok($$select public.order_cancel('HD-990103-0002', 'nhập nhầm số khách')$$, 'P0001', null, 'Xe đã chạy thì không hủy được, kể cả Giám đốc');
 select throws_ok($$select public.order_cancel('HD-990103-0001', 'lần hai')$$, 'P0001', null, 'Không hủy 2 lần');
 reset role;
 select is((select status from public.orders where code = 'HD-990103-0001'), 'Hủy', 'Đơn chờ xe đã Hủy');
-select is((select status from public.orders where code = 'HD-990103-0002'), 'Hủy', 'Đơn đang chạy đã Hủy');
-select is((select status from public.vehicles where code = 'BL1'), 'Sẵn sàng', 'Xe được trả về Sẵn sàng');
+select is((select status from public.orders where code = 'HD-990103-0002'), 'Đang chạy', 'Đơn đang chạy giữ nguyên');
+select is((select status from public.vehicles where code = 'BL1'), 'Đang chạy', 'Xe đang chạy giữ nguyên');
 select is((select status from public.orders where code = 'HD-990103-0003'), 'Hoàn tất', 'Đơn Hoàn tất giữ nguyên');
-select is((select count(*)::int from public.change_log where tbl = 'orders' and op = 'CANCEL' and row_key = 'HD-990103-0002'
-  and new_data ->> 'reason' = 'nhập nhầm số khách'), 1, 'Nhật ký hủy có lý do');
+select is((select count(*)::int from public.change_log where tbl = 'orders' and op = 'CANCEL' and row_key = 'HD-990103-0001'
+  and new_data ->> 'reason' = 'khách đổi ý, chưa lên xe'), 1, 'Nhật ký hủy có lý do');
 
 -- kho ảnh: bỏ đơn Hủy
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
 set local role authenticated;
 select is((select count(*)::int from jsonb_array_elements(public.dropoff_gallery() -> 'rows') e
-            where e ->> 'code' in ('HD-990103-0002', 'HD-990103-0004')), 0, 'Kho ảnh bỏ đơn Hủy');
+            where e ->> 'code' = 'HD-990103-0004'), 0, 'Kho ảnh bỏ đơn Hủy');
 reset role;
 update public.orders set dropoff_at = now() where code = 'HD-990103-0003';
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);

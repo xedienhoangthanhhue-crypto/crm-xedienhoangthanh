@@ -45,8 +45,8 @@ export const splitPhotos = (s: string | null | undefined): string[] =>
     .map((x) => x.trim())
     .filter(Boolean)
 
-/** Đơn còn hủy được: chưa Hoàn tất, chưa Hủy (máy chủ kiểm lại). */
-export const canCancelStatus = (status: string): boolean => status === 'Chờ điều xe' || status === 'Đang chạy'
+/** Chỉ hủy được khi xe chưa chạy; khách đã lên xe thì không hủy chuyến (máy chủ kiểm lại). */
+export const canCancelStatus = (status: string): boolean => status === 'Chờ điều xe'
 
 export const STATUS_TONE: Record<string, string> = {
   'Chờ điều xe': 'bg-amber-100 text-amber-800',

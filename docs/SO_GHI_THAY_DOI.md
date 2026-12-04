@@ -126,3 +126,7 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - `/ban-ve`: lọc theo tab + ngày + nguồn + CTV, ô tra (chữ tra đi qua Server Action, không nằm trên URL), mỗi đơn có 🖨️ In vé, 📷 Ảnh trả khách (link ký 5 phút, kho riêng tư), ✕ Hủy đơn (hộp có ô lý do, cảnh báo hoàn tiền nếu đã thu); nút **➕ Tạo khách hàng & xuất vé** mở biểu mẫu bán dùng chung với Bán nhanh (cùng RPC `sell_order`); khung **📷 Kho ảnh trả khách** theo ngày.
 - Mặc định chỉ **Giám đốc** có `ticket.cancel` (Quầy bán vé chưa được cấp); cấp thêm qua màn phân quyền.
 - Kiểm thử: pgTAP `10` (28 mục: lọc, SĐT che, tra, nhật ký, quyền hủy, hủy đơn chờ xe / đang chạy, không hủy Hoàn tất, kho ảnh bỏ đơn Hủy); tổng pgTAP 734 đạt. Vitest thêm 3 mục.
+
+## M07 — Không hủy chuyến khi xe đã chạy (04/12/2026, theo chủ)
+- `0020_khong_huy_don_dang_chay.sql`: `order_cancel` chỉ hủy được đơn **Chờ điều xe**. Đơn Đang chạy (khách đã lên xe) bị từ chối với mọi vai trò, kể cả Giám đốc; muốn kết thúc thì bấm XE VỀ (tính theo giờ thực tế). Nút ✕ Hủy đơn chỉ hiện ở đơn chờ xe. Xe đã giao cho đơn chờ nhưng chưa chạy thì được trả về Sẵn sàng khi hủy.
+- Còn chờ chủ chốt: hoàn tiền khi khách đã chuyển khoản mà hủy lúc chưa chạy, phí hủy, ai được hoàn, và đổi gói/số khách khi xe chưa chạy.
