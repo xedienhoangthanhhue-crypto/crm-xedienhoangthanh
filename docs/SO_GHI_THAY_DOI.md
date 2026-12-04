@@ -145,3 +145,8 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - Màn lái xe: nút **📞 Xem SĐT khách** ở màn TỚI LƯỢT và màn đang chạy; bấm mới lấy, hiện dạng bấm để gọi, tự ẩn sau 1 phút, không lưu trình duyệt.
 - Đã sửa AGENTS.md (cả hai bản), 02_DATABASE_PHAN_QUYEN, M05, 07_RA_SOAT. pgTAP `12` (6 mục); tổng 752 đạt.
 - Rủi ro chủ cần biết: lái xe có thể chép số khách ra ngoài. Giảm bằng: chỉ đơn đang giữ, nhật ký từng lần xem (đối chiếu số lần xem với số chuyến), và có thể báo lái xe xem quá nhiều lần so với số chuyến.
+
+## Khách quên đồ / đi lạc (04/12/2026, chủ nêu)
+- Lý do chủ cho lái xe xem SĐT: (1) khách quên đồ gọi chủ / điều hành → nhìn SĐT biết lái xe nào chở đoàn đó; (2) khách đi lạc → lái xe gọi được khách.
+- (2) đã đáp ứng bằng nút Xem SĐT khách (0022) trong lúc chạy. (1): `0023_tra_sdt_ra_lai_xe.sql` — `orders_list` tra được **cả số điện thoại** (84… / +84 → 0…) ngoài 3 số cuối, trả thêm **tên lái xe**, giờ đón, giờ trả; màn Bán vé hiện dòng "🧑‍✈️ Lái xe … · đón … · trả …". SĐT vẫn hiện dạng che; vẫn giới hạn tần suất và ghi nhật ký (không ghi số). Ai có `ticket.view` (quầy, điều hành, giám đốc, kế toán, kinh doanh) tra được trong 30 ngày.
+- Chưa làm: lái xe không xem được SĐT sau khi xong chuyến (khách quên đồ thì lái xe không tự gọi lại được; phải qua điều hành); ghi nhận đồ thất lạc thành một mục riêng.

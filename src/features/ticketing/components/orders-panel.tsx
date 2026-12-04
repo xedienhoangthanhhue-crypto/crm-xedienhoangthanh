@@ -191,7 +191,7 @@ export function OrdersPanel({
           aria-label="Tra cứu"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Tra 3 số cuối SĐT, tên khách hoặc mã đơn"
+          placeholder="Tra 3 số cuối hoặc cả số điện thoại, tên khách, mã đơn"
           className={`${field} flex-1`}
         />
         <button
@@ -246,6 +246,13 @@ export function OrdersPanel({
                 {o.phoneMasked ? ` · ${o.phoneMasked}` : ''} · {o.routeName.replace(/\s*\(.*\)\s*$/, '')} ·{' '}
                 {o.guests} khách · {o.vehicles} xe{o.cars ? ` (${o.cars})` : ''}
               </div>
+              {o.drivers && (
+                <div className="mt-0.5 text-slate-700">
+                  🧑‍✈️ Lái xe: <b>{o.drivers}</b>
+                  {o.startedAt ? ` · đón ${formatTimeDate(o.startedAt)}` : ''}
+                  {o.dropoffAt ? ` · trả ${formatTimeDate(o.dropoffAt)}` : ''}
+                </div>
+              )}
               <div className="mt-0.5 text-slate-500">
                 {formatVnd(o.amount)} · {o.paymentMethod || '—'} · {o.source || '—'}
                 {o.ctvCode ? ` · CTV ${o.ctvCode}` : ''}

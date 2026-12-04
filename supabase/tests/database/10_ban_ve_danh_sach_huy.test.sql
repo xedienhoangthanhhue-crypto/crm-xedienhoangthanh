@@ -45,6 +45,10 @@ select throws_ok($$select public.orders_list('bay')$$, 'P0001', null, 'Bộ lọ
 -- tra 3 số cuối
 select is((select jsonb_array_length(public.orders_list('tat_ca', null, null, null, '101')) from (select 1) s), 1, 'Tra 3 số cuối 101 → 1 đơn');
 select is((select public.orders_list('tat_ca', null, null, null, '101') -> 0 ->> 'code'), 'HD-990103-0001', 'Đúng đơn của khách');
+select is((select jsonb_array_length(public.orders_list('tat_ca', null, null, null, '0905123101')) from (select 1) s), 1, 'Tra cả số điện thoại → 1 đơn');
+select is((select jsonb_array_length(public.orders_list('tat_ca', null, null, null, '+84 905 123 101')) from (select 1) s), 1, 'Tra số dạng +84 vẫn ra đúng đơn');
+select is((select jsonb_array_length(public.orders_list('tat_ca', null, null, null, '0905123999')) from (select 1) s), 0, 'Số khác → không ra đơn nào');
+select ok((select public.orders_list('tat_ca', null, null, null, '0905123101') -> 0 ? 'drivers'), 'Kết quả có trường lái xe');
 select is((select jsonb_array_length(public.orders_list('tat_ca', null, null, null, 'trần')) from (select 1) s), 1, 'Tra theo tên');
 select is((select jsonb_array_length(public.orders_list('tat_ca', null, null, null, '0003')) from (select 1) s), 1, 'Tra theo mã đơn');
 reset role;
