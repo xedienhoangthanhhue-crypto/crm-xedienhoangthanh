@@ -21,6 +21,7 @@ export function CameraCapture({ orderCode, staffCode, carCode, onCancel, onSend 
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const [error, setError] = useState('')
+  const [paused, setPaused] = useState(false)
   const [clock, setClock] = useState(() => clockText(new Date()))
   const [shot, setShot] = useState<{ blob: Blob; url: string } | null>(null)
 
@@ -46,7 +47,16 @@ export function CameraCapture({ orderCode, staffCode, carCode, onCancel, onSend 
           return
         }
         stream.current = s
-        if (video.current) video.current.srcObject = s
+        const v = video.current
+        if (v) {
+          // iOS Safari/Zalo: phải có thuộc tính muted + playsinline thật trên thẻ rồi gọi play() thì video mới chạy ngay
+          v.muted = true
+          v.setAttribute('muted', '')
+          v.setAttribute('playsinline', '')
+          v.setAttribute('webkit-playsinline', '')
+          v.srcObject = s
+          v.play().catch(() => setPaused(true))
+        }
       })
       .catch(() =>
         setError(
@@ -106,9 +116,25 @@ export function CameraCapture({ orderCode, staffCode, carCode, onCancel, onSend 
         aria-label="Chụp ảnh trả khách"
         className="fixed inset-0 z-[70] bg-black overflow-hidden"
       >
-        <video ref={video} autoPlay playsInline muted className="absolute inset-0 w-full h-full object-cover">
+        <video
+          ref={video}
+          autoPlay
+          playsInline
+          muted
+          onPlaying={() => setPaused(false)}
+          className="absolute inset-0 w-full h-full object-cover"
+        >
           <track kind="captions" />
         </video>
+        {paused && !shot && (
+          <button
+            type="button"
+            onClick={() => video.current?.play().catch(() => undefined)}
+            className="absolute inset-0 m-auto h-16 w-64 rounded-2xl bg-white/90 text-lg font-extrabold text-slate-900"
+          >
+            ▶ Chạm để bật camera
+          </button>
+        )}
         <div className="absolute inset-x-0 top-0 px-3 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] bg-black/55 text-white text-center">
           <div className="text-sm font-semibold">📷 Chụp khách vừa xuống xe · {orderCode}</div>
           <div className="text-lg font-extrabold text-yellow-300">{clock}</div>
