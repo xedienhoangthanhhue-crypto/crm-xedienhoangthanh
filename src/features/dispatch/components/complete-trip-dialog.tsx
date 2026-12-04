@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
-import type { ActiveOrder, TripPreview } from '../domain/dispatch'
+import { type ActiveOrder, hhmmVn, type TripPreview } from '../domain/dispatch'
 
 type Props = {
   order: ActiveOrder | null
@@ -55,6 +55,12 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
               <div className="text-[11px] text-slate-500">Quá</div>
               <div className="font-extrabold text-amber-700">+{dot(preview.overtimeMin)} phút</div>
             </div>
+          </div>
+          <div className="text-xs font-semibold text-slate-700">
+            {preview.dropoffAt
+              ? `📷 Tính đến giờ lái xe gửi ảnh trả khách (${hhmmVn(Date.parse(preview.dropoffAt))}) — bấm XE VỀ trễ không làm giảm tiền.`
+              : 'Chưa có ảnh trả khách của lái xe — tính đến bây giờ.'}{' '}
+            Quá tối đa {preview.graceMin} phút thì máy chủ tự miễn.
           </div>
           <div className="text-xs text-slate-600">
             🛺 Xe <b>{order.cars || '—'}</b>

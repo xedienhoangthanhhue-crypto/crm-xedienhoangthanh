@@ -155,5 +155,64 @@ select is((select jsonb_array_length(public.road_cash_pending())), 0, 'Danh sác
 reset role;
 select is((select paid from public.orders where code = 'HD-990101-0004'), true, 'Đơn đã thu');
 
+-- ===== Đợt A chống gian lận: ngưỡng miễn 10 phút, giờ trả theo ảnh, bảng tin, thống kê =====
+select set_config('request.jwt.claims', '{}', true);
+insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader)
+values ('DX-KT', 'DX Kế toán', '0955000005', 'Kế toán', 'ke_toan', '1', false);
+insert into auth.users (id, email, raw_user_meta_data)
+values ('00000000-0000-0000-0000-0000000000a5', 'kt@dx.local', '{"phone":"0955000005","code":"1"}');
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at, driver_codes) values
+  ('HD-990101-0005', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 8 phút', true, now() - interval '68 minutes', 'DX-L1'),
+  ('HD-990101-0006', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quầy bấm trễ', true, now() - interval '100 minutes', 'DX-L1'),
+  ('HD-990101-0007', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Ảnh lái xe', true, now() - interval '10 minutes', 'DX-L1');
+select set_config('app.queue_sys', '1', true);
+update public.orders set dropoff_at = started_at + interval '75 minutes' where code = 'HD-990101-0006';
+select set_config('app.queue_sys', '0', true);
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+select is((select (public.trip_preview('HD-990101-0005') ->> 'max_amount')::int), 0, 'Quá 8 phút trong ngưỡng 10 phút: không tính tiền');
+select is((select (public.trip_preview('HD-990101-0005') ->> 'grace_min')::int), 10, 'Ngưỡng miễn tự động 10 phút');
+select lives_ok($$select public.complete_trip('HD-990101-0005')$$, 'Trong ngưỡng: hoàn tất, không cần lý do');
+select is((select (public.trip_preview('HD-990101-0006') ->> 'overtime_min')::int), 15, 'Bấm trễ: vẫn tính đến giờ lái xe gửi ảnh (quá 15 phút)');
+select is((select (public.trip_preview('HD-990101-0006') ->> 'max_amount')::int), 75000, 'Trần theo giờ ảnh: 75.000đ');
+select lives_ok($$select public.complete_trip('HD-990101-0006')$$, 'Quầy bấm XE VỀ trễ');
+reset role;
+select is((select overtime_amount from public.orders where code = 'HD-990101-0005'), 0, 'Trong ngưỡng: thu 0đ');
+select is((select overtime_min from public.orders where code = 'HD-990101-0005'), 8, 'Vẫn ghi số phút quá thật');
+select is((select overtime_amount from public.orders where code = 'HD-990101-0006'), 75000, 'Bấm trễ không làm giảm tiền: thu 75.000đ');
+select is((select ended_at from public.orders where code = 'HD-990101-0006'),
+          (select started_at + interval '75 minutes' from public.orders where code = 'HD-990101-0006'), 'Giờ trả = giờ ảnh, không phải giờ bấm');
+
+-- lái xe gửi ảnh → máy chủ ghi giờ trả; lái xe không tự sửa giờ trả
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.order_add_dropoff_photo('HD-990101-0007', '2026-12-04/HD-990101-0007_DX-L1_090000.jpg')$$, 'Lái xe gắn ảnh trả khách');
+update public.orders set dropoff_at = now() - interval '300 minutes' where code = 'HD-990101-0007';
+reset role;
+select is((select dropoff_at from public.orders where code = 'HD-990101-0007'), now(), 'Giờ trả do máy chủ ghi, lái xe sửa trực tiếp không được');
+
+-- bảng tin: quầy xem được, lái xe thì không
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.trip_feed()$$, '42501', null, 'Lái xe không xem bảng tin chuyến');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
+set local role authenticated;
+select ok((select jsonb_array_length(public.trip_feed() -> 'rows')) >= 5, 'Điều hành xem được bảng tin chuyến');
+select is((select (x ->> 'max')::int from jsonb_array_elements(public.trip_feed() -> 'rows') x where x ->> 'code' = 'HD-990101-0006'), 75000, 'Bảng tin có trần máy chủ tính');
+select throws_ok($$select public.waive_stats()$$, '42501', null, 'Điều hành không xem thống kê miễn theo người');
+reset role;
+
+-- thống kê miễn theo người: kế toán / giám đốc
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a5","role":"authenticated"}', true);
+set local role authenticated;
+create temp table _w as select public.waive_stats() as w;
+select is((select (x ->> 'waived')::int from _w, jsonb_array_elements(w -> 'counters') x where x ->> 'code' = 'DX-DH'), 1, 'Điều hành DX-DH miễn 1 chuyến');
+select is((select (x ->> 'waived_amount')::int from _w, jsonb_array_elements(w -> 'counters') x where x ->> 'code' = 'DX-DH'), 150000, 'Tổng tiền miễn của DX-DH');
+select ok((select (x ->> 'trips')::int >= 3 from _w, jsonb_array_elements(w -> 'counters') x where x ->> 'code' = 'DX-BV'), 'Quầy DX-BV đã bấm XE VỀ từ 3 chuyến');
+select ok((select (x ->> 'trips')::int >= 3 from _w, jsonb_array_elements(w -> 'drivers') x where x ->> 'code' = 'DX-L1'), 'Thống kê theo lái xe');
+reset role;
+
 select * from finish();
 rollback;

@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import type { DispatchBoard, OvertimeRow, RoadCash } from '../domain/dispatch'
-import { dayParam, mapBoard, overtimeReport, roadCashRows } from '../schemas'
+import type { DispatchBoard, OvertimeRow, RoadCash, TripFeedRow, WaiveStat } from '../domain/dispatch'
+import { dayParam, mapBoard, overtimeReport, roadCashRows, tripFeed, waiveStats } from '../schemas'
 
 /** Một lần gọi RPC cho cả màn Điều xe. Không có SĐT khách (AGENTS 13). */
 export async function getDispatchBoard(): Promise<DispatchBoard | null> {
@@ -54,5 +54,65 @@ export async function getOvertimeReport(day?: string): Promise<{ day: string; ro
       reason: r.reason ?? '',
       reconciled: r.reconciled,
     })),
+  }
+}
+
+/** Bảng tin chuyến trong ngày: giờ đón, giờ trả (theo ảnh lái xe), kết quả bù giờ — cho điều hành và cả 2 quầy. */
+export async function getTripFeed(day?: string): Promise<{ nowMs: number; rows: TripFeedRow[] } | null> {
+  const supabase = await createClient()
+  const ok = day && dayParam.safeParse(day).success ? day : undefined
+  const { data, error } = await supabase.rpc('trip_feed', ok ? { p_day: ok } : {})
+  if (error) return null
+  const p = tripFeed.safeParse(data)
+  if (!p.success) return null
+  return {
+    nowMs: new Date(p.data.now).getTime(),
+    rows: p.data.rows.map((r) => ({
+      code: r.code,
+      routeName: r.route_name ?? '',
+      planned: r.planned,
+      cars: r.cars ?? '',
+      drivers: r.drivers ?? '',
+      guests: r.guests,
+      vehicles: r.vehicles,
+      status: r.status,
+      startedAt: r.started_at,
+      dropoffAt: r.dropoff_at,
+      endedAt: r.ended_at,
+      overtimeMin: r.overtime_min,
+      charged: r.charged,
+      max: r.max,
+      by: r.by ?? '',
+      reason: r.reason ?? '',
+    })),
+  }
+}
+
+/** Thống kê miễn bù giờ 7 ngày theo người. Chỉ người có quyền xem báo cáo; không có quyền → null. */
+export async function getWaiveStats(): Promise<{
+  from: string
+  to: string
+  counters: WaiveStat[]
+  drivers: WaiveStat[]
+} | null> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('waive_stats', {})
+  if (error) return null
+  const p = waiveStats.safeParse(data)
+  if (!p.success) return null
+  const map = (x: (typeof p.data.counters)[number]): WaiveStat => ({
+    code: x.code,
+    name: x.name ?? x.code,
+    trips: x.trips,
+    over: x.over,
+    waived: x.waived,
+    waivedAmount: x.waived_amount,
+    charged: x.charged,
+  })
+  return {
+    from: p.data.from,
+    to: p.data.to,
+    counters: p.data.counters.map(map),
+    drivers: p.data.drivers.map(map),
   }
 }

@@ -102,6 +102,8 @@ export const previewSchema = z.object({
   vehicles: z.number(),
   per_min: z.number().nullable(),
   can_waive: z.boolean(),
+  grace_min: z.number(),
+  dropoff_at: z.string().nullable(),
 })
 
 export function mapPreview(raw: unknown): TripPreview | null {
@@ -120,6 +122,8 @@ export function mapPreview(raw: unknown): TripPreview | null {
     vehicles: v.vehicles,
     perMin: v.per_min,
     canWaive: v.can_waive,
+    graceMin: v.grace_min,
+    dropoffAt: v.dropoff_at,
   }
 }
 
@@ -170,3 +174,44 @@ export const overtimeReport = z.object({
 })
 
 export const dayParam = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+
+export const tripFeed = z.object({
+  day: z.string(),
+  now: z.string(),
+  rows: z.array(
+    z.object({
+      code: z.string(),
+      route_name: z.string().nullable(),
+      planned: z.number().nullable(),
+      cars: z.string().nullable(),
+      drivers: z.string().nullable(),
+      guests: z.number(),
+      vehicles: z.number(),
+      status: z.string(),
+      started_at: z.string(),
+      dropoff_at: z.string().nullable(),
+      ended_at: z.string().nullable(),
+      overtime_min: z.number(),
+      charged: z.number(),
+      max: z.number(),
+      by: z.string().nullable(),
+      reason: z.string().nullable(),
+    }),
+  ),
+})
+
+const stat = z.object({
+  code: z.string(),
+  name: z.string().nullable(),
+  trips: z.number(),
+  over: z.number(),
+  waived: z.number(),
+  waived_amount: z.number(),
+  charged: z.number(),
+})
+export const waiveStats = z.object({
+  from: z.string(),
+  to: z.string(),
+  counters: z.array(stat),
+  drivers: z.array(stat),
+})

@@ -62,6 +62,8 @@ export type TripPreview = {
   vehicles: number
   perMin: number | null
   canWaive: boolean
+  graceMin: number
+  dropoffAt: string | null
 }
 
 export const minutesSince = (iso: string | null, nowMs: number): number =>
@@ -181,3 +183,56 @@ export function overtimeTotals(rows: OvertimeRow[]) {
     { charged: 0, max: 0, reduced: 0 },
   )
 }
+
+export type TripFeedRow = {
+  code: string
+  routeName: string
+  planned: number | null
+  cars: string
+  drivers: string
+  guests: number
+  vehicles: number
+  status: string
+  startedAt: string
+  dropoffAt: string | null
+  endedAt: string | null
+  overtimeMin: number
+  charged: number
+  max: number
+  by: string
+  reason: string
+}
+
+export type TripOutcome = { tone: 'run' | 'ok' | 'grace' | 'paid' | 'waived'; text: string }
+
+/** Kết quả hiển thị của một chuyến trên bảng tin. */
+export function tripOutcome(r: TripFeedRow, nowMs: number): TripOutcome {
+  if (r.status !== 'Hoàn tất') {
+    const elapsed = minutesSince(r.startedAt, nowMs)
+    if (r.planned && elapsed > r.planned)
+      return { tone: 'run', text: `Đang chạy · đã ${elapsed} phút (quá ${elapsed - r.planned})` }
+    return { tone: 'run', text: `Đang chạy · ${elapsed} phút${r.planned ? ` / gói ${r.planned}` : ''}` }
+  }
+  if (r.overtimeMin <= 0) return { tone: 'ok', text: 'Đúng giờ' }
+  if (r.max <= 0) return { tone: 'grace', text: `Quá ${r.overtimeMin} phút — trong ngưỡng miễn, không thu` }
+  if (r.charged >= r.max)
+    return { tone: 'paid', text: `Quá ${r.overtimeMin} phút — thu đủ ${r.charged.toLocaleString('vi-VN')}đ` }
+  return {
+    tone: 'waived',
+    text: `Quá ${r.overtimeMin} phút — MIỄN ${(r.max - r.charged).toLocaleString('vi-VN')}đ (thu ${r.charged.toLocaleString('vi-VN')}đ)`,
+  }
+}
+
+export type WaiveStat = {
+  code: string
+  name: string
+  trips: number
+  over: number
+  waived: number
+  waivedAmount: number
+  charged: number
+}
+
+/** Cảnh báo người miễn nhiều bất thường: từ 3 chuyến miễn và chiếm ≥ 40% số chuyến quá giờ. */
+export const isWaiveOutlier = (s: WaiveStat): boolean =>
+  s.waived >= 3 && s.over > 0 && s.waived / s.over >= 0.4

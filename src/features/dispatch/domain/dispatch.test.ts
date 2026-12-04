@@ -3,13 +3,17 @@ import {
   type ActiveOrder,
   carList,
   hhmmVn,
+  isWaiveOutlier,
   minutesSince,
   type OvertimeRow,
   overtimeTotals,
   queueEtas,
   returningMinutes,
+  type TripFeedRow,
   tripLeft,
+  tripOutcome,
   type WaitingOrder,
+  type WaiveStat,
 } from './dispatch'
 
 const NOW = Date.parse('2026-12-04T02:00:00Z') // 09:00 giờ Việt Nam
@@ -127,4 +131,56 @@ describe('overtimeTotals', () => {
       reduced: 2,
     }))
   it('rỗng → 0', () => expect(overtimeTotals([])).toEqual({ charged: 0, max: 0, reduced: 0 }))
+})
+
+describe('tripOutcome', () => {
+  const row = (over: Partial<TripFeedRow>): TripFeedRow => ({
+    code: 'X',
+    routeName: '',
+    planned: 60,
+    cars: '03',
+    drivers: '',
+    guests: 2,
+    vehicles: 1,
+    status: 'Hoàn tất',
+    startedAt: '2026-12-04T02:00:00Z',
+    dropoffAt: null,
+    endedAt: null,
+    overtimeMin: 0,
+    charged: 0,
+    max: 0,
+    by: '',
+    reason: '',
+    ...over,
+  })
+  it('đúng giờ', () => expect(tripOutcome(row({}), NOW).tone).toBe('ok'))
+  it('quá nhưng trong ngưỡng miễn', () =>
+    expect(tripOutcome(row({ overtimeMin: 8, max: 0 }), NOW).tone).toBe('grace'))
+  it('thu đủ', () =>
+    expect(tripOutcome(row({ overtimeMin: 25, max: 125000, charged: 125000 }), NOW).tone).toBe('paid'))
+  it('bị miễn nêu rõ số tiền', () => {
+    const o = tripOutcome(row({ overtimeMin: 25, max: 125000, charged: 0 }), NOW)
+    expect(o.tone).toBe('waived')
+    expect(o.text).toContain('MIỄN')
+  })
+  it('đang chạy quá giờ', () => {
+    const o = tripOutcome(row({ status: 'Đang chạy', startedAt: '2026-12-04T00:30:00Z' }), NOW)
+    expect(o.tone).toBe('run')
+    expect(o.text).toContain('quá 30')
+  })
+})
+
+describe('isWaiveOutlier', () => {
+  const st = (waived: number, over: number): WaiveStat => ({
+    code: 'A',
+    name: 'A',
+    trips: 20,
+    over,
+    waived,
+    waivedAmount: 0,
+    charged: 0,
+  })
+  it('miễn ít → bình thường', () => expect(isWaiveOutlier(st(2, 2))).toBe(false))
+  it('miễn nhiều và chiếm tỷ lệ cao → cảnh báo', () => expect(isWaiveOutlier(st(4, 8))).toBe(true))
+  it('miễn nhiều nhưng tỷ lệ thấp → không', () => expect(isWaiveOutlier(st(3, 20))).toBe(false))
 })

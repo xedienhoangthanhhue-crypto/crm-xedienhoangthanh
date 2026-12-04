@@ -100,7 +100,8 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
         toast(`Đơn ${o.code} không còn ở trạng thái Đang chạy`, 'warning')
         return
       }
-      if (res.data.overtimeMin <= 0) {
+      if (res.data.maxAmount <= 0) {
+        // không quá giờ, hoặc quá trong ngưỡng miễn tự động → hoàn tất luôn, không cần quyết định
         finish(o, undefined, '')
         return
       }

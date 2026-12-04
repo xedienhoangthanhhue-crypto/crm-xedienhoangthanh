@@ -78,3 +78,16 @@
 - Tiền bù giờ chỉ thu ở quầy Hiển Nhơn nhưng quầy Thái Hòa cũng phải kiểm tra chéo được. `0013_doi_chieu_bu_gio.sql`: `complete_trip` ghi thêm `change_log` op `TRIP_DONE` (người bấm XE VỀ, phút quá, trần, số thu) cho mọi chuyến; RPC `overtime_report(ngày)` (quyền dispatch.* / ticket.view / finance.reconcile — cả 2 quầy xem được, lái xe không) trả các chuyến quá giờ trong ngày: ai bấm XE VỀ, quầy bán vé, trần máy chủ, đã thu, lý do miễn.
 - Màn `/dieu-xe` có khung "⏱ Bù giờ — đối chiếu giữa 2 quầy" (chọn ngày): tổng đã thu / theo máy chủ tính / số đơn giảm-miễn; dòng giảm/miễn tô vàng kèm lý do, thiếu lý do báo đỏ. Chuyến lái xe tự báo trả khách (không qua XE VỀ) hiện "Lái xe báo trả khách".
 - Chỉ xem. Chưa có nút "quầy Thái Hòa xác nhận đã nhận tiền bù giờ" — sẽ gộp vào đối soát (M09) nếu chủ cần.
+
+## M07 — Chống gian lận bù giờ, đợt A (04/12/2026, theo yêu cầu chủ)
+Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả nên kiểm tra chéo được; trong hệ thống chỉ quầy vé thấy, quầy + lái xe có thể thu tiền mặt của khách, không in phiếu rồi bấm "miễn". Phần mềm không chặn được tiền mặt ngoài hệ thống, nên làm cho việc đó **lộ ra, khó giấu, có dấu vết**.
+- `0014_bu_gio_chong_gian_lan.sql`:
+  - `orders.dropoff_at` = **giờ máy chủ ghi lúc lái xe gửi ảnh trả khách** (`order_add_dropoff_photo`, cả legacy cũng đi qua hàm này). Trigger chặn mọi cách sửa trực tiếp (lái xe, quầy). `complete_trip` / `trip_preview` tính bù giờ **đến giờ ảnh**, không phải giờ quầy bấm XE VỀ → bấm trễ không làm giảm tiền; giờ về (`ended_at`) cũng là giờ ảnh. Chưa có ảnh thì tính đến bây giờ.
+  - **Ngưỡng miễn tự động** `app_settings.overtime_grace_min` (mặc định **10 phút**, chủ chọn): quá ≤ 10 phút → máy chủ không tính tiền, quầy không phải quyết gì; quá hơn thì tính **cả** số phút quá. Một hàm duy nhất `private.ot_max` dùng cho `orders_guard`, `complete_trip`, các báo cáo. ⚠ Nới so với luật legacy 16–20 theo quyết định của chủ.
+  - `orders_guard` viết lại (cùng logic, thêm ngưỡng miễn; hàm hệ thống như `complete_trip` được đặt giờ trả).
+  - `trip_feed(ngày)` — **bảng tin chuyến**: ai có quyền xem đơn cũng thấy giờ đón, giờ trả (theo ảnh), phút quá, trần máy chủ, đã thu, người bấm XE VỀ, lý do miễn.
+  - `waive_stats(từ, đến)` — thống kê miễn **theo nhân viên quầy** và **theo lái xe** (7 ngày); chỉ quyền `report.view` (giám đốc, kế toán).
+  - `complete_trip` ghi `change_log` `TRIP_DONE` (kèm giờ đón / giờ ảnh / giờ trả) cho mọi chuyến.
+- `/dieu-xe`: khung **📋 Bảng tin chuyến hôm nay** (chuyến bị miễn tô đỏ), hộp XE VỀ ghi rõ "tính đến giờ lái xe gửi ảnh", quá trong ngưỡng thì hoàn tất luôn không hỏi; khung **🕵️ Miễn bù giờ theo người** tô đỏ ⚠ người miễn ≥ 3 chuyến và ≥ 40% số chuyến quá giờ.
+- pgTAP `08` thêm 20 mục (ngưỡng 10 phút, bấm trễ vẫn tính theo giờ ảnh, lái xe không sửa được giờ trả, bảng tin / thống kê đúng quyền). Vitest thêm 8 mục.
+- **Đợt B (chờ làm)**: quầy tự miễn tối đa **50.000đ**/chuyến (chủ chốt) kèm lý do chọn sẵn; trên mức đó chuyến ở trạng thái "chờ duyệt" cho tới khi điều hành / giám đốc duyệt, người đề nghị không tự duyệt; chuyến chưa xử lý chặn chốt ca; mã QR trên vé để khách tự xem "quá bao nhiêu phút, bù giờ bao nhiêu", kèm dòng "Mọi khoản thu thêm đều có phiếu in từ hệ thống" và số khiếu nại (lưu trong `app_settings`, không viết cứng trong code).

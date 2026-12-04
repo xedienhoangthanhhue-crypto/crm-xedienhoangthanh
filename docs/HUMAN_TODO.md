@@ -49,3 +49,8 @@
 - [ ] Quyết thời điểm cắt chuyển: gỡ policy ghi trực tiếp `driver_status` (`ds_insert`, `ds_update`) để bắt buộc đi qua RPC — từ đó điểm danh từ xa mới bị chặn tuyệt đối. Làm khi tắt legacy cho lái xe.
 - [ ] Máy dev của tôi hiện không có đường IPv6 tới `db.<ref>.supabase.co`; kết nối trực tiếp DB đang qua pooler IPv4 (`aws-1-ap-northeast-1`). Vercel không bị ảnh hưởng. Cân nhắc dùng Session pooler string trong `.env.local`.
 - [ ] Kiểm tra vị trí điểm danh đang TẮT (`depot_check = off`). Quyết định bật lại hay bỏ hẳn trước go-live (bật: `update app_settings set value='on' where key='depot_check'`).
+
+## Chống gian lận bù giờ (đợt B)
+- Số điện thoại khiếu nại in trên vé: chủ đã cho (03/12/2026 — hỏi lại chủ khi làm đợt B); nhập vào `app_settings.complaint_phone` qua màn Cài đặt (M13), KHÔNG viết cứng trong code (AGENTS 10).
+- Mức quầy tự miễn: 50.000đ/chuyến (chủ chốt) → lưu `app_settings.waive_limit_counter`.
+- Nếu muốn so giờ ảnh với giờ xe thật về bãi: cần GPS xe (M08).
