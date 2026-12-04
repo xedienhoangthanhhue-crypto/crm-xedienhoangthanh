@@ -1,7 +1,25 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import type { DispatchBoard, OvertimeRow, RoadCash, TripFeedRow, WaiveStat } from '../domain/dispatch'
-import { dayParam, mapBoard, overtimeReport, roadCashRows, tripFeed, waiveStats } from '../schemas'
+import type {
+  DispatchBoard,
+  OvertimeRow,
+  PublicTrip,
+  RoadCash,
+  TripFeedRow,
+  WaivePending,
+  WaiveStat,
+} from '../domain/dispatch'
+import {
+  dayParam,
+  mapBoard,
+  mapPending,
+  mapPublicTrip,
+  overtimeReport,
+  roadCashRows,
+  tokenSchema,
+  tripFeed,
+  waiveStats,
+} from '../schemas'
 
 /** Một lần gọi RPC cho cả màn Điều xe. Không có SĐT khách (AGENTS 13). */
 export async function getDispatchBoard(): Promise<DispatchBoard | null> {
@@ -84,6 +102,10 @@ export async function getTripFeed(day?: string): Promise<{ nowMs: number; rows: 
       max: r.max,
       by: r.by ?? '',
       reason: r.reason ?? '',
+      waiveStatus: r.waive_status,
+      waiveAmount: r.waive_amount ?? 0,
+      waiveBy: r.waive_by ?? '',
+      waiveDecidedBy: r.waive_decided_by ?? '',
     })),
   }
 }
@@ -115,4 +137,21 @@ export async function getWaiveStats(): Promise<{
     counters: p.data.counters.map(map),
     drivers: p.data.drivers.map(map),
   }
+}
+
+/** Đề nghị miễn bù giờ đang chờ duyệt. Chỉ người có quyền duyệt đọc được; không có quyền → rỗng. */
+export async function getWaivePending(): Promise<WaivePending[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('waive_pending')
+  if (error) return []
+  return mapPending(data)
+}
+
+/** Trang khách quét QR: chỉ giờ đón/trả, số phút và tiền bù giờ — không tên, SĐT, lái xe. Mã sai → null. */
+export async function getPublicTrip(token: string): Promise<PublicTrip | null> {
+  if (!tokenSchema.safeParse(token).success) return null
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('public_trip_status', { p_token: token })
+  if (error || !data) return null
+  return mapPublicTrip(data)
 }

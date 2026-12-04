@@ -106,3 +106,14 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 ## M07 — Chốt cuối: du di 5 phút (04/12/2026, theo chủ) — thay thế mục "du di 7 phút" và "du di xuống xe" ở trên
 - `0017_du_di_5_phut.sql`: `overtime_grace_min = 5`, `overtime_allowance_min = 0`. **Quá ≤ 5 phút → không thu; quá trên 5 phút → thu ĐỦ số phút thật** (không trừ 5). Gói 60 phút (300.000đ, 5.000đ/phút): quá 5 → 0đ; quá 6 → 30.000đ; quá 25 → 125.000đ.
 - Cơ chế "trừ du di" (`overtime_allowance_min`) vẫn còn trong code nhưng đặt 0. Chỉnh sau bằng `app_settings` (màn Cài đặt ở M13). pgTAP `08` (102 mục) kiểm cả 4 cấu hình đã từng dùng.
+
+## M07 đợt B — Duyệt miễn bởi người thứ hai + mã QR trên vé (04/12/2026)
+- `0018_duyet_mien_bu_gio_qr.sql`:
+  - **Quầy tự miễn tối đa `app_settings.waive_limit_counter` = 50.000đ/chuyến** (kèm lý do). Điều hành / giám đốc (`dispatch.overtime_waive`) miễn thẳng; đơn quên bấm (0đ) vẫn như cũ.
+  - Quầy xin miễn **trên mức** → chuyến vẫn Hoàn tất nhưng bù giờ **tạm thu đủ**, `orders.ot_waive_status = 'cho_duyet'` (kèm số tiền xin miễn, lý do, người xin). Người có `dispatch.overtime_waive` duyệt hoặc từ chối bằng `overtime_waive_decide` (từ chối bắt buộc lý do). **Người xin không tự duyệt**; đơn đã đối soát phải nhờ kế toán. Duyệt → hạ bù giờ và tiền đơn, đánh dấu cần đối soát lại; mọi quyết định ghi `change_log` `WAIVE_DECIDE`.
+  - Các cột duyệt miễn, `dropoff_at`, `public_token` chỉ hàm hệ thống ghi được; quầy / lái xe ghi thẳng bị trả về giá trị cũ. `orders_guard` chỉ cho hàm hệ thống **giảm** tiền bù giờ sau khi hoàn tất.
+  - `waive_pending()` (danh sách chờ duyệt, cờ `mine`), `unresolved_trips(ngày)` (cho M09 chặn chốt ca), `trip_feed` thêm trạng thái duyệt, `trip_preview` thêm `waive_limit`.
+  - `orders.public_token` + `public_trip_status(token)` cho khách quét QR (anon gọi được): chỉ mã đơn, tuyến, giờ đón/trả, phút quá, tiền bù giờ, số khiếu nại — **không có tên, SĐT, lái xe**.
+- Giao diện: hộp XE VỀ báo "Quầy chỉ tự miễn tối đa 50.000đ… cần duyệt, trong lúc chờ vẫn thu đủ" và đổi nút thành "Hoàn tất & gửi xin duyệt miễn"; khung **⚖️ Chờ duyệt miễn bù giờ** đầu `/dieu-xe` (duyệt / từ chối có ô lý do); bảng tin chuyến tô vàng CHỜ DUYỆT, đỏ khi TỪ CHỐI, ghi người xin và người duyệt.
+- Vé 80mm: mã QR (tạo cục bộ bằng thư viện `qrcode`, không gọi dịch vụ ngoài) + dòng "Mọi khoản thu thêm đều có phiếu in từ hệ thống. Khiếu nại: <số trong cài đặt>". Trang công khai `/ve/[token]` (proxy cho đi qua không cần đăng nhập, không index).
+- Kiểm thử: pgTAP mới `09` (45 mục: miễn nhỏ, xin miễn lớn, ghi thẳng bị chặn, quyền duyệt, duyệt / từ chối, tự duyệt bị chặn, điều hành miễn thẳng, trang công khai không lộ dữ liệu); `08` chỉnh theo quy tắc mới; Vitest thêm 5 mục. Tổng pgTAP 706 đạt.

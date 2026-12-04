@@ -9,6 +9,8 @@ const TONE: Record<string, string> = {
   grace: 'bg-slate-100 text-slate-700',
   paid: 'bg-emerald-100 text-emerald-800',
   waived: 'bg-rose-100 text-rose-800',
+  pending: 'bg-amber-200 text-amber-900',
+  rejected: 'bg-rose-200 text-rose-900',
 }
 
 /**
@@ -38,7 +40,7 @@ export function TripFeed({ nowMs, rows }: { nowMs: number; rows: TripFeedRow[] }
             return (
               <div
                 key={r.code}
-                className={`p-3 rounded-lg border text-xs ${o.tone === 'waived' ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200'}`}
+                className={`p-3 rounded-lg border text-xs ${o.tone === 'waived' || o.tone === 'rejected' ? 'border-rose-300 bg-rose-50/60' : o.tone === 'pending' ? 'border-amber-400 bg-amber-50' : 'border-slate-200'}`}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">
@@ -69,8 +71,12 @@ export function TripFeed({ nowMs, rows }: { nowMs: number; rows: TripFeedRow[] }
                   {r.status === 'Hoàn tất' && r.by ? (
                     <span className="text-slate-500">Quầy bấm XE VỀ: {r.by}</span>
                   ) : null}
-                  {o.tone === 'waived' ? (
-                    <span className="font-semibold text-rose-700">Lý do: {r.reason || 'chưa có'}</span>
+                  {o.tone === 'waived' || o.tone === 'pending' || o.tone === 'rejected' ? (
+                    <span className="font-semibold text-rose-700">
+                      Lý do: {r.reason || 'chưa có'}
+                      {r.waiveBy ? ` · người xin: ${r.waiveBy}` : ''}
+                      {r.waiveDecidedBy ? ` · người duyệt: ${r.waiveDecidedBy}` : ''}
+                    </span>
                   ) : null}
                 </div>
               </div>

@@ -6,7 +6,7 @@ import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import type { TripPreview } from './domain/dispatch'
-import { assignSchema, completeSchema, mapPreview, orderCodeSchema } from './schemas'
+import { assignSchema, completeSchema, decideSchema, mapPreview, orderCodeSchema } from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
@@ -51,7 +51,15 @@ export async function previewTripAction(code: unknown): Promise<ActionResult<Tri
   return preview ? ok(preview) : fail('Không đọc được số liệu bù giờ, thử lại')
 }
 
-export type TripDone = { code: string; overtimeMin: number; overtimeAmount: number; amount: number }
+export type TripDone = {
+  code: string
+  overtimeMin: number
+  overtimeAmount: number
+  amount: number
+  /** Quầy xin miễn vượt mức → chuyến đã hoàn tất nhưng còn tạm thu đủ, chờ người thứ hai duyệt. */
+  pendingApproval: boolean
+  waiveAmount: number
+}
 
 /** XE VỀ: máy chủ lưu xong mới trả xe / lái xe; trả về đúng số bù giờ đã chốt để in phiếu. */
 export async function completeTripAction(input: unknown): Promise<ActionResult<TripDone>> {
@@ -67,12 +75,20 @@ export async function completeTripAction(input: unknown): Promise<ActionResult<T
   })
   if (error) return fail(mapError(error.code, error.message))
   done()
-  const r = (data ?? {}) as { overtime_min?: number; overtime_amount?: number; amount?: number }
+  const r = (data ?? {}) as {
+    overtime_min?: number
+    overtime_amount?: number
+    amount?: number
+    pending_approval?: boolean
+    waive_amount?: number
+  }
   return ok({
     code: parsed.data.code,
     overtimeMin: r.overtime_min ?? 0,
     overtimeAmount: r.overtime_amount ?? 0,
     amount: r.amount ?? 0,
+    pendingApproval: r.pending_approval ?? false,
+    waiveAmount: r.waive_amount ?? 0,
   })
 }
 
@@ -86,4 +102,21 @@ export async function roadCashReceivedAction(code: unknown): Promise<ActionResul
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)
+}
+
+/** Duyệt / từ chối đề nghị miễn bù giờ. Người đề nghị không tự duyệt (máy chủ kiểm). */
+export async function decideWaiveAction(input: unknown): Promise<ActionResult<{ approved: boolean }>> {
+  const parsed = decideSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('dispatch.overtime_waive')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('overtime_waive_decide', {
+    p_code: parsed.data.code,
+    p_approve: parsed.data.approve,
+    ...(parsed.data.note ? { p_note: parsed.data.note } : {}),
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok({ approved: parsed.data.approve })
 }

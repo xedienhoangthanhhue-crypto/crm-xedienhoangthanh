@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { DispatchBoard, TripPreview } from './domain/dispatch'
+import type { DispatchBoard, PublicTrip, TripPreview, WaivePending } from './domain/dispatch'
 
 const waitingRow = z.object({
   code: z.string(),
@@ -106,6 +106,7 @@ export const previewSchema = z.object({
   allowance_min: z.number(),
   counted_min: z.number(),
   dropoff_at: z.string().nullable(),
+  waive_limit: z.number(),
 })
 
 export function mapPreview(raw: unknown): TripPreview | null {
@@ -128,6 +129,7 @@ export function mapPreview(raw: unknown): TripPreview | null {
     allowanceMin: v.allowance_min,
     countedMin: v.counted_min,
     dropoffAt: v.dropoff_at,
+    waiveLimit: v.waive_limit,
   }
 }
 
@@ -179,6 +181,8 @@ export const overtimeReport = z.object({
 
 export const dayParam = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 
+const waiveStatus = z.enum(['cho_duyet', 'da_duyet', 'tu_choi']).nullable()
+
 export const tripFeed = z.object({
   day: z.string(),
   now: z.string(),
@@ -200,6 +204,10 @@ export const tripFeed = z.object({
       max: z.number(),
       by: z.string().nullable(),
       reason: z.string().nullable(),
+      waive_status: waiveStatus,
+      waive_amount: z.number().nullable(),
+      waive_by: z.string().nullable(),
+      waive_decided_by: z.string().nullable(),
     }),
   ),
 })
@@ -219,3 +227,91 @@ export const waiveStats = z.object({
   counters: z.array(stat),
   drivers: z.array(stat),
 })
+
+export const decideSchema = z.object({
+  code: orderCodeSchema,
+  approve: z.boolean(),
+  note: z.string().trim().max(300).optional(),
+})
+
+const pendingRow = z.object({
+  code: z.string(),
+  route_name: z.string().nullable(),
+  cars: z.string().nullable(),
+  guests: z.number(),
+  drivers: z.string().nullable(),
+  started_at: z.string().nullable(),
+  dropoff_at: z.string().nullable(),
+  ended_at: z.string().nullable(),
+  overtime_min: z.number(),
+  owed: z.number(),
+  waive_amount: z.number().nullable(),
+  reason: z.string().nullable(),
+  by: z.string().nullable(),
+  mine: z.boolean().nullable(),
+})
+export const pendingRows = z.array(pendingRow)
+
+export function mapPending(raw: unknown): WaivePending[] {
+  const p = pendingRows.safeParse(raw ?? [])
+  if (!p.success) return []
+  return p.data.map((r) => ({
+    code: r.code,
+    routeName: r.route_name ?? '',
+    cars: r.cars ?? '',
+    guests: r.guests,
+    drivers: r.drivers ?? '',
+    startedAt: r.started_at,
+    dropoffAt: r.dropoff_at,
+    endedAt: r.ended_at,
+    overtimeMin: r.overtime_min,
+    owed: r.owed,
+    waiveAmount: r.waive_amount ?? 0,
+    reason: r.reason ?? '',
+    by: r.by ?? '',
+    mine: r.mine ?? false,
+  }))
+}
+
+export const tokenSchema = z.string().uuid()
+
+const publicTrip = z.object({
+  code: z.string(),
+  route_name: z.string().nullable(),
+  planned: z.number().nullable(),
+  guests: z.number(),
+  vehicles: z.number(),
+  status: z.string(),
+  started_at: z.string().nullable(),
+  dropoff_at: z.string().nullable(),
+  ended_at: z.string().nullable(),
+  overtime_min: z.number(),
+  overtime_charged: z.number(),
+  overtime_max: z.number(),
+  waive_status: waiveStatus,
+  ticket_amount: z.number(),
+  complaint_phone: z.string(),
+})
+
+export function mapPublicTrip(raw: unknown): PublicTrip | null {
+  const p = publicTrip.safeParse(raw)
+  if (!p.success) return null
+  const v = p.data
+  return {
+    code: v.code,
+    routeName: v.route_name ?? '',
+    planned: v.planned,
+    guests: v.guests,
+    vehicles: v.vehicles,
+    status: v.status,
+    startedAt: v.started_at,
+    dropoffAt: v.dropoff_at,
+    endedAt: v.ended_at,
+    overtimeMin: v.overtime_min,
+    overtimeCharged: v.overtime_charged,
+    overtimeMax: v.overtime_max,
+    waiveStatus: v.waive_status,
+    ticketAmount: v.ticket_amount,
+    complaintPhone: v.complaint_phone,
+  }
+}

@@ -82,7 +82,6 @@ select is((select (p ->> 'max_amount')::int from _p), 600000, 'Xem trước: bù
 select is((select (p ->> 'suggest')::int from _p), 600000, 'Gợi ý thu đủ');
 select is((select (p ->> 'can_waive')::boolean from _p), false, 'Quầy không có quyền miễn bù giờ');
 select throws_ok($$select public.complete_trip('HD-990101-0001', 0)$$, 'P0001', null, 'Miễn bù giờ không lý do bị từ chối');
-select throws_ok($$select public.complete_trip('HD-990101-0001', 0, 'khách quen')$$, '42501', null, 'Quầy không có quyền miễn bù giờ');
 select lives_ok($$select public.complete_trip('HD-990101-0001', 999999999)$$, 'Nhập vượt trần → máy chủ kẹp, vẫn hoàn tất');
 reset role;
 select is((select status from public.orders where code = 'HD-990101-0001'), 'Hoàn tất', 'Đơn Hoàn tất');

@@ -66,6 +66,8 @@ export type TripPreview = {
   allowanceMin: number
   countedMin: number
   dropoffAt: string | null
+  /** Mức quầy tự miễn (đ); miễn nhiều hơn phải chờ người thứ hai duyệt. */
+  waiveLimit: number
 }
 
 export const minutesSince = (iso: string | null, nowMs: number): number =>
@@ -203,9 +205,16 @@ export type TripFeedRow = {
   max: number
   by: string
   reason: string
+  waiveStatus: 'cho_duyet' | 'da_duyet' | 'tu_choi' | null
+  waiveAmount: number
+  waiveBy: string
+  waiveDecidedBy: string
 }
 
-export type TripOutcome = { tone: 'run' | 'ok' | 'grace' | 'paid' | 'waived'; text: string }
+export type TripOutcome = {
+  tone: 'run' | 'ok' | 'grace' | 'paid' | 'waived' | 'pending' | 'rejected'
+  text: string
+}
 
 /** Kết quả hiển thị của một chuyến trên bảng tin. */
 export function tripOutcome(r: TripFeedRow, nowMs: number): TripOutcome {
@@ -215,6 +224,16 @@ export function tripOutcome(r: TripFeedRow, nowMs: number): TripOutcome {
       return { tone: 'run', text: `Đang chạy · đã ${elapsed} phút (quá ${elapsed - r.planned})` }
     return { tone: 'run', text: `Đang chạy · ${elapsed} phút${r.planned ? ` / gói ${r.planned}` : ''}` }
   }
+  if (r.waiveStatus === 'cho_duyet')
+    return {
+      tone: 'pending',
+      text: `Quá ${r.overtimeMin} phút — CHỜ DUYỆT miễn ${r.waiveAmount.toLocaleString('vi-VN')}đ (đang tạm thu đủ ${r.charged.toLocaleString('vi-VN')}đ)`,
+    }
+  if (r.waiveStatus === 'tu_choi')
+    return {
+      tone: 'rejected',
+      text: `Quá ${r.overtimeMin} phút — đề nghị miễn ${r.waiveAmount.toLocaleString('vi-VN')}đ bị TỪ CHỐI, thu đủ ${r.charged.toLocaleString('vi-VN')}đ`,
+    }
   if (r.overtimeMin <= 0) return { tone: 'ok', text: 'Đúng giờ' }
   if (r.max <= 0) return { tone: 'grace', text: `Quá ${r.overtimeMin} phút — trong ngưỡng miễn, không thu` }
   if (r.charged >= r.max)
@@ -223,6 +242,42 @@ export function tripOutcome(r: TripFeedRow, nowMs: number): TripOutcome {
     tone: 'waived',
     text: `Quá ${r.overtimeMin} phút — MIỄN ${(r.max - r.charged).toLocaleString('vi-VN')}đ (thu ${r.charged.toLocaleString('vi-VN')}đ)`,
   }
+}
+
+export type WaivePending = {
+  code: string
+  routeName: string
+  cars: string
+  guests: number
+  drivers: string
+  startedAt: string | null
+  dropoffAt: string | null
+  endedAt: string | null
+  overtimeMin: number
+  owed: number
+  waiveAmount: number
+  reason: string
+  by: string
+  /** Chính người đang xem là người đề nghị → không tự duyệt. */
+  mine: boolean
+}
+
+export type PublicTrip = {
+  code: string
+  routeName: string
+  planned: number | null
+  guests: number
+  vehicles: number
+  status: string
+  startedAt: string | null
+  dropoffAt: string | null
+  endedAt: string | null
+  overtimeMin: number
+  overtimeCharged: number
+  overtimeMax: number
+  waiveStatus: 'cho_duyet' | 'da_duyet' | 'tu_choi' | null
+  ticketAmount: number
+  complaintPhone: string
 }
 
 export type WaiveStat = {

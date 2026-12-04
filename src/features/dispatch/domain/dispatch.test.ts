@@ -151,6 +151,10 @@ describe('tripOutcome', () => {
     max: 0,
     by: '',
     reason: '',
+    waiveStatus: null,
+    waiveAmount: 0,
+    waiveBy: '',
+    waiveDecidedBy: '',
     ...over,
   })
   it('đúng giờ', () => expect(tripOutcome(row({}), NOW).tone).toBe('ok'))
@@ -163,6 +167,28 @@ describe('tripOutcome', () => {
     expect(o.tone).toBe('waived')
     expect(o.text).toContain('MIỄN')
   })
+  it('chờ duyệt miễn: nêu rõ vẫn tạm thu đủ', () => {
+    const o = tripOutcome(
+      row({ overtimeMin: 60, max: 300000, charged: 300000, waiveStatus: 'cho_duyet', waiveAmount: 300000 }),
+      NOW,
+    )
+    expect(o.tone).toBe('pending')
+    expect(o.text).toContain('CHỜ DUYỆT')
+  })
+  it('bị từ chối miễn', () =>
+    expect(
+      tripOutcome(
+        row({ overtimeMin: 60, max: 300000, charged: 300000, waiveStatus: 'tu_choi', waiveAmount: 300000 }),
+        NOW,
+      ).tone,
+    ).toBe('rejected'))
+  it('đã duyệt miễn hiện như bị miễn', () =>
+    expect(
+      tripOutcome(
+        row({ overtimeMin: 60, max: 300000, charged: 0, waiveStatus: 'da_duyet', waiveAmount: 300000 }),
+        NOW,
+      ).tone,
+    ).toBe('waived'))
   it('đang chạy quá giờ', () => {
     const o = tripOutcome(row({ status: 'Đang chạy', startedAt: '2026-12-04T00:30:00Z' }), NOW)
     expect(o.tone).toBe('run')

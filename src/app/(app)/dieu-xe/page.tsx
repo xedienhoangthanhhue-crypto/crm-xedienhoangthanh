@@ -1,9 +1,10 @@
-import { DispatchScreen, OvertimeReport, TripFeed, WaiveStats } from '@/features/dispatch'
+import { DispatchScreen, OvertimeReport, TripFeed, WaivePendingPanel, WaiveStats } from '@/features/dispatch'
 import {
   getDispatchBoard,
   getOvertimeReport,
   getRoadCash,
   getTripFeed,
+  getWaivePending,
   getWaiveStats,
 } from '@/features/dispatch/server'
 import { requireView } from '@/features/shell'
@@ -12,12 +13,13 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
   const { ngay } = await searchParams
   const access = await requireView('dispatch')
   const has = (k: string) => access.permissions.includes(k)
-  const [board, roadCash, overtime, feed, stats] = await Promise.all([
+  const [board, roadCash, overtime, feed, stats, waivePending] = await Promise.all([
     getDispatchBoard(),
     has('finance.mark_paid') ? getRoadCash() : Promise.resolve([]),
     getOvertimeReport(ngay),
     getTripFeed(ngay),
     has('report.view') ? getWaiveStats() : Promise.resolve(null),
+    has('dispatch.overtime_waive') ? getWaivePending() : Promise.resolve([]),
   ])
   if (!board) {
     return (
@@ -28,6 +30,7 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
   }
   return (
     <div className="space-y-6">
+      <WaivePendingPanel rows={waivePending} />
       <DispatchScreen
         board={board}
         roadCash={roadCash}

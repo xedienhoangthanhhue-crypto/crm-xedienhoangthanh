@@ -50,7 +50,10 @@
 - [ ] Máy dev của tôi hiện không có đường IPv6 tới `db.<ref>.supabase.co`; kết nối trực tiếp DB đang qua pooler IPv4 (`aws-1-ap-northeast-1`). Vercel không bị ảnh hưởng. Cân nhắc dùng Session pooler string trong `.env.local`.
 - [ ] Kiểm tra vị trí điểm danh đang TẮT (`depot_check = off`). Quyết định bật lại hay bỏ hẳn trước go-live (bật: `update app_settings set value='on' where key='depot_check'`).
 
-## Chống gian lận bù giờ (đợt B)
-- Số điện thoại khiếu nại in trên vé: chủ đã cho (03/12/2026 — hỏi lại chủ khi làm đợt B); nhập vào `app_settings.complaint_phone` qua màn Cài đặt (M13), KHÔNG viết cứng trong code (AGENTS 10).
-- Mức quầy tự miễn: 50.000đ/chuyến (chủ chốt) → lưu `app_settings.waive_limit_counter`.
+## Chống gian lận bù giờ (đợt B — đã làm 04/12/2026)
+- [x] Số khiếu nại in trên vé đã nhập vào `app_settings.complaint_phone` trên Supabase cloud (không nằm trong code/migration). Máy dev / môi trường mới phải tự nhập lại; màn Cài đặt (M13) sẽ có ô sửa. Để trống thì vé bỏ phần số.
+- [x] Mức quầy tự miễn 50.000đ/chuyến lưu ở `app_settings.waive_limit_counter` (đổi bằng migration cho tới khi có M13).
+- [ ] **M09 (chốt ca) phải gọi `public.unresolved_trips(ngày)`** và từ chối chốt khi `waive_pending > 0` (còn đề nghị miễn chưa duyệt) hoặc `running > 0`. Hàm đã có và đã test; chưa có màn chốt ca để gắn.
+- [ ] In lại vé (QR + dòng khiếu nại) trên máy in thật 80mm, quét thử QR bằng điện thoại khách: chỉnh cỡ nếu khó quét.
+- [ ] Địa chỉ trang công khai `/ve/<mã>` lấy theo tên miền đang chạy (host của yêu cầu). Khi gắn tên miền chính thức, vé in sau đó tự dùng tên miền mới; vé đã in giữ tên miền cũ nên không được tắt tên miền cũ.
 - Nếu muốn so giờ ảnh với giờ xe thật về bãi: cần GPS xe (M08).

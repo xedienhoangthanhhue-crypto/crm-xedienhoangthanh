@@ -122,6 +122,26 @@ export function ReceiptView({
       <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
         Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.
       </div>
+      {order.track && (
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          <svg
+            viewBox={`-2 -2 ${order.track.size + 4} ${order.track.size + 4}`}
+            width={96}
+            height={96}
+            role="img"
+            aria-label="Mã QR xem giờ đón, giờ trả và tiền bù giờ"
+            shapeRendering="crispEdges"
+          >
+            <rect x={-2} y={-2} width={order.track.size + 4} height={order.track.size + 4} fill="#fff" />
+            <path d={order.track.d} fill="#000" />
+          </svg>
+          <div style={{ fontSize: 10, color: '#555' }}>Quét mã xem giờ đón, giờ trả và tiền bù giờ</div>
+        </div>
+      )}
+      <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
+        Mọi khoản thu thêm đều có phiếu in từ hệ thống.
+        {order.complaintPhone ? ` Khiếu nại: ${order.complaintPhone}` : ''}
+      </div>
       <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 6 }}>
         Cảm ơn Quý khách! Hẹn gặp lại 🌸
       </div>

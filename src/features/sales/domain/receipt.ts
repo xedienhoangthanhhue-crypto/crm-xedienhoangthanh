@@ -18,6 +18,10 @@ export type ReceiptOrder = {
   driverCodes: string
   cashier: string
   invoice: { company: string; tax: string; address: string; phone: string } | null
+  /** Mã QR dẫn tới trang công khai xem giờ đón/trả và bù giờ (không có tên, SĐT). */
+  track?: { size: number; d: string } | undefined
+  /** Số khiếu nại in ở chân vé, đọc từ cài đặt — không viết cứng trong code. */
+  complaintPhone?: string | undefined
 }
 
 export type ReceiptMode = 've' | 'bugio'

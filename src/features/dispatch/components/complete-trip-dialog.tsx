@@ -31,7 +31,11 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
   const max = preview?.maxAmount ?? 0
   const chosen = Math.min(digits(amount), max)
   const reduced = chosen < max
-  const allowed = !reduced || preview?.canWaive || (preview?.odd && chosen === 0)
+  const waived = max - chosen
+  const limit = preview?.waiveLimit ?? 0
+  const selfOk = Boolean(preview?.canWaive || (preview?.odd && chosen === 0))
+  const needApproval = reduced && !selfOk && waived > limit
+  const allowed = true
   const needReason = reduced && reason.trim().length < 3
   const warn = preview?.warn ?? ''
 
@@ -123,9 +127,10 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                 placeholder="VD: xe hỏng giữa đường, khách đợi lâu"
               />
-              {!allowed && (
-                <p className="text-[11px] text-rose-700 font-semibold mt-1">
-                  Tài khoản này không có quyền giảm / miễn bù giờ — bấm "Thu đủ".
+              {needApproval && (
+                <p className="text-[11px] text-amber-800 font-semibold mt-1">
+                  Quầy chỉ tự miễn tối đa {formatVnd(limit)}/chuyến. Miễn {formatVnd(waived)} cần điều hành /
+                  giám đốc duyệt — trong lúc chờ vẫn thu đủ {formatVnd(max)}.
                 </p>
               )}
             </div>
@@ -144,7 +149,7 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
               onClick={() => onConfirm(chosen, reason.trim())}
               className="flex-[2] py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold disabled:opacity-50"
             >
-              ✓ Hoàn tất chuyến
+              {needApproval ? '✓ Hoàn tất & gửi xin duyệt miễn' : '✓ Hoàn tất chuyến'}
             </button>
           </div>
         </div>

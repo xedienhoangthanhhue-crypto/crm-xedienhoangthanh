@@ -81,6 +81,11 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
       }
       setClosing(null)
       toast(`Chuyến ${o.code} đã hoàn tất! Xe ${o.cars} đã sẵn sàng đón khách tiếp theo.`)
+      if (res.data.pendingApproval)
+        toast(
+          `Đề nghị miễn ${res.data.waiveAmount.toLocaleString('vi-VN')}đ cần điều hành / giám đốc duyệt. Trong lúc chờ, vẫn thu đủ ${res.data.overtimeAmount.toLocaleString('vi-VN')}đ.`,
+          'warning',
+        )
       if (res.data.overtimeAmount > 0) openPrint(o.code)
     })
   }

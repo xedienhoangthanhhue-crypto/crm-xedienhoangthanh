@@ -1,1 +1,9 @@
-export { getDispatchBoard, getOvertimeReport, getRoadCash, getTripFeed, getWaiveStats } from './data/board'
+export {
+  getDispatchBoard,
+  getOvertimeReport,
+  getPublicTrip,
+  getRoadCash,
+  getTripFeed,
+  getWaivePending,
+  getWaiveStats,
+} from './data/board'

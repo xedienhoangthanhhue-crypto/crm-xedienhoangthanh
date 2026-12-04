@@ -1,5 +1,7 @@
 import 'server-only'
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { qrPath } from '@/shared/lib/qr-path'
 import type { Bank, ReceiptOrder } from '../domain/receipt'
 
 type Row = {
@@ -23,6 +25,7 @@ type Row = {
   invoice_tax_code: string | null
   invoice_address: string | null
   invoice_phone: string | null
+  public_token: string
 }
 
 /** Dữ liệu vé: đọc từ máy chủ SAU khi đơn đã lưu (AGENTS 20). Người thu = NGƯỜI TẠO ĐƠN, không phải người đang xem. */
@@ -33,7 +36,7 @@ export async function getReceiptOrder(
   const { data } = await supabase
     .from('orders')
     .select(
-      'code,created_at,ended_at,route_code,customer_name,customer_phone,guests,vehicles_needed,vehicle_codes,amount,overtime_min,overtime_amount,payment_method,paid,driver_codes,created_by,invoice_company,invoice_tax_code,invoice_address,invoice_phone',
+      'code,created_at,ended_at,route_code,customer_name,customer_phone,guests,vehicles_needed,vehicle_codes,amount,overtime_min,overtime_amount,payment_method,paid,driver_codes,created_by,invoice_company,invoice_tax_code,invoice_address,invoice_phone,public_token',
     )
     .eq('code', code)
     .maybeSingle()
@@ -45,7 +48,10 @@ export async function getReceiptOrder(
     o.created_by == null
       ? Promise.resolve({ data: null })
       : supabase.from('staff').select('full_name').eq('id', o.created_by).maybeSingle(),
-    supabase.from('app_settings').select('key,value').in('key', ['bank_code', 'bank_acc', 'bank_name']),
+    supabase
+      .from('app_settings')
+      .select('key,value')
+      .in('key', ['bank_code', 'bank_acc', 'bank_name', 'complaint_phone']),
   ])
   const set = new Map(
     ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
@@ -55,9 +61,17 @@ export async function getReceiptOrder(
   const bank: Bank | null =
     bankCode && bankAcc ? { bankCode, bankAcc, bankName: set.get('bank_name') ?? '' } : null
 
+  const h = await headers()
+  const host = h.get('x-forwarded-host') ?? h.get('host')
+  const proto = h.get('x-forwarded-proto') ?? (host?.startsWith('localhost') ? 'http' : 'https')
+  const track = host ? qrPath(`${proto}://${host}/ve/${o.public_token}`) : undefined
+  const complaintPhone = set.get('complaint_phone') || undefined
+
   return {
     bank,
     order: {
+      track,
+      complaintPhone,
       code: o.code,
       createdAt: o.created_at,
       endedAt: o.ended_at,

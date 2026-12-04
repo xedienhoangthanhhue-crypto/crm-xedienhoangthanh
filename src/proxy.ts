@@ -2,10 +2,13 @@ import { createServerClient } from '@supabase/ssr'
 import { type NextRequest, NextResponse } from 'next/server'
 
 const PUBLIC = ['/dang-nhap', '/kich-hoat']
+/** Mở cho mọi người, kể cả đã đăng nhập (khách quét QR trên vé). Chỉ đọc dữ liệu tối thiểu qua RPC. */
+const OPEN = ['/ve/']
 
 /** Làm mới phiên + chặn route chưa đăng nhập. Mặc định TỪ CHỐI (AGENTS 7). Quyền chi tiết kiểm ở Server Action/RPC. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
+  if (OPEN.some((p) => request.nextUrl.pathname.startsWith(p))) return NextResponse.next({ request })
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
