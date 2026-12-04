@@ -14,6 +14,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a4', 'l2@dx.local', '{"phone":"0955000004","code":"1"}');
 
 insert into public.routes (code, name, route_group, duration_min, price) values ('ZT1', 'Gói thử 60 phút', 'Nhóm 1', 60, 300000);
+update public.app_settings set value = '0' where key = 'overtime_allowance_min';   -- các phần cũ kiểm số học thuần, không du di
 update public.vehicles set status = 'Bảo trì';
 insert into public.vehicles (code, status, battery) values
   ('DX1', 'Sẵn sàng', 90), ('DX2', 'Sẵn sàng', 80), ('DX3', 'Sẵn sàng', 70), ('DX4', 'Sẵn sàng', 60);
@@ -213,6 +214,26 @@ select is((select (x ->> 'waived_amount')::int from _w, jsonb_array_elements(w -
 select ok((select (x ->> 'trips')::int >= 3 from _w, jsonb_array_elements(w -> 'counters') x where x ->> 'code' = 'DX-BV'), 'Quầy DX-BV đã bấm XE VỀ từ 3 chuyến');
 select ok((select (x ->> 'trips')::int >= 3 from _w, jsonb_array_elements(w -> 'drivers') x where x ->> 'code' = 'DX-L1'), 'Thống kê theo lái xe');
 reset role;
+
+-- ===== Du di xuống xe: trừ 5 phút trước khi tính tiền =====
+select set_config('request.jwt.claims', '{}', true);
+update public.app_settings set value = '5' where key = 'overtime_allowance_min';
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at) values
+  ('HD-990101-0008', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 14 phút', true, now() - interval '74 minutes'),
+  ('HD-990101-0009', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 25 phút', true, now() - interval '85 minutes');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+select is((select (public.trip_preview('HD-990101-0008') ->> 'overtime_min')::int), 14, 'Quá 14 phút thật');
+select is((select (public.trip_preview('HD-990101-0008') ->> 'allowance_min')::int), 5, 'Du di xuống xe 5 phút');
+select is((select (public.trip_preview('HD-990101-0008') ->> 'counted_min')::int), 9, 'Phút tính tiền = 14 − 5 = 9');
+select is((select (public.trip_preview('HD-990101-0008') ->> 'max_amount')::int), 0, '9 phút ≤ ngưỡng miễn 10 → không thu');
+select is((select (public.trip_preview('HD-990101-0009') ->> 'overtime_min')::int), 25, 'Quá 25 phút thật');
+select is((select (public.trip_preview('HD-990101-0009') ->> 'counted_min')::int), 20, 'Phút tính tiền = 25 − 5 = 20');
+select is((select (public.trip_preview('HD-990101-0009') ->> 'max_amount')::int), 100000, 'Tiền = 20 phút × 5.000đ');
+select lives_ok($$select public.complete_trip('HD-990101-0009')$$, 'Hoàn tất chuyến quá 25 phút');
+reset role;
+select is((select overtime_amount from public.orders where code = 'HD-990101-0009'), 100000, 'Thu 100.000đ (đã trừ du di)');
+select is((select overtime_min from public.orders where code = 'HD-990101-0009'), 25, 'Vẫn ghi số phút quá thật 25');
 
 select * from finish();
 rollback;

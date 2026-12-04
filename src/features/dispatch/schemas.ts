@@ -103,6 +103,8 @@ export const previewSchema = z.object({
   per_min: z.number().nullable(),
   can_waive: z.boolean(),
   grace_min: z.number(),
+  allowance_min: z.number(),
+  counted_min: z.number(),
   dropoff_at: z.string().nullable(),
 })
 
@@ -123,6 +125,8 @@ export function mapPreview(raw: unknown): TripPreview | null {
     perMin: v.per_min,
     canWaive: v.can_waive,
     graceMin: v.grace_min,
+    allowanceMin: v.allowance_min,
+    countedMin: v.counted_min,
     dropoffAt: v.dropoff_at,
   }
 }

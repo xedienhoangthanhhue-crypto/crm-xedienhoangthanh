@@ -63,6 +63,8 @@ export type TripPreview = {
   perMin: number | null
   canWaive: boolean
   graceMin: number
+  allowanceMin: number
+  countedMin: number
   dropoffAt: string | null
 }
 

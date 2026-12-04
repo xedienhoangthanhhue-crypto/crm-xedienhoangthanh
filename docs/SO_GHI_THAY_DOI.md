@@ -91,3 +91,10 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - `/dieu-xe`: khung **📋 Bảng tin chuyến hôm nay** (chuyến bị miễn tô đỏ), hộp XE VỀ ghi rõ "tính đến giờ lái xe gửi ảnh", quá trong ngưỡng thì hoàn tất luôn không hỏi; khung **🕵️ Miễn bù giờ theo người** tô đỏ ⚠ người miễn ≥ 3 chuyến và ≥ 40% số chuyến quá giờ.
 - pgTAP `08` thêm 20 mục (ngưỡng 10 phút, bấm trễ vẫn tính theo giờ ảnh, lái xe không sửa được giờ trả, bảng tin / thống kê đúng quyền). Vitest thêm 8 mục.
 - **Đợt B (chờ làm)**: quầy tự miễn tối đa **50.000đ**/chuyến (chủ chốt) kèm lý do chọn sẵn; trên mức đó chuyến ở trạng thái "chờ duyệt" cho tới khi điều hành / giám đốc duyệt, người đề nghị không tự duyệt; chuyến chưa xử lý chặn chốt ca; mã QR trên vé để khách tự xem "quá bao nhiêu phút, bù giờ bao nhiêu", kèm dòng "Mọi khoản thu thêm đều có phiếu in từ hệ thống" và số khiếu nại (lưu trong `app_settings`, không viết cứng trong code).
+
+## M07 — Du di xuống xe (04/12/2026, theo yêu cầu chủ)
+- Khách xuống xe thường còn chào hỏi, trò chuyện nên lái xe chụp ảnh trễ vài phút; "làm kỹ quá cũng không được". `0015_du_di_xuong_xe.sql`: `app_settings.overtime_allowance_min` (mặc định **5**, máy chủ kẹp 0–5) được **trừ vào số phút quá** trước khi tính tiền (`private.ot_max`, một nơi duy nhất cho `orders_guard`, `complete_trip`, mọi báo cáo).
+- Công thức: phút tính = quá − du di; nếu phút tính ≤ ngưỡng miễn (`overtime_grace_min`, 10) thì **không thu**; còn lại thu theo đúng số phút tính. Ví dụ gói 60 phút, quá 14 phút → tính 9 → không thu; quá 25 phút → tính 20 phút → 20 × giá/phút. `orders.overtime_min` vẫn lưu số phút quá THẬT.
+- Hai mức cộng lại: quá **tối đa 15 phút thật** thì không thu (5 du di + 10 ngưỡng). Muốn chặt hơn, giảm ngưỡng hoặc du di bằng một migration cập nhật `app_settings` (màn Cài đặt ở M13).
+- Hộp XE VỀ ghi rõ "Trừ 5 phút khách xuống xe → tính tiền N phút".
+- pgTAP `08` thêm 10 mục (14 phút → 0đ, 25 phút → 100.000đ, vẫn ghi 25 phút thật); các phần cũ của `08` đặt du di = 0 để giữ phép tính thuần.

@@ -60,7 +60,8 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
             {preview.dropoffAt
               ? `📷 Tính đến giờ lái xe gửi ảnh trả khách (${hhmmVn(Date.parse(preview.dropoffAt))}) — bấm XE VỀ trễ không làm giảm tiền.`
               : 'Chưa có ảnh trả khách của lái xe — tính đến bây giờ.'}{' '}
-            Quá tối đa {preview.graceMin} phút thì máy chủ tự miễn.
+            Trừ {preview.allowanceMin} phút khách xuống xe, chào hỏi → tính tiền {dot(preview.countedMin)}{' '}
+            phút (chỉ thu khi trên {preview.graceMin} phút).
           </div>
           <div className="text-xs text-slate-600">
             🛺 Xe <b>{order.cars || '—'}</b>
