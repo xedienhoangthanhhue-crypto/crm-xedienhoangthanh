@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { createClient } from '@/lib/supabase/browser'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
@@ -63,6 +63,10 @@ export function DriverScreen({
   const toast = useToast()
   const [pending, start] = useTransition()
   const [camera, setCamera] = useState(false)
+  // iPhone/Zalo: camera trong trang bị ép thành trình phát video → dùng camera gốc của máy
+  const [native, setNative] = useState(false)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  useEffect(() => setNative(/iPhone|iPad|iPod|Zalo/i.test(navigator.userAgent)), [])
   const [busyMsg, setBusyMsg] = useState('')
   const nowMs = useNow(home.serverNow)
   useDriverLive()
@@ -130,6 +134,7 @@ export function DriverScreen({
   function sendDropoff(blob: Blob) {
     if (!me?.orderCode || !me.carCode) return
     setCamera(false)
+    setPhotoFile(null)
     const orderCode = me.orderCode
     start(async () => {
       toast('📷 Đang gửi ảnh trả khách…', 'warning')
@@ -298,14 +303,35 @@ export function DriverScreen({
               </div>
             )}
           </div>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => setCamera(true)}
-            className={`${big} bg-blue-600 text-white`}
-          >
-            📷 ĐÃ TRẢ KHÁCH
-          </button>
+          {native ? (
+            <label className={`${big} bg-blue-600 text-white text-center block`}>
+              📷 ĐÃ TRẢ KHÁCH
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                disabled={pending}
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (f) {
+                    setPhotoFile(f)
+                    setCamera(true)
+                  }
+                }}
+              />
+            </label>
+          ) : (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setCamera(true)}
+              className={`${big} bg-blue-600 text-white`}
+            >
+              📷 ĐÃ TRẢ KHÁCH
+            </button>
+          )}
           <p className="text-center text-xs text-slate-500">
             Phải chụp ảnh khách xuống xe mới báo xong chuyến được.
           </p>
@@ -321,7 +347,12 @@ export function DriverScreen({
           orderCode={me.orderCode}
           staffCode={home.myCode}
           carCode={me.carCode}
-          onCancel={() => setCamera(false)}
+          file={native ? photoFile : undefined}
+          onPickFile={setPhotoFile}
+          onCancel={() => {
+            setCamera(false)
+            setPhotoFile(null)
+          }}
           onSend={sendDropoff}
         />
       )}
