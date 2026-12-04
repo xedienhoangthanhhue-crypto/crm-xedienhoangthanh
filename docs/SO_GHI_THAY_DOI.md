@@ -98,3 +98,7 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - Hai mức cộng lại: quá **tối đa 15 phút thật** thì không thu (5 du di + 10 ngưỡng). Muốn chặt hơn, giảm ngưỡng hoặc du di bằng một migration cập nhật `app_settings` (màn Cài đặt ở M13).
 - Hộp XE VỀ ghi rõ "Trừ 5 phút khách xuống xe → tính tiền N phút".
 - pgTAP `08` thêm 10 mục (14 phút → 0đ, 25 phút → 100.000đ, vẫn ghi 25 phút thật); các phần cũ của `08` đặt du di = 0 để giữ phép tính thuần.
+
+## M07 — Chốt du di 7 phút (04/12/2026, theo chủ)
+- `0016_du_di_7_phut.sql`: gộp thành **một** mức du di: `overtime_allowance_min = 7`, `overtime_grace_min = 0` (bỏ ngưỡng 10 phút riêng và mức 5 phút trước đó). Phút tính tiền = quá − 7 (không âm). Quá ≤ 7 phút → không thu; quá 8 phút → tính 1 phút; quá 25 phút → tính 18 phút (gói 60 phút, 300.000đ → 90.000đ). Máy chủ kẹp du di trong 0–10 phút. Số phút quá thật vẫn lưu ở `orders.overtime_min`.
+- pgTAP `08` (96 mục) kiểm cả cơ chế (du di 0 / 5 / ngưỡng 10) lẫn cấu hình thật (7 phút, không ngưỡng).
