@@ -57,3 +57,8 @@
 - [ ] In lại vé (QR + dòng khiếu nại) trên máy in thật 80mm, quét thử QR bằng điện thoại khách: chỉnh cỡ nếu khó quét.
 - [ ] Địa chỉ trang công khai `/ve/<mã>` lấy theo tên miền đang chạy (host của yêu cầu). Khi gắn tên miền chính thức, vé in sau đó tự dùng tên miền mới; vé đã in giữ tên miền cũ nên không được tắt tên miền cũ.
 - Nếu muốn so giờ ảnh với giờ xe thật về bãi: cần GPS xe (M08).
+
+## M07 đợt 2 (Bán vé)
+- [ ] Quyết định có cấp `ticket.cancel` cho Quầy bán vé không (hiện chỉ Giám đốc hủy được). Nếu cấp, nên kèm giới hạn: đơn đã thu tiền thì chỉ Giám đốc / Kế toán.
+- [ ] Hủy đơn đã thu tiền: hệ thống chỉ cảnh báo và ghi nhật ký, chưa có phiếu hoàn tiền (thuộc M09).
+- [ ] Thử trên máy thật: hộp "Tạo khách hàng & xuất vé" (biểu mẫu bán trong hộp thoại) trên điện thoại.

@@ -117,3 +117,12 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - Giao diện: hộp XE VỀ báo "Quầy chỉ tự miễn tối đa 50.000đ… cần duyệt, trong lúc chờ vẫn thu đủ" và đổi nút thành "Hoàn tất & gửi xin duyệt miễn"; khung **⚖️ Chờ duyệt miễn bù giờ** đầu `/dieu-xe` (duyệt / từ chối có ô lý do); bảng tin chuyến tô vàng CHỜ DUYỆT, đỏ khi TỪ CHỐI, ghi người xin và người duyệt.
 - Vé 80mm: mã QR (tạo cục bộ bằng thư viện `qrcode`, không gọi dịch vụ ngoài) + dòng "Mọi khoản thu thêm đều có phiếu in từ hệ thống. Khiếu nại: <số trong cài đặt>". Trang công khai `/ve/[token]` (proxy cho đi qua không cần đăng nhập, không index).
 - Kiểm thử: pgTAP mới `09` (45 mục: miễn nhỏ, xin miễn lớn, ghi thẳng bị chặn, quyền duyệt, duyệt / từ chối, tự duyệt bị chặn, điều hành miễn thẳng, trang công khai không lộ dữ liệu); `08` chỉnh theo quy tắc mới; Vitest thêm 5 mục. Tổng pgTAP 706 đạt.
+
+## M07 đợt 2 — Màn Bán vé: danh sách đơn, hủy có lý do, kho ảnh (04/12/2026)
+- `0019_ban_ve_danh_sach_huy_kho_anh.sql`:
+  - `orders_list(bộ lọc, ngày, nguồn, CTV, chữ tra)`: **Đang xử lý** (mặc định: chờ xe, đang chạy **và đơn chưa thu tiền**, không giới hạn ngày), Hoàn tất, Hủy, Tất cả; mặc định hôm nay theo giờ Việt Nam. Tra **3 số cuối SĐT** / tên / mã đơn (30 ngày gần nhất). SĐT chỉ trả dạng che `090****101`; tra có giới hạn 60 lần/phút và ghi `change_log` `PHONE_LOOKUP` (không ghi số đã tra).
+  - `order_cancel(mã, lý do)`: quyền `ticket.cancel`, **bắt buộc lý do**, không hủy đơn Hoàn tất / đã Hủy; đơn đang chạy thì trả xe về Sẵn sàng và đưa lái xe về nghỉ (không tính chuyến). Ghi `change_log` `CANCEL` kèm lý do, trạng thái trước đó, đã thu hay chưa.
+  - `dropoff_gallery(ngày)`: ảnh trả khách theo ngày, bỏ đơn Hủy.
+- `/ban-ve`: lọc theo tab + ngày + nguồn + CTV, ô tra (chữ tra đi qua Server Action, không nằm trên URL), mỗi đơn có 🖨️ In vé, 📷 Ảnh trả khách (link ký 5 phút, kho riêng tư), ✕ Hủy đơn (hộp có ô lý do, cảnh báo hoàn tiền nếu đã thu); nút **➕ Tạo khách hàng & xuất vé** mở biểu mẫu bán dùng chung với Bán nhanh (cùng RPC `sell_order`); khung **📷 Kho ảnh trả khách** theo ngày.
+- Mặc định chỉ **Giám đốc** có `ticket.cancel` (Quầy bán vé chưa được cấp); cấp thêm qua màn phân quyền.
+- Kiểm thử: pgTAP `10` (28 mục: lọc, SĐT che, tra, nhật ký, quyền hủy, hủy đơn chờ xe / đang chạy, không hủy Hoàn tất, kho ảnh bỏ đơn Hủy); tổng pgTAP 734 đạt. Vitest thêm 3 mục.

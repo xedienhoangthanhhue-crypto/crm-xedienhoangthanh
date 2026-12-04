@@ -1,0 +1,56 @@
+export type OrderFilter = 'dang_xu_ly' | 'hoan_tat' | 'huy' | 'tat_ca'
+
+export const FILTERS: { value: OrderFilter; label: string }[] = [
+  { value: 'dang_xu_ly', label: 'Đang xử lý' },
+  { value: 'hoan_tat', label: 'Hoàn tất' },
+  { value: 'huy', label: 'Hủy' },
+  { value: 'tat_ca', label: 'Tất cả' },
+]
+
+export type OrderItem = {
+  code: string
+  createdAt: string
+  status: string
+  customerName: string
+  phoneMasked: string
+  guests: number
+  vehicles: number
+  cars: string
+  routeName: string
+  amount: number
+  paid: boolean
+  paymentMethod: string
+  source: string
+  ctvCode: string
+  counter: string
+  hasPhoto: boolean
+  waiveStatus: string | null
+}
+
+export type GalleryItem = {
+  code: string
+  routeName: string
+  cars: string
+  guests: number
+  status: string
+  startedAt: string | null
+  dropoffAt: string | null
+  /** Đường dẫn ảnh trong kho riêng tư (đã ký ngắn hạn ở máy chủ). */
+  photos: string[]
+}
+
+export const splitPhotos = (s: string | null | undefined): string[] =>
+  (s ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean)
+
+/** Đơn còn hủy được: chưa Hoàn tất, chưa Hủy (máy chủ kiểm lại). */
+export const canCancelStatus = (status: string): boolean => status === 'Chờ điều xe' || status === 'Đang chạy'
+
+export const STATUS_TONE: Record<string, string> = {
+  'Chờ điều xe': 'bg-amber-100 text-amber-800',
+  'Đang chạy': 'bg-blue-100 text-blue-800',
+  'Hoàn tất': 'bg-emerald-100 text-emerald-800',
+  Hủy: 'bg-slate-200 text-slate-600',
+}
