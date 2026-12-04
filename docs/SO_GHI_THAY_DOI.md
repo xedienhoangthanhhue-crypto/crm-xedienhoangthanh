@@ -138,3 +138,10 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - Quầy / điều hành: bảng tin chuyến ghi "🎫 Ảnh vé lúc HH:mm" hoặc **⚠ Thiếu ảnh vé lúc đón**; hộp "Ảnh vé & ảnh trả khách" hiện hai ảnh cạnh nhau; kho ảnh hiện cặp ảnh theo đơn, thiếu đầu nào báo đầu đó.
 - pgTAP: `06` sửa theo luật mới (+5 mục), `11` mới (7 mục); tổng 746 đạt. Vitest +1.
 - ⚠ Triển khai: migration chạy trước, app sau. Lái xe dùng bản app cũ sẽ bấm ĐÃ ĐÓN KHÁCH bị từ chối cho tới khi app mới lên (cần tải lại trang). Legacy không đi qua `driver_pickup` nên không ảnh hưởng.
+
+## Lái xe xem SĐT khách (04/12/2026, chủ chốt — thay luật 13 cũ)
+- Lý do: trên Zalo lái xe vẫn gõ SĐT khách dưới ảnh vé để liên lạc; chủ muốn bỏ bước gõ lại mà vẫn gọi được khách.
+- `0022_lai_xe_xem_sdt_khach.sql`: `driver_customer_phone()` — chỉ SĐT của **đơn lái xe đang giữ** (tới lượt / đang chạy), xong chuyến là hết xem được; tối đa 20 lần/phút; mỗi lần ghi `change_log` `PHONE_VIEW` (không ghi số). Không có SĐT trong `driver_home`, bảng điều xe hay realtime; lái xe vẫn không đọc được cột SĐT trực tiếp từ bảng.
+- Màn lái xe: nút **📞 Xem SĐT khách** ở màn TỚI LƯỢT và màn đang chạy; bấm mới lấy, hiện dạng bấm để gọi, tự ẩn sau 1 phút, không lưu trình duyệt.
+- Đã sửa AGENTS.md (cả hai bản), 02_DATABASE_PHAN_QUYEN, M05, 07_RA_SOAT. pgTAP `12` (6 mục); tổng 752 đạt.
+- Rủi ro chủ cần biết: lái xe có thể chép số khách ra ngoài. Giảm bằng: chỉ đơn đang giữ, nhật ký từng lần xem (đối chiếu số lần xem với số chuyến), và có thể báo lái xe xem quá nhiều lần so với số chuyến.

@@ -1,5 +1,6 @@
 import { Portal } from '@/shared/ui/portal'
 import type { MyOrder } from '../domain/driver'
+import { CustomerPhone } from './customer-phone'
 
 type Props = {
   order: MyOrder | null
@@ -37,6 +38,7 @@ export function TurnAlert({ order, pending, native, onOpenCamera, onPickFile, on
           </div>
         </div>
         <div className="space-y-3">
+          <CustomerPhone dark />
           {native ? (
             <label className="block w-full py-5 rounded-2xl text-2xl font-extrabold text-white bg-emerald-600 shadow-lg text-center">
               📷 CHỤP VÉ &amp; ĐÃ ĐÓN KHÁCH

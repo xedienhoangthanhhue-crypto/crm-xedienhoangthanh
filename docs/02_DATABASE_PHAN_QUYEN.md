@@ -38,7 +38,7 @@ Mọi migration phải TƯƠNG THÍCH NGƯỢC: legacy/index.html vẫn chạy �
 - `orders`: KHÔNG policy INSERT/UPDATE cho vai trò vận hành ở trạng thái cuối — mọi ghi qua RPC: `sell_order`, `start_trip`, `complete_trip`,
   `mark_paid`, `reconcile_orders`, `cancel_order`, `road_order_create`, `order_add_dropoff_photo`, `assign_cars`.
   Trong giai đoạn chuyển: giữ policy + trigger hiện có cho legacy; khi legacy tắt → migration bỏ policy ghi trực tiếp.
-- Đọc SĐT khách: RPC che `090****101`; lái xe không bao giờ thấy SĐT; CTV chỉ thấy khách của mình.
+- Đọc SĐT khách: RPC che `090****101`; lái xe chỉ thấy SĐT khách của đơn mình đang giữ qua `driver_customer_phone()` (có giới hạn tần suất + nhật ký; chủ chốt 04/12/2026); CTV chỉ thấy khách của mình.
 - `driver_status`: lái xe chỉ sửa dòng mình qua RPC (`driver_check_in`, `driver_take_car`, `driver_pickup`, `driver_dropoff`, `driver_pause`,
   `driver_end_shift`, `queue_pass`); điều hành/quầy/tổ trưởng sắp hàng qua RPC `queue_reorder` (có audit).
 - Policy dùng `(select auth.uid())` + hàm `private.*` STABLE; index mọi cột trong điều kiện RLS.
@@ -77,5 +77,5 @@ giới hạn thử sai mã kích hoạt, mật khẩu tối thiểu 8, MFA TOTP 
 - `supabase db reset` + `supabase test db` xanh; pgTAP: mỗi quyền 1 test cho phép + 1 test từ chối.
 - Chuyển hết 13 mục của `legacy/sql/99_tu_kiem_tra.sql` thành pgTAP (phải ĐẠT).
 - `legacy/sql/98_mo_phong_sang_dong_khach.sql` chạy trên staging: 100 lượt xe, 0 lỗi, tiền khớp, 0 xe trùng.
-- Token lái xe gọi PostgREST trực tiếp không đọc được SĐT khách, không sửa được tiền/số chuyến/xe người khác.
+- Token lái xe gọi PostgREST trực tiếp không đọc được SĐT khách trực tiếp từ bảng (chỉ qua `driver_customer_phone()` cho đơn đang giữ), không sửa được tiền/số chuyến/xe người khác.
 - Security Advisor không còn ERROR.

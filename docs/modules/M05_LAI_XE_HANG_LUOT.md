@@ -5,7 +5,7 @@
    (🛞 lốp, 💡 đèn-xi nhan-còi, 🛑 phanh, 🪞 gương, 🧹 ghế & sàn); xe lỗi → "Báo hỏng" (M06). Có thể chọn "Làm thay ca cho: …" (M06).
 3. **ĐIỂM DANH LƯỢT**: định vị ≤ 250 m từ bãi xe điện Thái Hòa → vào cuối hàng (giờ máy chủ). Máy chủ PHẢI kiểm khoảng cách (legacy chỉ kiểm ở trình duyệt).
 4. Chờ: thấy vị trí mình trong hàng, **người đứng trên (đi trước) và dưới (đi sau)** (tên + xe), danh sách cả hàng (mở/đóng).
-5. **TỚI LƯỢT**: màn vàng toàn màn hình + chuông lặp + rung; hiện gói, số khách, điểm đón (KHÔNG hiện SĐT khách).
+5. **TỚI LƯỢT**: màn vàng toàn màn hình + chuông lặp + rung; hiện gói, số khách, điểm đón (SĐT khách ẩn mặc định; lái xe bấm "Xem SĐT khách" mới hiện, có nhật ký — chủ chốt 04/12/2026).
    - **ĐÃ ĐÓN KHÁCH** → đơn "Đang chạy" (giờ bắt đầu = giờ máy chủ), đếm ngược thời gian gói.
    - **NHƯỜNG LƯỢT** (vắng/bận) → xuống cuối hàng, đơn chuyển người kế tiếp (`queue_pass`). Không nhảy lại đúng đơn vừa nhường khi còn người khác.
    - Không bấm sau 3 phút → tô vàng cho tổ trưởng/quầy thấy để "Chuyển lượt".

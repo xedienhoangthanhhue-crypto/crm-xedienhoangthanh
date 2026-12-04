@@ -103,6 +103,19 @@ export async function attachPickupPhotoAction(input: unknown): Promise<ActionRes
   return ok(undefined)
 }
 
+/**
+ * Lái xe xem SĐT của đơn mình ĐANG GIỮ (chủ chốt 04/12/2026). Mỗi lần bấm là một lần gọi, máy chủ giới hạn
+ * tần suất và ghi nhật ký. Số chỉ nằm trong kết quả này: không vào URL, log hay cache (AGENTS 9).
+ */
+export async function customerPhoneAction(): Promise<ActionResult<{ phone: string }>> {
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_customer_phone')
+  if (error) return fail(mapError(error.code, error.message))
+  return ok({ phone: typeof data === 'string' ? data : '' })
+}
+
 export type DropoffResult = {
   busy: boolean
   trips: number

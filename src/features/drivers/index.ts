@@ -2,6 +2,7 @@ export {
   attachPhotoAction,
   attachPickupPhotoAction,
   checkinAction,
+  customerPhoneAction,
   dropoffAction,
   passAction,
   pickupAction,

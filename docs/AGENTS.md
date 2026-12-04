@@ -18,7 +18,7 @@ Dành cho mọi người viết code trong repo, kể cả AI coding agent. Vi p
 10. Không hardcode SĐT, mật khẩu, mã kích hoạt, khoá API (GoTrack, Gemini, Supabase secret) trong code/test/seed/README.
 11. Bảng mới = bật RLS + policy trong cùng migration. SECURITY DEFINER: `set search_path = ''` + tên đầy đủ (`public.orders`). Hàm nội bộ ở schema `private`.
 12. Xác thực server dùng `supabase.auth.getClaims()`, không `getSession()` để phân quyền.
-13. SĐT khách chỉ đọc qua RPC có che (`090****101`), kiểm quyền, giới hạn tần suất, audit. Lái xe KHÔNG BAO GIỜ đọc được SĐT khách.
+13. SĐT khách chỉ đọc qua RPC có che (`090****101`), kiểm quyền, giới hạn tần suất, audit. **Ngoại lệ chủ chốt 04/12/2026:** lái xe chỉ xem được SĐT của đơn mình ĐANG GIỮ (tới lượt / đang chạy) qua `driver_customer_phone()`: mỗi lần xem giới hạn tần suất + `change_log` `PHONE_VIEW`, xong chuyến hết xem được; không đưa vào danh sách, realtime, URL, log, cache.
 14. Audit nằm TRONG RPC/trigger (bảng `change_log` hiện có, trigger tự ghi trước/sau). App không gọi hàm log qua API.
 15. Thao tác nhạy cảm (xuất Excel toàn bộ, đổi quyền, sửa tiền sau khi chốt, xem đầy đủ SĐT hàng loạt) bắt buộc MFA (AAL2) + lý do + giới hạn dòng + audit.
 

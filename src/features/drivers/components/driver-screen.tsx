@@ -26,6 +26,7 @@ import {
 } from '../domain/driver'
 import { CameraCapture } from './camera-capture'
 import { CarForm } from './car-form'
+import { CustomerPhone } from './customer-phone'
 import { EventsPanel } from './events-panel'
 import { FaultForm } from './fault-form'
 import { QueueView } from './queue-view'
@@ -325,6 +326,7 @@ export function DriverScreen({
               </div>
             )}
           </div>
+          <CustomerPhone />
           {native ? (
             <label className={`${big} bg-blue-600 text-white text-center block`}>
               📷 ĐÃ TRẢ KHÁCH

@@ -14,7 +14,7 @@ HÀNG LƯỢT
 28. Lái xe / tổ trưởng có tự chen hàng, sửa số chuyến, nhận xe người khác, né bù giờ được không? Điểm danh lượt có kiểm khoảng cách ở MÁY CHỦ không?
 29. Realtime có làm điện thoại lái xe tải lại dữ liệu lớn không?
 DỮ LIỆU CÁ NHÂN
-30. Lái xe có đọc được SĐT khách ở bất kỳ đâu (API, realtime payload, HTML) không? CTV có đọc khách CTV khác không?
+30. Lái xe có đọc được SĐT khách ở đâu NGOÀI nút "Xem SĐT khách" của đơn mình đang giữ (API, realtime payload, HTML, danh sách) không? CTV có đọc khách CTV khác không?
 31. Mã kích hoạt, mã GPS, khóa Gemini có lọt vào repo / bundle / log không?
 GIAO DIỆN
 32. Màn hình nào lệch legacy mà không có lý do trong PR?
