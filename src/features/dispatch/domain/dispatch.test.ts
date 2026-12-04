@@ -4,6 +4,8 @@ import {
   carList,
   hhmmVn,
   minutesSince,
+  type OvertimeRow,
+  overtimeTotals,
   queueEtas,
   returningMinutes,
   tripLeft,
@@ -100,4 +102,29 @@ describe('returningMinutes', () => {
 
 describe('carList', () => {
   it('tách mã xe', () => expect(carList('01, 02 ,')).toEqual(['01', '02']))
+})
+
+describe('overtimeTotals', () => {
+  const row = (charged: number, max: number): OvertimeRow => ({
+    code: 'X',
+    routeName: '',
+    cars: '',
+    guests: 1,
+    vehicles: 1,
+    counter: '',
+    endedAt: null,
+    overtimeMin: 10,
+    charged,
+    max,
+    by: '',
+    reason: '',
+    reconciled: false,
+  })
+  it('cộng đã thu, trần và đếm đơn giảm/miễn', () =>
+    expect(overtimeTotals([row(100000, 100000), row(0, 50000), row(20000, 30000)])).toEqual({
+      charged: 120000,
+      max: 180000,
+      reduced: 2,
+    }))
+  it('rỗng → 0', () => expect(overtimeTotals([])).toEqual({ charged: 0, max: 0, reduced: 0 }))
 })

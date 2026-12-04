@@ -147,3 +147,26 @@ export const roadCashRow = z.object({
   driver: z.string().nullable(),
 })
 export const roadCashRows = z.array(roadCashRow)
+
+export const overtimeReport = z.object({
+  day: z.string(),
+  rows: z.array(
+    z.object({
+      code: z.string(),
+      route_name: z.string().nullable(),
+      cars: z.string().nullable(),
+      guests: z.number(),
+      vehicles: z.number(),
+      counter: z.string().nullable(),
+      ended_at: z.string().nullable(),
+      overtime_min: z.number(),
+      charged: z.number(),
+      max: z.number(),
+      by: z.string().nullable(),
+      reason: z.string().nullable(),
+      reconciled: z.boolean(),
+    }),
+  ),
+})
+
+export const dayParam = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)

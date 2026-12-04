@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import type { DispatchBoard, RoadCash } from '../domain/dispatch'
-import { mapBoard, roadCashRows } from '../schemas'
+import type { DispatchBoard, OvertimeRow, RoadCash } from '../domain/dispatch'
+import { dayParam, mapBoard, overtimeReport, roadCashRows } from '../schemas'
 
 /** Một lần gọi RPC cho cả màn Điều xe. Không có SĐT khách (AGENTS 13). */
 export async function getDispatchBoard(): Promise<DispatchBoard | null> {
@@ -27,4 +27,32 @@ export async function getRoadCash(): Promise<RoadCash[]> {
     createdAt: r.created_at,
     driver: r.driver ?? '',
   }))
+}
+
+/** Báo cáo bù giờ trong ngày (giờ Việt Nam) để 2 quầy đối chiếu. `day` sai định dạng → hôm nay. */
+export async function getOvertimeReport(day?: string): Promise<{ day: string; rows: OvertimeRow[] } | null> {
+  const supabase = await createClient()
+  const ok = day && dayParam.safeParse(day).success ? day : undefined
+  const { data, error } = await supabase.rpc('overtime_report', ok ? { p_day: ok } : {})
+  if (error) return null
+  const p = overtimeReport.safeParse(data)
+  if (!p.success) return null
+  return {
+    day: p.data.day,
+    rows: p.data.rows.map((r) => ({
+      code: r.code,
+      routeName: r.route_name ?? '',
+      cars: r.cars ?? '',
+      guests: r.guests,
+      vehicles: r.vehicles,
+      counter: r.counter ?? '',
+      endedAt: r.ended_at,
+      overtimeMin: r.overtime_min,
+      charged: r.charged,
+      max: r.max,
+      by: r.by ?? '',
+      reason: r.reason ?? '',
+      reconciled: r.reconciled,
+    })),
+  }
 }

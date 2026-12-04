@@ -73,3 +73,8 @@
 - pgTAP `08_dieu_xe_xe_ve` (51 mục). Vitest `dispatch.test.ts` (17 mục: ước giờ có xe, đếm ngược, xe đang về).
 - Thử trên DB thật (giao dịch hoàn lại): 3 đơn thử cũ (HD-261202-0001, HD-261203-0001, HD-261203-0002) được nhận ra là "quên bấm" và gợi ý 0đ — chủ bấm "Hoàn tất chuyến" cho từng đơn ở /dieu-xe để dọn.
 - Chưa làm của M07 (đợt 2): danh sách đơn Bán vé có bộ lọc, tra 3 số cuối / tên / mã đơn, Hủy đơn (lý do), xem ảnh trả khách (link ký), "📷 Kho ảnh trả khách", "✅ Khách đã đi", modal "Tạo khách hàng & xuất vé" (đoàn/đặt trước), in lại vé.
+
+## M07 — Đối chiếu bù giờ giữa 2 quầy (04/12/2026, theo yêu cầu chủ)
+- Tiền bù giờ chỉ thu ở quầy Hiển Nhơn nhưng quầy Thái Hòa cũng phải kiểm tra chéo được. `0013_doi_chieu_bu_gio.sql`: `complete_trip` ghi thêm `change_log` op `TRIP_DONE` (người bấm XE VỀ, phút quá, trần, số thu) cho mọi chuyến; RPC `overtime_report(ngày)` (quyền dispatch.* / ticket.view / finance.reconcile — cả 2 quầy xem được, lái xe không) trả các chuyến quá giờ trong ngày: ai bấm XE VỀ, quầy bán vé, trần máy chủ, đã thu, lý do miễn.
+- Màn `/dieu-xe` có khung "⏱ Bù giờ — đối chiếu giữa 2 quầy" (chọn ngày): tổng đã thu / theo máy chủ tính / số đơn giảm-miễn; dòng giảm/miễn tô vàng kèm lý do, thiếu lý do báo đỏ. Chuyến lái xe tự báo trả khách (không qua XE VỀ) hiện "Lái xe báo trả khách".
+- Chỉ xem. Chưa có nút "quầy Thái Hòa xác nhận đã nhận tiền bù giờ" — sẽ gộp vào đối soát (M09) nếu chủ cần.

@@ -119,6 +119,24 @@ select lives_ok($$select public.complete_trip('HD-990101-0003', 0, 'Đơn hôm t
 reset role;
 select is((select overtime_amount from public.orders where code = 'HD-990101-0003'), 0, 'Đơn cũ không bị thu bù giờ');
 
+-- Báo cáo bù giờ: quầy nào cũng xem được để đối chiếu; lái xe thì không
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.overtime_report()$$, '42501', null, 'Lái xe không xem báo cáo bù giờ');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+create temp table _o as select public.overtime_report() as r;
+select is((select jsonb_array_length(r -> 'rows') from _o), 3, 'Báo cáo hôm nay có 3 chuyến quá giờ');
+select is((select (x ->> 'charged')::int from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0001'), 600000, 'Đã thu 600.000đ');
+select is((select (x ->> 'max')::int from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0001'), 600000, 'Trần máy chủ 600.000đ');
+select is((select x ->> 'by' from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0001'), 'DX Quầy', 'Ghi người bấm XE VỀ');
+select is((select (x ->> 'charged')::int from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0002'), 0, 'Đơn được miễn: thu 0đ');
+select is((select (x ->> 'max')::int from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0002'), 150000, 'Đơn được miễn: vẫn thấy trần 150.000đ');
+select is((select x ->> 'reason' from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0002'), 'Xe hỏng giữa đường, khách đợi', 'Thấy lý do miễn');
+select is((select jsonb_array_length(public.overtime_report(current_date + 5) -> 'rows')), 0, 'Ngày khác không có dòng nào');
+reset role;
+
 select set_config('request.jwt.claims', '{}', true);
 -- khách dọc đường lái xe thu tiền: quầy nhận tiền
 insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, payment_method, driver_codes)

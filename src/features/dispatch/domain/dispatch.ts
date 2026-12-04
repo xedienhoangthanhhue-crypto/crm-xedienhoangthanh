@@ -153,3 +153,31 @@ export type RoadCash = {
   createdAt: string
   driver: string
 }
+
+export type OvertimeRow = {
+  code: string
+  routeName: string
+  cars: string
+  guests: number
+  vehicles: number
+  counter: string
+  endedAt: string | null
+  overtimeMin: number
+  charged: number
+  max: number
+  /** Người bấm XE VỀ ở quầy; rỗng = lái xe báo trả khách, quầy thu sau. */
+  by: string
+  reason: string
+  reconciled: boolean
+}
+
+export function overtimeTotals(rows: OvertimeRow[]) {
+  return rows.reduce(
+    (t, r) => ({
+      charged: t.charged + r.charged,
+      max: t.max + r.max,
+      reduced: t.reduced + (r.charged < r.max ? 1 : 0),
+    }),
+    { charged: 0, max: 0, reduced: 0 },
+  )
+}
