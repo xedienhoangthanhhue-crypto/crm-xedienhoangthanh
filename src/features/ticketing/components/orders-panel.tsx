@@ -172,7 +172,7 @@ export function OrdersPanel({
       setReason('')
       toast(
         res.data.paid
-          ? `Đã hủy ${o.code}. Đơn đã thu ${formatVnd(res.data.amount)} — hoàn tiền cho khách và báo kế toán.`
+          ? `Đã hủy ${o.code}. Đơn đã thu ${formatVnd(res.data.amount)} — hoàn 100% cho khách và báo kế toán.`
           : `Đã hủy ${o.code}.`,
         res.data.paid ? 'warning' : 'success',
       )
@@ -422,7 +422,7 @@ export function OrdersPanel({
           <div className="space-y-3 text-sm">
             {cancelling.paid && (
               <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
-                Đơn đã thu {formatVnd(cancelling.amount)}. Hủy xong phải hoàn tiền cho khách và báo kế toán.
+                Đơn đã thu {formatVnd(cancelling.amount)}. Hủy xong phải hoàn 100% cho khách và báo kế toán.
               </div>
             )}
             <label htmlFor="cancel-reason" className="block text-xs font-bold text-slate-700">

@@ -166,3 +166,7 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - `orders_guard` chỉ cho đổi gói / số xe / tiền khi hàm này bật cờ `app.order_change`; sửa thẳng bảng vẫn bị trả về giá trị cũ. Audit: `change_log` op `CHANGE` (trước/sau + lý do + chênh lệch).
 - Bán vé: nút "✎ Đổi gói / số khách" kèm xem trước tiền; pgTAP `14` (21 mục), Vitest 89.
 - Việc còn lại: M09 phải liệt kê/chi các khoản `hoan` chưa settled và chặn chốt ca khi còn; chưa in phiếu thu bổ sung.
+
+## Chủ chốt hoàn tiền khi hủy (05/12/2026)
+- Hủy đơn chưa chạy: **hoàn 100%**, kể cả khi đã gán xe. Xe / lái xe về hàng chờ giữ vị trí cũ để nhận khách kế tiếp (đã có từ 0024).
+- `0026_huy_don_hoan_100.sql`: `order_cancel` ghi khoản `hoan` bằng đúng số tiền đã thu vào `order_adjustments` (chưa chi) để M09 chi hoàn. Hoàn tiền vẫn chỉ Giám đốc (ticket.cancel). pgTAP 14 thêm 3 mục (806 đạt).

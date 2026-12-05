@@ -69,5 +69,14 @@ select is((select amount from public.orders where code = 'HD-990107-0001'), 3000
 select is((select kind || ':' || amount::text || ':' || settled::text from public.order_adjustments where order_code = 'HD-990107-0001' order by id desc limit 1),
   'hoan:700000:false', 'Khoản hoàn 700.000 ghi lại, chưa chi');
 select ok(exists (select 1 from public.change_log where tbl = 'orders' and row_key = 'HD-990107-0001' and op = 'CHANGE'), 'Có nhật ký CHANGE');
+
+-- Hủy đơn chưa chạy (đã gán xe): hoàn 100%, lái xe về hàng giữ vị trí
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000204","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.order_cancel('HD-990107-0001', 'khách không đi nữa')$$, 'Giám đốc hủy đơn đã gán xe');
+reset role;
+select is((select kind || ':' || amount::text || ':' || settled::text from public.order_adjustments where order_code = 'HD-990107-0001' order by id desc limit 1),
+  'hoan:300000:false', 'Hủy đơn ghi khoản hoàn 100% (300.000), chưa chi');
+select is((select state from public.driver_status where staff_code = 'DG-L1'), 'cho', 'Lái xe về hàng chờ cho khách kế tiếp');
 select * from finish();
 rollback;
