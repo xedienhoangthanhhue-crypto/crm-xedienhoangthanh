@@ -229,3 +229,18 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - Bảng quản lý theo ngày (đúng giờ / trễ X phút / chưa điểm danh), tổng hợp tháng (ngày công, lần trễ, phút trễ), cấu hình giờ vào ca / cho phép trễ / bán kính (settings.general), xuất CSV chống công thức Excel. Chỉ hiển thị số lần, không tự xử lý kỷ luật.
 - Bảng giá: sửa/thêm gói cần `pricing.edit` (MFA) + lý do, giá bội số 1.000đ, ghi trước/sau (`PRICING_EDIT`). Tên gói, số phút đọc từ bảng.
 - Chưa làm: đặt lại mật khẩu cho người đã kích hoạt (cần khoá máy chủ, chờ duyệt); chỉ giám đốc có quyền hr.* theo mặc định — cấp cho kế toán/điều hành bằng phân quyền; thêm CTV chọn vai trò "Cộng tác viên" ở form nhân sự.
+
+## M12 Tổng quan & báo cáo (migration 0036)
+- Trang `/tong-quan`, 2 tab. **Tổng quan** (report.view hoặc ticket.view): một ngày giờ VN + bộ chọn ngày; ô KPI (doanh thu, khách, đơn, hàng chờ, xe đang chạy / sẵn sàng / sạc-bảo trì), cảnh báo (chuyến quá giờ, đơn chờ trên 10 phút, xe pin ≤ 20%), biểu đồ thanh theo giờ / nguồn khách / gói / CTV, bảng tổng kết 30 ngày. Đơn Hủy không tính; doanh thu = tiền đã thu.
+- **Báo cáo** (report.view): kỳ bất kỳ (hôm nay / tuần / tháng / năm / khoảng ngày), so với kỳ liền trước cùng độ dài, theo nguồn, gói, quầy, CTV; số chuyến theo xe và lái xe chỉ tính đơn Hoàn tất. Tất cả tính ở máy chủ (`dashboard_day`, `report_period`), màn không tải danh sách đơn.
+- Xuất Excel (CSV): report.export + MFA, giới hạn 500 dòng mỗi bảng, ghi `EXPORT_REPORT`, chống công thức Excel.
+
+## M13 Cài đặt (migration 0037)
+- Trang `/cai-dat` (mục "Cài đặt" mới, nhóm Hệ thống), tab theo quyền:
+  - **Phân quyền**: ma trận vai trò × quyền (checkbox) và quyền theo người (Kế thừa / Cho phép / Cấm + cột Kết quả). Cần settings.roles + MFA + lý do; chống leo quyền (chỉ cấp quyền mình có, không sửa quyền của chính mình / vai trò mình giữ, vai trò Giám đốc cố định); nhật ký ghi người thật.
+  - **Tài khoản ngân hàng**: tối đa 5, chọn ngân hàng trong danh sách (có BIDV), đúng 1 mặc định, xem thử QR. Mặc định được sao sang `bank_code/bank_acc/bank_name` nên vé và legacy chạy như cũ. Số tài khoản do người dùng tự nhập; cần settings.bank_accounts + MFA.
+  - **Cấu hình chung**: SĐT khiếu nại, điểm trả khách, ngưỡng miễn bù giờ. Giờ vào ca / cho phép trễ / bán kính nằm ở Nhân sự → Chấm công.
+  - **Nhật ký** (audit.view): lọc bảng, mã, người làm, ngày; xem trước/sau; SĐT che dạng 090****199, số tài khoản và mã kích hoạt không hiển thị.
+  - **Chất lượng dịch vụ**: quyền mới `quality.create` (giám đốc, điều hành, quầy vé) và `quality.manage` (giám đốc, điều hành); ghi khen / góp ý / sự cố / đồ thất lạc gắn đơn, xe, lái xe, đánh giá sao, trạng thái, người xử lý; đã xử lý phải ghi cách xử lý.
+- Bỏ như đã chốt: giả lập vai trò, sao lưu JSON trên máy, quy trình 6 bước trình diễn.
+- Chưa làm: "ước tính phút gói T06–T08" và "quầy mặc định" (chưa có chỗ nào trong code dùng các giá trị này).

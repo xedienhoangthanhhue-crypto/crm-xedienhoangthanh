@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Menu,
   Search,
+  Settings,
   Ticket,
   UserCheck,
   UserPlus,
@@ -38,6 +39,7 @@ const ICONS: Record<IconName, typeof Zap> = {
   'hand-coins': HandCoins,
   users: Users,
   'user-plus': UserPlus,
+  settings: Settings,
 }
 
 type Props = {

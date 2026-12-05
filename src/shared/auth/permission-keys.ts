@@ -37,5 +37,7 @@ export const PERMISSION_KEYS = [
   'settings.bank_accounts',
   'settings.general',
   'audit.view',
+  'quality.create',
+  'quality.manage',
 ] as const
 export type PermissionKey = (typeof PERMISSION_KEYS)[number]

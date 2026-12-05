@@ -11,6 +11,7 @@ export type ViewKey =
   | 'marketing'
   | 'ctv-khach'
   | 'hr'
+  | 'settings'
 
 export type IconName =
   | 'zap'
@@ -22,6 +23,7 @@ export type IconName =
   | 'hand-coins'
   | 'users'
   | 'user-plus'
+  | 'settings'
 
 export type NavGroup = 'top' | 'van-hanh' | 'tien-ctv' | 'he-thong'
 
@@ -118,6 +120,21 @@ export const NAV_ITEMS: readonly NavItem[] = [
     group: 'he-thong',
     anyOf: ['hr.view', 'pricing.edit'],
   },
+  {
+    key: 'settings',
+    href: '/cai-dat',
+    label: 'Cài đặt',
+    icon: 'settings',
+    group: 'he-thong',
+    anyOf: [
+      'settings.roles',
+      'settings.bank_accounts',
+      'settings.general',
+      'audit.view',
+      'quality.create',
+      'quality.manage',
+    ],
+  },
 ]
 
 export const GROUP_LABEL: Record<Exclude<NavGroup, 'top'>, string> = {
@@ -177,6 +194,11 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
     badge: 'Mục 7/7',
     title: 'Nhân sự & Bảng giá',
     subtitle: 'Danh sách nhân sự và bảng giá tuyến (sửa giá trực tiếp)',
+  },
+  settings: {
+    badge: 'Hệ thống',
+    title: 'Cài đặt',
+    subtitle: 'Phân quyền, tài khoản ngân hàng, cấu hình chung, nhật ký và chất lượng dịch vụ',
   },
 }
 

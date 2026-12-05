@@ -67,6 +67,7 @@ describe('sidebar theo quyền', () => {
       'marketing',
       'ctv-khach',
       'hr',
+      'settings',
     ])
   })
 })
