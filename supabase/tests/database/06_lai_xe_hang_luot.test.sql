@@ -65,8 +65,10 @@ select is((select state from public.driver_status where staff_code = 'HL-L2'), '
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
 set local role authenticated;
 create temp table _s1 as select public.sell_order('aaaaaaaa-0000-0000-0000-000000000001', 'Sau Điện Thái Hòa', 3, 'T02', 'Tiền mặt') as r;
+select is((select state from public.driver_status where staff_code = 'HL-L1'), 'cho', 'Bán vé xong KHÔNG tự giao: Lái 1 vẫn chờ');
+select lives_ok($$select public.order_assign_drivers((select r ->> 'code' from _s1), array['HL-L1'])$$, 'Quầy chọn Lái 1 chạy chuyến này');
 reset role;
-select is((select state from public.driver_status where staff_code = 'HL-L1'), 'toi_luot', 'Có khách → Lái 1 (đầu hàng) tới lượt');
+select is((select state from public.driver_status where staff_code = 'HL-L1'), 'toi_luot', 'Quầy chọn → Lái 1 tới lượt');
 select is((select state from public.driver_status where staff_code = 'HL-L2'), 'cho', 'Lái 2 vẫn chờ');
 
 -- Lái 2 không đón thay được
@@ -115,6 +117,7 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
 set local role authenticated;
 create temp table _s2 as select public.sell_order('aaaaaaaa-0000-0000-0000-000000000002', 'Sau Điện Thái Hòa', 10, 'T02', 'Tiền mặt') as r;
+select lives_ok($$select public.order_assign_drivers((select r ->> 'code' from _s2), array['HL-L2', 'HL-L3'])$$, 'Quầy chọn 2 lái xe cho đoàn 2 xe');
 reset role;
 select is((select (r ->> 'vehicles')::int from _s2), 2, '10 khách → 2 xe');
 select is((select count(*)::int from public.driver_status where order_code = (select r ->> 'code' from _s2) and state = 'toi_luot'), 2,

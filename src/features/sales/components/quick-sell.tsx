@@ -164,10 +164,8 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
         toast(
           r.vehicleCodes
             ? `Đã bán ${r.code} — giao xe ${r.vehicleCodes}`
-            : r.driverCodes
-              ? `Đã bán ${r.code} — đã giao cho người đầu hàng lượt`
-              : `Đã bán ${r.code} — đang chờ xe`,
-          r.vehicleCodes || r.driverCodes ? 'success' : 'warning',
+            : `Đã bán ${r.code} — vào màn Điều xe chọn lái xe / xe chạy chuyến này`,
+          r.vehicleCodes ? 'success' : 'warning',
         )
         // Vé chỉ in SAU khi máy chủ lưu thành công (AGENTS 20)
         const w = window.open(
@@ -226,11 +224,11 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
 
   const hint = data.queueActive
     ? data.queueSize >= cars
-      ? 'Sẽ giao cho người đứng đầu hàng lượt'
-      : `🔥 Hàng lượt còn ${data.queueSize}/${cars} người — đơn chờ, lái xe trả khách về là tự nhận.`
+      ? `Có ${data.queueSize} lái xe sẵn sàng — bán xong chọn người chạy ở màn Điều xe.`
+      : `🔥 Mới có ${data.queueSize}/${cars} lái xe sẵn sàng — đơn chờ, nhắc lái xe báo sẵn sàng.`
     : data.readyCars >= cars
-      ? `Còn ${data.readyCars} xe sẵn sàng — xe sẽ được giao tự động.`
-      : `Chỉ còn ${data.readyCars}/${cars} xe sẵn sàng — đơn sẽ vào hàng chờ, xe về sẽ giao.`
+      ? `Còn ${data.readyCars} xe sẵn sàng — bán xong chọn xe ở màn Điều xe.`
+      : `Chỉ còn ${data.readyCars}/${cars} xe sẵn sàng — đơn sẽ chờ xe về.`
   const hintBad = data.queueActive ? data.queueSize < cars : data.readyCars < cars
   const qr = vietQrUrl(data.bank, total, qrRef)
   const payOn = 'border-imperial-700 bg-purple-50 text-imperial-800'
@@ -258,7 +256,7 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
           ))}
         </select>
         <span className="ml-auto font-semibold text-emerald-700">
-          {data.queueActive ? `${data.queueSize} người đang chờ lượt` : `${data.readyCars} xe sẵn sàng`}
+          {data.queueActive ? `${data.queueSize} lái xe sẵn sàng` : `${data.readyCars} xe sẵn sàng`}
         </span>
         <a
           href="https://anhminhgps.com/map/online"

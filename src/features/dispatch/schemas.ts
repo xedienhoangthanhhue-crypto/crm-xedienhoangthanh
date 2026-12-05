@@ -12,6 +12,8 @@ const waitingRow = z.object({
   source: z.string().nullable(),
   created_at: z.string(),
   in_queue: z.boolean(),
+  drivers: z.string().nullable(),
+  cars: z.string().nullable(),
 })
 const activeRow = z.object({
   code: z.string(),
@@ -32,6 +34,13 @@ const readyRow = z.object({
   driver: z.string().nullable(),
   trips: z.number(),
 })
+const readyDriverRow = z.object({
+  staff_code: z.string(),
+  name: z.string().nullable(),
+  car: z.string(),
+  since: z.string(),
+  trips: z.number(),
+})
 const fleetRow = z.object({
   code: z.string(),
   status: z.string(),
@@ -45,6 +54,7 @@ export const boardSchema = z.object({
   waiting: z.array(waitingRow),
   active: z.array(activeRow),
   ready: z.array(readyRow),
+  ready_drivers: z.array(readyDriverRow),
   fleet: z.array(fleetRow),
 })
 
@@ -65,6 +75,8 @@ export function mapBoard(raw: unknown): DispatchBoard | null {
       source: w.source ?? '',
       createdAt: w.created_at,
       inQueue: w.in_queue,
+      drivers: w.drivers ?? '',
+      cars: w.cars ?? '',
     })),
     active: b.active.map((a) => ({
       code: a.code,
@@ -80,6 +92,13 @@ export function mapBoard(raw: unknown): DispatchBoard | null {
       hasPhoto: a.has_photo,
     })),
     ready: b.ready.map((r) => ({ code: r.code, battery: r.battery, driver: r.driver ?? '', trips: r.trips })),
+    readyDrivers: b.ready_drivers.map((r) => ({
+      staffCode: r.staff_code,
+      name: r.name ?? r.staff_code,
+      car: r.car,
+      since: r.since,
+      trips: r.trips,
+    })),
     fleet: b.fleet.map((f) => ({
       code: f.code,
       status: f.status,
@@ -138,6 +157,16 @@ export const orderCodeSchema = z.string().trim().min(1, 'Thiếu mã đơn').max
 export const assignSchema = z.object({
   code: orderCodeSchema,
   cars: z.array(z.string().trim().min(1)).min(1, 'Chọn xe để giao').max(10),
+})
+
+export const assignDriversSchema = z.object({
+  code: orderCodeSchema,
+  staff: z.array(z.string().trim().min(1)).min(1, 'Chọn lái xe chạy chuyến này').max(10),
+})
+
+export const unassignSchema = z.object({
+  code: orderCodeSchema,
+  reason: z.string().trim().min(3, 'Gỡ lái xe phải ghi lý do').max(300),
 })
 
 export const completeSchema = z.object({

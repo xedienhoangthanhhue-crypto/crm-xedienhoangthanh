@@ -87,12 +87,12 @@ export function DriverScreen({
     if (!locationCheck) {
       start(async () => {
         const res = await checkinAction({})
-        toast(res.ok ? 'Đã điểm danh lượt' : res.error, res.ok ? 'success' : 'warning')
+        toast(res.ok ? 'Đã báo sẵn sàng — quầy vé sẽ gọi bạn' : res.error, res.ok ? 'success' : 'warning')
       })
       return
     }
     if (!navigator.geolocation) {
-      toast('Điện thoại không có định vị — không điểm danh lượt được', 'error')
+      toast('Điện thoại không có định vị — không báo sẵn sàng được', 'error')
       return
     }
     toast('Đang kiểm tra vị trí…', 'warning')
@@ -104,7 +104,7 @@ export function DriverScreen({
             lng: p.coords.longitude,
             accuracy: p.coords.accuracy,
           })
-          toast(res.ok ? 'Đã điểm danh lượt' : res.error, res.ok ? 'success' : 'warning')
+          toast(res.ok ? 'Đã báo sẵn sàng — quầy vé sẽ gọi bạn' : res.error, res.ok ? 'success' : 'warning')
         }),
       () => toast('Không lấy được vị trí — bật GPS và cho phép trình duyệt dùng vị trí', 'error'),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
@@ -152,7 +152,7 @@ export function DriverScreen({
   function pass() {
     start(async () => {
       const res = await passAction()
-      toast(res.ok ? 'Đã nhường lượt, bạn xuống cuối hàng' : res.error, res.ok ? 'success' : 'error')
+      toast(res.ok ? 'Đã trả đơn về quầy, bạn vẫn đang sẵn sàng' : res.error, res.ok ? 'success' : 'error')
     })
   }
 
@@ -202,8 +202,8 @@ export function DriverScreen({
         )
       }
       const msg = res.data.busy
-        ? '🔥 Khách đang đợi — bạn đã vào hàng, về là đón'
-        : 'Đã trả khách. Về bãi rồi bấm Điểm danh lượt'
+        ? '🔥 Khách đang đợi — về bãi báo sẵn sàng, quầy vé sẽ gọi'
+        : 'Đã trả khách. Về bãi rồi bấm BÁO SẴN SÀNG'
       setBusyMsg(msg)
       toast(msg)
     })
@@ -269,7 +269,7 @@ export function DriverScreen({
           )}
           {home.waiting > 0 && waitingQueue === 0 && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-sm font-bold text-rose-800">
-              🔥 Đang có {home.waiting} đơn chờ xe — điểm danh lượt để nhận khách
+              🔥 Đang có {home.waiting} đơn chờ xe — báo sẵn sàng để quầy vé gọi nhận khách
             </div>
           )}
           {state === 'tam_nghi' ? (
@@ -288,7 +288,7 @@ export function DriverScreen({
             onClick={checkin}
             className={`${big} bg-emerald-600 text-white`}
           >
-            📍 ĐIỂM DANH LƯỢT
+            📍 BÁO SẴN SÀNG
           </button>
           <div className="grid grid-cols-2 gap-3">
             {state === 'nghi' && (

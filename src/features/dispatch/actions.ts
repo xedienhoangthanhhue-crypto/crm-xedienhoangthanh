@@ -6,7 +6,15 @@ import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import type { TripPreview } from './domain/dispatch'
-import { assignSchema, completeSchema, decideSchema, mapPreview, orderCodeSchema } from './schemas'
+import {
+  assignDriversSchema,
+  assignSchema,
+  completeSchema,
+  decideSchema,
+  mapPreview,
+  orderCodeSchema,
+  unassignSchema,
+} from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
@@ -36,6 +44,41 @@ export async function assignCarsAction(input: unknown): Promise<ActionResult<{ c
   done()
   const cars = (data as { cars?: string } | null)?.cars ?? parsed.data.cars.join(', ')
   return ok({ cars })
+}
+
+/** Quầy chọn lái xe (đã báo sẵn sàng) chạy chuyến: lái xe nhận thông báo TỚI LƯỢT. */
+export async function assignDriversAction(
+  input: unknown,
+): Promise<ActionResult<{ drivers: string; cars: string }>> {
+  const parsed = assignDriversSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('dispatch.assign')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('order_assign_drivers', {
+    p_code: parsed.data.code,
+    p_staff: parsed.data.staff,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  const r = (data ?? {}) as { drivers?: string; cars?: string }
+  return ok({ drivers: r.drivers ?? '', cars: r.cars ?? '' })
+}
+
+/** Gỡ lái xe đã giao (chưa ra đón xong) để chọn người khác; có lý do. */
+export async function unassignDriversAction(input: unknown): Promise<ActionResult> {
+  const parsed = unassignSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('dispatch.assign')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('order_unassign', {
+    p_code: parsed.data.code,
+    p_reason: parsed.data.reason,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
 }
 
 /** Số liệu cho hộp "khách đi quá giờ" — máy chủ tính, client chỉ hiển thị. */

@@ -23,16 +23,18 @@ export function QueueView({ rows, myCode, waiting }: { rows: DriverRow[]; myCode
   return (
     <div className="space-y-3">
       <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-center">
-        <div className="text-sm font-bold text-emerald-800">Bạn đang chờ lượt</div>
+        <div className="text-sm font-bold text-emerald-800">Bạn đang SẴN SÀNG — chờ quầy vé gọi</div>
         <div className="text-5xl font-extrabold text-emerald-700 mt-1">
           {spot ? `${spot.position}/${spot.total}` : '—'}
         </div>
         <div className="text-xs text-emerald-800 mt-1">
-          {spot?.position === 1 ? 'Bạn là người kế tiếp — có khách là tới lượt' : 'vị trí trong hàng'}
+          {spot?.position === 1
+            ? 'Bạn báo sẵn sàng sớm nhất'
+            : 'thứ tự báo sẵn sàng (chỉ tham khảo, quầy vé chọn người chạy)'}
         </div>
         {waiting > 0 && (
           <div className="mt-2 text-sm font-bold text-rose-700">
-            🔥 Đang có {waiting} đơn chờ — sắp tới lượt
+            🔥 Đang có {waiting} đơn chờ — quầy vé sẽ gọi
           </div>
         )}
       </div>
@@ -42,7 +44,7 @@ export function QueueView({ rows, myCode, waiting }: { rows: DriverRow[]; myCode
       </div>
       <details className="rounded-xl border border-slate-200 bg-white">
         <summary className="cursor-pointer p-3 text-sm font-bold text-slate-800">
-          📋 Xem cả hàng lượt ({queue.length} người)
+          📋 Xem các lái xe đang sẵn sàng ({queue.length} người)
         </summary>
         <ol className="divide-y divide-slate-100 text-sm">
           {queue.map((r, i) => (

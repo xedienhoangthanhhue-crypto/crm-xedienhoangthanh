@@ -135,7 +135,7 @@ export function TurnAlert({ order, pending, native, onOpenCamera, onPickFile, on
             onClick={onPass}
             className="w-full py-4 rounded-2xl text-lg font-bold bg-white/70 border-2 border-slate-900 disabled:opacity-60"
           >
-            Nhường lượt (vắng / bận)
+            Không đón được (vắng / bận) — trả đơn về quầy
           </button>
         </div>
       </div>

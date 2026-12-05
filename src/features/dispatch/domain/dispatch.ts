@@ -16,7 +16,11 @@ export type WaitingOrder = {
   pickup: string
   source: string
   createdAt: string
+  /** Đã giao lái xe (chờ họ ra đón). */
   inQueue: boolean
+  /** Tên lái xe + xe đã giao (nếu có). */
+  drivers: string
+  cars: string
 }
 
 export type ActiveOrder = {
@@ -33,6 +37,8 @@ export type ActiveOrder = {
   hasPhoto: boolean
 }
 
+/** Lái xe đã báo sẵn sàng (đã nhận xe) — quầy chọn người chạy chuyến từ danh sách này. */
+export type ReadyDriver = { staffCode: string; name: string; car: string; since: string; trips: number }
 export type ReadyCar = { code: string; battery: number | null; driver: string; trips: number }
 export type FleetCar = {
   code: string
@@ -47,6 +53,7 @@ export type DispatchBoard = {
   waiting: WaitingOrder[]
   active: ActiveOrder[]
   ready: ReadyCar[]
+  readyDrivers: ReadyDriver[]
   fleet: FleetCar[]
 }
 

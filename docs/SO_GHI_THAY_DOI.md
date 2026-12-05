@@ -181,3 +181,14 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - `0028_ly_do_khong_chup_ve.sql`: `driver_pickup(p_skip_reason)`; không có ảnh của chính lái xe thì cần lý do 3–200 ký tự, máy chủ lưu `orders.pickup_skip_reason` (chỉ hàm hệ thống ghi) + `change_log` op `PICKUP_NO_PHOTO`. Bảng tin điều xe hiện "⚠ Không chụp vé: <lý do>".
 - Màn lái xe: link "Không chụp được vé?" → chọn lý do nhanh hoặc gõ → "ĐÃ ĐÓN KHÁCH (không có ảnh vé)". pgTAP 15 (7 mục), tổng 813.
 - Việc còn lại (M09/M13): báo cáo lái xe hay "không chụp vé" nhiều lần để quản lý nhắc.
+
+## BỎ tự động xếp lượt — quầy vé chọn lái xe chạy chuyến (05/12/2026)
+- Chủ chốt: lái xe tự thỏa thuận thứ tự với nhau, **báo SẴN SÀNG** trên app (đã nhận xe); quầy vé chọn lái xe / xe chạy từng chuyến. Hệ thống KHÔNG tự giao khách theo hàng lượt nữa.
+- `0029_quay_chon_lai_xe_bo_tu_dong.sql`:
+  - `queue_dispatch()` thành hàm rỗng (giữ tên cho hàm cũ gọi); `sell_order` không tự chọn xe — đơn mới luôn **Chờ điều xe**.
+  - `order_assign_drivers(đơn, [lái xe])`: quầy chọn lái xe đã sẵn sàng (đủ số xe của đơn, khoá chống giao trùng); lái xe nhận thông báo TỚI LƯỢT → ảnh vé → đón → ảnh trả như cũ. `order_unassign(đơn, lý do)`: gỡ để chọn người khác (chưa chụp vé / chưa chạy). Ghi `change_log` ASSIGN / UNASSIGN. Cần quyền `dispatch.assign`.
+  - `dispatch_board` trả thêm `ready_drivers`; đơn chờ trả tên lái xe + xe đã giao.
+  - Hủy đơn / đổi số xe / lái xe "không đón được": lái xe về trạng thái sẵn sàng, đơn quay lại danh sách quầy chọn.
+- Màn Điều xe: mỗi đơn chờ có ô chọn lái xe (theo giờ báo sẵn sàng), nút "Giao N lái xe ra đón khách"; đơn đã giao có nút "Gỡ lái xe". Giữ đường "Giao xe không qua app lái xe" cho lái xe chưa dùng app.
+- Màn lái xe: "ĐIỂM DANH LƯỢT" → "BÁO SẴN SÀNG"; số thứ tự chỉ để tham khảo. Các chức năng đẩy lên/xuống hàng của tổ trưởng vẫn còn nhưng không còn ý nghĩa giao khách — cân nhắc gỡ ở bước sau.
+- pgTAP 16 (19 mục), tổng 835 đạt. Lái xe đang mở app cũ nên tải lại trang.

@@ -29,6 +29,8 @@ const waiting = (code: string, vehicles = 1): WaitingOrder => ({
   source: '',
   createdAt: '2026-12-04T01:50:00Z',
   inQueue: false,
+  drivers: '',
+  cars: '',
 })
 const active = (over: Partial<ActiveOrder>): ActiveOrder => ({
   code: 'A',

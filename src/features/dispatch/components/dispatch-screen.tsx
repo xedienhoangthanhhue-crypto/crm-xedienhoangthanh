@@ -4,7 +4,13 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { useToast } from '@/shared/ui/toast'
-import { assignCarsAction, completeTripAction, previewTripAction } from '../actions'
+import {
+  assignCarsAction,
+  assignDriversAction,
+  completeTripAction,
+  previewTripAction,
+  unassignDriversAction,
+} from '../actions'
 import {
   type ActiveOrder,
   type DispatchBoard,
@@ -149,10 +155,31 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
                     order={w}
                     index={idx}
                     ready={board.ready}
+                    readyDrivers={board.readyDrivers}
                     eta={etas[w.code] ?? null}
                     nowMs={nowMs}
                     canAssign={canAssign}
                     pending={pending}
+                    onAssignDrivers={(staff) =>
+                      start(async () => {
+                        const res = await assignDriversAction({ code: w.code, staff })
+                        toast(
+                          res.ok
+                            ? `Đã giao ${res.data.drivers} (xe ${res.data.cars}) đón đoàn ${w.customer || w.code}. Lái xe nhận thông báo TỚI LƯỢT.`
+                            : res.error,
+                          res.ok ? 'success' : 'warning',
+                        )
+                      })
+                    }
+                    onUnassign={(reason) =>
+                      start(async () => {
+                        const res = await unassignDriversAction({ code: w.code, reason })
+                        toast(
+                          res.ok ? `Đã gỡ lái xe khỏi ${w.code}` : res.error,
+                          res.ok ? 'success' : 'warning',
+                        )
+                      })
+                    }
                     onAssign={(cars) =>
                       start(async () => {
                         const res = await assignCarsAction({ code: w.code, cars })
@@ -289,29 +316,46 @@ function WaitingCard({
   order: w,
   index,
   ready,
+  readyDrivers,
   eta,
   nowMs,
   canAssign,
   pending,
   onAssign,
+  onAssignDrivers,
+  onUnassign,
 }: {
   order: WaitingOrder
   index: number
   ready: DispatchBoard['ready']
+  readyDrivers: DispatchBoard['readyDrivers']
   eta: ReturnType<typeof queueEtas>[string]
   nowMs: number
   canAssign: boolean
   pending: boolean
   onAssign: (cars: string[]) => void
+  onAssignDrivers: (staff: string[]) => void
+  onUnassign: (reason: string) => void
 }) {
   const need = Math.max(1, w.vehicles)
-  const enough = ready.length >= need
+  const [carMode, setCarMode] = useState(false)
   const [picked, setPicked] = useState<Record<number, string>>({})
+  const [pickedDriver, setPickedDriver] = useState<Record<number, string>>({})
+  const [unassigning, setUnassigning] = useState(false)
+  const [reason, setReason] = useState('')
   const waited = minutesSince(w.createdAt, nowMs)
   const late = waited >= WAIT_ALERT_MIN
   const etaMin = eta ? Math.max(0, Math.round((eta.at - nowMs) / 60000)) : null
+  const enough = ready.length >= need
   const chosen = Array.from({ length: need }, (_, i) => picked[i] ?? ready[i]?.code ?? '')
   const ok = enough && chosen.every(Boolean) && new Set(chosen).size === chosen.length
+  const driversEnough = readyDrivers.length >= need
+  const chosenDrivers = Array.from(
+    { length: need },
+    (_, i) => pickedDriver[i] ?? readyDrivers[i]?.staffCode ?? '',
+  )
+  const driversOk =
+    driversEnough && chosenDrivers.every(Boolean) && new Set(chosenDrivers).size === chosenDrivers.length
 
   return (
     <div
@@ -320,7 +364,7 @@ function WaitingCard({
       <div className="space-y-1">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-[11px]">
-            Thứ tự #{index + 1}
+            #{index + 1}
           </span>
           <span className="font-bold text-sm text-imperial-800">
             {w.code} — {w.customer}
@@ -346,10 +390,55 @@ function WaitingCard({
       </div>
       <div className="flex flex-col gap-2 shrink-0 md:max-w-md">
         {w.inQueue ? (
-          <p className="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
-            🚦 Đã giao cho người đầu hàng lượt lái xe — chờ họ ra đón khách
-          </p>
-        ) : (
+          <>
+            <p className="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
+              🚦 Đã giao {w.drivers || 'lái xe'}
+              {w.cars ? ` (xe ${w.cars})` : ''} — chờ ra đón khách
+            </p>
+            {canAssign &&
+              (unassigning ? (
+                <div className="space-y-1.5">
+                  <input
+                    value={reason}
+                    maxLength={300}
+                    onChange={(e) => setReason(e.target.value)}
+                    aria-label="Lý do gỡ lái xe"
+                    placeholder="Lý do gỡ (VD: lái xe báo bận, không thấy ra)"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setUnassigning(false)}
+                      className="flex-1 px-3 py-2 rounded-lg text-xs font-bold border border-slate-300 bg-white"
+                    >
+                      Giữ nguyên
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pending || reason.trim().length < 3}
+                      onClick={() => {
+                        onUnassign(reason.trim())
+                        setUnassigning(false)
+                        setReason('')
+                      }}
+                      className="flex-[2] px-3 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white disabled:opacity-40"
+                    >
+                      Gỡ lái xe, chọn người khác
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setUnassigning(true)}
+                  className="px-3 py-2 rounded-lg text-xs font-bold border border-rose-300 bg-white text-rose-700"
+                >
+                  Gỡ lái xe để chọn người khác
+                </button>
+              ))}
+          </>
+        ) : carMode ? (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {chosen.map((val, i) => (
@@ -365,9 +454,8 @@ function WaitingCard({
                   {ready.length === 0 ? (
                     <option value="">-- Hết xe sẵn sàng --</option>
                   ) : (
-                    ready.map((c, j) => (
+                    ready.map((c) => (
                       <option key={c.code} value={c.code}>
-                        {j < need && (c.battery ?? 0) >= 25 ? '⭐ ' : ''}
                         {c.code} ({c.driver || '—'} · {c.trips} chuyến · Pin {c.battery ?? '—'}%)
                       </option>
                     ))
@@ -380,20 +468,6 @@ function WaitingCard({
                 Chỉ còn {ready.length}/{need} xe sẵn sàng, chờ thêm xe về bến.
               </p>
             )}
-            {!enough &&
-              (eta ? (
-                <p className="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
-                  🚗 Dự kiến có xe lúc <span className="text-base">{hhmmVn(eta.at)}</span> (
-                  {etaMin !== null && etaMin <= 0 ? 'sắp về' : `khoảng ${etaMin} phút nữa`})
-                  {eta.cars.length ? ` · xe ${eta.cars.join(', ')}` : ''}
-                  {eta.est ? <span className="font-normal"> · ước tính</span> : null}
-                </p>
-              ) : (
-                <p className="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-2.5 py-1.5">
-                  🚗 Chưa đoán được giờ có xe: số xe đang chạy chưa đủ cho các đoàn phía trước. Cần thêm xe từ
-                  trạm sạc / bảo trì.
-                </p>
-              ))}
             {canAssign && (
               <button
                 type="button"
@@ -401,7 +475,72 @@ function WaitingCard({
                 onClick={() => onAssign(chosen)}
                 className="px-3.5 py-2 rounded-lg text-xs font-bold bg-imperial-700 text-white hover:bg-imperial-800 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                Điều {need} xe khởi hành cùng lúc
+                Điều {need} xe khởi hành cùng lúc (không qua app lái xe)
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setCarMode(false)}
+              className="text-[11px] underline text-slate-600"
+            >
+              ← Chọn theo lái xe đã báo sẵn sàng
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {chosenDrivers.map((val, i) => (
+                <select
+                  // biome-ignore lint/suspicious/noArrayIndexKey: ô chọn lái xe theo thứ tự cố định 1..n
+                  key={i}
+                  aria-label={`Lái xe thứ ${i + 1}/${need}`}
+                  value={val}
+                  disabled={!canAssign || readyDrivers.length === 0}
+                  onChange={(e) => setPickedDriver((p) => ({ ...p, [i]: e.target.value }))}
+                  className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                >
+                  {readyDrivers.length === 0 ? (
+                    <option value="">-- Chưa có lái xe báo sẵn sàng --</option>
+                  ) : (
+                    readyDrivers.map((d) => (
+                      <option key={d.staffCode} value={d.staffCode}>
+                        {d.name} · xe {d.car} · {d.trips} chuyến · sẵn sàng từ {hhmmVn(Date.parse(d.since))}
+                      </option>
+                    ))
+                  )}
+                </select>
+              ))}
+            </div>
+            {!driversEnough && (
+              <p className="text-[11px] text-rose-600 font-semibold">
+                Chỉ có {readyDrivers.length}/{need} lái xe báo sẵn sàng. Nhắc lái xe bấm "Sẵn sàng" trên app.
+              </p>
+            )}
+            {!driversEnough &&
+              eta &&
+              (etaMin !== null ? (
+                <p className="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
+                  🚗 Dự kiến có xe về lúc <span className="text-base">{hhmmVn(eta.at)}</span> (
+                  {etaMin <= 0 ? 'sắp về' : `khoảng ${etaMin} phút nữa`})
+                </p>
+              ) : null)}
+            {canAssign && (
+              <button
+                type="button"
+                disabled={!driversOk || pending}
+                onClick={() => onAssignDrivers(chosenDrivers)}
+                className="px-3.5 py-2 rounded-lg text-xs font-bold bg-imperial-700 text-white hover:bg-imperial-800 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Giao {need} lái xe ra đón khách
+              </button>
+            )}
+            {canAssign && (
+              <button
+                type="button"
+                onClick={() => setCarMode(true)}
+                className="text-[11px] underline text-slate-600"
+              >
+                Giao xe không qua app lái xe →
               </button>
             )}
           </>

@@ -25,9 +25,9 @@ reset role;
 select ok((select r ->> 'code' ~ '^HD-\d{6}-\d{4}$' from _r1), 'Mã đơn do máy chủ cấp (HD-yymmdd-NNNN)');
 select is((select (r ->> 'amount')::int from _r1), (select price from public.routes where code = 'T02'),
   'Số tiền = giá gói × 1 xe (máy chủ tính)');
-select is((select r ->> 'status' from _r1), 'Đang chạy', 'Không có hàng lượt và còn xe → giao xe, đơn Đang chạy');
-select is((select r ->> 'vehicle_codes' from _r1), 'BN1', 'Giao xe sẵn sàng pin cao nhất, ít chuyến nhất');
-select is((select status from public.vehicles where code = 'BN1'), 'Đang chạy', 'Xe được giao chuyển sang Đang chạy');
+select is((select r ->> 'status' from _r1), 'Chờ điều xe', 'Bán vé KHÔNG tự chọn xe: đơn Chờ điều xe (quầy chọn ở màn Điều xe)');
+select is((select r ->> 'vehicle_codes' from _r1), '', 'Chưa gán xe nào');
+select is((select status from public.vehicles where code = 'BN1'), 'Sẵn sàng', 'Xe vẫn Sẵn sàng');
 select is((select r ->> 'code' from _r1b), (select r ->> 'code' from _r1), 'Bấm BÁN 2 lần (cùng request_id) → cùng một đơn');
 select is((select count(*)::int from public.orders where request_id = '11111111-1111-1111-1111-111111111111'), 1,
   'Bấm BÁN 2 lần → chỉ 1 đơn trong DB');
@@ -46,8 +46,8 @@ select is((select customer_phone from public.orders where code = (select r ->> '
 
 -- Hết xe: không đủ xe → đơn chờ, KHÔNG xe nào chạy 2 đơn
 select is((select r ->> 'status' from _r2), 'Chờ điều xe', 'Chỉ còn 2/3 xe → đơn vào hàng chờ');
-select is((select count(*)::int from public.vehicles where status = 'Đang chạy' and code like 'BN%'), 1,
-  'Đơn chờ không giữ xe nào');
+select is((select count(*)::int from public.vehicles where status = 'Đang chạy' and code like 'BN%'), 0,
+  'Bán vé không giữ xe nào');
 
 -- Từ chối đầu vào sai
 set local role authenticated;
@@ -77,7 +77,7 @@ select set_config('app.queue_sys', '0', true);
 set local role authenticated;
 create temp table _r3 as select public.sell_order('33333333-3333-3333-3333-333333333333', 'Sau Điện Thái Hòa', 2, 'T02', 'Tiền mặt') as r;
 reset role;
-select is((select r ->> 'driver_codes' from _r3), 'BN-LX', 'Có hàng lượt → giao cho người đứng đầu hàng');
+select is((select r ->> 'driver_codes' from _r3), '', 'Có lái xe sẵn sàng vẫn KHÔNG tự giao — quầy chọn');
 select is((select r ->> 'status' from _r3), 'Chờ điều xe', 'Đơn giao theo hàng lượt chờ lái xe nhận (Chờ điều xe)');
 select is((select status from public.vehicles where code = 'BN2'), 'Sẵn sàng', 'Giao theo hàng lượt không tự đổi trạng thái xe');
 
