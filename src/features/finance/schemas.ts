@@ -1,0 +1,194 @@
+import { z } from 'zod'
+import { CATEGORIES, COUNTERS, EXPENSE_METHODS, type FinanceDay } from './domain/finance'
+
+const orderRow = z.object({
+  code: z.string(),
+  created_at: z.string(),
+  route_name: z.string().nullable(),
+  amount: z.number(),
+  overtime: z.number(),
+  method: z.string().nullable(),
+  paid: z.boolean(),
+  status: z.string(),
+  reconciled: z.boolean(),
+  source: z.string().nullable(),
+  ctv: z.string().nullable(),
+  counter: z.string().nullable(),
+  commission: z.number().nullable(),
+  waive_pending: z.boolean().nullable(),
+})
+const item = z.object({ name: z.string(), qty: z.number(), unit: z.string().nullish(), price: z.number() })
+const expenseRow = z.object({
+  code: z.string(),
+  at: z.string(),
+  title: z.string(),
+  category: z.string().nullable(),
+  receiver: z.string(),
+  receiver_phone: z.string().nullable(),
+  car: z.string().nullable(),
+  method: z.string(),
+  items: z.array(item),
+  total: z.number(),
+  note: z.string().nullable(),
+  by: z.string().nullable(),
+})
+const refundRow = z.object({
+  id: z.number(),
+  order: z.string(),
+  at: z.string(),
+  amount: z.number(),
+  reason: z.string(),
+  settled: z.boolean(),
+  settled_method: z.string().nullable(),
+  settled_at: z.string().nullable(),
+  order_method: z.string().nullable(),
+  counter: z.string().nullable(),
+})
+const closingRow = z.object({
+  id: z.number(),
+  counter: z.string(),
+  expected_cash: z.number(),
+  counted_cash: z.number(),
+  expected_transfer: z.number(),
+  counted_transfer: z.number(),
+  orders: z.number(),
+  note: z.string().nullable(),
+  at: z.string(),
+  by: z.string().nullable(),
+  reopened: z.boolean(),
+  reopen_reason: z.string().nullable(),
+})
+export const financePayload = z.object({
+  day: z.string(),
+  totals: z.object({
+    revenue: z.number(),
+    reconciled: z.number(),
+    pending: z.number(),
+    expenses: z.number(),
+    commission: z.number(),
+    gross: z.number(),
+    margin: z.number().nullable(),
+  }),
+  orders: z.array(orderRow),
+  expenses: z.array(expenseRow),
+  refunds: z.array(refundRow),
+  closings: z.array(closingRow),
+  blockers: z.object({ waive_pending: z.number(), road_cash: z.number(), running: z.number() }),
+})
+
+export function mapFinance(raw: unknown): FinanceDay | null {
+  const p = financePayload.safeParse(raw)
+  if (!p.success) return null
+  const d = p.data
+  return {
+    day: d.day,
+    totals: d.totals,
+    orders: d.orders.map((o) => ({
+      code: o.code,
+      createdAt: o.created_at,
+      routeName: o.route_name ?? '',
+      amount: o.amount,
+      overtime: o.overtime,
+      method: o.method ?? '',
+      paid: o.paid,
+      status: o.status,
+      reconciled: o.reconciled,
+      source: o.source ?? '',
+      ctv: o.ctv ?? '',
+      counter: o.counter ?? '',
+      commission: o.commission ?? 0,
+      waivePending: o.waive_pending ?? false,
+    })),
+    expenses: d.expenses.map((e) => ({
+      code: e.code,
+      at: e.at,
+      title: e.title,
+      category: e.category ?? '',
+      receiver: e.receiver,
+      receiverPhone: e.receiver_phone ?? '',
+      car: e.car ?? '',
+      method: e.method,
+      items: e.items.map((i) => ({ name: i.name, qty: i.qty, unit: i.unit ?? '', price: i.price })),
+      total: e.total,
+      note: e.note ?? '',
+      by: e.by ?? '',
+    })),
+    refunds: d.refunds.map((r) => ({
+      id: r.id,
+      order: r.order,
+      at: r.at,
+      amount: r.amount,
+      reason: r.reason,
+      settled: r.settled,
+      settledMethod: r.settled_method ?? '',
+      settledAt: r.settled_at,
+      orderMethod: r.order_method ?? '',
+      counter: r.counter ?? '',
+    })),
+    closings: d.closings.map((c) => ({
+      id: c.id,
+      counter: c.counter,
+      expectedCash: c.expected_cash,
+      countedCash: c.counted_cash,
+      expectedTransfer: c.expected_transfer,
+      countedTransfer: c.counted_transfer,
+      orders: c.orders,
+      note: c.note ?? '',
+      at: c.at,
+      by: c.by ?? '',
+      reopened: c.reopened,
+      reopenReason: c.reopen_reason ?? '',
+    })),
+    blockers: {
+      wavePending: d.blockers.waive_pending,
+      roadCash: d.blockers.road_cash,
+      running: d.blockers.running,
+    },
+  }
+}
+
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày không đúng')
+export const orderCode = z.string().trim().min(3).max(40)
+export const reconcileDaySchema = z.object({ day })
+export const settleSchema = z.object({
+  id: z.number().int().positive(),
+  method: z.enum(['Tiền mặt', 'Chuyển khoản QR'], { message: 'Chọn cách hoàn tiền' }),
+})
+export const expenseSchema = z.object({
+  code: z.string().trim().max(40).optional(),
+  title: z.string().trim().min(2, 'Nhập nội dung chi').max(200),
+  category: z.enum(CATEGORIES, { message: 'Chọn loại chi' }),
+  receiver: z.string().trim().min(2, 'Phải ghi người nhận tiền').max(120),
+  phone: z.string().trim().max(20),
+  car: z.string().trim().max(20),
+  method: z.enum(EXPENSE_METHODS, { message: 'Chọn cách chi' }),
+  items: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, 'Mỗi món cần có tên').max(120),
+        qty: z.number().min(0, 'Số lượng không được âm').max(100000),
+        unit: z.string().trim().max(20),
+        price: z.number().min(0, 'Đơn giá không được âm').max(1_000_000_000),
+      }),
+    )
+    .min(1, 'Phiếu chi cần ít nhất một món')
+    .max(50),
+  note: z.string().trim().max(300),
+})
+export const deleteExpenseSchema = z.object({
+  code: z.string().trim().min(3).max(40),
+  reason: z.string().trim().min(3, 'Xoá phiếu chi phải ghi lý do').max(300),
+})
+const money = z.number().int().min(0, 'Số tiền không được âm').max(2_000_000_000)
+export const closeSchema = z.object({
+  counter: z.enum(COUNTERS, { message: 'Chọn quầy cần chốt ca' }),
+  day,
+  cash: money,
+  transfer: money,
+  note: z.string().trim().max(300),
+})
+export const reopenSchema = z.object({
+  id: z.number().int().positive(),
+  reason: z.string().trim().min(3, 'Mở lại ca phải ghi lý do').max(300),
+})
+export { day as dayField }

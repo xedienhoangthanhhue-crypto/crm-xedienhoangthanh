@@ -199,3 +199,11 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - Bản đồ GPS: Route Handler `/api/gps` (cần đăng nhập + quyền `fleet.gps`), gọi GoTrack LẦN LƯỢT từng `GPS_APIKEY*`, timeout 8s, cache 15s, lỗi nghỉ 30s, tài khoản lỗi giữ vị trí cũ; mã GPS không xuống trình duyệt (đã grep bundle sạch). Bản đồ Leaflet nền Esri vệ tinh/đường phố, biển 4 bãi, ghim xe màu theo trạng thái (xanh lá / xanh dương / vàng nhấp nháy khi còn ≤ 10 phút / đỏ khi quá giờ / xám khi chưa có trong Đội xe), tooltip tốc độ + km hôm nay + cập nhật. Hiện ở Đội xe và Bán nhanh; 15 giây/lần chỉ khi tab mở.
 - KHÔNG làm: "vị trí mô phỏng theo giờ chạy" của legacy khi GPS mất — thay bằng báo rõ "GPS đang mất kết nối" và giữ vị trí cuối (không bịa vị trí).
 - pgTAP 17 (21 mục), tổng 856; Vitest 97.
+
+## M09 Đối soát tiền & phiếu chi (migration 0031)
+- Trang `/doi-soat`: chọn ngày (giờ VN), 4 thẻ số liệu (Tổng thu, Chờ đối soát, Chi phí + hoa hồng CTV, Lợi nhuận gộp + biên %), bảng giao dịch lọc theo cách trả / trạng thái, "Xác nhận khớp" từng đơn và "Đối soát tất cả khoản chờ" (báo số đơn bị bỏ).
+- Đơn chỉ đối soát được khi đã thu + Hoàn tất + không chờ duyệt miễn bù giờ; máy chủ kiểm lại.
+- Phiếu chi `PC-yymmdd-nnn` do máy chủ cấp, tổng tiền máy chủ cộng; bắt buộc ghi người nhận; sửa (expense.edit), xoá mềm có lý do (expense.delete); in tại `/in/phieu-chi/[mã]`.
+- Hoàn tiền cho khách: danh sách khoản chờ, nút "Đã hoàn" (Tiền mặt / Chuyển khoản QR).
+- Chốt ca theo quầy: quầy nhập tiền thực đếm, máy chủ so với số hệ thống (có tính khoản hoàn chưa chi); lệch phải ghi lý do. Ca đã chốt khoá hủy/đổi đơn của quầy-ngày đó; mở lại cần finance.edit_money + MFA + lý do.
+- Chưa làm: xác nhận chuyển khoản (`mark_paid`), khoá ca cho các thao tác khác ngoài hủy/đổi đơn.
