@@ -221,3 +221,11 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - CTV (`commission.view_own`) chỉ thấy số của mình; kinh doanh / kế toán / giám đốc thấy tất cả.
 - "Xuất Excel" (file CSV mở bằng Excel): cần `report.export` (MFA), tối đa 200 CTV, ghi nhật ký `EXPORT_CTV`.
 - Chưa làm: thêm CTV mới và sửa mức hoa hồng (thuộc M11 Nhân sự); Best Seller / lịch ca CTV (chờ chủ duyệt, HUMAN_TODO).
+
+## M11 Nhân sự, chấm công định vị, bảng giá (migration 0035)
+- Trang `/nhan-su` có 3 tab theo quyền: **Nhân sự** (hr.view), **Chấm công** (hr.attendance_view), **Bảng giá** (hr.view / pricing.edit).
+- Nhân sự lưu ở máy chủ: thêm (máy chủ cấp mã NS-xx và mã kích hoạt 6 số), sửa, khoá/mở khoá có lý do (không xoá cứng, không tự khoá mình), chia tổ Thế Miếu / Thái Hòa + tổ trưởng, mức hoa hồng CTV. Thêm người và đổi vai trò là quyền nhạy cảm `settings.roles` (MFA). Mã kích hoạt: cần `hr.activate_code` + MFA, **chỉ xem được 1 lần**, có "Cấp lại mã", nhật ký không chứa mã.
+- Chấm công: nút "📍 Điểm danh" trên header cho mọi nhân sự có tài khoản. Máy chủ tự tính khoảng cách (haversine) tới Bãi xe Trần Văn Kỳ, Bãi xe Dịch vụ (bán kính `att_radius`, mặc định 150 m), quầy vé thêm Đại Nội (450 m); xa thì từ chối, `distance_m`/nơi/giờ do máy chủ ghi đè. Trigger chạy cả với bản legacy ghi thẳng bảng (legacy phải gửi toạ độ).
+- Bảng quản lý theo ngày (đúng giờ / trễ X phút / chưa điểm danh), tổng hợp tháng (ngày công, lần trễ, phút trễ), cấu hình giờ vào ca / cho phép trễ / bán kính (settings.general), xuất CSV chống công thức Excel. Chỉ hiển thị số lần, không tự xử lý kỷ luật.
+- Bảng giá: sửa/thêm gói cần `pricing.edit` (MFA) + lý do, giá bội số 1.000đ, ghi trước/sau (`PRICING_EDIT`). Tên gói, số phút đọc từ bảng.
+- Chưa làm: đặt lại mật khẩu cho người đã kích hoạt (cần khoá máy chủ, chờ duyệt); chỉ giám đốc có quyền hr.* theo mặc định — cấp cho kế toán/điều hành bằng phân quyền; thêm CTV chọn vai trò "Cộng tác viên" ở form nhân sự.

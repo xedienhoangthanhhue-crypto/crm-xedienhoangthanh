@@ -47,6 +47,8 @@ type Props = {
   withSidebar: boolean
   canLookup: boolean
   logout: () => Promise<void>
+  /** Chỗ đặt nút phụ trên header (vd: Điểm danh). */
+  headerSlot?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -79,7 +81,16 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
   )
 }
 
-export function AppShell({ nav, roleLabel, userName, withSidebar, canLookup, logout, children }: Props) {
+export function AppShell({
+  nav,
+  roleLabel,
+  userName,
+  withSidebar,
+  canLookup,
+  logout,
+  headerSlot,
+  children,
+}: Props) {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const activeKey = viewKeyFromPath(pathname)
@@ -209,6 +220,7 @@ export function AppShell({ nav, roleLabel, userName, withSidebar, canLookup, log
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" aria-hidden="true" />
               </div>
             )}
+            {headerSlot}
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs">
               <UserCheck className="w-3.5 h-3.5 text-imperial-600" aria-hidden="true" />
               <span>{userName}</span>
