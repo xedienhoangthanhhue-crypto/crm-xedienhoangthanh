@@ -12,6 +12,7 @@ import {
   eventIdSchema,
   faultSchema,
   photoSchema,
+  placeSchema,
   reorderSchema,
   roadSchema,
   setStateSchema,
@@ -124,11 +125,13 @@ export type DropoffResult = {
   overtimeAmount: number
 }
 
-export async function dropoffAction(): Promise<ActionResult<DropoffResult>> {
+export async function dropoffAction(place: unknown): Promise<ActionResult<DropoffResult>> {
+  const parsedPlace = placeSchema.safeParse(place)
+  if (!parsedPlace.success) return fail(first(parsedPlace.error))
   const allowed = await requirePermission('queue.self')
   if (!allowed.ok) return allowed
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('driver_dropoff')
+  const { data, error } = await supabase.rpc('driver_dropoff', { p_place: parsedPlace.data })
   if (error) return fail(mapError(error.code, error.message))
   const r = (data ?? {}) as Record<string, unknown>
   done()
@@ -251,4 +254,15 @@ export async function roadOrderAction(
   const r = (data ?? {}) as { code?: string; amount?: number }
   done()
   return ok({ code: r.code ?? '', amount: Number(r.amount ?? 0) })
+}
+
+/** Lái xe đã đọc thông báo (vd đơn bị hủy lúc đang ra đón). */
+export async function ackNoticeAction(): Promise<ActionResult> {
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('driver_ack_notice')
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
 }

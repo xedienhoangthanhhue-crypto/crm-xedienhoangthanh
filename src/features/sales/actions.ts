@@ -4,7 +4,14 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
-import { type SellResult, sellResultSchema, sellSchema } from './schemas'
+import {
+  type DuplicateOrder,
+  duplicateSchema,
+  dupRows,
+  type SellResult,
+  sellResultSchema,
+  sellSchema,
+} from './schemas'
 
 /** Mã Postgres → câu chữ tiếng Việt (AGENTS 32). Lỗi nghiệp vụ do RPC raise đã là tiếng Việt cụ thể. */
 function mapError(code: string | undefined, message: string): string {
@@ -58,4 +65,30 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
     status: r.status,
     duplicate: r.duplicate,
   })
+}
+
+/**
+ * Nhắc quầy khi cùng SĐT còn đơn hôm nay (báo trùng đoàn). CHỈ NHẮC, không chặn bán.
+ * Kết quả không có SĐT; máy chủ giới hạn tần suất. Lỗi mạng → bỏ qua, không làm vướng việc bán.
+ */
+export async function duplicateCheckAction(input: unknown): Promise<ActionResult<DuplicateOrder[]>> {
+  const parsed = duplicateSchema.safeParse(input)
+  if (!parsed.success) return ok([])
+  const allowed = await requirePermission('ticket.sell')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('duplicate_check', { p_phone: parsed.data.phone })
+  if (error) return ok([])
+  const rows = dupRows.safeParse(data ?? [])
+  if (!rows.success) return ok([])
+  return ok(
+    rows.data.map((r) => ({
+      code: r.code,
+      status: r.status,
+      guests: r.guests,
+      vehicles: r.vehicles,
+      routeName: r.route_name ?? '',
+      createdAt: r.created_at,
+    })),
+  )
 }

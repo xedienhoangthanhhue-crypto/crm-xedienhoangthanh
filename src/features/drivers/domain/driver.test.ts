@@ -29,6 +29,7 @@ const row = (
   assignedAt: null,
   orderCode: null,
   trips: 0,
+  notice: '',
   ...extra,
 })
 

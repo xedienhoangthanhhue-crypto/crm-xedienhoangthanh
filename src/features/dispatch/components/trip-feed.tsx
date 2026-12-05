@@ -65,6 +65,12 @@ export function TripFeed({ nowMs, rows }: { nowMs: number; rows: TripFeedRow[] }
                     <> · chưa trả khách ({minutesSince(r.startedAt, now)} phút)</>
                   )}
                   {r.planned ? ` · gói ${r.planned} phút` : ''}
+                  {r.dropoffPlace ? (
+                    <>
+                      {' '}
+                      · 📍 trả tại <b>{r.dropoffPlace}</b>
+                    </>
+                  ) : null}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <span className={`px-2 py-0.5 rounded font-bold ${TONE[o.tone]}`}>{o.text}</span>

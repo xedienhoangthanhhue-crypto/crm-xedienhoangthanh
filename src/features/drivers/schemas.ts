@@ -13,6 +13,7 @@ const rowSchema = z.object({
   assigned_at: z.string().nullable(),
   order_code: z.string().nullable(),
   trips: z.number(),
+  notice: z.string().nullable().optional(),
 })
 
 const orderSchema = z.object({
@@ -34,6 +35,7 @@ export const homeSchema = z.object({
   cars: z.array(z.string()),
   order: orderSchema.nullable(),
   waiting: z.number(),
+  places: z.array(z.string()).optional(),
   now: z.string(),
 })
 
@@ -48,6 +50,7 @@ function toRow(r: z.infer<typeof rowSchema>): DriverRow {
     assignedAt: r.assigned_at,
     orderCode: r.order_code,
     trips: r.trips,
+    notice: r.notice ?? '',
   }
 }
 
@@ -74,6 +77,7 @@ export function mapHome(raw: unknown): DriverHome | null {
         }
       : null,
     waiting: d.waiting,
+    places: d.places ?? [],
     serverNow: d.now,
   }
 }
@@ -145,3 +149,10 @@ export const roadSchema = z.object({
 })
 export const carCodeSchema = z.string().min(1).max(40)
 export const eventIdSchema = z.number().int().positive()
+
+/** Điểm trả khách lái xe chọn / gõ (khách đôi khi xin trả điểm riêng). */
+export const placeSchema = z
+  .string()
+  .trim()
+  .min(2, 'Chọn hoặc gõ điểm trả khách')
+  .max(60, 'Điểm trả tối đa 60 ký tự')

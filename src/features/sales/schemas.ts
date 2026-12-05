@@ -52,3 +52,24 @@ export type SellResult = {
   status: string
   duplicate: boolean
 }
+
+export const duplicateSchema = z.object({ phone: z.string().transform(normalizePhone) })
+
+const dupRow = z.object({
+  code: z.string(),
+  status: z.string(),
+  guests: z.number(),
+  vehicles: z.number(),
+  route_name: z.string().nullable(),
+  created_at: z.string(),
+})
+export const dupRows = z.array(dupRow)
+
+export type DuplicateOrder = {
+  code: string
+  status: string
+  guests: number
+  vehicles: number
+  routeName: string
+  createdAt: string
+}

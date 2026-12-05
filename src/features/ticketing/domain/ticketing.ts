@@ -20,6 +20,7 @@ export type OrderItem = {
   drivers: string
   startedAt: string | null
   dropoffAt: string | null
+  dropoffPlace: string
   routeName: string
   amount: number
   paid: boolean

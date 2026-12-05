@@ -1,4 +1,4 @@
-export { sellAction } from './actions'
+export { duplicateCheckAction, sellAction } from './actions'
 export { PrintReceipt } from './components/print-receipt'
 export { QuickSaleLists } from './components/quick-sale-lists'
 export { QuickSell } from './components/quick-sell'

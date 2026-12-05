@@ -251,6 +251,7 @@ export function OrdersPanel({
                   🧑‍✈️ Lái xe: <b>{o.drivers}</b>
                   {o.startedAt ? ` · đón ${formatTimeDate(o.startedAt)}` : ''}
                   {o.dropoffAt ? ` · trả ${formatTimeDate(o.dropoffAt)}` : ''}
+                  {o.dropoffPlace ? ` · 📍 ${o.dropoffPlace}` : ''}
                 </div>
               )}
               <div className="mt-0.5 text-slate-500">

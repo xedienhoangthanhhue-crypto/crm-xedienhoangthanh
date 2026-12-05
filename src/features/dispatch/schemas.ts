@@ -210,6 +210,7 @@ export const tripFeed = z.object({
       waive_decided_by: z.string().nullable(),
       pickup_photo_at: z.string().nullable(),
       pickup_required: z.boolean(),
+      dropoff_place: z.string().nullable(),
     }),
   ),
 })

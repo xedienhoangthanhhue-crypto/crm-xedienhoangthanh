@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/browser'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
 import {
+  ackNoticeAction,
   attachPhotoAction,
   attachPickupPhotoAction,
   checkinAction,
@@ -29,6 +30,7 @@ import { CarForm } from './car-form'
 import { CustomerPhone } from './customer-phone'
 import { EventsPanel } from './events-panel'
 import { FaultForm } from './fault-form'
+import { PlacePicker } from './place-picker'
 import { QueueView } from './queue-view'
 import { RoadForm } from './road-form'
 import { SupervisorBoard } from './supervisor-board'
@@ -69,6 +71,7 @@ export function DriverScreen({
   // iPhone/Zalo: camera trong trang bị ép thành trình phát video → dùng camera gốc của máy
   const [native, setNative] = useState(false)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [place, setPlace] = useState('')
   useEffect(() => setNative(/iPhone|iPad|iPod|Zalo/i.test(navigator.userAgent)), [])
   const [busyMsg, setBusyMsg] = useState('')
   const nowMs = useNow(home.serverNow)
@@ -175,11 +178,12 @@ export function DriverScreen({
         toast(`Đã lưu ảnh nhưng chưa gắn vào đơn: ${attached.error}`, 'error')
         return
       }
-      const res = await dropoffAction()
+      const res = await dropoffAction(place)
       if (!res.ok) {
         toast(res.error, 'error')
         return
       }
+      setPlace('')
       if (res.data.overtimeAmount > 0) {
         toast(
           `⏱️ Khách đi quá ${res.data.overtimeMin} phút — báo quầy thu thêm ${formatVnd(res.data.overtimeAmount)}`,
@@ -200,6 +204,22 @@ export function DriverScreen({
 
   return (
     <div className="max-w-xl mx-auto space-y-3 pb-24">
+      {me?.notice ? (
+        <div
+          role="alert"
+          className="rounded-2xl bg-amber-100 border-2 border-amber-400 p-4 text-sm font-semibold text-amber-900"
+        >
+          ⚠ {me.notice}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => start(async () => void (await ackNoticeAction()))}
+            className="mt-2 block w-full py-2 rounded-xl bg-amber-500 text-white font-bold"
+          >
+            Đã đọc
+          </button>
+        </div>
+      ) : null}
       {canSelf && (
         <div className="rounded-2xl royal-gradient text-white p-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">
@@ -327,14 +347,17 @@ export function DriverScreen({
             )}
           </div>
           <CustomerPhone />
+          <PlacePicker places={home.places} value={place} onChange={setPlace} />
           {native ? (
-            <label className={`${big} bg-blue-600 text-white text-center block`}>
+            <label
+              className={`${big} bg-blue-600 text-white text-center block ${place.trim().length < 2 ? 'opacity-50' : ''}`}
+            >
               📷 ĐÃ TRẢ KHÁCH
               <input
                 type="file"
                 accept="image/*"
                 capture="environment"
-                disabled={pending}
+                disabled={pending || place.trim().length < 2}
                 className="sr-only"
                 onChange={(e) => {
                   const f = e.target.files?.[0]
@@ -349,7 +372,7 @@ export function DriverScreen({
           ) : (
             <button
               type="button"
-              disabled={pending}
+              disabled={pending || place.trim().length < 2}
               onClick={() => setCamera('dropoff')}
               className={`${big} bg-blue-600 text-white`}
             >
@@ -357,7 +380,7 @@ export function DriverScreen({
             </button>
           )}
           <p className="text-center text-xs text-slate-500">
-            Phải chụp ảnh khách xuống xe mới báo xong chuyến được.
+            Chọn điểm trả và chụp ảnh khách xuống xe mới báo xong chuyến được.
           </p>
         </div>
       )}

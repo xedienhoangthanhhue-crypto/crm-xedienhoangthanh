@@ -150,3 +150,11 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - Lý do chủ cho lái xe xem SĐT: (1) khách quên đồ gọi chủ / điều hành → nhìn SĐT biết lái xe nào chở đoàn đó; (2) khách đi lạc → lái xe gọi được khách.
 - (2) đã đáp ứng bằng nút Xem SĐT khách (0022) trong lúc chạy. (1): `0023_tra_sdt_ra_lai_xe.sql` — `orders_list` tra được **cả số điện thoại** (84… / +84 → 0…) ngoài 3 số cuối, trả thêm **tên lái xe**, giờ đón, giờ trả; màn Bán vé hiện dòng "🧑‍✈️ Lái xe … · đón … · trả …". SĐT vẫn hiện dạng che; vẫn giới hạn tần suất và ghi nhật ký (không ghi số). Ai có `ticket.view` (quầy, điều hành, giám đốc, kế toán, kinh doanh) tra được trong 30 ngày.
 - Chưa làm: lái xe không xem được SĐT sau khi xong chuyến (khách quên đồ thì lái xe không tự gọi lại được; phải qua điều hành); ghi nhận đồ thất lạc thành một mục riêng.
+
+## Ba việc nhỏ rút ra từ quy trình Zalo (05/12/2026)
+- `0024_diem_tra_trung_khach_huy_don.sql`:
+  1. **Điểm trả khách**: `orders.dropoff_place` (chỉ hàm hệ thống ghi), `driver_dropoff(p_place)` ghi điểm trả (đoàn nhiều xe gộp các điểm khác nhau); danh sách điểm trong `app_settings.dropoff_places` (Thái Hòa | Chương Đức | Hòa Bình | Kiến Trung), `driver_home` trả thêm `places`. Màn lái xe: chọn một điểm hoặc "Khác…" gõ tay (khách xin điểm riêng); **chưa chọn điểm thì chưa bấm ĐÃ TRẢ KHÁCH được**. Bảng tin chuyến và danh sách Bán vé hiện "📍 trả tại …". Thay tin Zalo "<tên> trả <điểm> @nhân viên bán vé".
+  2. **Cảnh báo trùng khách**: `duplicate_check(SĐT)` — cùng SĐT còn đơn (không Hủy) hôm nay thì ô SĐT ở Bán nhanh / Bán vé hiện khung vàng liệt kê mã đơn; **chỉ nhắc, không chặn bán**. Không trả SĐT, giới hạn 60 lần/phút, lỗi mạng thì bỏ qua.
+  3. **Đơn hủy lúc lái xe đang ra đón**: `order_cancel` đưa lái xe về hàng chờ ở **đúng vị trí cũ** (giữ `queued_at`), ghi `driver_status.notice`; màn lái xe hiện khung vàng "Đơn … đã bị hủy — bạn quay lại đúng vị trí cũ" kèm nút Đã đọc (`driver_ack_notice`); máy chủ chạy lại giao khách ngay nên người vừa về hàng có thể nhận đơn đang chờ.
+- `driver_dropoff()` không tham số bị thay bằng `driver_dropoff(p_place)`. Lái xe đang mở app cũ gọi bản cũ sẽ lỗi cho tới khi tải lại trang.
+- pgTAP `13` (16 mục); tổng 772 đạt.

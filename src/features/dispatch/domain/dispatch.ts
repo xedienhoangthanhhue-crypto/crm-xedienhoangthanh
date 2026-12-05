@@ -213,6 +213,8 @@ export type TripFeedRow = {
   pickupPhotoAt: string | null
   /** Chuyến bắt đầu sau khi bật tính năng → bắt buộc có ảnh vé. */
   pickupRequired: boolean
+  /** Điểm trả khách lái xe báo (rỗng = chưa báo). */
+  dropoffPlace: string
 }
 
 export type TripOutcome = {

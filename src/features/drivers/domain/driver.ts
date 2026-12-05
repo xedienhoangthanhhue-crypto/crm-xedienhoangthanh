@@ -21,9 +21,11 @@ export type DriverRow = {
   assignedAt: string | null
   orderCode: string | null
   trips: number
+  /** Thông báo từ hệ thống (vd đơn bị hủy lúc đang ra đón); rỗng = không có. */
+  notice: string
 }
 
-/** Đơn của lái xe đang làm. KHÔNG có SĐT khách (AGENTS 13). */
+/** Đơn của lái xe đang làm. SĐT khách KHÔNG nằm ở đây; chỉ lấy qua nút Xem SĐT (AGENTS 13). */
 export type MyOrder = {
   code: string
   status: string
@@ -43,6 +45,8 @@ export type DriverHome = {
   cars: string[]
   order: MyOrder | null
   waiting: number
+  /** Điểm trả khách có sẵn (cài đặt). */
+  places: string[]
   serverNow: string
 }
 

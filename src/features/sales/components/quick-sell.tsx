@@ -6,7 +6,7 @@ import { LeadLookup, type LeadMatch } from '@/features/leads'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
-import { sellAction } from '../actions'
+import { duplicateCheckAction, sellAction } from '../actions'
 import { vietQrUrl } from '../domain/receipt'
 import {
   COUNTERS,
@@ -20,6 +20,7 @@ import {
   shortRouteName,
 } from '../domain/sale'
 import type { QuickSaleData } from '../domain/types'
+import type { DuplicateOrder } from '../schemas'
 
 const COUNTER_KEY = 'ht_counter'
 const field = 'px-3 py-2 rounded-lg border border-slate-300'
@@ -45,6 +46,7 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
   const [ctvCode, setCtvCode] = useState('')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [dups, setDups] = useState<DuplicateOrder[]>([])
   const [invOn, setInvOn] = useState(false)
   const [inv, setInv] = useState({ company: '', tax: '', address: '', phone: '' })
   const [moreOpen, setMoreOpen] = useState(false)
@@ -54,6 +56,24 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
   // Mã chống bấm đúp: giữ nguyên cho tới khi bán thành công (thử lại khi mất mạng vẫn là MỘT đơn).
   const requestId = useRef(crypto.randomUUID())
   const busy = useRef(false)
+
+  // Nhắc trùng khách: cùng SĐT còn đơn hôm nay. Chỉ nhắc, không chặn bán.
+  useEffect(() => {
+    const digits = phone.replace(/\D/g, '')
+    if (digits.length < 9) {
+      setDups([])
+      return
+    }
+    let cancelled = false
+    const t = setTimeout(async () => {
+      const res = await duplicateCheckAction({ phone })
+      if (!cancelled && res.ok) setDups(res.data)
+    }, 600)
+    return () => {
+      cancelled = true
+      clearTimeout(t)
+    }
+  }, [phone])
 
   useEffect(() => {
     const saved = localStorage.getItem(COUNTER_KEY)
@@ -390,6 +410,20 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
               placeholder="Số điện thoại"
               className={field}
             />
+            {dups.length > 0 && (
+              <div
+                role="alert"
+                className="col-span-full p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-900"
+              >
+                <b>⚠ Số này đã có đơn hôm nay</b> — kiểm tra có phải trùng đoàn không trước khi bán:
+                {dups.map((d) => (
+                  <div key={d.code} className="mt-0.5">
+                    {d.code.slice(-7)} · {d.status} · {d.guests} khách · {d.vehicles} xe
+                    {d.routeName ? ` · ${d.routeName.replace(/\s*\(.*\)\s*$/, '')}` : ''}
+                  </div>
+                ))}
+              </div>
+            )}
             <select
               aria-label="Nguồn khách"
               value={source}
