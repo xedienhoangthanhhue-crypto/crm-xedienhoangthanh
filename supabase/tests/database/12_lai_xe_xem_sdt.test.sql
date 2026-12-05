@@ -30,7 +30,7 @@ select is((select count(*)::int from public.change_log where op = 'PHONE_VIEW' a
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.driver_customer_phone()$$, 'P0001', 'Bạn chưa có khách để xem số điện thoại', 'Lái xe không có khách thì không xem được');
+select throws_ok($$select public.driver_customer_phone()$$, 'P0001', null, 'Lái xe không có khách thì không xem được');
 reset role;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated"}', true);
@@ -38,13 +38,34 @@ set local role authenticated;
 select throws_ok($$select public.driver_customer_phone()$$, '42501', null, 'Người không phải lái xe không dùng hàm này');
 reset role;
 
--- hết chuyến: về nghỉ → không xem được nữa
+-- hết chuyến: về nghỉ; đơn chưa Hoàn tất → không xem được
 select set_config('app.queue_sys', '1', true);
 update public.driver_status set state = 'nghi', order_code = null where staff_code = 'SD-L1';
 select set_config('app.queue_sys', '0', true);
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.driver_customer_phone()$$, 'P0001', null, 'Xong chuyến không xem được SĐT nữa');
+select throws_ok($$select public.driver_customer_phone()$$, 'P0001', null, 'Đơn chưa hoàn tất, hết giữ → không xem được');
+reset role;
+
+-- đơn Hoàn tất trong 3 giờ → xem được; quá 3 giờ → không
+alter table public.orders disable trigger user;
+update public.orders set status = 'Hoàn tất', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour' where code = 'HD-990105-0001';
+alter table public.orders enable trigger user;
+set local role authenticated;
+select is((select public.driver_customer_phone()), '0905123101', 'Xong chuyến 1 giờ vẫn xem được SĐT');
+reset role;
+alter table public.orders disable trigger user;
+update public.orders set ended_at = now() - interval '4 hours' where code = 'HD-990105-0001';
+alter table public.orders enable trigger user;
+set local role authenticated;
+select throws_ok($$select public.driver_customer_phone()$$, 'P0001', null, 'Quá 3 giờ sau chuyến không xem được');
+reset role;
+alter table public.orders disable trigger user;
+update public.orders set ended_at = now() - interval '1 hour' where code = 'HD-990105-0001';
+alter table public.orders enable trigger user;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.driver_customer_phone()$$, 'P0001', null, 'Không phải chuyến của mình thì không xem');
 reset role;
 
 select * from finish();

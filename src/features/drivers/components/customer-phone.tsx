@@ -7,10 +7,16 @@ import { customerPhoneAction } from '../actions'
 const HIDE_AFTER_MS = 60_000
 
 /**
- * Lái xe xem SĐT khách của chuyến đang giữ. Bấm mới lấy (mỗi lần có nhật ký), tự ẩn sau 1 phút.
+ * Lái xe xem SĐT khách của chuyến đang giữ, hoặc chuyến vừa xong (3 giờ). Bấm mới lấy (mỗi lần có nhật ký), tự ẩn sau 1 phút.
  * Số chỉ nằm trong state của màn này — không lưu trình duyệt, không đưa vào URL.
  */
-export function CustomerPhone({ dark = false }: { dark?: boolean }) {
+export function CustomerPhone({
+  dark = false,
+  label = '📞 Xem SĐT khách',
+}: {
+  dark?: boolean
+  label?: string
+}) {
   const toast = useToast()
   const [pending, start] = useTransition()
   const [phone, setPhone] = useState<string | null>(null)
@@ -51,7 +57,7 @@ export function CustomerPhone({ dark = false }: { dark?: boolean }) {
       onClick={show}
       className={`w-full py-3 rounded-2xl text-base font-bold border-2 disabled:opacity-60 ${dark ? 'bg-white/70 border-slate-900' : 'bg-white border-blue-300 text-blue-800'}`}
     >
-      📞 Xem SĐT khách
+      {label}
     </button>
   )
 }

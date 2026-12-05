@@ -207,3 +207,7 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - Hoàn tiền cho khách: danh sách khoản chờ, nút "Đã hoàn" (Tiền mặt / Chuyển khoản QR).
 - Chốt ca theo quầy: quầy nhập tiền thực đếm, máy chủ so với số hệ thống (có tính khoản hoàn chưa chi); lệch phải ghi lý do. Ca đã chốt khoá hủy/đổi đơn của quầy-ngày đó; mở lại cần finance.edit_money + MFA + lý do.
 - Chưa làm: xác nhận chuyển khoản (`mark_paid`), khoá ca cho các thao tác khác ngoài hủy/đổi đơn.
+
+## Lái xe xem SĐT khách thêm 3 giờ sau chuyến (migration 0032)
+- Chủ chốt 05/12/2026. `driver_customer_phone()`: đơn đang giữ ưu tiên; không có thì lấy chuyến Hoàn tất gần nhất của chính lái xe trong 3 giờ. Quá 3 giờ hoặc chuyến người khác → từ chối. Vẫn giới hạn tần suất + nhật ký PHONE_VIEW.
+- Màn chờ lượt có nút "SĐT khách chuyến vừa xong". AGENTS 13 đã sửa.
