@@ -64,3 +64,19 @@
 - [ ] Thử trên máy thật: hộp "Tạo khách hàng & xuất vé" (biểu mẫu bán trong hộp thoại) trên điện thoại.
 - [ ] Ảnh vé lúc đón: thử trên iPhone / Android / Zalo thật; dặn lái xe đưa VÉ vào khung hình, rõ mã. Hiện hệ thống chỉ bắt buộc có ảnh, chưa tự đọc mã vé (cần OCR / Gemini nếu muốn tự đối chiếu — nằm ngoài M07).
 - [ ] Quy tắc xử lý khi lái xe báo không chụp được ảnh vé (hết pin, hỏng camera): hiện KHÔNG có đường vòng; điều hành cần quy trình thay thế.
+
+## Phát sinh từ M09–M13 (cập nhật 05/12/2026)
+- [ ] **Cắt chuyển khỏi legacy (bắt buộc trước khi tắt bản cũ)** — các đường ghi trực tiếp còn mở vì legacy còn dùng, đi vòng qua RPC/MFA/lý do của bản mới:
+  - bảng `expenses` còn `insert/update/delete` trực tiếp (giám đốc xoá cứng được, không qua `expense_delete`);
+  - bảng `app_settings` còn `insert/update` trực tiếp cho giám đốc / kế toán (đổi tài khoản ngân hàng, cấu hình không cần MFA);
+  - bảng `attendance` còn `delete` cho giám đốc;
+  - policy `upd_orders` còn mở nhưng `orders_guard` khoá các cột tiền.
+  Khi tắt legacy: `revoke insert, update, delete` trên các bảng này cho `authenticated` (kèm migration + test).
+- [ ] Giám đốc, kế toán đăng ký MFA TOTP trước khi dùng: mở lại ca, xuất báo cáo / CTV, đổi phân quyền, sửa giá, xem mã kích hoạt, đổi tài khoản ngân hàng.
+- [ ] Nhập tài khoản ngân hàng BIDV công ty (mặc định) + BIDV cá nhân ở Cài đặt → Tài khoản ngân hàng (người dùng tự nhập số, MFA).
+- [ ] Xác nhận chuyển khoản tự động chưa có: đơn bán ra mặc định đã thu; kế toán đối chiếu sao kê khi chốt ca.
+- [ ] Đặt lại mật khẩu cho người đã kích hoạt cần khoá máy chủ (`src/lib/supabase/admin.ts`): chờ duyệt có làm hay không.
+- [ ] "Ước tính phút gói T06–T08" và "quầy mặc định" (spec M13) chưa nối vào code vì chưa có chỗ dùng.
+- [ ] Best Seller 200k/tháng, lịch ca CTV G1/G2, điểm danh CTV: chờ duyệt đợt làm.
+- [ ] Kiểm tay trên trình duyệt thật: nút Điểm danh (định vị), xuất CSV, mã kích hoạt xem 1 lần, in phiếu chi `/in/phieu-chi/...`, QR xem thử.
+- [ ] Chụp ảnh các màn mới (Đối soát, CTV, Nhân sự, Tổng quan, Cài đặt) đặt cạnh legacy (AGENTS 36).

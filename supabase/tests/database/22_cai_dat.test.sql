@@ -79,7 +79,7 @@ set local role authenticated;
 create temp table _a as select public.audit_search('orders', 'HD-990140-0001', null, null, null, 50) as r;
 reset role;
 select is((select count(*)::int from _a, jsonb_array_elements(r) e where e::text like '%0905123%'), 0, 'Nhật ký không lộ SĐT khách');
-select is((select count(*)::int > 0 from _a, jsonb_array_elements(r) e where e::text like '%090****%'), true, 'SĐT được che dạng 090****199');
+select is((select count(*)::int > 0 from _a, jsonb_array_elements(r) e where e::text like '%090****3199%'), true, 'SĐT che dạng 090****3199 (hiện 4 số cuối)');
 
 -- ===== Chất lượng dịch vụ =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a03","role":"authenticated"}', true);

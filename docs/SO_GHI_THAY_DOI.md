@@ -240,7 +240,7 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
   - **Phân quyền**: ma trận vai trò × quyền (checkbox) và quyền theo người (Kế thừa / Cho phép / Cấm + cột Kết quả). Cần settings.roles + MFA + lý do; chống leo quyền (chỉ cấp quyền mình có, không sửa quyền của chính mình / vai trò mình giữ, vai trò Giám đốc cố định); nhật ký ghi người thật.
   - **Tài khoản ngân hàng**: tối đa 5, chọn ngân hàng trong danh sách (có BIDV), đúng 1 mặc định, xem thử QR. Mặc định được sao sang `bank_code/bank_acc/bank_name` nên vé và legacy chạy như cũ. Số tài khoản do người dùng tự nhập; cần settings.bank_accounts + MFA.
   - **Cấu hình chung**: SĐT khiếu nại, điểm trả khách, ngưỡng miễn bù giờ. Giờ vào ca / cho phép trễ / bán kính nằm ở Nhân sự → Chấm công.
-  - **Nhật ký** (audit.view): lọc bảng, mã, người làm, ngày; xem trước/sau; SĐT che dạng 090****199, số tài khoản và mã kích hoạt không hiển thị.
+  - **Nhật ký** (audit.view): lọc bảng, mã, người làm, ngày; xem trước/sau; SĐT che dạng 090****3199, số tài khoản và mã kích hoạt không hiển thị.
   - **Chất lượng dịch vụ**: quyền mới `quality.create` (giám đốc, điều hành, quầy vé) và `quality.manage` (giám đốc, điều hành); ghi khen / góp ý / sự cố / đồ thất lạc gắn đơn, xe, lái xe, đánh giá sao, trạng thái, người xử lý; đã xử lý phải ghi cách xử lý.
 - Bỏ như đã chốt: giả lập vai trò, sao lưu JSON trên máy, quy trình 6 bước trình diễn.
 - Chưa làm: "ước tính phút gói T06–T08" và "quầy mặc định" (chưa có chỗ nào trong code dùng các giá trị này).
