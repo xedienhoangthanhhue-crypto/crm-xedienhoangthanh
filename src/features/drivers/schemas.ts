@@ -106,6 +106,12 @@ export const checkinSchema = z.object({
 
 export const setStateSchema = z.enum(['tam_nghi', 'tan_ca', 'nghi'])
 
+export const skipReasonSchema = z
+  .string()
+  .trim()
+  .min(3, 'Ghi lý do không chụp được vé (ít nhất 3 ký tự)')
+  .max(200, 'Lý do tối đa 200 ký tự')
+
 export const photoSchema = z.object({
   orderCode: z.string().min(1).max(60),
   path: z.string().regex(/^[A-Za-z0-9._/-]{5,200}$/, 'Đường dẫn ảnh không hợp lệ'),

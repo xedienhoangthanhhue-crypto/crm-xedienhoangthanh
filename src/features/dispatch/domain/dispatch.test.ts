@@ -157,6 +157,7 @@ describe('tripOutcome', () => {
     waiveDecidedBy: '',
     pickupPhotoAt: null,
     pickupRequired: false,
+    pickupSkipReason: '',
     dropoffPlace: '',
     ...over,
   })

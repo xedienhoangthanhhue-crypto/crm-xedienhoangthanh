@@ -16,6 +16,7 @@ import {
   reorderSchema,
   roadSchema,
   setStateSchema,
+  skipReasonSchema,
   staffCodeSchema,
   takeCarSchema,
 } from './schemas'
@@ -64,11 +65,18 @@ export async function checkinAction(input: unknown): Promise<ActionResult> {
   return ok(undefined)
 }
 
-export async function pickupAction(): Promise<ActionResult> {
+/** Báo ĐÃ ĐÓN KHÁCH. Không có ảnh vé thì phải kèm lý do không chụp được (chủ chốt 05/12/2026). */
+export async function pickupAction(skipReason?: string): Promise<ActionResult> {
+  let reason: string | undefined
+  if (skipReason !== undefined) {
+    const parsed = skipReasonSchema.safeParse(skipReason)
+    if (!parsed.success) return fail(first(parsed.error))
+    reason = parsed.data
+  }
   const allowed = await requirePermission('queue.self')
   if (!allowed.ok) return allowed
   const supabase = await createClient()
-  const { error } = await supabase.rpc('driver_pickup')
+  const { error } = await supabase.rpc('driver_pickup', reason ? { p_skip_reason: reason } : {})
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)

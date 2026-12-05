@@ -79,9 +79,9 @@ reset role;
 -- Lái 1 đón khách
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chụp ảnh vé của khách trước khi báo đã đón khách', 'Chưa có ảnh vé → không đón được');
+select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chụp ảnh vé của khách, hoặc ghi lý do không chụp được', 'Chưa có ảnh vé → không đón được');
 select throws_ok($$select public.order_add_pickup_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L9_090000.jpg')$$, 'P0001', 'Ảnh không phải do bạn chụp', 'Ảnh vé mang tên người khác bị từ chối');
-select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chụp ảnh vé của khách trước khi báo đã đón khách', 'Vẫn chưa đủ điều kiện đón');
+select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chụp ảnh vé của khách, hoặc ghi lý do không chụp được', 'Vẫn chưa đủ điều kiện đón');
 select lives_ok($$select public.order_add_pickup_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L1_090001.jpg')$$, 'Lái 1 gắn ảnh vé lúc đón');
 select lives_ok($$select public.driver_pickup()$$, 'Lái 1 đã đón khách');
 select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Chụp ảnh khách xuống xe trước khi báo đã trả khách', 'Chưa có ảnh → không trả khách được');

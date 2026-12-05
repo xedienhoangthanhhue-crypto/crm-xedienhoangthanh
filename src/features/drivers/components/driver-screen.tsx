@@ -138,6 +138,17 @@ export function DriverScreen({
     })
   }
 
+  /** Không chụp được vé: báo đã đón kèm lý do (máy chủ lưu lý do + nhật ký). */
+  function skipPickup(reason: string) {
+    start(async () => {
+      const res = await pickupAction(reason)
+      toast(
+        res.ok ? 'Bắt đầu chuyến — lý do không chụp vé đã được ghi lại' : res.error,
+        res.ok ? 'success' : 'error',
+      )
+    })
+  }
+
   function pass() {
     start(async () => {
       const res = await passAction()
@@ -396,6 +407,7 @@ export function DriverScreen({
             setCamera('pickup')
           }}
           onPass={pass}
+          onSkip={skipPickup}
         />
       )}
 

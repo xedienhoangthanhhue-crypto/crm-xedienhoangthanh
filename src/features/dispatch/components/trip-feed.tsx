@@ -78,6 +78,10 @@ export function TripFeed({ nowMs, rows }: { nowMs: number; rows: TripFeedRow[] }
                     <span className="text-slate-500">
                       🎫 Ảnh vé lúc {hhmmVn(Date.parse(r.pickupPhotoAt))}
                     </span>
+                  ) : r.pickupSkipReason ? (
+                    <span className="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-bold">
+                      ⚠ Không chụp vé: {r.pickupSkipReason}
+                    </span>
                   ) : r.pickupRequired ? (
                     <span className="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-bold">
                       ⚠ Thiếu ảnh vé lúc đón

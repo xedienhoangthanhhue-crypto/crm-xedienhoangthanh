@@ -215,6 +215,8 @@ export type TripFeedRow = {
   pickupRequired: boolean
   /** Điểm trả khách lái xe báo (rỗng = chưa báo). */
   dropoffPlace: string
+  /** Lý do lái xe không chụp được ảnh vé lúc đón (rỗng = không có). */
+  pickupSkipReason: string
 }
 
 export type TripOutcome = {

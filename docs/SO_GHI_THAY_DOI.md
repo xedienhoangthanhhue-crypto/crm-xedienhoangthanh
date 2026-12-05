@@ -175,3 +175,9 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - `0027_quay_ve_hoan_tien.sql`: vai trò Bán vé có `ticket.cancel` → quầy hủy đơn chưa chạy (hoàn 100%) và giảm tiền khi đổi gói. Điều hành chỉ đổi không giảm tiền. Mọi lần hủy/hoàn vẫn ghi `change_log` + `order_adjustments`, Giám đốc/kế toán đối soát ở M09.
 - **Vé giấy đã in**: trang QR `/ve/<token>` của đơn hủy hiện khung đỏ "VÉ ĐÃ HỦY — KHÔNG CÒN GIÁ TRỊ" (trước đây ghi nhầm "chuyến chưa kết thúc"). Hộp hủy nhắc quầy thu lại vé giấy. Vé giấy của đơn đã đổi: QR luôn hiện thông tin MỚI.
 - Còn thiếu (cần chủ quyết): chốt cuối ca đối chiếu số vé hủy với tiền hoàn; chưa có số seri trên vé giấy.
+
+## Không chụp được ảnh vé lúc đón → ghi lý do (05/12/2026)
+- Chủ chốt: lái xe không chụp được ảnh vé thì **phải ghi lý do**, vẫn được báo ĐÃ ĐÓN KHÁCH (không chặn chuyến).
+- `0028_ly_do_khong_chup_ve.sql`: `driver_pickup(p_skip_reason)`; không có ảnh của chính lái xe thì cần lý do 3–200 ký tự, máy chủ lưu `orders.pickup_skip_reason` (chỉ hàm hệ thống ghi) + `change_log` op `PICKUP_NO_PHOTO`. Bảng tin điều xe hiện "⚠ Không chụp vé: <lý do>".
+- Màn lái xe: link "Không chụp được vé?" → chọn lý do nhanh hoặc gõ → "ĐÃ ĐÓN KHÁCH (không có ảnh vé)". pgTAP 15 (7 mục), tổng 813.
+- Việc còn lại (M09/M13): báo cáo lái xe hay "không chụp vé" nhiều lần để quản lý nhắc.
