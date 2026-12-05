@@ -80,3 +80,9 @@
 - [ ] Best Seller 200k/tháng, lịch ca CTV G1/G2, điểm danh CTV: chờ duyệt đợt làm.
 - [ ] Kiểm tay trên trình duyệt thật: nút Điểm danh (định vị), xuất CSV, mã kích hoạt xem 1 lần, in phiếu chi `/in/phieu-chi/...`, QR xem thử.
 - [ ] Chụp ảnh các màn mới (Đối soát, CTV, Nhân sự, Tổng quan, Cài đặt) đặt cạnh legacy (AGENTS 36).
+
+## Câu hỏi chờ chủ quyết (sau rà soát độc lập, 05/12/2026)
+- SĐT khách ở `orders` (lái xe/vé đọc thẳng, realtime), trang in vé hiện đủ SĐT, `change_log` chưa che: thu hẹp lúc cắt legacy?
+- Nhóm 2 (hủy/hoàn tất/INSERT đơn bằng PATCH, lái xe hoàn tất cả đoàn) và nhóm 3 (app_settings, tiền GĐ/KT không MFA, ghi thẳng driver_status, tiền dọc đường vào chốt ca, chốt ca lệch): chờ ngày cắt legacy.
+- Kiểm ảnh trả khách tồn tại trong Storage, `lead_create` lộ mã CTV, "đơn quên bấm" miễn 100%, `search_path` hàm legacy (L1), `next_order_code` thiếu assert_perm (L2, legacy còn gọi).
+- Playwright e2e cần project Supabase test.

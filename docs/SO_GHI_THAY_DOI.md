@@ -250,3 +250,4 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - Đổi trạng thái xe: Server Action kiểm quyền `fleet.edit` hoặc `dispatch.assign`.
 - CSV đội xe / CTV: chống công thức Excel (ô bắt đầu `= + - @` thêm dấu nháy).
 - seed.sql: mã kích hoạt ngẫu nhiên, không cố định.
+- 0040 (nhóm 1 sau rà soát): bù giờ nhân trước chia sau (hết thu thừa 1.000đ); `driver_dropoff` khoá đơn trước khoá dòng lái xe (hết deadlock với XE VỀ); giao tay và nhận xe kiểm trạng thái xe; không cấm quyền Giám đốc; đổi tổ trưởng cần `settings.roles`. Test 24.
