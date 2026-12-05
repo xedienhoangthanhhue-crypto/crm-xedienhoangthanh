@@ -25,6 +25,18 @@ export const cancelSchema = z.object({
   reason: z.string().trim().min(3, 'Hủy đơn phải ghi lý do').max(300),
 })
 
+export const changeSchema = z
+  .object({
+    code: orderCode,
+    routeCode: z.string().trim().max(40).optional(),
+    guests: z.number().int().min(1, 'Số khách từ 1 đến 99').max(99, 'Số khách từ 1 đến 99').optional(),
+    reason: z.string().trim().min(3, 'Đổi đơn phải ghi lý do').max(300),
+    payment: z.enum(['Tiền mặt', 'Chuyển khoản QR'], { message: 'Chọn cách thanh toán' }).optional(),
+  })
+  .refine((v) => v.routeCode !== undefined || v.guests !== undefined, {
+    message: 'Chọn gói hoặc số khách mới',
+  })
+
 const row = z.object({
   code: z.string(),
   created_at: z.string(),

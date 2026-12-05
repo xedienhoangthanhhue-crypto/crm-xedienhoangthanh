@@ -6,8 +6,17 @@ import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
-import { cancelOrderAction, orderPhotosAction, searchOrdersAction } from '../actions'
-import { canCancelStatus, FILTERS, type OrderFilter, type OrderItem, STATUS_TONE } from '../domain/ticketing'
+import { cancelOrderAction, changeOrderAction, orderPhotosAction, searchOrdersAction } from '../actions'
+import {
+  canCancelStatus,
+  canChangeStatus,
+  FILTERS,
+  type OrderFilter,
+  type OrderItem,
+  previewChange,
+  type RouteChoice,
+  STATUS_TONE,
+} from '../domain/ticketing'
 
 type Props = {
   orders: OrderItem[]
@@ -18,6 +27,8 @@ type Props = {
   sources: { value: string; label: string }[]
   ctvs: { code: string; name: string }[]
   canCancel: boolean
+  canChange: boolean
+  routes: RouteChoice[]
   canSell: boolean
   /** Biểu mẫu bán vé (dùng chung với Bán nhanh) hiện trong hộp "Tạo khách hàng & xuất vé". */
   sellForm: ReactNode
@@ -35,6 +46,8 @@ export function OrdersPanel({
   sources,
   ctvs,
   canCancel,
+  canChange,
+  routes,
   canSell,
   sellForm,
 }: Props) {
@@ -47,6 +60,11 @@ export function OrdersPanel({
   const [photos, setPhotos] = useState<{ code: string; pickup: string[]; dropoff: string[] } | null>(null)
   const [cancelling, setCancelling] = useState<OrderItem | null>(null)
   const [reason, setReason] = useState('')
+  const [changing, setChanging] = useState<OrderItem | null>(null)
+  const [newRoute, setNewRoute] = useState('')
+  const [newGuests, setNewGuests] = useState('')
+  const [changeReason, setChangeReason] = useState('')
+  const [changePay, setChangePay] = useState<'Tiền mặt' | 'Chuyển khoản QR' | ''>('')
 
   // đổi bộ lọc / làm mới dữ liệu máy chủ → bỏ kết quả tra cũ
   // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ cần chạy khi danh sách từ máy chủ đổi
@@ -90,6 +108,54 @@ export function OrdersPanel({
         return
       }
       setPhotos({ code: o.code, ...res.data })
+    })
+  }
+
+  function openChange(o: OrderItem) {
+    setChanging(o)
+    setNewRoute(routes.find((r) => r.name === o.routeName)?.code ?? '')
+    setNewGuests(String(o.guests))
+    setChangeReason('')
+    setChangePay('')
+  }
+
+  const chosenRoute = routes.find((r) => r.code === newRoute)
+  const guestsNum = Number.parseInt(newGuests, 10)
+  const preview =
+    changing && chosenRoute && guestsNum >= 1 && guestsNum <= 99
+      ? previewChange(chosenRoute.price, guestsNum)
+      : null
+  const delta = preview && changing ? preview.amount - changing.amount : 0
+  const sameAsNow = Boolean(
+    changing && chosenRoute && chosenRoute.name === changing.routeName && guestsNum === changing.guests,
+  )
+
+  function doChange() {
+    if (!changing || !chosenRoute || !preview) return
+    const o = changing
+    start(async () => {
+      const res = await changeOrderAction({
+        code: o.code,
+        routeCode: chosenRoute.name === o.routeName ? undefined : chosenRoute.code,
+        guests: guestsNum === o.guests ? undefined : guestsNum,
+        reason: changeReason.trim(),
+        payment: changePay || undefined,
+      })
+      if (!res.ok) {
+        toast(res.error, 'error')
+        return
+      }
+      setChanging(null)
+      const d = res.data.delta
+      toast(
+        d > 0
+          ? `Đã đổi ${o.code}. Thu thêm ${formatVnd(d)} (${changePay}). Đơn mới ${formatVnd(res.data.newAmount)}.`
+          : d < 0
+            ? `Đã đổi ${o.code}. Hoàn lại cho khách ${formatVnd(-d)} và báo kế toán. Đơn mới ${formatVnd(res.data.newAmount)}.`
+            : `Đã đổi ${o.code}. Tiền không đổi (${formatVnd(res.data.newAmount)}).`,
+        d < 0 ? 'warning' : 'success',
+      )
+      router.refresh()
     })
   }
 
@@ -277,6 +343,15 @@ export function OrdersPanel({
                     📷 Ảnh vé &amp; ảnh trả khách
                   </button>
                 )}
+                {canChange && routes.length > 0 && canChangeStatus(o.status) && (
+                  <button
+                    type="button"
+                    onClick={() => openChange(o)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
+                  >
+                    ✎ Đổi gói / số khách
+                  </button>
+                )}
                 {canCancel && canCancelStatus(o.status) && (
                   <button
                     type="button"
@@ -376,6 +451,118 @@ export function OrdersPanel({
                 className="flex-[2] py-2.5 rounded-xl bg-rose-600 text-white font-extrabold disabled:opacity-50"
               >
                 Hủy đơn này
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={Boolean(changing)}
+        onClose={() => setChanging(null)}
+        title={`Đổi gói / số khách · ${changing?.code ?? ''}`}
+      >
+        {changing && (
+          <div className="space-y-3 text-sm">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              Hiện tại: <b>{changing.routeName}</b> · {changing.guests} khách · {changing.vehicles} xe ·{' '}
+              <b>{formatVnd(changing.amount)}</b>. Chỉ đổi được khi xe chưa chạy.
+            </div>
+            <label htmlFor="chg-route" className="block text-xs font-bold text-slate-700">
+              Gói mới
+            </label>
+            <select
+              id="chg-route"
+              value={newRoute}
+              onChange={(e) => setNewRoute(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+            >
+              {!chosenRoute && <option value="">— chọn gói —</option>}
+              {routes.map((r) => (
+                <option key={r.code} value={r.code}>
+                  {r.name} · {formatVnd(r.price)}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="chg-guests" className="block text-xs font-bold text-slate-700">
+              Số khách mới
+            </label>
+            <input
+              id="chg-guests"
+              inputMode="numeric"
+              value={newGuests}
+              onChange={(e) => setNewGuests(e.target.value.replace(/\D/g, '').slice(0, 2))}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+            />
+            {preview && !sameAsNow && (
+              <div
+                className={`p-3 rounded-xl border text-xs font-semibold ${
+                  delta > 0
+                    ? 'bg-amber-50 border-amber-200 text-amber-900'
+                    : delta < 0
+                      ? 'bg-rose-50 border-rose-200 text-rose-800'
+                      : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                }`}
+              >
+                Dự kiến {preview.vehicles} xe · {formatVnd(preview.amount)} (máy chủ tính lại khi lưu).{' '}
+                {delta > 0 && `Khách trả thêm ${formatVnd(delta)}.`}
+                {delta < 0 && `Phải hoàn ${formatVnd(-delta)} cho khách — chỉ Giám đốc được giảm tiền.`}
+                {delta === 0 && 'Tiền không đổi.'}
+                {preview.vehicles !== changing.vehicles &&
+                  changing.cars &&
+                  ' Số xe đổi: lái xe đang ra đón sẽ quay lại đúng vị trí cũ trong hàng.'}
+              </div>
+            )}
+            {delta > 0 && (
+              <div className="flex gap-2">
+                {(['Tiền mặt', 'Chuyển khoản QR'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setChangePay(m)}
+                    className={`flex-1 py-2 rounded-lg border text-xs font-bold ${
+                      changePay === m
+                        ? 'border-imperial-600 bg-imperial-50 text-imperial-900'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    Thu thêm: {m}
+                  </button>
+                ))}
+              </div>
+            )}
+            <label htmlFor="chg-reason" className="block text-xs font-bold text-slate-700">
+              Lý do đổi
+            </label>
+            <input
+              id="chg-reason"
+              value={changeReason}
+              maxLength={300}
+              onChange={(e) => setChangeReason(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              placeholder="VD: khách muốn đi gói dài hơn, thêm người"
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setChanging(null)}
+                className="flex-1 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-700"
+              >
+                Không đổi
+              </button>
+              <button
+                type="button"
+                disabled={
+                  pending ||
+                  !preview ||
+                  sameAsNow ||
+                  changeReason.trim().length < 3 ||
+                  (delta > 0 && changePay === '')
+                }
+                onClick={doChange}
+                className="flex-[2] py-2.5 rounded-xl bg-imperial-700 text-white font-extrabold disabled:opacity-50"
+              >
+                Lưu thay đổi
               </button>
             </div>
           </div>

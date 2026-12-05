@@ -158,3 +158,11 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
   3. **Đơn hủy lúc lái xe đang ra đón**: `order_cancel` đưa lái xe về hàng chờ ở **đúng vị trí cũ** (giữ `queued_at`), ghi `driver_status.notice`; màn lái xe hiện khung vàng "Đơn … đã bị hủy — bạn quay lại đúng vị trí cũ" kèm nút Đã đọc (`driver_ack_notice`); máy chủ chạy lại giao khách ngay nên người vừa về hàng có thể nhận đơn đang chờ.
 - `driver_dropoff()` không tham số bị thay bằng `driver_dropoff(p_place)`. Lái xe đang mở app cũ gọi bản cũ sẽ lỗi cho tới khi tải lại trang.
 - pgTAP `13` (16 mục); tổng 772 đạt.
+
+## Đổi gói / đổi số khách cho đơn chưa chạy (05/12/2026)
+- `0025_doi_goi_doi_so_khach.sql`: RPC `order_change(code, gói, số khách, lý do, cách thu thêm)`; quyền mới `ticket.change` (Giám đốc, Bán vé, Điều hành). Chỉ đổi khi đơn **Chờ điều xe** và lái xe **chưa chụp vé lúc đón**; đơn đang chạy / hoàn tất / hủy thì không.
+- Tiền do máy chủ tính lại = giá gói × ceil(số khách / 7). **Tăng tiền**: quầy phải chọn cách khách trả thêm, ghi `order_adjustments` loại `thu_them` (đã thu). **Giảm tiền** (hoàn khách): chỉ người có `ticket.cancel` (Giám đốc); ghi `order_adjustments` loại `hoan`, `settled=false` để M09 chi hoàn và đóng.
+- Đổi số xe khi đã giao lái xe: lái xe về lại ĐÚNG vị trí cũ trong hàng (kèm thông báo), máy chủ giao lại theo số xe mới.
+- `orders_guard` chỉ cho đổi gói / số xe / tiền khi hàm này bật cờ `app.order_change`; sửa thẳng bảng vẫn bị trả về giá trị cũ. Audit: `change_log` op `CHANGE` (trước/sau + lý do + chênh lệch).
+- Bán vé: nút "✎ Đổi gói / số khách" kèm xem trước tiền; pgTAP `14` (21 mục), Vitest 89.
+- Việc còn lại: M09 phải liệt kê/chi các khoản `hoan` chưa settled và chặn chốt ca khi còn; chưa in phiếu thu bổ sung.

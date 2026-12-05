@@ -3,6 +3,7 @@ export const PERMISSION_KEYS = [
   'ticket.sell',
   'ticket.view',
   'ticket.cancel',
+  'ticket.change',
   'ticket.invoice',
   'dispatch.assign',
   'dispatch.complete',

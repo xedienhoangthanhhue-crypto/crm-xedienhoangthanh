@@ -34,6 +34,8 @@ export default async function BanVePage({ searchParams }: { searchParams: Promis
         sources={SALE_SOURCES.map((s) => ({ value: s.value, label: s.label }))}
         ctvs={sale?.ctvs ?? []}
         canCancel={has('ticket.cancel')}
+        canChange={has('ticket.change')}
+        routes={(sale?.routes ?? []).map((r) => ({ code: r.code, name: r.name, price: r.price }))}
         canSell={canSell}
         sellForm={sale ? <QuickSell data={sale} canLookupLeads={has('lead.lookup')} /> : null}
       />

@@ -58,6 +58,18 @@ export const splitPhotos = (s: string | null | undefined): string[] =>
 /** Chỉ hủy được khi xe chưa chạy; khách đã lên xe thì không hủy chuyến (máy chủ kiểm lại). */
 export const canCancelStatus = (status: string): boolean => status === 'Chờ điều xe'
 
+/** Gói để chọn khi đổi đơn (giá chỉ để xem trước; tiền thật do máy chủ tính lại). */
+export type RouteChoice = { code: string; name: string; price: number }
+
+/** Xem trước tiền sau khi đổi: giá gói × ceil(số khách / 7). Máy chủ tính lại khi lưu (AGENTS 16). */
+export function previewChange(price: number, guests: number): { vehicles: number; amount: number } {
+  const vehicles = Math.max(1, Math.ceil(guests / 7))
+  return { vehicles, amount: price * vehicles }
+}
+
+/** Chỉ đổi được khi xe chưa chạy (giống điều kiện hủy; máy chủ kiểm lại). */
+export const canChangeStatus = (status: string): boolean => status === 'Chờ điều xe'
+
 export const STATUS_TONE: Record<string, string> = {
   'Chờ điều xe': 'bg-amber-100 text-amber-800',
   'Đang chạy': 'bg-blue-100 text-blue-800',

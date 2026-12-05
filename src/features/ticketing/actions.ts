@@ -8,7 +8,7 @@ import { fail, ok } from '@/shared/errors'
 import { getOrders, signPhotos } from './data/orders'
 import type { OrderItem, OrderPhotos } from './domain/ticketing'
 import { splitPhotos } from './domain/ticketing'
-import { cancelSchema, listQuery, orderCode } from './schemas'
+import { cancelSchema, changeSchema, listQuery, orderCode } from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
@@ -68,4 +68,51 @@ export async function orderPhotosAction(code: unknown): Promise<ActionResult<Ord
     signPhotos(splitPhotos(row.dropoff_photos)),
   ])
   return pickup.length + dropoff.length > 0 ? ok({ pickup, dropoff }) : fail('Đơn này chưa có ảnh')
+}
+
+export type ChangeResult = {
+  oldAmount: number
+  newAmount: number
+  delta: number
+  vehicles: number
+  reassigned: boolean
+}
+
+/** Đổi gói / số khách đơn chưa chạy. Tiền do máy chủ tính; giảm tiền (hoàn khách) chỉ người có ticket.cancel. */
+export async function changeOrderAction(input: unknown): Promise<ActionResult<ChangeResult>> {
+  const parsed = changeSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('ticket.change')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('order_change', {
+    p_code: parsed.data.code,
+    p_reason: parsed.data.reason,
+    ...(parsed.data.routeCode ? { p_route_code: parsed.data.routeCode } : {}),
+    ...(parsed.data.guests !== undefined ? { p_guests: parsed.data.guests } : {}),
+    ...(parsed.data.payment ? { p_payment: parsed.data.payment } : {}),
+  })
+  if (error) {
+    if (error.code === '42501')
+      return fail('Giảm tiền / hoàn khách chỉ Giám đốc làm được — nhờ Giám đốc đổi đơn này')
+    return fail(mapError(error.code, error.message))
+  }
+  revalidatePath('/ban-ve')
+  revalidatePath('/dieu-xe')
+  revalidatePath('/ban-nhanh')
+  revalidatePath('/lai-xe')
+  const r = (data ?? {}) as {
+    old_amount?: number
+    new_amount?: number
+    delta?: number
+    vehicles?: number
+    reassigned?: boolean
+  }
+  return ok({
+    oldAmount: r.old_amount ?? 0,
+    newAmount: r.new_amount ?? 0,
+    delta: r.delta ?? 0,
+    vehicles: r.vehicles ?? 1,
+    reassigned: r.reassigned ?? false,
+  })
 }
