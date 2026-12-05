@@ -3,6 +3,7 @@
 import 'leaflet/dist/leaflet.css'
 import type { DivIcon, LayerGroup, Map as LeafletMap, Marker } from 'leaflet'
 import { useEffect, useRef, useState } from 'react'
+import { formatDateTime } from '@/shared/lib/format-datetime'
 import {
   agoText,
   cleanVehicleCode,
@@ -177,8 +178,8 @@ export function GpsMap({ cars, className = 'h-[420px]' }: Props) {
     : !gps
       ? 'Đang lấy vị trí xe…'
       : lost
-        ? `⚠ GPS đang mất kết nối · vị trí cuối lúc ${new Date(gps.at).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false })}`
-        : `🛰️ Vị trí thật · Anh Minh GPS · ${gps.cars.length} xe · ${new Date(gps.at).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false })}`
+        ? `⚠ GPS đang mất kết nối · vị trí cuối lúc ${formatDateTime(new Date(gps.at))}`
+        : `🛰️ Vị trí thật · Anh Minh GPS · ${gps.cars.length} xe · ${formatDateTime(new Date(gps.at))}`
 
   return (
     <div>
