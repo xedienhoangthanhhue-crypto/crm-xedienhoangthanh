@@ -192,3 +192,10 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 - Màn Điều xe: mỗi đơn chờ có ô chọn lái xe (theo giờ báo sẵn sàng), nút "Giao N lái xe ra đón khách"; đơn đã giao có nút "Gỡ lái xe". Giữ đường "Giao xe không qua app lái xe" cho lái xe chưa dùng app.
 - Màn lái xe: "ĐIỂM DANH LƯỢT" → "BÁO SẴN SÀNG"; số thứ tự chỉ để tham khảo. Các chức năng đẩy lên/xuống hàng của tổ trưởng vẫn còn nhưng không còn ý nghĩa giao khách — cân nhắc gỡ ở bước sau.
 - pgTAP 16 (19 mục), tổng 835 đạt. Lái xe đang mở app cũ nên tải lại trang.
+
+## M08 Đội xe & GPS (05/12/2026)
+- `0030_doi_xe.sql`: RPC `fleet_list` (xe + số chuyến hôm nay + chuyến đang chạy), `fleet_save` (thêm/sửa; không đổi số hiệu xe có sẵn), `fleet_set_status` (Sẵn sàng / Đang sạc / Bảo trì; từ chối xe đang chạy hoặc đang được giao đón khách), `fleet_retire` (Ngừng xe có lý do, không xoá cứng; từ chối xe đang chạy / có lái xe giữ), `fleet_import` (chỉ THÊM, bỏ qua trùng, tối đa 200). Ghi `change_log` FLEET_*. Quyền: `fleet.view` xem, `fleet.edit` sửa, đổi trạng thái cho cả người có `dispatch.assign` (quầy).
+- Trang `/doi-xe`: thẻ xe như legacy, lọc trạng thái (thêm "Đã ngừng"), + Thêm xe, Nhập nhiều xe, Tải .csv (UTF-8 BOM), Sửa, Ngừng xe (hộp lý do thay confirm).
+- Bản đồ GPS: Route Handler `/api/gps` (cần đăng nhập + quyền `fleet.gps`), gọi GoTrack LẦN LƯỢT từng `GPS_APIKEY*`, timeout 8s, cache 15s, lỗi nghỉ 30s, tài khoản lỗi giữ vị trí cũ; mã GPS không xuống trình duyệt (đã grep bundle sạch). Bản đồ Leaflet nền Esri vệ tinh/đường phố, biển 4 bãi, ghim xe màu theo trạng thái (xanh lá / xanh dương / vàng nhấp nháy khi còn ≤ 10 phút / đỏ khi quá giờ / xám khi chưa có trong Đội xe), tooltip tốc độ + km hôm nay + cập nhật. Hiện ở Đội xe và Bán nhanh; 15 giây/lần chỉ khi tab mở.
+- KHÔNG làm: "vị trí mô phỏng theo giờ chạy" của legacy khi GPS mất — thay bằng báo rõ "GPS đang mất kết nối" và giữ vị trí cuối (không bịa vị trí).
+- pgTAP 17 (21 mục), tổng 856; Vitest 97.
