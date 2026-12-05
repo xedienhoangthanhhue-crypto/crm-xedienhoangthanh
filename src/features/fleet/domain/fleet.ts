@@ -93,7 +93,12 @@ export function mapTone(car: FleetCar | undefined, nowMs: number): MapTone {
   return left < 0 ? 'over' : left <= SOON_MIN ? 'soon' : 'running'
 }
 
-const csvCell = (v: string | number): string => `"${String(v).replace(/"/g, '""')}"`
+/** Chống công thức Excel: ô bắt đầu bằng = + - @ hoặc tab/CR được đặt dấu nháy trước. */
+const csvCell = (v: string | number): string => {
+  const raw = String(v)
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+  return `"${safe.replace(/"/g, '""')}"`
+}
 
 /** CSV xuất danh sách xe (UTF-8 có BOM để Excel đọc tiếng Việt). */
 export function fleetCsv(cars: FleetCar[]): string {

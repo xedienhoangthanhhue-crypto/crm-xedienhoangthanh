@@ -87,3 +87,22 @@ describe('GPS', () => {
     expect(agoText(NOW - 120_000, NOW)).toBe('2 phút trước')
   })
 })
+
+describe('CSV đội xe chống công thức Excel', () => {
+  it('đặt dấu nháy trước ô bắt đầu bằng = nhưng không đụng số', async () => {
+    const { fleetCsv } = await import('./fleet')
+    const car = {
+      code: '01',
+      plate: '=HYPERLINK("x")',
+      seats: 7,
+      driver: '',
+      status: 'Sẵn sàng',
+      note: '',
+      battery: null,
+      nextMaint: '',
+    } as never
+    const csv = fleetCsv([car])
+    expect(csv).toContain(`"'=HYPERLINK(""x"")"`)
+    expect(csv).toContain('"7"')
+  })
+})

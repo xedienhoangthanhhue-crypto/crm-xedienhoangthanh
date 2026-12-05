@@ -27,6 +27,11 @@ export async function activateAction(input: unknown): Promise<ActionResult> {
   const parsed = activateSchema.safeParse(input)
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? vi.login.badPhone)
   const { phone, code, password } = parsed.data
+  // Chặn dò mã 6 số: 5 lần sai / 30 phút theo SĐT thì khoá tạm (đếm ở DB, rà soát 05/12/2026)
+  const gate = await createClient()
+  const { data: allowed } = await gate.rpc('activation_check', { p_phone: phone })
+  if (allowed === false)
+    return fail('Nhập sai nhiều lần. Chờ 30 phút rồi thử lại, hoặc liên hệ quản lý để cấp lại mã.')
   // Supabase đám mây từ chối email ảo (kiểm MX) khi signUp công khai, nên tạo tài khoản bằng khoá máy chủ
   // (đúng phạm vi AGENTS 8: chỉ tạo/khoá tài khoản). Mã kích hoạt vẫn do trigger ở DB kiểm khi chèn auth.users;
   // lỗi trả chung để không lộ tài khoản nào tồn tại.
@@ -37,6 +42,9 @@ export async function activateAction(input: unknown): Promise<ActionResult> {
     user_metadata: { phone, code },
   })
   if (error) {
+    if (!/already registered|already exists|email_exists/i.test(`${error.code ?? ''} ${error.message}`)) {
+      await gate.rpc('activation_fail', { p_phone: phone })
+    }
     return fail(
       /already registered|already exists|email_exists/i.test(`${error.code ?? ''} ${error.message}`)
         ? vi.login.alreadyActivated

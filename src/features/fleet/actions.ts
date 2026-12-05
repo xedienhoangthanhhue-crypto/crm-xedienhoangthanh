@@ -45,6 +45,11 @@ export async function saveVehicleAction(input: unknown): Promise<ActionResult<{ 
 export async function setVehicleStatusAction(input: unknown): Promise<ActionResult> {
   const parsed = statusSchema.safeParse(input)
   if (!parsed.success) return fail(first(parsed.error))
+  const allowedEdit = await requirePermission('fleet.edit')
+  if (!allowedEdit.ok) {
+    const allowedAssign = await requirePermission('dispatch.assign')
+    if (!allowedAssign.ok) return allowedAssign
+  }
   const supabase = await createClient()
   const { error } = await supabase.rpc('fleet_set_status', {
     p_code: parsed.data.code,

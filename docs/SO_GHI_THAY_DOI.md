@@ -244,3 +244,9 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
   - **Chất lượng dịch vụ**: quyền mới `quality.create` (giám đốc, điều hành, quầy vé) và `quality.manage` (giám đốc, điều hành); ghi khen / góp ý / sự cố / đồ thất lạc gắn đơn, xe, lái xe, đánh giá sao, trạng thái, người xử lý; đã xử lý phải ghi cách xử lý.
 - Bỏ như đã chốt: giả lập vai trò, sao lưu JSON trên máy, quy trình 6 bước trình diễn.
 - Chưa làm: "ước tính phút gói T06–T08" và "quầy mặc định" (chưa có chỗ nào trong code dùng các giá trị này).
+
+## Sau rà soát độc lập (đợt 1)
+- 0039: chặn dò mã kích hoạt — sai 5 lần / 30 phút theo SĐT thì khoá (`activation_check`, `activation_fail`); test pgTAP 23.
+- Đổi trạng thái xe: Server Action kiểm quyền `fleet.edit` hoặc `dispatch.assign`.
+- CSV đội xe / CTV: chống công thức Excel (ô bắt đầu `= + - @` thêm dấu nháy).
+- seed.sql: mã kích hoạt ngẫu nhiên, không cố định.

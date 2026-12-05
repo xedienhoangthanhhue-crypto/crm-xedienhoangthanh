@@ -54,7 +54,8 @@ export function totals(rows: CtvRow[]) {
 }
 
 const csvCell = (v: string | number | null): string => {
-  const s = v === null ? '' : String(v)
+  let s = v === null ? '' : String(v)
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

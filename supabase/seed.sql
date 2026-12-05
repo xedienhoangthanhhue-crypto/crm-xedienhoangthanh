@@ -24,8 +24,8 @@ insert into public.staff (code, full_name, phone, dept, job_title, role, team, i
   ('NS-02', 'Kế toán Thử', '0900000002', 'Kế toán', 'Kế toán', 'ke_toan', null, false, 0, '100002'),
   ('NS-05', 'Điều hành Thử', '0900000005', 'Điều hành', 'Điều hành', 'dieu_hanh', null, false, 0, '100005'),
   ('NS-08', 'CTV Thử', '0900000008', 'Cộng tác viên', 'CTV', 'ctv', null, false, 20000, '100008'),
-  ('NS-11', 'Quầy Thử', '0900000011', 'Bán vé & Chốt trực', 'Bán vé', 'ban_ve', null, false, 0, '100011'),
-  ('NS-14', 'Lái xe Thử 14', '0900000014', 'Lái xe điện', 'Lái xe', 'lai_xe', 'Tổ Thái Hòa', false, 0, '100014'),
-  ('NS-18', 'Tổ trưởng Thử', '0900000018', 'Lái xe điện', 'Lái xe', 'lai_xe', 'Tổ Thế Miếu', true, 0, '100018'),
-  ('NS-99', 'Lái xe Thử 99', '0900000099', 'Lái xe điện', 'Lái xe', 'lai_xe', 'Tổ Thái Hòa', false, 0, '100099')
+  ('NS-11', 'Quầy Thử', '0900000011', 'Bán vé & Chốt trực', 'Bán vé', 'ban_ve', null, false, 0, lpad((floor(random() * 900000) + 100000)::int::text, 6, '0')),
+  ('NS-14', 'Lái xe Thử 14', '0900000014', 'Lái xe điện', 'Lái xe', 'lai_xe', 'Tổ Thái Hòa', false, 0, lpad((floor(random() * 900000) + 100000)::int::text, 6, '0')),
+  ('NS-18', 'Tổ trưởng Thử', '0900000018', 'Lái xe điện', 'Lái xe', 'lai_xe', 'Tổ Thế Miếu', true, 0, lpad((floor(random() * 900000) + 100000)::int::text, 6, '0')),
+  ('NS-99', 'Lái xe Thử 99', '0900000099', 'Lái xe điện', 'Lái xe', 'lai_xe', 'Tổ Thái Hòa', false, 0, lpad((floor(random() * 900000) + 100000)::int::text, 6, '0'))
 on conflict (code) do nothing;
