@@ -214,3 +214,10 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 
 ### Đổi thời hạn xem SĐT: 3 giờ → 2 ngày (migration 0033)
 Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_customer_phone()`; mọi giới hạn khác giữ nguyên.
+
+## M10 CTV & hoa hồng (migration 0034)
+- Trang `/ctv`: chọn kỳ (Hôm nay / Tuần này / Tháng này / khoảng ngày), 4 thẻ (hoa hồng đã chốt + dự kiến, doanh thu mang về, khách CTV ghi, tỉ lệ chuyển đổi) và bảng theo từng CTV: khách ghi, khách mua, chuyển đổi, đơn, xe, doanh thu, mức/xe, hoa hồng chốt, dự kiến.
+- `ctv_report()`: máy chủ tính. Hoa hồng đã chốt = tổng `orders.ctv_commission` của đơn Hoàn tất (đổi mức sau không đổi số cũ); dự kiến = xe của đơn chưa xong × mức hiện tại; đơn Hủy không tính.
+- CTV (`commission.view_own`) chỉ thấy số của mình; kinh doanh / kế toán / giám đốc thấy tất cả.
+- "Xuất Excel" (file CSV mở bằng Excel): cần `report.export` (MFA), tối đa 200 CTV, ghi nhật ký `EXPORT_CTV`.
+- Chưa làm: thêm CTV mới và sửa mức hoa hồng (thuộc M11 Nhân sự); Best Seller / lịch ca CTV (chờ chủ duyệt, HUMAN_TODO).
