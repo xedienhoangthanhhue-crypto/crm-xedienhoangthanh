@@ -7,7 +7,7 @@ import { customerPhoneAction } from '../actions'
 const HIDE_AFTER_MS = 60_000
 
 /**
- * Lái xe xem SĐT khách của chuyến đang giữ, hoặc chuyến vừa xong (3 giờ). Bấm mới lấy (mỗi lần có nhật ký), tự ẩn sau 1 phút.
+ * Lái xe xem SĐT khách của chuyến đang giữ, hoặc chuyến vừa xong (2 ngày). Bấm mới lấy (mỗi lần có nhật ký), tự ẩn sau 1 phút.
  * Số chỉ nằm trong state của màn này — không lưu trình duyệt, không đưa vào URL.
  */
 export function CustomerPhone({

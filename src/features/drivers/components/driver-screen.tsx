@@ -322,7 +322,7 @@ export function DriverScreen({
       {canSelf && state === 'cho' && (
         <>
           <QueueView rows={home.rows} myCode={home.myCode} waiting={home.waiting} />
-          <CustomerPhone label="📞 SĐT khách chuyến vừa xong (xem được 3 giờ)" />
+          <CustomerPhone label="📞 SĐT khách chuyến vừa xong (xem được 2 ngày)" />
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"

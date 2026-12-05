@@ -47,7 +47,7 @@ set local role authenticated;
 select throws_ok($$select public.driver_customer_phone()$$, 'P0001', null, 'Đơn chưa hoàn tất, hết giữ → không xem được');
 reset role;
 
--- đơn Hoàn tất trong 3 giờ → xem được; quá 3 giờ → không
+-- đơn Hoàn tất trong 2 ngày → xem được; quá 2 ngày → không
 alter table public.orders disable trigger user;
 update public.orders set status = 'Hoàn tất', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour' where code = 'HD-990105-0001';
 alter table public.orders enable trigger user;
@@ -55,10 +55,10 @@ set local role authenticated;
 select is((select public.driver_customer_phone()), '0905123101', 'Xong chuyến 1 giờ vẫn xem được SĐT');
 reset role;
 alter table public.orders disable trigger user;
-update public.orders set ended_at = now() - interval '4 hours' where code = 'HD-990105-0001';
+update public.orders set ended_at = now() - interval '3 days' where code = 'HD-990105-0001';
 alter table public.orders enable trigger user;
 set local role authenticated;
-select throws_ok($$select public.driver_customer_phone()$$, 'P0001', null, 'Quá 3 giờ sau chuyến không xem được');
+select throws_ok($$select public.driver_customer_phone()$$, 'P0001', null, 'Quá 2 ngày sau chuyến không xem được');
 reset role;
 alter table public.orders disable trigger user;
 update public.orders set ended_at = now() - interval '1 hour' where code = 'HD-990105-0001';

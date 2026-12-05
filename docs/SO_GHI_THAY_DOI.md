@@ -211,3 +211,6 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 ## Lái xe xem SĐT khách thêm 3 giờ sau chuyến (migration 0032)
 - Chủ chốt 05/12/2026. `driver_customer_phone()`: đơn đang giữ ưu tiên; không có thì lấy chuyến Hoàn tất gần nhất của chính lái xe trong 3 giờ. Quá 3 giờ hoặc chuyến người khác → từ chối. Vẫn giới hạn tần suất + nhật ký PHONE_VIEW.
 - Màn chờ lượt có nút "SĐT khách chuyến vừa xong". AGENTS 13 đã sửa.
+
+### Đổi thời hạn xem SĐT: 3 giờ → 2 ngày (migration 0033)
+Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_customer_phone()`; mọi giới hạn khác giữ nguyên.
