@@ -422,7 +422,8 @@ export function OrdersPanel({
           <div className="space-y-3 text-sm">
             {cancelling.paid && (
               <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
-                Đơn đã thu {formatVnd(cancelling.amount)}. Hủy xong phải hoàn 100% cho khách và báo kế toán.
+                Đơn đã thu {formatVnd(cancelling.amount)}. Hủy xong hoàn 100% cho khách và thu lại vé giấy
+                (nếu đã in) — quét QR trên vé sẽ hiện "VÉ ĐÃ HỦY". Xe đã gán trả về hàng cho khách kế tiếp.
               </div>
             )}
             <label htmlFor="cancel-reason" className="block text-xs font-bold text-slate-700">

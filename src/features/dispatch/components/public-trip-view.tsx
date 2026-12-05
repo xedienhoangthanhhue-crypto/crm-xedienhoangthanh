@@ -6,6 +6,7 @@ import type { PublicTrip } from '../domain/dispatch'
 export function PublicTripView({ trip }: { trip: PublicTrip }) {
   const back = trip.dropoffAt ?? trip.endedAt
   const done = trip.status === 'Hoàn tất'
+  const cancelled = trip.status === 'Hủy'
   const rows: [string, string][] = [
     ['Mã vé', trip.code],
     ['Tuyến', trip.routeName.replace(/\s*\(.*\)\s*$/, '')],
@@ -29,7 +30,12 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
             </div>
           ))}
         </dl>
-        {done ? (
+        {cancelled ? (
+          <div className="rounded-xl p-3 bg-rose-50 border-2 border-rose-400 text-rose-900">
+            <div className="font-extrabold text-base">VÉ ĐÃ HỦY — KHÔNG CÒN GIÁ TRỊ</div>
+            <div className="mt-1">Vé này đã được hủy và hoàn tiền. Không dùng để lên xe.</div>
+          </div>
+        ) : done ? (
           trip.overtimeMin > 0 ? (
             <div
               className={`rounded-xl p-3 border ${trip.overtimeCharged > 0 ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'}`}

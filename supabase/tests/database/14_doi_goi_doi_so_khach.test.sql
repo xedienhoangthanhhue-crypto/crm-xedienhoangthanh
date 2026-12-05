@@ -6,12 +6,14 @@ insert into public.staff (code, full_name, phone, dept, role, activation_code, i
   ('DG-L1', 'DG Lái 1', '0970000001', 'Lái xe', 'lai_xe', '1', false),
   ('DG-L2', 'DG Lái 2', '0970000002', 'Lái xe', 'lai_xe', '1', false),
   ('DG-BV', 'DG Quầy', '0970000003', 'Bán vé', 'ban_ve', '1', false),
-  ('DG-GD', 'DG Giám đốc', '0970000004', 'Ban giám đốc', 'giam_doc', '1', false);
+  ('DG-GD', 'DG Giám đốc', '0970000004', 'Ban giám đốc', 'giam_doc', '1', false),
+  ('DG-DH', 'DG Điều hành', '0970000005', 'Điều hành', 'dieu_hanh', '1', false);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000201', 'l1@dg.local', '{"phone":"0970000001","code":"1"}'),
   ('00000000-0000-0000-0000-000000000202', 'l2@dg.local', '{"phone":"0970000002","code":"1"}'),
   ('00000000-0000-0000-0000-000000000203', 'bv@dg.local', '{"phone":"0970000003","code":"1"}'),
-  ('00000000-0000-0000-0000-000000000204', 'gd@dg.local', '{"phone":"0970000004","code":"1"}');
+  ('00000000-0000-0000-0000-000000000204', 'gd@dg.local', '{"phone":"0970000004","code":"1"}'),
+  ('00000000-0000-0000-0000-000000000205', 'dh@dg.local', '{"phone":"0970000005","code":"1"}');
 insert into public.routes (code, name, route_group, duration_min, price) values
   ('DG1', 'Gói A', 'Nhóm 1', 60, 300000), ('DG2', 'Gói B', 'Nhóm 1', 90, 500000);
 insert into public.vehicles (code, status, battery) values ('DV1', 'Sẵn sàng', 90), ('DV2', 'Sẵn sàng', 80);
@@ -36,10 +38,11 @@ select is((select driver_codes from public.orders where code = 'HD-990107-0001')
 select is((select amount from public.order_adjustments where order_code = 'HD-990107-0001'), 200000, 'Ghi khoản thu thêm 200.000');
 select ok((select settled from public.order_adjustments where order_code = 'HD-990107-0001'), 'Thu thêm đã thu tại quầy');
 
--- Quầy: giảm tiền (hoàn khách) bị từ chối
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000203","role":"authenticated"}', true);
+-- Điều hành (có ticket.change, không có ticket.cancel): giảm tiền / hoàn khách bị từ chối
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000205","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.order_change('HD-990107-0001', 'DG1', null, 'khách bớt gói')$$, '42501', null, 'Quầy không được giảm tiền / hoàn khách');
+select throws_ok($$select public.order_change('HD-990107-0001', 'DG1', null, 'khách bớt gói')$$, '42501', null, 'Điều hành không được giảm tiền / hoàn khách');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000203","role":"authenticated"}', true);
 -- Quầy sửa thẳng tiền / gói vẫn bị chặn
 update public.orders set amount = 1000, route_code = 'DG1' where code = 'HD-990107-0001';
 select is((select amount from public.orders where code = 'HD-990107-0001'), 500000, 'Sửa thẳng tiền bị trả về giá trị cũ');

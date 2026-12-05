@@ -170,3 +170,8 @@ Bối cảnh: trước đây cả nhóm Zalo thấy giờ đón / giờ trả n�
 ## Chủ chốt hoàn tiền khi hủy (05/12/2026)
 - Hủy đơn chưa chạy: **hoàn 100%**, kể cả khi đã gán xe. Xe / lái xe về hàng chờ giữ vị trí cũ để nhận khách kế tiếp (đã có từ 0024).
 - `0026_huy_don_hoan_100.sql`: `order_cancel` ghi khoản `hoan` bằng đúng số tiền đã thu vào `order_adjustments` (chưa chi) để M09 chi hoàn. Hoàn tiền vẫn chỉ Giám đốc (ticket.cancel). pgTAP 14 thêm 3 mục (806 đạt).
+
+## Quầy vé được hủy / hoàn tiền; vé giấy sau khi hủy (05/12/2026)
+- `0027_quay_ve_hoan_tien.sql`: vai trò Bán vé có `ticket.cancel` → quầy hủy đơn chưa chạy (hoàn 100%) và giảm tiền khi đổi gói. Điều hành chỉ đổi không giảm tiền. Mọi lần hủy/hoàn vẫn ghi `change_log` + `order_adjustments`, Giám đốc/kế toán đối soát ở M09.
+- **Vé giấy đã in**: trang QR `/ve/<token>` của đơn hủy hiện khung đỏ "VÉ ĐÃ HỦY — KHÔNG CÒN GIÁ TRỊ" (trước đây ghi nhầm "chuyến chưa kết thúc"). Hộp hủy nhắc quầy thu lại vé giấy. Vé giấy của đơn đã đổi: QR luôn hiện thông tin MỚI.
+- Còn thiếu (cần chủ quyết): chốt cuối ca đối chiếu số vé hủy với tiền hoàn; chưa có số seri trên vé giấy.

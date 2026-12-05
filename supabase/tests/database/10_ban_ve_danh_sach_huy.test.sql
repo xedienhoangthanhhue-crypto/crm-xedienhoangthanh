@@ -56,9 +56,9 @@ select ok((select count(*) >= 1 from public.change_log where op = 'PHONE_LOOKUP'
 select ok((select count(*) = 0 from public.change_log where op = 'PHONE_LOOKUP' and new_data::text like '%101%'), 'Nhật ký không chứa số đã tra');
 
 -- hủy đơn
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c3","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.order_cancel('HD-990103-0001', 'khách đổi ý')$$, '42501', null, 'Quầy không có quyền hủy');
+select throws_ok($$select public.order_cancel('HD-990103-0001', 'khách đổi ý')$$, '42501', null, 'Lái xe không có quyền hủy');
 reset role;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}', true);
