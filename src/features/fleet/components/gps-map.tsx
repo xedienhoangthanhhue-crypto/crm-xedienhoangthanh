@@ -133,15 +133,33 @@ export function GpsMap({ cars, className = 'h-[420px]' }: Props) {
     if (!ready || !L || !layer || !gps) return
     const byCode = new Map(cars.map((c) => [cleanVehicleCode(c.code), c]))
     const seen = new Set<string>()
+    // xe đỗ chung một chỗ (cách nhau chừng 10 m): xếp thành hàng trên màn hình để không đè nhau
+    const slot = new Map<string, { i: number; n: number }>()
+    const groups = new Map<string, string[]>()
+    for (const g of gps.cars) {
+      const gk = `${g.lat.toFixed(4)},${g.lng.toFixed(4)}`
+      groups.set(gk, [...(groups.get(gk) ?? []), cleanVehicleCode(g.code)])
+    }
+    for (const list of groups.values()) {
+      const sorted = [...list].sort()
+      for (let i = 0; i < sorted.length; i++) slot.set(sorted[i] as string, { i, n: sorted.length })
+    }
     for (const g of gps.cars) {
       const key = cleanVehicleCode(g.code)
       seen.add(key)
       const car = byCode.get(key)
       const tone = mapTone(car, now)
+      const sl = slot.get(key) ?? { i: 0, n: 1 }
+      const perRow = Math.min(sl.n, 4)
+      const dx = ((sl.i % 4) - (perRow - 1) / 2) * 50
+      const dy = Math.floor(sl.i / 4) * 34
+      const color = TONE_COLOR[tone]
+      const label = esc(g.code)
       const icon: DivIcon = L.divIcon({
         className: 'gps-pin',
-        html: `<div style="background:#fff;border:3px solid ${TONE_COLOR[tone]};border-radius:999px;padding:1px 6px;font-weight:800;font-size:12px;white-space:nowrap;${tone === 'soon' ? 'animation:pulse 1s infinite;' : ''}">🛺 ${esc(g.code)}</div>`,
-        iconSize: [0, 0],
+        html: `<div style="position:relative;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));${tone === 'soon' ? 'animation:pulse 1s infinite;' : ''}"><div style="min-width:44px;box-sizing:border-box;text-align:center;background:${color};color:#fff;border:2px solid #fff;border-radius:8px;padding:2px 6px;font-weight:800;font-size:15px;line-height:20px;white-space:nowrap">${label}</div><div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #fff;margin-top:-1px"></div></div>`,
+        iconSize: [48, 36],
+        iconAnchor: [24 - dx, 36 + dy],
       })
       const left = tripMinutesLeft(car?.trip ?? null, now)
       const lines = [
