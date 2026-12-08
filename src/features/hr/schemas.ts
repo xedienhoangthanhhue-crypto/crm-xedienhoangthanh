@@ -148,6 +148,10 @@ export const activeSchema = z.object({
   reason: z.string().trim().min(3, 'Phải ghi lý do').max(300),
 })
 export const codeSchema = z.object({ code: z.string().trim().min(2).max(20) })
+export const accountResetSchema = z.object({
+  code: z.string().trim().min(2).max(20),
+  reason: z.string().trim().min(3, 'Phải ghi lý do').max(300),
+})
 export const pricingSchema = z.object({
   code: z
     .string()

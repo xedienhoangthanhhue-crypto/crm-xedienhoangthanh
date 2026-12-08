@@ -21,7 +21,7 @@
 - [ ] Tạo bản ghi DNS `app.` (rồi `crm.`) tại PA Việt Nam.
 - [ ] Nhập lại vào máy chủ: nhân sự / CTV thêm tay trên máy ở legacy (nếu có), xác nhận danh sách 47 người + SĐT.
 - [ ] Cấp lại mã kích hoạt cho người chưa kích hoạt (Sếp NS-01, lái xe, quầy NS-11/12/13).
-- [ ] Xoá tài khoản test NS-99 khi go-live; chạy dọn dữ liệu thử còn sót.
+- [ ] Dọn tài khoản thử (NS-01, 02, 05, 08, 18, 99) và dữ liệu thử khi go-live thật. Chủ chốt 08/12/2026: chưa khoá, chưa xoá vì còn dùng để test.
 - [ ] In hướng dẫn A4 theo vai trò; buổi tập huấn cho quầy và lái xe.
 - [ ] Bật 2FA tài khoản Vercel, Supabase (GitHub), Google.
 
@@ -66,23 +66,25 @@
 - [ ] Quy tắc xử lý khi lái xe báo không chụp được ảnh vé (hết pin, hỏng camera): hiện KHÔNG có đường vòng; điều hành cần quy trình thay thế.
 
 ## Phát sinh từ M09–M13 (cập nhật 05/12/2026)
+- Chủ xác nhận 08/12/2026: CRM chưa triển khai cho nhân viên. Bản mới dùng database riêng, không chạy song song chung dữ liệu với legacy, nên việc "cắt chuyển" bên dưới làm được trước go-live.
 - [ ] **Cắt chuyển khỏi legacy (bắt buộc trước khi tắt bản cũ)** — các đường ghi trực tiếp còn mở vì legacy còn dùng, đi vòng qua RPC/MFA/lý do của bản mới:
   - bảng `expenses` còn `insert/update/delete` trực tiếp (giám đốc xoá cứng được, không qua `expense_delete`);
   - bảng `app_settings` còn `insert/update` trực tiếp cho giám đốc / kế toán (đổi tài khoản ngân hàng, cấu hình không cần MFA);
   - bảng `attendance` còn `delete` cho giám đốc;
   - policy `upd_orders` còn mở nhưng `orders_guard` khoá các cột tiền.
   Khi tắt legacy: `revoke insert, update, delete` trên các bảng này cho `authenticated` (kèm migration + test).
-- [ ] Giám đốc, kế toán đăng ký MFA TOTP trước khi dùng: mở lại ca, xuất báo cáo / CTV, đổi phân quyền, sửa giá, xem mã kích hoạt, đổi tài khoản ngân hàng.
+- [ ] Giám đốc (chủ đã đăng ký 08/12/2026 tại `/xac-thuc`), kế toán (còn thiếu) đăng ký MFA TOTP trước khi dùng: mở lại ca, xuất báo cáo / CTV, đổi phân quyền, sửa giá, xem mã kích hoạt, đổi tài khoản ngân hàng.
 - [ ] Nhập tài khoản ngân hàng BIDV công ty (mặc định) + BIDV cá nhân ở Cài đặt → Tài khoản ngân hàng (người dùng tự nhập số, MFA).
 - [ ] Xác nhận chuyển khoản tự động chưa có: đơn bán ra mặc định đã thu; kế toán đối chiếu sao kê khi chốt ca.
-- [ ] Đặt lại mật khẩu cho người đã kích hoạt cần khoá máy chủ (`src/lib/supabase/admin.ts`): chờ duyệt có làm hay không.
+- [x] Cấp lại mật khẩu (chủ duyệt 08/12/2026): Nhân sự → "Cấp lại mật khẩu". Chủ chỉ có 1 tài khoản giám đốc nên chưa ai cấp lại được cho chủ: cần thêm một người có quyền, hoặc xoá tài khoản trên Supabase dashboard.
+- [ ] Đổi khoá bí mật Supabase (đã từng dán vào chat), cập nhật `SUPABASE_SECRET_KEY` trên Vercel và `.env.local`.
 - [ ] "Ước tính phút gói T06–T08" và "quầy mặc định" (spec M13) chưa nối vào code vì chưa có chỗ dùng.
 - [ ] Best Seller 200k/tháng, lịch ca CTV G1/G2, điểm danh CTV: chờ duyệt đợt làm.
 - [ ] Kiểm tay trên trình duyệt thật: nút Điểm danh (định vị), xuất CSV, mã kích hoạt xem 1 lần, in phiếu chi `/in/phieu-chi/...`, QR xem thử.
 - [ ] Chụp ảnh các màn mới (Đối soát, CTV, Nhân sự, Tổng quan, Cài đặt) đặt cạnh legacy (AGENTS 36).
 
 ## Câu hỏi chờ chủ quyết (sau rà soát độc lập, 05/12/2026)
-- SĐT khách ở `orders` (lái xe/vé đọc thẳng, realtime), trang in vé hiện đủ SĐT, `change_log` chưa che: thu hẹp lúc cắt legacy?
+- Đã xong 08/12/2026 (0042): SĐT khách không đọc thẳng được, bỏ `orders` khỏi realtime, vé in che số, `change_log` chỉ xem qua màn đã che.
 - Nhóm 2 (hủy/hoàn tất/INSERT đơn bằng PATCH, lái xe hoàn tất cả đoàn) và nhóm 3 (app_settings, tiền GĐ/KT không MFA, ghi thẳng driver_status, tiền dọc đường vào chốt ca, chốt ca lệch): chờ ngày cắt legacy.
 - Kiểm ảnh trả khách tồn tại trong Storage, `lead_create` lộ mã CTV, "đơn quên bấm" miễn 100%, `search_path` hàm legacy (L1), `next_order_code` thiếu assert_perm (L2, legacy còn gọi).
 - Playwright e2e cần project Supabase test.

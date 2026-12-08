@@ -7,6 +7,7 @@ import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import {
+  resetAccountAction,
   resetActivationAction,
   saveAttendanceSettingsAction,
   savePricingAction,
@@ -104,6 +105,7 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
   const [sf, setSf] = useState<StaffForm | null>(null)
   const [lock, setLock] = useState<{ s: StaffRow; active: boolean } | null>(null)
   const [reason, setReason] = useState('')
+  const [pwd, setPwd] = useState<StaffRow | null>(null)
   const [codeView, setCodeView] = useState<{ s: StaffRow; code: string | null } | null>(null)
   const [pf, setPf] = useState<PriceForm | null>(null)
   const [cfg, setCfg] = useState<{ start: string; grace: string; radius: string } | null>(null)
@@ -276,6 +278,18 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
                       {canCode && s.active && !s.activated && (
                         <button type="button" className={btn} onClick={() => setCodeView({ s, code: null })}>
                           Mã kích hoạt
+                        </button>
+                      )}
+                      {canCode && s.active && s.activated && (
+                        <button
+                          type="button"
+                          className={btn}
+                          onClick={() => {
+                            setPwd(s)
+                            setReason('')
+                          }}
+                        >
+                          Cấp lại mật khẩu
                         </button>
                       )}
                       {canEdit && (
@@ -602,6 +616,46 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
               }
             >
               Xác nhận
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={pwd !== null} onClose={() => setPwd(null)} title={`Cấp lại mật khẩu — ${pwd?.name ?? ''}`}>
+        <div className="space-y-3">
+          <p className="text-xs text-slate-600">
+            Dùng khi quên mật khẩu hoặc mất điện thoại xác thực 2 lớp. Mật khẩu cũ bị xoá ngay; nhân viên kích
+            hoạt lại bằng mã mới và tự đặt mật khẩu. Cần xác thực 2 lớp.
+          </p>
+          <textarea
+            className={field}
+            rows={2}
+            placeholder="Lý do (bắt buộc)"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <div className="flex justify-end gap-2">
+            <button type="button" className={btn} onClick={() => setPwd(null)}>
+              Đóng
+            </button>
+            <button
+              type="button"
+              className={gold}
+              disabled={pending || reason.trim().length < 3}
+              onClick={() =>
+                pwd &&
+                run(
+                  resetAccountAction({ code: pwd.code, reason }),
+                  () => 'Đã xoá mật khẩu cũ. Lấy mã mới đưa cho nhân viên',
+                  () => {
+                    setPwd(null)
+                    setCodeView({ s: pwd, code: null })
+                    router.refresh()
+                  },
+                )
+              }
+            >
+              Cấp lại
             </button>
           </div>
         </div>

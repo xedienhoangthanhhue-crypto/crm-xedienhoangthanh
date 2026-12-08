@@ -253,3 +253,9 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - 0040 (nhóm 1 sau rà soát): bù giờ nhân trước chia sau (hết thu thừa 1.000đ); `driver_dropoff` khoá đơn trước khoá dòng lái xe (hết deadlock với XE VỀ); giao tay và nhận xe kiểm trạng thái xe; không cấm quyền Giám đốc; đổi tổ trưởng cần `settings.roles`. Test 24.
 - 0041: lead_create không tiết lộ CTV đang giữ khách + giới hạn tần suất; gps-map dùng formatDateTime.
 - Màn đăng ký/nhập mã MFA TOTP tại /xac-thuc (bấm vào tên ở header). Trước đó chưa có màn nên mọi thao tác cần AAL2 đều bị chặn. Chưa thử trên tài khoản thật.
+
+## 08/12/2026 — Che SĐT khách, cấp lại mật khẩu (0042)
+- Bỏ quyền đọc `orders.customer_phone`/`invoice_phone`, bảng `customers`, `change_log`; bỏ `orders` khỏi realtime. Bản cũ dùng database khác nên không bị ảnh hưởng. Thêm cột vào `orders` phải `grant select (cột)`.
+- Vé in hiện SĐT dạng `090****3101` (`order_receipt_phones`).
+- Nhân sự → "Cấp lại mật khẩu": `hr_account_reset` (MFA, lý do, nhật ký) rồi xoá tài khoản đăng nhập, cấp mã kích hoạt mới. Dùng được cả khi mất điện thoại xác thực 2 lớp.
+- Chưa chụp ảnh giao diện so với legacy, chưa thử với tài khoản thật.

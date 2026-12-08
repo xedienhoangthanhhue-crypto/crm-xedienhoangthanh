@@ -1,5 +1,12 @@
 import 'server-only'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+
+/** Xoá tài khoản đăng nhập (không xoá nhân viên). Người gọi PHẢI được RPC hr_account_reset cho phép trước. */
+export async function deleteLoginAccount(userId: string): Promise<boolean> {
+  const { error } = await createAdminClient().auth.admin.deleteUser(userId)
+  return !error
+}
 
 export type MfaState = { factorId: string | null; verified: boolean }
 

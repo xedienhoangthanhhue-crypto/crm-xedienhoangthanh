@@ -1,11 +1,13 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { deleteLoginAccount } from '@/features/auth/server'
 import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import {
+  accountResetSchema,
   activeSchema,
   attSettingsSchema,
   checkinSchema,
@@ -88,6 +90,30 @@ export async function resetActivationAction(input: unknown): Promise<ActionResul
   const { error } = await supabase.rpc('hr_activation_reset', { p_code: parsed.data.code })
   if (error) return fail(mapError(error.code, error.message))
   done()
+  return ok(undefined)
+}
+
+/**
+ * Quên mật khẩu hoặc mất điện thoại xác thực 2 lớp: xoá tài khoản đăng nhập rồi cấp mã kích hoạt mới,
+ * nhân viên tự đặt mật khẩu. RPC kiểm quyền + MFA + ghi nhật ký TRƯỚC, khoá máy chủ chỉ xoá đúng tài khoản RPC trả về.
+ */
+export async function resetAccountAction(input: unknown): Promise<ActionResult> {
+  const parsed = accountResetSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('hr.activate_code')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data: userId, error } = await supabase.rpc('hr_account_reset', {
+    p_code: parsed.data.code,
+    p_reason: parsed.data.reason,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  if (typeof userId !== 'string') return fail('Không cấp lại được, thử lại sau')
+  if (!(await deleteLoginAccount(userId)))
+    return fail('Chưa xoá được tài khoản cũ, kiểm tra mạng rồi bấm lại')
+  const code = await supabase.rpc('hr_activation_reset', { p_code: parsed.data.code })
+  done()
+  if (code.error) return fail('Đã xoá mật khẩu cũ. Bấm "Mã kích hoạt" → "Cấp lại mã" để lấy mã mới')
   return ok(undefined)
 }
 

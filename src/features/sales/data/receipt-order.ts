@@ -10,7 +10,6 @@ type Row = {
   ended_at: string | null
   route_code: string
   customer_name: string | null
-  customer_phone: string | null
   guests: number
   vehicles_needed: number
   vehicle_codes: string | null
@@ -24,7 +23,6 @@ type Row = {
   invoice_company: string | null
   invoice_tax_code: string | null
   invoice_address: string | null
-  invoice_phone: string | null
   public_token: string
 }
 
@@ -36,14 +34,14 @@ export async function getReceiptOrder(
   const { data } = await supabase
     .from('orders')
     .select(
-      'code,created_at,ended_at,route_code,customer_name,customer_phone,guests,vehicles_needed,vehicle_codes,amount,overtime_min,overtime_amount,payment_method,paid,driver_codes,created_by,invoice_company,invoice_tax_code,invoice_address,invoice_phone,public_token',
+      'code,created_at,ended_at,route_code,customer_name,guests,vehicles_needed,vehicle_codes,amount,overtime_min,overtime_amount,payment_method,paid,driver_codes,created_by,invoice_company,invoice_tax_code,invoice_address,public_token',
     )
     .eq('code', code)
     .maybeSingle()
   const o = data as Row | null
   if (!o) return null
 
-  const [route, cashier, settings] = await Promise.all([
+  const [route, cashier, settings, phones] = await Promise.all([
     supabase.from('routes').select('name').eq('code', o.route_code).maybeSingle(),
     o.created_by == null
       ? Promise.resolve({ data: null })
@@ -52,10 +50,13 @@ export async function getReceiptOrder(
       .from('app_settings')
       .select('key,value')
       .in('key', ['bank_code', 'bank_acc', 'bank_name', 'complaint_phone']),
+    // SĐT khách chỉ lấy được dạng đã che (090****3101), cột gốc không đọc thẳng được (AGENTS 13)
+    supabase.rpc('order_receipt_phones', { p_code: o.code }),
   ])
   const set = new Map(
     ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
   )
+  const masked = (phones.data ?? {}) as { phone?: string; invoice_phone?: string }
   const bankCode = set.get('bank_code') ?? ''
   const bankAcc = set.get('bank_acc') ?? ''
   const bank: Bank | null =
@@ -77,7 +78,7 @@ export async function getReceiptOrder(
       endedAt: o.ended_at,
       routeName: (route.data as { name: string } | null)?.name ?? o.route_code,
       customerName: o.customer_name ?? 'Khách lẻ',
-      phone: o.customer_phone ?? '',
+      phone: masked.phone ?? '',
       guests: o.guests,
       vehicles: o.vehicles_needed,
       vehicleCodes: o.vehicle_codes ?? '',
@@ -93,7 +94,7 @@ export async function getReceiptOrder(
             company: o.invoice_company,
             tax: o.invoice_tax_code ?? '',
             address: o.invoice_address ?? '',
-            phone: o.invoice_phone ?? '',
+            phone: masked.invoice_phone ?? '',
           }
         : null,
     },
