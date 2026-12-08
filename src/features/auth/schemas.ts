@@ -23,3 +23,11 @@ export const activateSchema = z
     password2: z.string(),
   })
   .refine((v) => v.password === v.password2, { message: vi.login.mismatch, path: ['password2'] })
+
+export const mfaVerifySchema = z.object({
+  factorId: z.uuid('Chưa có thiết bị xác thực, tải lại trang'),
+  code: z
+    .string()
+    .trim()
+    .regex(/^[0-9]{6}$/, 'Nhập đủ 6 số trong ứng dụng xác thực'),
+})

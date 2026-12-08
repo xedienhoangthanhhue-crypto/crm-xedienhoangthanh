@@ -252,3 +252,4 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - seed.sql: mã kích hoạt ngẫu nhiên, không cố định.
 - 0040 (nhóm 1 sau rà soát): bù giờ nhân trước chia sau (hết thu thừa 1.000đ); `driver_dropoff` khoá đơn trước khoá dòng lái xe (hết deadlock với XE VỀ); giao tay và nhận xe kiểm trạng thái xe; không cấm quyền Giám đốc; đổi tổ trưởng cần `settings.roles`. Test 24.
 - 0041: lead_create không tiết lộ CTV đang giữ khách + giới hạn tần suất; gps-map dùng formatDateTime.
+- Màn đăng ký/nhập mã MFA TOTP tại /xac-thuc (bấm vào tên ở header). Trước đó chưa có màn nên mọi thao tác cần AAL2 đều bị chặn. Chưa thử trên tài khoản thật.

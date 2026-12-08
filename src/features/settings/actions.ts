@@ -22,7 +22,7 @@ import {
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501')
     return message.includes('MFA')
-      ? 'Thao tác này cần xác thực 2 lớp (MFA)'
+      ? 'Thao tác này cần xác thực 2 lớp: bấm vào tên bạn ở góc trên để nhập mã'
       : 'Bạn không có quyền thực hiện thao tác này'
   if (code === 'P0001' && message) return message
   return 'Không thực hiện được, kiểm tra mạng rồi thử lại'

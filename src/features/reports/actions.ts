@@ -22,7 +22,9 @@ export async function exportReportAction(input: unknown): Promise<ActionResult<{
   if (error) {
     if (error.code === '42501')
       return fail(
-        error.message.includes('MFA') ? 'Xuất file cần xác thực 2 lớp (MFA)' : 'Bạn không có quyền xuất file',
+        error.message.includes('MFA')
+          ? 'Xuất file cần xác thực 2 lớp: bấm vào tên bạn ở góc trên để nhập mã'
+          : 'Bạn không có quyền xuất file',
       )
     return fail(error.code === 'P0001' && error.message ? error.message : 'Không xuất được, thử lại sau')
   }
