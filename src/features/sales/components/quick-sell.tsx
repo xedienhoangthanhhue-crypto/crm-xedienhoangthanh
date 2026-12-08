@@ -388,9 +388,36 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
             🏦 Chuyển khoản
           </button>
         </div>
+        <label htmlFor="qs-phone" className="block mt-4 mb-2 text-xs font-bold text-slate-500">
+          📞 SỐ ĐIỆN THOẠI KHÁCH <span className="font-normal">(không bắt buộc)</span>
+        </label>
+        <input
+          id="qs-phone"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder={lead ? 'Đã có số của khách CTV' : '0905 …'}
+          className="w-full px-3 py-3 rounded-xl border-2 border-slate-200 text-base font-semibold focus:border-imperial-700 outline-none"
+        />
+        {dups.length > 0 && (
+          <div
+            role="alert"
+            className="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-900"
+          >
+            <b>⚠ Số này đã có đơn hôm nay</b> — kiểm tra có phải trùng đoàn không trước khi bán:
+            {dups.map((d) => (
+              <div key={d.code} className="mt-0.5">
+                {d.code.slice(-7)} · {d.status} · {d.guests} khách · {d.vehicles} xe
+                {d.routeName ? ` · ${d.routeName.replace(/\s*\(.*\)\s*$/, '')}` : ''}
+              </div>
+            ))}
+          </div>
+        )}
         <details open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} className="mt-3 text-xs">
           <summary className="cursor-pointer text-imperial-700 font-semibold">
-            + Thông tin khách (không bắt buộc: khách đoàn, CTV…)
+            + Thêm: tên trưởng đoàn, nguồn CTV, hóa đơn
           </summary>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
             <input
@@ -400,28 +427,6 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
               placeholder="Tên khách / trưởng đoàn"
               className={field}
             />
-            <input
-              aria-label="Số điện thoại"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              type="tel"
-              placeholder="Số điện thoại"
-              className={field}
-            />
-            {dups.length > 0 && (
-              <div
-                role="alert"
-                className="col-span-full p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-900"
-              >
-                <b>⚠ Số này đã có đơn hôm nay</b> — kiểm tra có phải trùng đoàn không trước khi bán:
-                {dups.map((d) => (
-                  <div key={d.code} className="mt-0.5">
-                    {d.code.slice(-7)} · {d.status} · {d.guests} khách · {d.vehicles} xe
-                    {d.routeName ? ` · ${d.routeName.replace(/\s*\(.*\)\s*$/, '')}` : ''}
-                  </div>
-                ))}
-              </div>
-            )}
             <select
               aria-label="Nguồn khách"
               value={source}

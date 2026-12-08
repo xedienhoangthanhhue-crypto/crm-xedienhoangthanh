@@ -77,7 +77,8 @@
 - [ ] Nhập tài khoản ngân hàng BIDV công ty (mặc định) + BIDV cá nhân ở Cài đặt → Tài khoản ngân hàng (người dùng tự nhập số, MFA).
 - [ ] Xác nhận chuyển khoản tự động chưa có: đơn bán ra mặc định đã thu; kế toán đối chiếu sao kê khi chốt ca.
 - [x] Cấp lại mật khẩu (chủ duyệt 08/12/2026): Nhân sự → "Cấp lại mật khẩu". Chủ chỉ có 1 tài khoản giám đốc nên chưa ai cấp lại được cho chủ: cần thêm một người có quyền, hoặc xoá tài khoản trên Supabase dashboard.
-- [ ] Đổi khoá bí mật Supabase (đã từng dán vào chat), cập nhật `SUPABASE_SECRET_KEY` trên Vercel và `.env.local`.
+- [x] Đổi khoá bí mật Supabase (08/12/2026): tạo `crm_moi`, xoá khoá `default` đã lộ; kích hoạt NS-99 trên production thành công. Biến trên Vercel do tích hợp Supabase tự đồng bộ.
+- [ ] `.env.local` trên máy dev còn khoá cũ (đã chết): chép khoá mới khi cần chạy kích hoạt ở máy dev.
 - [ ] "Ước tính phút gói T06–T08" và "quầy mặc định" (spec M13) chưa nối vào code vì chưa có chỗ dùng.
 - [ ] Best Seller 200k/tháng, lịch ca CTV G1/G2, điểm danh CTV: chờ duyệt đợt làm.
 - [ ] Kiểm tay trên trình duyệt thật: nút Điểm danh (định vị), xuất CSV, mã kích hoạt xem 1 lần, in phiếu chi `/in/phieu-chi/...`, QR xem thử.
