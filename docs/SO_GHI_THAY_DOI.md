@@ -267,3 +267,4 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - Tiền bù giờ do LÁI XE thu; mục "Tiền bù giờ lái xe chưa nộp" ở Đối soát; chưa nộp thì chưa đối soát đơn; ca quầy không tính tiền bù giờ.
 - Thu quyền ghi thẳng `orders`, `driver_status` của `authenticated` (đóng nhóm 2 và phần driver_status của nhóm 3).
 - Chưa làm (đợt 2): đối chiếu GPS để phát hiện xe chạy không có chuyến / quét trễ.
+- 09/12/2026 (0047): chủ chốt TẠM TẮT xác thực 2 lớp trên production (`private.switches`, `mfa = off`). Trái AGENTS 15 trong thời gian tắt. Bật lại: `delete from private.switches where key = 'mfa';`

@@ -365,7 +365,7 @@ export function ShiftClosing({
 
       <Modal open={reopen !== null} onClose={() => setReopen(null)} title="Mở lại ca đã chốt">
         <div className="space-y-3">
-          <p className="text-xs text-slate-600">Thao tác nhạy cảm: cần xác thực 2 lớp (MFA) và lý do.</p>
+          <p className="text-xs text-slate-600">Thao tác nhạy cảm: phải ghi lý do, được lưu vào nhật ký.</p>
           <textarea
             className={field}
             aria-label="Lý do mở lại ca"

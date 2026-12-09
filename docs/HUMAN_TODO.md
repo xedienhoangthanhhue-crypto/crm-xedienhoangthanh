@@ -91,3 +91,4 @@
 - Playwright e2e cần project Supabase test.
 - [ ] Thử trên điện thoại thật: quét QR trên vé giấy (Android và iPhone), quầy "Cho xe chạy", lái xe thu bù giờ, kế toán bấm "Đã nhận".
 - [ ] Đợt 2 chống gian lận: đối chiếu GPS (xe chạy không có chuyến, quét trễ).
+- [ ] BẬT LẠI xác thực 2 lớp trước khi giao cho nhân viên dùng thật (đang tắt từ 09/12/2026).

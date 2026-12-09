@@ -572,10 +572,7 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
                 onChange={(e) => setSf({ ...sf, rate: e.target.value })}
               />
             )}
-            <p className="text-[11px] text-slate-500">
-              Đổi vai trò hoặc thêm người cần xác thực 2 lớp (MFA). Thêm người xong, máy chủ sinh mã kích hoạt
-              6 số.
-            </p>
+            <p className="text-[11px] text-slate-500">Thêm người xong, máy chủ sinh mã kích hoạt 6 số.</p>
             <div className="flex justify-end gap-2">
               <button type="button" className={btn} onClick={() => setSf(null)}>
                 Hủy
@@ -625,7 +622,7 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
         <div className="space-y-3">
           <p className="text-xs text-slate-600">
             Dùng khi quên mật khẩu hoặc mất điện thoại xác thực 2 lớp. Mật khẩu cũ bị xoá ngay; nhân viên kích
-            hoạt lại bằng mã mới và tự đặt mật khẩu. Cần xác thực 2 lớp.
+            hoạt lại bằng mã mới và tự đặt mật khẩu.
           </p>
           <textarea
             className={field}
@@ -677,8 +674,7 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
               </>
             ) : (
               <p className="text-xs text-slate-600">
-                Cần xác thực 2 lớp (MFA). Mã chỉ xem được một lần, mỗi lần xem được ghi nhật ký. Nếu đã xem
-                rồi, bấm "Cấp lại mã".
+                Mã chỉ xem được một lần, mỗi lần xem được ghi nhật ký. Nếu đã xem rồi, bấm "Cấp lại mã".
               </p>
             )}
             <div className="flex justify-end gap-2">

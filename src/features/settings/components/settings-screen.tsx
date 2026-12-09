@@ -159,8 +159,8 @@ export function SettingsScreen(p: Props) {
               </select>
             </div>
             <p className="text-[11px] text-slate-500">
-              Mỗi thay đổi cần lý do và xác thực 2 lớp (MFA). Chỉ cấp được quyền mà chính bạn có; không sửa
-              vai trò Giám đốc hay vai trò của mình.
+              Mỗi thay đổi cần lý do. Chỉ cấp được quyền mà chính bạn có; không sửa vai trò Giám đốc hay vai
+              trò của mình.
             </p>
             {modules.map((m) => (
               <div key={m}>
