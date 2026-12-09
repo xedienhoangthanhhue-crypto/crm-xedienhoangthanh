@@ -34,8 +34,17 @@ select throws_ok($$select customer_phone from public.orders$$, '42501', null, 'Q
 select throws_ok($$select invoice_phone from public.orders$$, '42501', null, 'Không đọc thẳng được SĐT hoá đơn');
 select throws_ok($$select phone from public.customers$$, '42501', null, 'Không đọc thẳng được bảng khách');
 select lives_ok($$select code, customer_name from public.orders$$, 'Cột khác của đơn vẫn đọc được');
-select is(public.order_receipt_phones('HD-990160-0001') ->> 'phone', '090****3101', 'Vé in nhận số đã che');
-select is(public.order_receipt_phones('HD-990160-0001') ->> 'invoice_phone', '090****9888', 'SĐT hoá đơn cũng che');
+select is(public.order_receipt_phones('HD-990160-0001') ->> 'phone', '0905123101', 'Vé in nhận đủ số (chủ chốt 09/12/2026)');
+select is(public.order_receipt_phones('HD-990160-0001') ->> 'invoice_phone', '0905999888', 'SĐT hoá đơn cũng đủ số');
+reset role;
+select is((select count(*)::int from public.change_log where op = 'PHONE_VIEW' and actor = 'CS-BV' and row_key = 'HD-990160-0001'), 2,
+  'Mỗi lần mở vé được ghi nhật ký');
+select is((select count(*)::int from public.change_log where op = 'PHONE_VIEW' and new_data::text like '%0905%'), 0,
+  'Nhật ký không chứa số điện thoại');
+insert into public.change_log (actor, tbl, row_key, op)
+  select 'CS-BV', 'orders', 'x', 'PHONE_VIEW' from generate_series(1, 200);
+set local role authenticated;
+select is(public.order_receipt_phones('HD-990160-0001') ->> 'phone', '090****3101', 'Mở quá nhiều vé trong 1 giờ thì chỉ còn số che');
 reset role;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000c03","role":"authenticated"}', true);

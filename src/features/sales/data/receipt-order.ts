@@ -50,13 +50,13 @@ export async function getReceiptOrder(
       .from('app_settings')
       .select('key,value')
       .in('key', ['bank_code', 'bank_acc', 'bank_name', 'complaint_phone']),
-    // SĐT khách chỉ lấy được dạng đã che (090****3101), cột gốc không đọc thẳng được (AGENTS 13)
+    // Vé in đủ số (chủ chốt 09/12/2026); cột gốc không đọc thẳng được, RPC kiểm quyền + ghi nhật ký (AGENTS 13)
     supabase.rpc('order_receipt_phones', { p_code: o.code }),
   ])
   const set = new Map(
     ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
   )
-  const masked = (phones.data ?? {}) as { phone?: string; invoice_phone?: string }
+  const contact = (phones.data ?? {}) as { phone?: string; invoice_phone?: string }
   const bankCode = set.get('bank_code') ?? ''
   const bankAcc = set.get('bank_acc') ?? ''
   const bank: Bank | null =
@@ -78,7 +78,7 @@ export async function getReceiptOrder(
       endedAt: o.ended_at,
       routeName: (route.data as { name: string } | null)?.name ?? o.route_code,
       customerName: o.customer_name ?? 'Khách lẻ',
-      phone: masked.phone ?? '',
+      phone: contact.phone ?? '',
       guests: o.guests,
       vehicles: o.vehicles_needed,
       vehicleCodes: o.vehicle_codes ?? '',
@@ -94,7 +94,7 @@ export async function getReceiptOrder(
             company: o.invoice_company,
             tax: o.invoice_tax_code ?? '',
             address: o.invoice_address ?? '',
-            phone: masked.invoice_phone ?? '',
+            phone: contact.invoice_phone ?? '',
           }
         : null,
     },
