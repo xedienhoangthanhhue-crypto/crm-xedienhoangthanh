@@ -30,11 +30,11 @@ select is((select (public.finance_day() -> 'totals' ->> 'commission')::bigint), 
 select is((select (public.finance_day() -> 'totals' ->> 'pending')::bigint), 900000::bigint, 'Chưa đối soát: 900.000');
 select lives_ok($$select public.reconcile_order('HD-990110-0001')$$, 'Kế toán xác nhận khớp đơn Hoàn tất đã thu');
 select throws_ok($$select public.reconcile_order('HD-990110-0001')$$, 'P0001', null, 'Đối soát lần hai bị từ chối');
-select throws_ok($$select public.reconcile_order('HD-990110-0003')$$, 'P0001', null, 'Đơn chưa hoàn tất không đối soát được');
+select throws_ok($$select public.reconcile_order('HD-990110-0005')$$, 'P0001', null, 'Đơn đã hủy không đối soát được');
 select throws_ok($$select public.reconcile_order('HD-990110-0004')$$, 'P0001', null, 'Đơn chưa thu tiền không đối soát được (kiểm ở máy chủ)');
-select is((select (public.reconcile_day() ->> 'done')::int), 1, 'Đối soát tất cả: 1 đơn khớp (đơn 0002)');
-select is((select (public.reconcile_day() ->> 'skipped')::int), 2, 'Bỏ qua 2 đơn không đủ điều kiện (chờ xe + chưa thu)');
-select is((select (public.finance_day() -> 'totals' ->> 'reconciled')::bigint), 600000::bigint, 'Đã đối soát 600.000');
+select is((select (public.reconcile_day() ->> 'done')::int), 2, 'Đối soát tất cả: 2 đơn khớp (0002 và 0003 đã thu, chưa chạy)');
+select is((select (public.reconcile_day() ->> 'skipped')::int), 1, 'Bỏ qua đơn chưa thu tiền');
+select is((select (public.finance_day() -> 'totals' ->> 'reconciled')::bigint), 900000::bigint, 'Đã đối soát 900.000');
 
 -- phiếu chi
 select throws_ok($$select public.expense_create('Sạc', 'Sạc điện', '', null, null, 'Tiền mặt', '[{"name":"x","qty":1,"price":1}]'::jsonb, null)$$, 'P0001', null, 'Phiếu chi thiếu người nhận bị từ chối');
@@ -80,5 +80,10 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select throws_ok($$select public.finance_day()$$, '42501', null, 'Lái xe không xem đối soát');
 reset role;
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000601","role":"authenticated"}', true);
+update public.orders set amount = amount + 1000 where code = 'HD-990110-0001';
+select is((select reconciled from public.orders where code = 'HD-990110-0001'), false, 'Tiền đơn đổi sau đối soát thì về chờ đối soát');
+
 select * from finish();
 rollback;

@@ -33,10 +33,11 @@ describe('đối soát', () => {
     expect(methodGroup('Chuyển khoản QR')).toBe('transfer')
     expect(methodGroup('Ví MoMo')).toBe('wallet')
   })
-  it('chỉ đơn đã thu + hoàn tất + không chờ duyệt', () => {
+  it('đã thu là đối soát được, trừ đơn hủy / chờ duyệt', () => {
     expect(canReconcile(o())).toBe(true)
     expect(canReconcile(o({ paid: false }))).toBe(false)
-    expect(canReconcile(o({ status: 'Đang chạy' }))).toBe(false)
+    expect(canReconcile(o({ status: 'Chờ điều xe' }))).toBe(true)
+    expect(canReconcile(o({ status: 'Hủy' }))).toBe(false)
     expect(canReconcile(o({ waivePending: true }))).toBe(false)
     expect(canReconcile(o({ reconciled: true }))).toBe(false)
   })

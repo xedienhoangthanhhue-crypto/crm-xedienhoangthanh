@@ -104,9 +104,9 @@ export function methodGroup(method: string): 'cash' | 'transfer' | 'wallet' {
   return 'wallet'
 }
 
-/** Đơn đủ điều kiện "Xác nhận khớp": đã thu + Hoàn tất + không chờ duyệt miễn (máy chủ kiểm lại). */
+/** Đơn đủ điều kiện "Xác nhận khớp": đã thu + chưa hủy + không chờ duyệt miễn (máy chủ kiểm lại). */
 export const canReconcile = (o: TxOrder): boolean =>
-  o.paid && o.status === 'Hoàn tất' && !o.waivePending && !o.reconciled
+  o.paid && o.status !== 'Hủy' && !o.waivePending && !o.reconciled
 
 export function matchRow(o: TxOrder, method: string, state: string): boolean {
   if (method !== 'ALL' && methodGroup(o.method) !== method) return false
@@ -121,7 +121,6 @@ export function blockReason(o: TxOrder): string {
   if (o.status === 'Hủy') return 'Đã hủy'
   if (!o.paid) return 'Chưa thu tiền'
   if (o.waivePending) return 'Chờ duyệt miễn bù giờ'
-  if (o.status !== 'Hoàn tất') return 'Chưa hoàn tất chuyến'
   return ''
 }
 
