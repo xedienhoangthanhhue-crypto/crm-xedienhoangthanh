@@ -2,6 +2,7 @@
 
 import {
   BatteryCharging,
+  BookOpen,
   Bus,
   HandCoins,
   LayoutDashboard,
@@ -98,13 +99,14 @@ export function AppShell({
   const activeKey = viewKeyFromPath(pathname)
   const meta = activeKey ? VIEW_META[activeKey] : null
   const close = () => setMenuOpen(false)
+  const onGuide = pathname === '/guide'
 
   const groups: { key: NavGroup; items: NavItem[] }[] = (['top', 'van-hanh', 'tien-ctv', 'he-thong'] as const)
     .map((key) => ({ key, items: nav.filter((i) => i.group === key) }))
     .filter((g) => g.items.length > 0)
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+    <div className="min-h-screen flex flex-col lg:flex-row overflow-x-hidden print:block print:overflow-visible">
       {withSidebar && menuOpen && (
         <button
           type="button"
@@ -116,7 +118,7 @@ export function AppShell({
 
       {withSidebar && (
         <aside
-          className={`fixed lg:static inset-y-0 left-0 z-50 w-72 royal-gradient text-white flex flex-col shrink-0 transform transition-transform duration-200 border-r border-amber-500/20 ${menuOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
+          className={`fixed lg:static inset-y-0 left-0 z-50 w-72 royal-gradient text-white flex flex-col shrink-0 transform transition-transform duration-200 border-r border-amber-500/20 ${menuOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 print:hidden`}
         >
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -161,6 +163,18 @@ export function AppShell({
                 ))}
               </div>
             ))}
+            {/* Mọi vai trò đều có, không phụ thuộc quyền */}
+            <Link
+              href="/guide"
+              onClick={close}
+              aria-current={onGuide ? 'page' : undefined}
+              className={`${base} py-2.5 mt-3 text-xs text-purple-100 hover:bg-white/10 ${onGuide ? 'active' : ''}`}
+            >
+              <span className="flex items-center gap-2.5">
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+                Hướng dẫn &amp; SOP
+              </span>
+            </Link>
           </nav>
 
           <div className="p-3.5 border-t border-white/10 bg-black/20 text-[11px] text-purple-200/75 space-y-1">
@@ -175,7 +189,7 @@ export function AppShell({
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs print:hidden">
           <div className="flex items-center gap-3">
             {withSidebar && (
               <button
@@ -199,7 +213,9 @@ export function AppShell({
                   <p className="text-xs text-slate-500 hidden sm:block">{meta.subtitle}</p>
                 </>
               ) : (
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">{vi.appName}</h2>
+                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  {onGuide ? 'Hướng dẫn & SOP' : vi.appName}
+                </h2>
               )}
             </div>
           </div>
@@ -223,6 +239,16 @@ export function AppShell({
               </div>
             )}
             {headerSlot}
+            {/* Lái xe, CTV không có sidebar */}
+            {!withSidebar && (
+              <Link
+                href={onGuide ? '/' : '/guide'}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-imperial-600" aria-hidden="true" />
+                <span>{onGuide ? 'Về màn làm việc' : 'Hướng dẫn & SOP'}</span>
+              </Link>
+            )}
             <Link
               href="/xac-thuc"
               title="Xác thực 2 lớp"
@@ -242,7 +268,9 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6 space-y-6 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 lg:p-6 space-y-6 max-w-7xl w-full mx-auto print:p-0 print:max-w-none">
+          {children}
+        </main>
       </div>
     </div>
   )

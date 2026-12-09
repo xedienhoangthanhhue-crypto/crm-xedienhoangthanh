@@ -39,3 +39,9 @@ body {
   background: rgba(107, 33, 168, 0.25);
   border-radius: 9999px;
 }
+
+@media print {
+  body {
+    background: #fff;
+  }
+}
