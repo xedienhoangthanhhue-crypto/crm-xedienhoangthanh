@@ -19,60 +19,63 @@ function decode(source: CanvasImageSource, width: number, height: number): strin
 }
 
 /**
- * Quét mã QR trên vé. Camera trong trang quét liên tục; máy không cho (iPhone / Zalo) thì bấm
- * "Chụp mã QR" dùng camera gốc. Chỉ trả token vé; máy chủ mới quyết định vé có đúng chuyến không.
+ * Quét mã QR trên vé: mở camera là tự nhận, không phải bấm chụp. Chỉ khi máy không cho mở camera trong trang
+ * (từ chối quyền, trình duyệt trong Zalo) mới hiện cách chụp ảnh mã. Máy chủ mới quyết định vé có đúng chuyến.
  */
-export function QrScanner({
-  native,
-  onToken,
-  onCancel,
-}: {
-  native: boolean
-  onToken: (token: string) => void
-  onCancel: () => void
-}) {
-  const videoRef = useRef<HTMLVideoElement>(null)
+export function QrScanner({ onToken, onCancel }: { onToken: (token: string) => void; onCancel: () => void }) {
+  // Portal vẽ trễ một nhịp nên giữ thẻ video bằng state: có thẻ rồi mới mở camera
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null)
+  const [failed, setFailed] = useState(false)
   const [message, setMessage] = useState('')
   const done = useRef(onToken)
   done.current = onToken
 
   useEffect(() => {
-    if (native) return
+    if (!video) return
     let stopped = false
     let stream: MediaStream | null = null
     let timer: number | undefined
+    const fail = (why: string) => {
+      if (stopped) return
+      setFailed(true)
+      setMessage(why)
+    }
     const tick = () => {
-      const v = videoRef.current
-      if (stopped || !v) return
-      const text = decode(v, v.videoWidth, v.videoHeight)
+      if (stopped) return
+      const text = decode(video, video.videoWidth, video.videoHeight)
       const token = text ? ticketToken(text) : null
       if (token) {
+        stopped = true
+        navigator.vibrate?.(150)
         done.current(token)
         return
       }
       if (text) setMessage('Mã này không phải vé. Quét mã ở cuối vé xe điện.')
-      timer = window.setTimeout(tick, 250)
+      timer = window.setTimeout(tick, 200)
+    }
+    if (/Zalo/i.test(navigator.userAgent) || !navigator.mediaDevices) {
+      fail('Đang mở trong Zalo nên không quét được. Hãy mở bằng Chrome hoặc Safari.')
+      return
     }
     navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: 'environment' } })
+      .getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } })
       .then(async (s) => {
         stream = s
-        const v = videoRef.current
-        if (stopped || !v) {
+        if (stopped) {
           for (const t of s.getTracks()) t.stop()
           return
         }
-        v.srcObject = s
-        await v.play()
+        video.srcObject = s
+        await video.play()
         tick()
       })
-      .catch(() => setMessage('Không mở được camera. Bấm “Chụp mã QR” bên dưới.'))
+      .catch(() => fail('Không mở được camera. Cho phép trình duyệt dùng camera rồi bấm quét lại.'))
     return () => {
       stopped = true
       window.clearTimeout(timer)
       for (const t of stream?.getTracks() ?? []) t.stop()
     }
-  }, [native])
+  }, [video])
 
   async function readPhoto(file: File) {
     setMessage('Đang đọc mã…')
@@ -90,12 +93,19 @@ export function QrScanner({
   return (
     <Portal>
       <div className="fixed inset-0 z-[70] bg-slate-950 text-white flex flex-col p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] gap-3">
-        <div className="text-center text-lg font-extrabold">Quét mã QR trên vé của khách</div>
-        <div className="flex-1 flex items-center justify-center overflow-hidden rounded-2xl">
-          {native ? (
-            <p className="text-center text-sm opacity-80">Bấm nút bên dưới, đưa camera vào mã ở cuối vé.</p>
-          ) : (
-            <video ref={videoRef} playsInline muted className="max-h-full w-full object-cover rounded-2xl" />
+        <div className="text-center text-lg font-extrabold">Đưa mã QR trên vé vào khung</div>
+        <div className="relative flex-1 min-h-0 overflow-hidden rounded-2xl bg-black">
+          <video
+            ref={setVideo}
+            autoPlay
+            playsInline
+            muted
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          {!failed && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="w-60 h-60 rounded-3xl border-4 border-emerald-400" />
+            </div>
           )}
         </div>
         {message && (
@@ -103,20 +113,22 @@ export function QrScanner({
             {message}
           </p>
         )}
-        <label className="block w-full py-4 rounded-2xl text-lg font-extrabold text-center bg-emerald-600">
-          📷 Chụp mã QR
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="sr-only"
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              e.target.value = ''
-              if (f) void readPhoto(f)
-            }}
-          />
-        </label>
+        {failed && (
+          <label className="block w-full py-3 rounded-2xl font-bold text-center border border-white/40">
+            Vẫn không được? Chụp ảnh mã QR
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (f) void readPhoto(f)
+              }}
+            />
+          </label>
+        )}
         <button
           type="button"
           onClick={onCancel}

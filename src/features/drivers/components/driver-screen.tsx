@@ -384,7 +384,7 @@ export function DriverScreen({
       )}
 
       {scanning && state === 'toi_luot' && (
-        <QrScanner native={native} onToken={startTrip} onCancel={() => setScanning(false)} />
+        <QrScanner onToken={startTrip} onCancel={() => setScanning(false)} />
       )}
 
       {camera && me?.orderCode && me.carCode && (
