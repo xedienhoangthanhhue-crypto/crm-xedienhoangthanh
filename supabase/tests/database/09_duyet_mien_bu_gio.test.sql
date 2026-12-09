@@ -1,6 +1,8 @@
 -- M07 đợt B: quầy tự miễn trong mức, vượt mức thì chờ người thứ hai duyệt; QR công khai không lộ dữ liệu khách.
 begin;
 select no_plan();
+-- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
+grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('WV-BV', 'WV Quầy', '0956000001', 'Bán vé', 'ban_ve', '1', false),

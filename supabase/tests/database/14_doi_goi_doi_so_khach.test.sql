@@ -1,6 +1,8 @@
 -- Đổi gói / đổi số khách cho đơn chưa chạy.
 begin;
 select no_plan();
+-- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
+grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('DG-L1', 'DG Lái 1', '0970000001', 'Lái xe', 'lai_xe', '1', false),

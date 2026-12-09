@@ -7,6 +7,7 @@ import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import type { TripPreview } from './domain/dispatch'
 import {
+  allowStartSchema,
   assignDriversSchema,
   assignSchema,
   completeSchema,
@@ -29,16 +30,17 @@ const done = () => {
   revalidatePath('/ban-nhanh')
 }
 
-/** Giao xe tay cho đơn đang chờ. Xe vừa bị quầy khác giao → máy chủ báo rõ. */
+/** Giao xe tay (không qua app lái xe, nên không quét vé): bắt buộc lý do. Xe vừa bị quầy khác giao → máy chủ báo rõ. */
 export async function assignCarsAction(input: unknown): Promise<ActionResult<{ cars: string }>> {
   const parsed = assignSchema.safeParse(input)
   if (!parsed.success) return fail(first(parsed.error))
   const allowed = await requirePermission('dispatch.assign')
   if (!allowed.ok) return allowed
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('assign_cars', {
+  const { data, error } = await supabase.rpc('assign_cars_manual', {
     p_code: parsed.data.code,
     p_cars: parsed.data.cars,
+    p_reason: parsed.data.reason,
   })
   if (error) return fail(mapError(error.code, error.message))
   done()
@@ -73,6 +75,22 @@ export async function unassignDriversAction(input: unknown): Promise<ActionResul
   if (!allowed.ok) return allowed
   const supabase = await createClient()
   const { error } = await supabase.rpc('order_unassign', {
+    p_code: parsed.data.code,
+    p_reason: parsed.data.reason,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+/** Không quét được vé: quầy cho xe chạy, có lý do (máy chủ ghi người cho phép). */
+export async function allowStartAction(input: unknown): Promise<ActionResult> {
+  const parsed = allowStartSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('dispatch.assign')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('order_allow_start', {
     p_code: parsed.data.code,
     p_reason: parsed.data.reason,
   })

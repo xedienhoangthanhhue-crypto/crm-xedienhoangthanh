@@ -1,6 +1,8 @@
 -- Ảnh vé lúc đón: chỉ hàm hệ thống ghi; bảng tin báo thiếu ảnh; kho ảnh trả về cả hai đầu.
 begin;
 select no_plan();
+-- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
+grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('PV-BV', 'PV Quầy', '0958000001', 'Bán vé', 'ban_ve', '1', false);

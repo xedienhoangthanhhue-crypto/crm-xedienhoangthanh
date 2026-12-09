@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CATEGORIES, COUNTERS, EXPENSE_METHODS, type FinanceDay } from './domain/finance'
+import { CATEGORIES, COUNTERS, EXPENSE_METHODS, type FinanceDay, type OvertimeRow } from './domain/finance'
 import type { ShiftPreview } from './domain/shift'
 
 const orderRow = z.object({
@@ -111,6 +111,35 @@ export function mapShift(raw: unknown): ShiftPreview | null {
   }
 }
 
+const otRows = z.array(
+  z.object({
+    code: z.string(),
+    ended_at: z.string(),
+    minutes: z.number(),
+    amount: z.number(),
+    method: z.string().nullable(),
+    drivers: z.string().nullable(),
+    pending_approval: z.boolean(),
+  }),
+)
+export function mapOvertime(raw: unknown): OvertimeRow[] {
+  const p = otRows.safeParse(raw)
+  if (!p.success) return []
+  return p.data.map((r) => ({
+    code: r.code,
+    endedAt: r.ended_at,
+    minutes: r.minutes,
+    amount: r.amount,
+    method: r.method ?? '',
+    drivers: r.drivers ?? '',
+    pendingApproval: r.pending_approval,
+  }))
+}
+export const receiveOvertimeSchema = z.object({
+  code: z.string().trim().min(3).max(40),
+  method: z.enum(['Tiền mặt', 'Chuyển khoản QR']).optional(),
+})
+
 export function mapFinance(raw: unknown): FinanceDay | null {
   const p = financePayload.safeParse(raw)
   if (!p.success) return null
@@ -133,6 +162,7 @@ export function mapFinance(raw: unknown): FinanceDay | null {
       counter: o.counter ?? '',
       commission: o.commission ?? 0,
       waivePending: o.waive_pending ?? false,
+      otPending: false,
     })),
     expenses: d.expenses.map((e) => ({
       code: e.code,
@@ -180,6 +210,7 @@ export function mapFinance(raw: unknown): FinanceDay | null {
       running: d.blockers.running,
     },
     shift: null,
+    overtimePending: [],
   }
 }
 

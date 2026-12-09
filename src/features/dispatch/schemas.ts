@@ -157,6 +157,7 @@ export const orderCodeSchema = z.string().trim().min(1, 'Thiếu mã đơn').max
 export const assignSchema = z.object({
   code: orderCodeSchema,
   cars: z.array(z.string().trim().min(1)).min(1, 'Chọn xe để giao').max(10),
+  reason: z.string().trim().min(3, 'Ghi lý do không giao qua app lái xe').max(150),
 })
 
 export const assignDriversSchema = z.object({
@@ -167,6 +168,11 @@ export const assignDriversSchema = z.object({
 export const unassignSchema = z.object({
   code: orderCodeSchema,
   reason: z.string().trim().min(3, 'Gỡ lái xe phải ghi lý do').max(300),
+})
+
+export const allowStartSchema = z.object({
+  code: orderCodeSchema,
+  reason: z.string().trim().min(3, 'Ghi lý do không quét được vé').max(150),
 })
 
 export const completeSchema = z.object({
@@ -241,6 +247,7 @@ export const tripFeed = z.object({
       pickup_required: z.boolean(),
       dropoff_place: z.string().nullable(),
       pickup_skip_reason: z.string().nullable(),
+      pickup_scanned_at: z.string().nullable(),
     }),
   ),
 })

@@ -7,7 +7,6 @@ import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
   attachPhotoAction,
-  attachPickupPhotoAction,
   checkinAction,
   dropoffAction,
   passAction,
@@ -19,8 +18,8 @@ import {
   type DriverEvent,
   type DriverHome,
   minutesLeft,
+  type OvertimeDue,
   photoPath,
-  pickupPhotoPath,
   queueOf,
   type RoadRoute,
   STATE_LABEL,
@@ -30,7 +29,9 @@ import { CarForm } from './car-form'
 import { CustomerPhone } from './customer-phone'
 import { EventsPanel } from './events-panel'
 import { FaultForm } from './fault-form'
+import { OvertimeDuePanel } from './overtime-due'
 import { PlacePicker } from './place-picker'
+import { QrScanner } from './qr-scanner'
 import { QueueView } from './queue-view'
 import { RoadForm } from './road-form'
 import { SupervisorBoard } from './supervisor-board'
@@ -48,6 +49,7 @@ type Props = {
   events: DriverEvent[]
   roster: { code: string; name: string }[]
   routes: RoadRoute[]
+  overtime: OvertimeDue
 }
 
 const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:opacity-60'
@@ -64,10 +66,12 @@ export function DriverScreen({
   events,
   roster,
   routes,
+  overtime,
 }: Props) {
   const toast = useToast()
   const [pending, start] = useTransition()
-  const [camera, setCamera] = useState<'pickup' | 'dropoff' | null>(null)
+  const [camera, setCamera] = useState(false)
+  const [scanning, setScanning] = useState(false)
   // iPhone/Zalo: camera trong trang bị ép thành trình phát video → dùng camera gốc của máy
   const [native, setNative] = useState(false)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
@@ -111,41 +115,12 @@ export function DriverScreen({
     )
   }
 
-  /** Ảnh vé vào kho riêng tư → gắn vào đơn (máy chủ ghi giờ) → báo ĐÃ ĐÓN KHÁCH. */
-  function sendPickup(blob: Blob) {
-    if (!me?.orderCode || !me.carCode) return
-    setCamera(null)
-    setPhotoFile(null)
-    const orderCode = me.orderCode
+  /** Quét đúng vé (hoặc quầy đã cho phép) thì máy chủ mới bắt đầu chuyến. */
+  function startTrip(token?: string) {
+    setScanning(false)
     start(async () => {
-      toast('📷 Đang gửi ảnh vé…', 'warning')
-      const path = pickupPhotoPath(orderCode, home.myCode, new Date())
-      const up = await createClient().storage.from('tra-khach').upload(path, blob, {
-        contentType: 'image/jpeg',
-        upsert: false,
-      })
-      if (up.error) {
-        toast('Chưa gửi được ảnh vé. Kiểm tra mạng rồi bấm CHỤP VÉ lại.', 'error')
-        return
-      }
-      const attached = await attachPickupPhotoAction({ orderCode, path })
-      if (!attached.ok) {
-        toast(`Đã lưu ảnh nhưng chưa gắn vào đơn: ${attached.error}`, 'error')
-        return
-      }
-      const res = await pickupAction()
+      const res = await pickupAction(token)
       toast(res.ok ? 'Bắt đầu chuyến — chúc chạy an toàn!' : res.error, res.ok ? 'success' : 'error')
-    })
-  }
-
-  /** Không chụp được vé: báo đã đón kèm lý do (máy chủ lưu lý do + nhật ký). */
-  function skipPickup(reason: string) {
-    start(async () => {
-      const res = await pickupAction(reason)
-      toast(
-        res.ok ? 'Bắt đầu chuyến — lý do không chụp vé đã được ghi lại' : res.error,
-        res.ok ? 'success' : 'error',
-      )
     })
   }
 
@@ -170,7 +145,7 @@ export function DriverScreen({
   /** Ảnh vào kho riêng tư (ngoại lệ duy nhất cho phép client ghi Storage) → gắn vào đơn → báo trả khách. */
   function sendDropoff(blob: Blob) {
     if (!me?.orderCode || !me.carCode) return
-    setCamera(null)
+    setCamera(false)
     setPhotoFile(null)
     const orderCode = me.orderCode
     start(async () => {
@@ -197,7 +172,7 @@ export function DriverScreen({
       setPlace('')
       if (res.data.overtimeAmount > 0) {
         toast(
-          `⏱️ Khách đi quá ${res.data.overtimeMin} phút — báo quầy thu thêm ${formatVnd(res.data.overtimeAmount)}`,
+          `⏱️ Khách đi quá ${res.data.overtimeMin} phút — báo khách và thu thêm ${formatVnd(res.data.overtimeAmount)}`,
           'warning',
         )
       }
@@ -231,6 +206,7 @@ export function DriverScreen({
           </button>
         </div>
       ) : null}
+      {canSelf && <OvertimeDuePanel due={overtime} />}
       {canSelf && (
         <div className="rounded-2xl royal-gradient text-white p-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">
@@ -376,7 +352,7 @@ export function DriverScreen({
                   e.target.value = ''
                   if (f) {
                     setPhotoFile(f)
-                    setCamera('dropoff')
+                    setCamera(true)
                   }
                 }}
               />
@@ -385,7 +361,7 @@ export function DriverScreen({
             <button
               type="button"
               disabled={pending || place.trim().length < 2}
-              onClick={() => setCamera('dropoff')}
+              onClick={() => setCamera(true)}
               className={`${big} bg-blue-600 text-white`}
             >
               📷 ĐÃ TRẢ KHÁCH
@@ -401,15 +377,14 @@ export function DriverScreen({
         <TurnAlert
           order={order}
           pending={pending}
-          native={native}
-          onOpenCamera={() => setCamera('pickup')}
-          onPickFile={(f) => {
-            setPhotoFile(f)
-            setCamera('pickup')
-          }}
+          onScan={() => setScanning(true)}
           onPass={pass}
-          onSkip={skipPickup}
+          onStartAllowed={() => startTrip()}
         />
+      )}
+
+      {scanning && state === 'toi_luot' && (
+        <QrScanner native={native} onToken={startTrip} onCancel={() => setScanning(false)} />
       )}
 
       {camera && me?.orderCode && me.carCode && (
@@ -417,14 +392,14 @@ export function DriverScreen({
           orderCode={me.orderCode}
           staffCode={home.myCode}
           carCode={me.carCode}
-          kind={camera}
+          kind="dropoff"
           file={native ? photoFile : undefined}
           onPickFile={setPhotoFile}
           onCancel={() => {
-            setCamera(null)
+            setCamera(false)
             setPhotoFile(null)
           }}
-          onSend={camera === 'pickup' ? sendPickup : sendDropoff}
+          onSend={sendDropoff}
         />
       )}
 

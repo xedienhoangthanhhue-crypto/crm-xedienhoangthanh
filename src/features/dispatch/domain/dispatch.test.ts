@@ -160,6 +160,7 @@ describe('tripOutcome', () => {
     pickupPhotoAt: null,
     pickupRequired: false,
     pickupSkipReason: '',
+    pickupScannedAt: null,
     dropoffPlace: '',
     ...over,
   })

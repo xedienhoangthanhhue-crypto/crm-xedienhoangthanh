@@ -24,6 +24,7 @@ const o = (over: Partial<TxOrder> = {}): TxOrder => ({
   counter: '',
   commission: 0,
   waivePending: false,
+  otPending: false,
   ...over,
 })
 
@@ -39,6 +40,7 @@ describe('đối soát', () => {
     expect(canReconcile(o({ status: 'Chờ điều xe' }))).toBe(true)
     expect(canReconcile(o({ status: 'Hủy' }))).toBe(false)
     expect(canReconcile(o({ waivePending: true }))).toBe(false)
+    expect(canReconcile(o({ otPending: true }))).toBe(false)
     expect(canReconcile(o({ reconciled: true }))).toBe(false)
   })
   it('lý do chưa đối soát được', () => {

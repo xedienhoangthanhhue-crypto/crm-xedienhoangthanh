@@ -139,7 +139,7 @@ export function ReceiptView({
         </div>
       )}
       <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
-        Mọi khoản thu thêm đều có phiếu in từ hệ thống.
+        Chỉ thu thêm đúng số tiền bù giờ hiện ra khi quét mã trên vé.
         {order.complaintPhone ? ` Khiếu nại: ${order.complaintPhone}` : ''}
       </div>
       <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 6 }}>

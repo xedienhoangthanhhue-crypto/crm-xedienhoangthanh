@@ -31,6 +31,8 @@ export type TxOrder = {
   counter: string
   commission: number
   waivePending: boolean
+  /** Có tiền bù giờ lái xe chưa nộp. */
+  otPending: boolean
 }
 
 export type ExpenseItem = { name: string; qty: number; unit: string; price: number }
@@ -78,6 +80,17 @@ export type ClosingRow = {
   reopenReason: string
 }
 
+export type OvertimeRow = {
+  code: string
+  endedAt: string
+  minutes: number
+  amount: number
+  /** Rỗng = lái xe chưa bấm thu. */
+  method: string
+  drivers: string
+  pendingApproval: boolean
+}
+
 export type FinanceDay = {
   day: string
   totals: Totals
@@ -88,6 +101,8 @@ export type FinanceDay = {
   blockers: { wavePending: number; roadCash: number; running: number }
   /** Số theo máy của từng quầy (chốt ca). null = không tải được. */
   shift: ShiftPreview | null
+  /** Bù giờ lái xe thu chưa nộp, mọi ngày. */
+  overtimePending: OvertimeRow[]
 }
 
 export const METHOD_FILTERS = [
@@ -110,7 +125,7 @@ export function methodGroup(method: string): 'cash' | 'transfer' | 'wallet' {
 
 /** Đơn đủ điều kiện "Xác nhận khớp": đã thu + chưa hủy + không chờ duyệt miễn (máy chủ kiểm lại). */
 export const canReconcile = (o: TxOrder): boolean =>
-  o.paid && o.status !== 'Hủy' && !o.waivePending && !o.reconciled
+  o.paid && o.status !== 'Hủy' && !o.waivePending && !o.otPending && !o.reconciled
 
 export function matchRow(o: TxOrder, method: string, state: string): boolean {
   if (method !== 'ALL' && methodGroup(o.method) !== method) return false
@@ -125,6 +140,7 @@ export function blockReason(o: TxOrder): string {
   if (o.status === 'Hủy') return 'Đã hủy'
   if (!o.paid) return 'Chưa thu tiền'
   if (o.waivePending) return 'Chờ duyệt miễn bù giờ'
+  if (o.otPending) return 'Lái xe chưa nộp bù giờ'
   return ''
 }
 

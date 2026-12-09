@@ -1,6 +1,8 @@
 -- M04 Khách CTV giữ chỗ: tạo, cô lập giữa CTV, tra 3 số cuối (SĐT che), bán gắn lead, hoa hồng.
 begin;
 select no_plan();
+-- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
+grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, commission_per_car) values
   ('LD-CTVA', 'LD CTV A',  '0944000001', 'CTV',    'ctv',     '1', 20000),

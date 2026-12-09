@@ -1,6 +1,8 @@
 -- Điểm trả, cảnh báo trùng khách, đơn hủy lúc lái xe đang ra đón.
 begin;
 select no_plan();
+-- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
+grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('PL-L1', 'PL Lái 1', '0960000001', 'Lái xe', 'lai_xe', '1', false),

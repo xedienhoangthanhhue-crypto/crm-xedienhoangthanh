@@ -106,11 +106,22 @@ export const checkinSchema = z.object({
 
 export const setStateSchema = z.enum(['tam_nghi', 'tan_ca', 'nghi'])
 
-export const skipReasonSchema = z
-  .string()
-  .trim()
-  .min(3, 'Ghi lý do không chụp được vé (ít nhất 3 ký tự)')
-  .max(200, 'Lý do tối đa 200 ký tự')
+export const tokenSchema = z.uuid().optional()
+export const collectSchema = z.object({
+  code: z.string().trim().min(3).max(60),
+  method: z.enum(['Tiền mặt', 'Chuyển khoản QR'], { message: 'Chọn cách khách trả' }),
+})
+const dueRow = z.object({
+  code: z.string(),
+  route_name: z.string(),
+  minutes: z.number(),
+  amount: z.number(),
+  pending_approval: z.boolean(),
+})
+export const duePayload = z.object({
+  rows: z.array(dueRow),
+  bank: z.record(z.string(), z.string().nullable()).nullable(),
+})
 
 export const photoSchema = z.object({
   orderCode: z.string().min(1).max(60),

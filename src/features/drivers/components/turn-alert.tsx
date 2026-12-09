@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Portal } from '@/shared/ui/portal'
 import type { MyOrder } from '../domain/driver'
 import { CustomerPhone } from './customer-phone'
@@ -6,25 +5,14 @@ import { CustomerPhone } from './customer-phone'
 type Props = {
   order: MyOrder | null
   pending: boolean
-  /** iPhone/Zalo: dùng camera gốc của máy (input capture), còn lại mở camera trong trang. */
-  native: boolean
-  onOpenCamera: () => void
-  onPickFile: (f: File) => void
+  onScan: () => void
   onPass: () => void
-  /** Không chụp được vé: đã đón khách, kèm lý do. */
-  onSkip: (reason: string) => void
+  /** Quầy đã bấm "Cho xe chạy" vì không quét được vé. */
+  onStartAllowed: () => void
 }
 
-const QUICK_REASONS = [
-  'Điện thoại hết pin / hỏng camera',
-  'Khách không có vé (mất / đặt qua HDV)',
-  'Trời mưa, không chụp được',
-]
-
 /** TỚI LƯỢT: phủ toàn màn hình màu vàng. KHÔNG hiện SĐT khách (AGENTS 13). */
-export function TurnAlert({ order, pending, native, onOpenCamera, onPickFile, onPass, onSkip }: Props) {
-  const [skipping, setSkipping] = useState(false)
-  const [reason, setReason] = useState('')
+export function TurnAlert({ order, pending, onScan, onPass, onStartAllowed }: Props) {
   return (
     <Portal>
       <div
@@ -50,85 +38,23 @@ export function TurnAlert({ order, pending, native, onOpenCamera, onPickFile, on
         </div>
         <div className="space-y-3">
           <CustomerPhone dark />
-          {native ? (
-            <label className="block w-full py-5 rounded-2xl text-2xl font-extrabold text-white bg-emerald-600 shadow-lg text-center">
-              📷 CHỤP VÉ &amp; ĐÃ ĐÓN KHÁCH
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                disabled={pending}
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  e.target.value = ''
-                  if (f) onPickFile(f)
-                }}
-              />
-            </label>
-          ) : (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={onOpenCamera}
-              className="w-full py-5 rounded-2xl text-2xl font-extrabold text-white bg-emerald-600 shadow-lg disabled:opacity-60"
-            >
-              📷 CHỤP VÉ &amp; ĐÃ ĐÓN KHÁCH
-            </button>
-          )}
-          <p className="text-center text-xs font-semibold">Chụp rõ VÉ của khách trước khi chạy.</p>
-          {skipping ? (
-            <div className="rounded-2xl bg-white/90 border-2 border-slate-900 p-3 space-y-2">
-              <div className="text-sm font-extrabold">Vì sao không chụp được vé?</div>
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_REASONS.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => setReason(q)}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-400 bg-white text-xs font-semibold"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-              <input
-                value={reason}
-                maxLength={200}
-                onChange={(e) => setReason(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-400 text-sm"
-                placeholder="Gõ lý do (bắt buộc)"
-                aria-label="Lý do không chụp được vé"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSkipping(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-400 bg-white font-bold text-sm"
-                >
-                  Quay lại
-                </button>
-                <button
-                  type="button"
-                  disabled={pending || reason.trim().length < 3}
-                  onClick={() => onSkip(reason.trim())}
-                  className="flex-[2] py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-sm disabled:opacity-50"
-                >
-                  ĐÃ ĐÓN KHÁCH (không có ảnh vé)
-                </button>
-              </div>
-              <p className="text-[11px] text-slate-600">Lý do được ghi lại và hiện cho điều hành kiểm tra.</p>
-            </div>
-          ) : (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setSkipping(true)}
-              className="w-full py-2 text-sm font-bold underline"
-            >
-              Không chụp được vé?
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={onScan}
+            className="w-full py-5 rounded-2xl text-2xl font-extrabold text-white bg-emerald-600 shadow-lg disabled:opacity-60"
+          >
+            🔳 QUÉT VÉ &amp; BẮT ĐẦU
+          </button>
+          <p className="text-center text-xs font-semibold">Khách lên xe, quét mã QR ở cuối vé.</p>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={onStartAllowed}
+            className="w-full py-2 text-sm font-bold underline"
+          >
+            Không quét được? Nhờ quầy bấm “Cho xe chạy”, rồi bấm vào đây
+          </button>
           <button
             type="button"
             disabled={pending}

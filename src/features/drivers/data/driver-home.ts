@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import type { DriverEvent, DriverHome, RoadRoute } from '../domain/driver'
-import { eventRows, mapHome, rosterRows } from '../schemas'
+import type { DriverEvent, DriverHome, OvertimeDue, RoadRoute } from '../domain/driver'
+import { duePayload, eventRows, mapHome, rosterRows } from '../schemas'
 
 /** Một lần gọi RPC cho cả màn lái xe và bảng hàng lượt (4G). Không có SĐT khách. */
 export async function getDriverHome(): Promise<DriverHome | null> {
@@ -9,6 +9,28 @@ export async function getDriverHome(): Promise<DriverHome | null> {
   const { data, error } = await supabase.rpc('driver_home')
   if (error) return null
   return mapHome(data)
+}
+
+/** Tiền bù giờ lái xe còn phải thu. Không có quyền / lỗi → danh sách rỗng. */
+export async function getOvertimeDue(canSelf: boolean): Promise<OvertimeDue> {
+  const empty: OvertimeDue = { rows: [], bank: null }
+  if (!canSelf) return empty
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_ot_due')
+  const p = duePayload.safeParse(data)
+  if (error || !p.success) return empty
+  const b = p.data.bank
+  return {
+    rows: p.data.rows.map((r) => ({
+      code: r.code,
+      routeName: r.route_name,
+      minutes: r.minutes,
+      amount: r.amount,
+      pendingApproval: r.pending_approval,
+    })),
+    bank:
+      b?.bank_code && b.bank_acc ? { code: b.bank_code, account: b.bank_acc, name: b.bank_name ?? '' } : null,
+  }
 }
 
 /** Công tắc kiểm tra vị trí điểm danh (app_settings.depot_check). Mặc định bật khi chưa cài. */

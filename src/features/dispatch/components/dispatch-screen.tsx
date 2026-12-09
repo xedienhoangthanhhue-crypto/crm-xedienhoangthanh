@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { useToast } from '@/shared/ui/toast'
 import {
+  allowStartAction,
   assignCarsAction,
   assignDriversAction,
   completeTripAction,
@@ -180,9 +181,20 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
                         )
                       })
                     }
-                    onAssign={(cars) =>
+                    onAllowStart={(why) =>
                       start(async () => {
-                        const res = await assignCarsAction({ code: w.code, cars })
+                        const res = await allowStartAction({ code: w.code, reason: why })
+                        toast(
+                          res.ok
+                            ? `Đã cho xe chạy ${w.code}. Lái xe bấm vào dòng "Không quét được".`
+                            : res.error,
+                          res.ok ? 'success' : 'warning',
+                        )
+                      })
+                    }
+                    onAssign={(cars, why) =>
+                      start(async () => {
+                        const res = await assignCarsAction({ code: w.code, cars, reason: why })
                         toast(
                           res.ok
                             ? `Đã điều xe ${res.data.cars} đón đoàn ${w.customer || w.code}!`
@@ -324,6 +336,7 @@ function WaitingCard({
   onAssign,
   onAssignDrivers,
   onUnassign,
+  onAllowStart,
 }: {
   order: WaitingOrder
   index: number
@@ -333,9 +346,10 @@ function WaitingCard({
   nowMs: number
   canAssign: boolean
   pending: boolean
-  onAssign: (cars: string[]) => void
+  onAssign: (cars: string[], reason: string) => void
   onAssignDrivers: (staff: string[]) => void
   onUnassign: (reason: string) => void
+  onAllowStart: (reason: string) => void
 }) {
   const need = Math.max(1, w.vehicles)
   const [carMode, setCarMode] = useState(false)
@@ -343,6 +357,8 @@ function WaitingCard({
   const [pickedDriver, setPickedDriver] = useState<Record<number, string>>({})
   const [unassigning, setUnassigning] = useState(false)
   const [reason, setReason] = useState('')
+  const [allowing, setAllowing] = useState(false)
+  const [why, setWhy] = useState('')
   const waited = minutesSince(w.createdAt, nowMs)
   const late = waited >= WAIT_ALERT_MIN
   const etaMin = eta ? Math.max(0, Math.round((eta.at - nowMs) / 60000)) : null
@@ -395,6 +411,48 @@ function WaitingCard({
               🚦 Đã giao {w.drivers || 'lái xe'}
               {w.cars ? ` (xe ${w.cars})` : ''} — chờ ra đón khách
             </p>
+            {canAssign &&
+              (allowing ? (
+                <div className="space-y-1.5">
+                  <input
+                    value={why}
+                    maxLength={150}
+                    onChange={(e) => setWhy(e.target.value)}
+                    aria-label="Lý do không quét được vé"
+                    placeholder="Lý do (VD: vé rách, camera lái xe hỏng)"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setAllowing(false)}
+                      className="flex-1 px-3 py-2 rounded-lg text-xs font-bold border border-slate-300 bg-white"
+                    >
+                      Thôi
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pending || why.trim().length < 3}
+                      onClick={() => {
+                        onAllowStart(why.trim())
+                        setAllowing(false)
+                        setWhy('')
+                      }}
+                      className="flex-[2] px-3 py-2 rounded-lg text-xs font-bold bg-amber-600 text-white disabled:opacity-40"
+                    >
+                      Cho xe chạy
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAllowing(true)}
+                  className="px-3 py-2 rounded-lg text-xs font-bold border border-amber-400 bg-white text-amber-800"
+                >
+                  Không quét được vé? Cho xe chạy
+                </button>
+              ))}
             {canAssign &&
               (unassigning ? (
                 <div className="space-y-1.5">
@@ -468,11 +526,19 @@ function WaitingCard({
                 Chỉ còn {ready.length}/{need} xe sẵn sàng, chờ thêm xe về bến.
               </p>
             )}
+            <input
+              value={why}
+              maxLength={150}
+              onChange={(e) => setWhy(e.target.value)}
+              aria-label="Lý do không giao qua app lái xe"
+              placeholder="Lý do (bắt buộc, vì không quét vé)"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+            />
             {canAssign && (
               <button
                 type="button"
-                disabled={!ok || pending}
-                onClick={() => onAssign(chosen)}
+                disabled={!ok || pending || why.trim().length < 3}
+                onClick={() => onAssign(chosen, why.trim())}
                 className="px-3.5 py-2 rounded-lg text-xs font-bold bg-imperial-700 text-white hover:bg-imperial-800 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Điều {need} xe khởi hành cùng lúc (không qua app lái xe)

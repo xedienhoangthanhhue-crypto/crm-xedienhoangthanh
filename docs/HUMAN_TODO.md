@@ -89,3 +89,5 @@
 - Nhóm 2 (hủy/hoàn tất/INSERT đơn bằng PATCH, lái xe hoàn tất cả đoàn) và nhóm 3 (app_settings, tiền GĐ/KT không MFA, ghi thẳng driver_status, tiền dọc đường vào chốt ca, chốt ca lệch): chờ ngày cắt legacy.
 - Kiểm ảnh trả khách tồn tại trong Storage, `lead_create` lộ mã CTV, "đơn quên bấm" miễn 100%, `search_path` hàm legacy (L1), `next_order_code` thiếu assert_perm (L2, legacy còn gọi).
 - Playwright e2e cần project Supabase test.
+- [ ] Thử trên điện thoại thật: quét QR trên vé giấy (Android và iPhone), quầy "Cho xe chạy", lái xe thu bù giờ, kế toán bấm "Đã nhận".
+- [ ] Đợt 2 chống gian lận: đối chiếu GPS (xe chạy không có chuyến, quét trễ).

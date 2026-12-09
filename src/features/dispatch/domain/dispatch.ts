@@ -224,6 +224,8 @@ export type TripFeedRow = {
   dropoffPlace: string
   /** Lý do lái xe không chụp được ảnh vé lúc đón (rỗng = không có). */
   pickupSkipReason: string
+  /** Giờ máy chủ ghi khi lái xe quét mã trên vé; null = không quét. */
+  pickupScannedAt: string | null
 }
 
 export type TripOutcome = {

@@ -150,12 +150,6 @@ export function photoPath(orderCode: string, staffCode: string, now: Date): stri
 }
 
 /** Dòng chữ đóng dấu lên ảnh: "mã đơn · lái xe · xe · ngày giờ". */
-/** Ảnh vé lúc đón: `yyyy-mm-dd/ve/<đơn>_<lái xe>_HHMMSS.jpg` (máy chủ kiểm có mã lái xe trong tên). */
-export function pickupPhotoPath(orderCode: string, staffCode: string, now: Date): string {
-  const p = vnParts(now)
-  return `${p.y}-${p.mo}-${p.d}/ve/${orderCode}_${staffCode}_${p.h}${p.mi}${p.s}.jpg`
-}
-
 export function photoStamp(orderCode: string, staffCode: string, carCode: string, now: Date): string {
   const p = vnParts(now)
   return `${orderCode} · ${staffCode} · xe ${carCode} · ${p.d}/${p.mo}/${p.y} ${p.h}:${p.mi}:${p.s}`
@@ -230,4 +224,10 @@ export function describeEvent(e: DriverEvent): string {
     case 'doc_duong':
       return `${String(d.guests ?? '?')} khách dọc đường · đơn ${e.orderCode}`
   }
+}
+
+export type OvertimeDue = {
+  rows: { code: string; routeName: string; minutes: number; amount: number; pendingApproval: boolean }[]
+  /** Tài khoản công ty; null = chưa cài, không hiện QR. */
+  bank: { code: string; account: string; name: string } | null
 }

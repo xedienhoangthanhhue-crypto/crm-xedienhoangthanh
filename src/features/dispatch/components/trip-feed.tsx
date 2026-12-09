@@ -74,17 +74,21 @@ export function TripFeed({ nowMs, rows }: { nowMs: number; rows: TripFeedRow[] }
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <span className={`px-2 py-0.5 rounded font-bold ${TONE[o.tone]}`}>{o.text}</span>
-                  {r.pickupPhotoAt ? (
-                    <span className="text-slate-500">
-                      🎫 Ảnh vé lúc {hhmmVn(Date.parse(r.pickupPhotoAt))}
+                  {r.pickupScannedAt ? (
+                    <span className="text-emerald-700 font-semibold">
+                      ✅ Đã quét vé lúc {hhmmVn(Date.parse(r.pickupScannedAt))}
                     </span>
                   ) : r.pickupSkipReason ? (
                     <span className="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-bold">
-                      ⚠ Không chụp vé: {r.pickupSkipReason}
+                      ⚠ Chạy không quét vé: {r.pickupSkipReason}
+                    </span>
+                  ) : r.pickupPhotoAt ? (
+                    <span className="text-slate-500">
+                      🎫 Ảnh vé lúc {hhmmVn(Date.parse(r.pickupPhotoAt))}
                     </span>
                   ) : r.pickupRequired ? (
                     <span className="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-bold">
-                      ⚠ Thiếu ảnh vé lúc đón
+                      ⚠ Chưa quét vé
                     </span>
                   ) : null}
                   {r.status === 'Hoàn tất' && r.by ? (

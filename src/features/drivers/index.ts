@@ -1,7 +1,6 @@
 export {
   ackNoticeAction,
   attachPhotoAction,
-  attachPickupPhotoAction,
   checkinAction,
   customerPhoneAction,
   dropoffAction,

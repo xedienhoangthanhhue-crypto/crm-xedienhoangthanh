@@ -10,6 +10,7 @@ import {
   deleteExpenseSchema,
   expenseSchema,
   orderCode,
+  receiveOvertimeSchema,
   reconcileDaySchema,
   reopenSchema,
   settleSchema,
@@ -170,6 +171,22 @@ export async function reopenShiftAction(input: unknown): Promise<ActionResult> {
   if (!allowed.ok) return allowed
   const supabase = await createClient()
   const { error } = await supabase.rpc('shift_reopen', { p_id: parsed.data.id, p_reason: parsed.data.reason })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+/** Xác nhận công ty đã nhận tiền bù giờ lái xe thu. Người lái chuyến đó không tự xác nhận được (máy chủ kiểm). */
+export async function receiveOvertimeAction(input: unknown): Promise<ActionResult> {
+  const parsed = receiveOvertimeSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('finance.mark_paid')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('ot_receive', {
+    p_code: parsed.data.code,
+    p_method: parsed.data.method ?? null,
+  })
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)

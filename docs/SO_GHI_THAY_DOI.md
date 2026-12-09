@@ -259,3 +259,11 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - Vé in hiện SĐT dạng `090****3101` (`order_receipt_phones`).
 - Nhân sự → "Cấp lại mật khẩu": `hr_account_reset` (MFA, lý do, nhật ký) rồi xoá tài khoản đăng nhập, cấp mã kích hoạt mới. Dùng được cả khi mất điện thoại xác thực 2 lớp.
 - Chưa chụp ảnh giao diện so với legacy, chưa thử với tài khoản thật.
+
+## 09/12/2026 — Quét QR để chạy, lái xe thu bù giờ (0043–0046)
+
+- Vé in đủ SĐT khách (0043); đối soát được ngay khi đã thu (0044); màn chốt ca hiện số theo máy (0045).
+- 0046 (chủ chốt): lái xe quét mã QR trên vé để bắt đầu chuyến, thay ảnh vé. Không quét được: quầy bấm "Cho xe chạy" + lý do; giao xe không qua app cũng bắt buộc lý do. Cả hai hiện ở bảng tin chuyến.
+- Tiền bù giờ do LÁI XE thu; mục "Tiền bù giờ lái xe chưa nộp" ở Đối soát; chưa nộp thì chưa đối soát đơn; ca quầy không tính tiền bù giờ.
+- Thu quyền ghi thẳng `orders`, `driver_status` của `authenticated` (đóng nhóm 2 và phần driver_status của nhóm 3).
+- Chưa làm (đợt 2): đối chiếu GPS để phát hiện xe chạy không có chuyến / quét trễ.

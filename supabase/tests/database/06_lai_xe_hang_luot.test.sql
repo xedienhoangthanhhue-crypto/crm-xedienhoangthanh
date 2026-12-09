@@ -2,6 +2,13 @@
 -- đoàn nhiều xe, tạm nghỉ/tan ca, sắp xếp hàng, chống sửa trực tiếp.
 begin;
 select no_plan();
+-- mã trên vé của đơn lái xe đang giữ
+create function pg_temp.token() returns uuid language sql security definer as $$
+  select o.public_token from public.orders o join public.driver_status d on d.order_code = o.code
+   where d.staff_code = public.my_code() and d.day = (now() at time zone 'Asia/Ho_Chi_Minh')::date
+$$;
+-- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
+grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code) values
   ('HL-L1', 'HL Lái 1',  '0955000001', 'Lái xe', 'lai_xe', '1'),
@@ -81,11 +88,11 @@ reset role;
 -- Lái 1 đón khách
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chụp ảnh vé của khách, hoặc ghi lý do không chụp được', 'Chưa có ảnh vé → không đón được');
+select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Quét mã QR trên vé của khách. Không quét được thì báo quầy bấm "Cho xe chạy"', 'Không quét vé → không đón được');
 select throws_ok($$select public.order_add_pickup_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L9_090000.jpg')$$, 'P0001', 'Ảnh không phải do bạn chụp', 'Ảnh vé mang tên người khác bị từ chối');
-select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chụp ảnh vé của khách, hoặc ghi lý do không chụp được', 'Vẫn chưa đủ điều kiện đón');
+select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Quét mã QR trên vé của khách. Không quét được thì báo quầy bấm "Cho xe chạy"', 'Ảnh vé không thay được việc quét');
 select lives_ok($$select public.order_add_pickup_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L1_090001.jpg')$$, 'Lái 1 gắn ảnh vé lúc đón');
-select lives_ok($$select public.driver_pickup()$$, 'Lái 1 đã đón khách');
+select lives_ok($$select public.driver_pickup(pg_temp.token())$$, 'Lái 1 quét vé, đã đón khách');
 select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Chụp ảnh khách xuống xe trước khi báo đã trả khách', 'Chưa có ảnh → không trả khách được');
 reset role;
 select is((select status from public.orders where code = (select r ->> 'code' from _s1)), 'Đang chạy', 'Đơn Đang chạy');
@@ -126,12 +133,12 @@ select is((select count(*)::int from public.driver_status where order_code = (se
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
 set local role authenticated;
 select public.order_add_pickup_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L2_090002.jpg');
-select public.driver_pickup();
+select public.driver_pickup(pg_temp.token());
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
 set local role authenticated;
 select public.order_add_pickup_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L3_090003.jpg');
-select public.driver_pickup();
+select public.driver_pickup(pg_temp.token());
 select public.order_add_dropoff_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L3_101012.jpg');
 create temp table _d3 as select public.driver_dropoff() as r;
 reset role;

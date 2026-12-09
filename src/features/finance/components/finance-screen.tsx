@@ -27,6 +27,7 @@ import {
   STATE_FILTERS,
   toNumber,
 } from '../domain/finance'
+import { OvertimePending } from './overtime-pending'
 import { ShiftClosing } from './shift-closing'
 
 type Props = {
@@ -414,6 +415,8 @@ export function FinanceScreen({
           </div>
         </section>
       )}
+
+      <OvertimePending rows={data.overtimePending} canReceive={canClose} />
 
       <ShiftClosing data={data} canClose={canClose} canReopen={canReopen} />
 

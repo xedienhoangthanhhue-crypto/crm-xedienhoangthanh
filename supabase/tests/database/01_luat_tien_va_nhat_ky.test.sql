@@ -1,6 +1,8 @@
 -- Chuyển 13 mục của legacy/sql/99_tu_kiem_tra.sql sang pgTAP. Dữ liệu tự dựng, hoàn tác cuối file.
 begin;
 select no_plan();
+-- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
+grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
 -- ---------- Dữ liệu thử: nhân viên + tài khoản đăng nhập (qua trigger kích hoạt thật) ----------
 insert into public.staff (code, full_name, phone, dept, role, activation_code, commission_per_car) values

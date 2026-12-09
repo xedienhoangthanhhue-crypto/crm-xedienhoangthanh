@@ -1,6 +1,10 @@
 -- M07 đợt 1: bảng điều xe, giao xe tay, XE VỀ (bù giờ do máy chủ tính), tiền lái xe thu dọc đường.
 begin;
 select no_plan();
+-- 0046: app gọi assign_cars_manual (bắt buộc lý do); bài này kiểm luật giao xe ở hàm gốc
+grant execute on function public.assign_cars(text, text[]) to authenticated;
+-- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
+grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('DX-BV', 'DX Quầy', '0955000001', 'Bán vé', 'ban_ve', '1', false),
