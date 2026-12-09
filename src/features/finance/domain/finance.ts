@@ -1,5 +1,7 @@
 /** Luật hiển thị Đối soát & phiếu chi. Thuần (AGENTS 3). Số tiền thật do máy chủ tính; ở đây chỉ lọc / xem trước. */
 
+import type { ShiftPreview } from './shift'
+
 export const CATEGORIES = ['Sửa chữa xe', 'Sạc điện', 'Văn phòng phẩm', 'Ăn uống', 'Khác'] as const
 export const EXPENSE_METHODS = ['Tiền mặt', 'Chuyển khoản'] as const
 export const COUNTERS = ['Sau Điện Thái Hòa', 'Cửa Hiển Nhơn'] as const
@@ -84,6 +86,8 @@ export type FinanceDay = {
   refunds: RefundRow[]
   closings: ClosingRow[]
   blockers: { wavePending: number; roadCash: number; running: number }
+  /** Số theo máy của từng quầy (chốt ca). null = không tải được. */
+  shift: ShiftPreview | null
 }
 
 export const METHOD_FILTERS = [

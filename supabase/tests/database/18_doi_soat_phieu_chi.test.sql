@@ -85,5 +85,16 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 update public.orders set amount = amount + 1000 where code = 'HD-990110-0001';
 select is((select reconciled from public.orders where code = 'HD-990110-0001'), false, 'Tiền đơn đổi sau đối soát thì về chờ đối soát');
 
+-- xem trước số theo máy = đúng số dùng để chốt
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000602","role":"authenticated"}', true);
+set local role authenticated;
+select is((select jsonb_array_length(public.shift_preview() -> 'counters')), 2, 'Xem trước đủ hai quầy');
+reset role;
+select ok((select (private.shift_expected(c.shift_date, c.counter) ->> 'cash') is not null from public.shift_closings c limit 1), 'Có số theo máy cho ca đã chốt');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000604","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.shift_preview()$$, '42501', null, 'Lái xe không xem được số của quầy');
+reset role;
+
 select * from finish();
 rollback;

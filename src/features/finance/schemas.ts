@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CATEGORIES, COUNTERS, EXPENSE_METHODS, type FinanceDay } from './domain/finance'
+import type { ShiftPreview } from './domain/shift'
 
 const orderRow = z.object({
   code: z.string(),
@@ -76,6 +77,40 @@ export const financePayload = z.object({
   blockers: z.object({ waive_pending: z.number(), road_cash: z.number(), running: z.number() }),
 })
 
+const expected = z.object({
+  counter: z.string(),
+  orders: z.number(),
+  cash_sales: z.number(),
+  cash_orders: z.number(),
+  cash_refund: z.number(),
+  cash: z.number(),
+  transfer_sales: z.number(),
+  transfer_orders: z.number(),
+  transfer_refund: z.number(),
+  transfer: z.number(),
+})
+const shiftPayload = z.object({ counters: z.array(expected), road_cash: z.number() })
+
+export function mapShift(raw: unknown): ShiftPreview | null {
+  const p = shiftPayload.safeParse(raw)
+  if (!p.success) return null
+  return {
+    roadCash: p.data.road_cash,
+    counters: p.data.counters.map((c) => ({
+      counter: c.counter,
+      orders: c.orders,
+      cashSales: c.cash_sales,
+      cashOrders: c.cash_orders,
+      cashRefund: c.cash_refund,
+      cash: c.cash,
+      transferSales: c.transfer_sales,
+      transferOrders: c.transfer_orders,
+      transferRefund: c.transfer_refund,
+      transfer: c.transfer,
+    })),
+  }
+}
+
 export function mapFinance(raw: unknown): FinanceDay | null {
   const p = financePayload.safeParse(raw)
   if (!p.success) return null
@@ -144,6 +179,7 @@ export function mapFinance(raw: unknown): FinanceDay | null {
       roadCash: d.blockers.road_cash,
       running: d.blockers.running,
     },
+    shift: null,
   }
 }
 

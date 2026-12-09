@@ -16,6 +16,11 @@ export function formatDateTime(value: string | Date | null | undefined): string 
   }).format(d)
 }
 
+/** Ngày không kèm giờ: "2026-12-09" → "09/12/2026". */
+export function formatDate(day: string): string {
+  return day.split('-').reverse().join('/')
+}
+
 /** Dạng "HH:mm dd/MM/yyyy" dùng trên vé (giống legacy), giờ Việt Nam. */
 export function formatTimeDate(value: string | Date | null | undefined): string {
   if (!value) return ''

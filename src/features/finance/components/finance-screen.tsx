@@ -7,18 +7,15 @@ import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import {
-  closeShiftAction,
   deleteExpenseAction,
   reconcileDayAction,
   reconcileOrderAction,
-  reopenShiftAction,
   saveExpenseAction,
   settleRefundAction,
 } from '../actions'
 import {
   blockReason,
   CATEGORIES,
-  COUNTERS,
   canReconcile,
   type DraftItem,
   EXPENSE_METHODS,
@@ -30,6 +27,7 @@ import {
   STATE_FILTERS,
   toNumber,
 } from '../domain/finance'
+import { ShiftClosing } from './shift-closing'
 
 type Props = {
   data: FinanceDay
@@ -99,11 +97,6 @@ export function FinanceScreen({
   const [reason, setReason] = useState('')
   const [settling, setSettling] = useState<{ id: number; order: string; amount: number } | null>(null)
   const [settleMethod, setSettleMethod] = useState('Tiền mặt')
-  const [closing, setClosing] = useState<string | null>(null)
-  const [cash, setCash] = useState('')
-  const [transfer, setTransfer] = useState('')
-  const [closeNote, setCloseNote] = useState('')
-  const [reopen, setReopen] = useState<number | null>(null)
 
   const t = data.totals
   const rows = useMemo(
@@ -174,30 +167,6 @@ export function FinanceScreen({
 
   const setItem = (idx: number, patch: Partial<DraftItem>) =>
     setForm((f) => (f ? { ...f, items: f.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)) } : f))
-
-  function submitClose() {
-    if (!closing) return
-    const counter = closing
-    run(
-      closeShiftAction({
-        counter,
-        day: data.day,
-        cash: toNumber(cash),
-        transfer: toNumber(transfer),
-        note: closeNote,
-      }),
-      (d) =>
-        d.diffCash === 0 && d.diffTransfer === 0
-          ? `Đã chốt ca ${counter}: khớp ${d.orders} đơn`
-          : `Đã chốt ca ${counter}: lệch tiền mặt ${formatVnd(d.diffCash)}, chuyển khoản ${formatVnd(d.diffTransfer)}`,
-      () => {
-        setClosing(null)
-        setCash('')
-        setTransfer('')
-        setCloseNote('')
-      },
-    )
-  }
 
   return (
     <div className="space-y-6">
@@ -446,60 +415,7 @@ export function FinanceScreen({
         </section>
       )}
 
-      <section className="bg-white rounded-xl border border-slate-200 shadow-xs p-4 space-y-3">
-        <h4 className="text-sm font-bold">Chốt ca trong ngày</h4>
-        {(data.blockers.wavePending > 0 || data.blockers.roadCash > 0 || data.blockers.running > 0) && (
-          <p className="text-xs text-amber-700">
-            Còn {data.blockers.wavePending} đơn chờ duyệt miễn bù giờ, {data.blockers.roadCash} đơn lái xe
-            chưa nộp tiền mặt, {data.blockers.running} đơn đang chạy.
-          </p>
-        )}
-        <div className="grid sm:grid-cols-2 gap-3">
-          {COUNTERS.map((c) => {
-            const cl = data.closings.find((x) => x.counter === c && !x.reopened)
-            return (
-              <div key={c} className="rounded-lg border border-slate-200 p-3 text-xs space-y-1">
-                <p className="font-bold text-sm">{c}</p>
-                {cl ? (
-                  <>
-                    <p className="text-emerald-700 font-semibold">
-                      Đã chốt {formatDateTime(cl.at)} · {cl.by} · {cl.orders} đơn
-                    </p>
-                    <p>
-                      Tiền mặt: hệ thống {formatVnd(cl.expectedCash)} · đếm {formatVnd(cl.countedCash)} · lệch{' '}
-                      {formatVnd(cl.countedCash - cl.expectedCash)}
-                    </p>
-                    <p>
-                      Chuyển khoản: hệ thống {formatVnd(cl.expectedTransfer)} · đối chiếu{' '}
-                      {formatVnd(cl.countedTransfer)} · lệch{' '}
-                      {formatVnd(cl.countedTransfer - cl.expectedTransfer)}
-                    </p>
-                    {cl.note && <p className="text-slate-500">Ghi chú: {cl.note}</p>}
-                    {canReopen && (
-                      <button
-                        type="button"
-                        className={btn}
-                        onClick={() => {
-                          setReopen(cl.id)
-                          setReason('')
-                        }}
-                      >
-                        Mở lại ca
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  canClose && (
-                    <button type="button" className={gold} onClick={() => setClosing(c)}>
-                      Chốt ca
-                    </button>
-                  )
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </section>
+      <ShiftClosing data={data} canClose={canClose} canReopen={canReopen} />
 
       <Modal
         open={form !== null}
@@ -698,75 +614,6 @@ export function FinanceScreen({
             </div>
           </div>
         )}
-      </Modal>
-
-      <Modal
-        open={closing !== null}
-        onClose={() => setClosing(null)}
-        title={`Chốt ca — ${closing ?? ''}`}
-        subtitle={data.day}
-      >
-        <div className="space-y-3">
-          <p className="text-xs text-slate-600">
-            Nhập số tiền thực đếm. Máy chủ so với số hệ thống; lệch phải ghi lý do.
-          </p>
-          <input
-            className={field}
-            inputMode="numeric"
-            placeholder="Tiền mặt thực đếm (đ)"
-            value={cash}
-            onChange={(e) => setCash(e.target.value)}
-          />
-          <input
-            className={field}
-            inputMode="numeric"
-            placeholder="Chuyển khoản đã đối chiếu sao kê (đ)"
-            value={transfer}
-            onChange={(e) => setTransfer(e.target.value)}
-          />
-          <textarea
-            className={field}
-            rows={2}
-            placeholder="Ghi chú / lý do lệch"
-            value={closeNote}
-            onChange={(e) => setCloseNote(e.target.value)}
-          />
-          <div className="flex justify-end gap-2">
-            <button type="button" className={btn} onClick={() => setClosing(null)}>
-              Hủy
-            </button>
-            <button type="button" className={gold} disabled={pending} onClick={submitClose}>
-              Chốt ca
-            </button>
-          </div>
-        </div>
-      </Modal>
-
-      <Modal open={reopen !== null} onClose={() => setReopen(null)} title="Mở lại ca đã chốt">
-        <div className="space-y-3">
-          <p className="text-xs text-slate-600">Thao tác nhạy cảm: cần xác thực 2 lớp (MFA) và lý do.</p>
-          <textarea className={field} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-          <div className="flex justify-end gap-2">
-            <button type="button" className={btn} onClick={() => setReopen(null)}>
-              Hủy
-            </button>
-            <button
-              type="button"
-              className={gold}
-              disabled={pending}
-              onClick={() =>
-                reopen !== null &&
-                run(
-                  reopenShiftAction({ id: reopen, reason }),
-                  () => 'Đã mở lại ca',
-                  () => setReopen(null),
-                )
-              }
-            >
-              Mở lại ca
-            </button>
-          </div>
-        </div>
       </Modal>
     </div>
   )

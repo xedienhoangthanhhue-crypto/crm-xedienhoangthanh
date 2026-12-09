@@ -1,15 +1,20 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import type { FinanceDay } from '../domain/finance'
-import { dayField, mapFinance } from '../schemas'
+import { dayField, mapFinance, mapShift } from '../schemas'
 
 /** Số liệu đối soát của một ngày (giờ VN, máy chủ tính). Lỗi quyền / mạng → null. */
 export async function getFinanceDay(day?: string): Promise<FinanceDay | null> {
   const ok = day && dayField.safeParse(day).success ? day : undefined
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('finance_day', ok ? { p_day: ok } : {})
-  if (error) return null
-  return mapFinance(data)
+  const args = ok ? { p_day: ok } : {}
+  const [finance, shift] = await Promise.all([
+    supabase.rpc('finance_day', args),
+    supabase.rpc('shift_preview', args),
+  ])
+  if (finance.error) return null
+  const mapped = mapFinance(finance.data)
+  return mapped && { ...mapped, shift: mapShift(shift.data) }
 }
 
 /** Một phiếu chi để in: tìm trong số liệu ngày của chính phiếu (mã PC-yymmdd-nnn → ngày). */
