@@ -322,3 +322,11 @@ Chủ yêu cầu mỗi bước hướng dẫn có ảnh chi tiết cho nhân vi�
 - Viết lại chữ cũ SOP-LX-02 (còn "TỚI LƯỢT", "QUÉT VÉ & BẮT ĐẦU", "trả đơn về quầy" từ trước 0048) và câu các bước khác cho khớp số trên ảnh.
 - Chưa có ảnh: Nhân sự, Cài đặt, CTV / hoa hồng, sửa xe ở Đội xe, đối soát / phiếu chi của kế toán — cần tài khoản có quyền Giám đốc để chụp.
 - `0052`: bảng "Tổng kết theo ngày (30 ngày)" ở Tổng quan in "10T00:00:00+00:00/12/2026" (có từ 0036: `generate_series` trả timestamptz). Trả kiểu date; màn hình cắt 10 ký tự cho chắc. Test pgTAP 30 thêm 1 kiểm tra; Vitest kiểm mọi ảnh có file và được dùng.
+
+## 10/12/2026 — Vẽ lại Bản đồ xe trực tiếp
+Chủ báo phóng to bản đồ không thấy rõ (ghim số xe đè lên nhau, che tên bãi).
+
+- Xe đứng yên cách bãi dưới 200 m gom vào ô của bãi: tên bãi, số xe, các ô số xe theo màu trạng thái. Rê chuột lên số xe để xem chi tiết. Bốn ô đặt bốn hướng khác nhau (Trần Văn Kỳ trên, Thái Hòa trái, Dịch vụ / Bến xe phải) để không chồng nhau.
+- Xe đang chạy / đỗ ngoài bãi vẫn cắm ghim theo vị trí thật; ghim sát nhau trên màn hình xếp lưới, tính lại khi phóng to.
+- Nút "⛶ Phóng to bản đồ" mở toàn màn hình (Esc / "✕ Thu nhỏ" để về). Sửa lỗi nền trắng khi phóng to (React ghi đè lớp `leaflet-container`).
+- Ảnh vệ tinh phóng tới mức 20 (dùng ảnh mức 18 phóng lên), không còn ô trống. Mở ra tự canh thấy đủ 4 bãi.

@@ -138,3 +138,31 @@ export function agoText(at: number, nowMs: number): string {
   const m = Math.round(s / 60)
   return m < 60 ? `${m} phút trước` : `${Math.round(m / 60)} giờ trước`
 }
+
+/** Khoảng cách (mét) giữa hai toạ độ. */
+export function metersBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = Math.PI / 180
+  const dLat = (b.lat - a.lat) * rad
+  const dLng = (b.lng - a.lng) * rad
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(h))
+}
+
+/** Xe ĐỨNG YÊN cách bãi dưới `maxM` mét thì coi là đang ở bãi đó (bãi gần nhất). Đang chạy thì không gom. */
+export function parkedAt<P extends { lat: number; lng: number }>(
+  car: { lat: number; lng: number; speed: number },
+  places: readonly P[],
+  maxM = 200,
+): P | null {
+  if (car.speed > 3) return null
+  let best: P | null = null
+  let bestM = maxM
+  for (const p of places) {
+    const m = metersBetween(car, p)
+    if (m <= bestM) {
+      best = p
+      bestM = m
+    }
+  }
+  return best
+}

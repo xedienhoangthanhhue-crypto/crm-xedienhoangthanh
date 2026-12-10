@@ -7,9 +7,30 @@ import {
   gpsLost,
   isValidVehicleCode,
   mapTone,
+  metersBetween,
+  parkedAt,
   parseBulk,
   tripMinutesLeft,
 } from './fleet'
+
+describe('xe ở bãi (bản đồ)', () => {
+  const places = [
+    { name: 'Thái Hòa', lat: 16.4693, lng: 107.5777 },
+    { name: 'Dịch vụ', lat: 16.471338, lng: 107.581577 },
+  ]
+  it('đo khoảng cách đúng cỡ', () => {
+    // 0,001 độ vĩ ≈ 111 m
+    expect(Math.round(metersBetween({ lat: 16, lng: 107 }, { lat: 16.001, lng: 107 }))).toBe(111)
+  })
+  it('xe đứng gần bãi nào thì vào bãi đó', () => {
+    expect(parkedAt({ lat: 16.46845, lng: 107.57775, speed: 0 }, places)?.name).toBe('Thái Hòa')
+    expect(parkedAt({ lat: 16.471525, lng: 107.582378, speed: 0 }, places)?.name).toBe('Dịch vụ')
+  })
+  it('xe đang chạy hoặc ở xa bãi thì không gom', () => {
+    expect(parkedAt({ lat: 16.46845, lng: 107.57775, speed: 20 }, places)).toBeNull()
+    expect(parkedAt({ lat: 16.48, lng: 107.59, speed: 0 }, places)).toBeNull()
+  })
+})
 
 const car = (over: Partial<FleetCar> = {}): FleetCar => ({
   code: '71',
