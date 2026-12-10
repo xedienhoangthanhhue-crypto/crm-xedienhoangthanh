@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
@@ -24,7 +25,7 @@ export function LeadList({ leads }: { leads: MyLead[] }) {
 
   function cancel(l: MyLead) {
     start(async () => {
-      const res = await cancelLeadAction(l.id)
+      const res = await safeAction(cancelLeadAction(l.id))
       setConfirm(null)
       if (!res.ok) {
         toast(res.error, 'error')

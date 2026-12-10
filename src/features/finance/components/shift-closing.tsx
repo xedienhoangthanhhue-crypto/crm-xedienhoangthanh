@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatDate, formatDateTime } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
@@ -142,13 +143,15 @@ export function ShiftClosing({
     if (!closing) return
     const counter = closing
     start(async () => {
-      const res = await closeShiftAction({
-        counter,
-        day: data.day,
-        cash: toNumber(cash),
-        transfer: toNumber(transfer),
-        note,
-      })
+      const res = await safeAction(
+        closeShiftAction({
+          counter,
+          day: data.day,
+          cash: toNumber(cash),
+          transfer: toNumber(transfer),
+          note,
+        }),
+      )
       if (!res.ok) {
         toast(res.error, 'error')
         return
@@ -167,7 +170,7 @@ export function ShiftClosing({
   function submitReopen() {
     if (reopen === null) return
     start(async () => {
-      const res = await reopenShiftAction({ id: reopen, reason })
+      const res = await safeAction(reopenShiftAction({ id: reopen, reason }))
       if (!res.ok) {
         toast(res.error, 'error')
         return

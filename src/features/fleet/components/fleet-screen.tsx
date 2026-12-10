@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import {
@@ -83,16 +84,18 @@ export function FleetScreen({ cars, drivers, canEdit, canSetStatus, canGps }: Pr
     if (!form) return
     const f = form
     start(async () => {
-      const res = await saveVehicleAction({
-        code: f.code,
-        isNew: f.isNew,
-        plate: f.plate,
-        seats: Number.parseInt(f.seats, 10) || 0,
-        status: f.status,
-        driver: f.driver,
-        note: f.note,
-        nextMaint: f.nextMaint,
-      })
+      const res = await safeAction(
+        saveVehicleAction({
+          code: f.code,
+          isNew: f.isNew,
+          plate: f.plate,
+          seats: Number.parseInt(f.seats, 10) || 0,
+          status: f.status,
+          driver: f.driver,
+          note: f.note,
+          nextMaint: f.nextMaint,
+        }),
+      )
       if (!res.ok) {
         toast(res.error, 'error')
         return
@@ -104,7 +107,7 @@ export function FleetScreen({ cars, drivers, canEdit, canSetStatus, canGps }: Pr
 
   function setStatus(c: FleetCar, status: string) {
     start(async () => {
-      const res = await setVehicleStatusAction({ code: c.code, status })
+      const res = await safeAction(setVehicleStatusAction({ code: c.code, status }))
       toast(res.ok ? `Xe ${c.code} đã chuyển sang: ${status}` : res.error, res.ok ? 'success' : 'warning')
     })
   }
@@ -113,7 +116,7 @@ export function FleetScreen({ cars, drivers, canEdit, canSetStatus, canGps }: Pr
     if (!retiring) return
     const c = retiring
     start(async () => {
-      const res = await retireVehicleAction({ code: c.code, reason: reason.trim() })
+      const res = await safeAction(retireVehicleAction({ code: c.code, reason: reason.trim() }))
       if (!res.ok) {
         toast(res.error, 'error')
         return
@@ -127,7 +130,7 @@ export function FleetScreen({ cars, drivers, canEdit, canSetStatus, canGps }: Pr
   function doImport() {
     if (!bulkParsed || bulkParsed.rows.length === 0) return
     start(async () => {
-      const res = await importVehiclesAction({ rows: bulkParsed.rows })
+      const res = await safeAction(importVehiclesAction({ rows: bulkParsed.rows }))
       if (!res.ok) {
         toast(res.error, 'error')
         return

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { type ReactNode, useEffect, useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
@@ -90,7 +91,7 @@ export function OrdersPanel({
       return
     }
     start(async () => {
-      const res = await searchOrdersAction({ filter: 'tat_ca', q: text })
+      const res = await safeAction(searchOrdersAction({ filter: 'tat_ca', q: text }))
       if (!res.ok) {
         toast(res.error, 'error')
         return
@@ -102,7 +103,7 @@ export function OrdersPanel({
 
   function viewPhotos(o: OrderItem) {
     start(async () => {
-      const res = await orderPhotosAction(o.code)
+      const res = await safeAction(orderPhotosAction(o.code))
       if (!res.ok) {
         toast(res.error, 'error')
         return
@@ -134,13 +135,15 @@ export function OrdersPanel({
     if (!changing || !chosenRoute || !preview) return
     const o = changing
     start(async () => {
-      const res = await changeOrderAction({
-        code: o.code,
-        routeCode: chosenRoute.name === o.routeName ? undefined : chosenRoute.code,
-        guests: guestsNum === o.guests ? undefined : guestsNum,
-        reason: changeReason.trim(),
-        payment: changePay || undefined,
-      })
+      const res = await safeAction(
+        changeOrderAction({
+          code: o.code,
+          routeCode: chosenRoute.name === o.routeName ? undefined : chosenRoute.code,
+          guests: guestsNum === o.guests ? undefined : guestsNum,
+          reason: changeReason.trim(),
+          payment: changePay || undefined,
+        }),
+      )
       if (!res.ok) {
         toast(res.error, 'error')
         return
@@ -163,7 +166,7 @@ export function OrdersPanel({
     if (!cancelling) return
     const o = cancelling
     start(async () => {
-      const res = await cancelOrderAction({ code: o.code, reason: reason.trim() })
+      const res = await safeAction(cancelOrderAction({ code: o.code, reason: reason.trim() }))
       if (!res.ok) {
         toast(res.error, 'error')
         return

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
@@ -20,7 +21,9 @@ export function WaivePendingPanel({ rows }: { rows: WaivePending[] }) {
 
   function decide(r: WaivePending, approve: boolean, why?: string) {
     start(async () => {
-      const res = await decideWaiveAction({ code: r.code, approve, ...(why ? { note: why } : {}) })
+      const res = await safeAction(
+        decideWaiveAction({ code: r.code, approve, ...(why ? { note: why } : {}) }),
+      )
       if (!res.ok) {
         toast(res.error, 'error')
         return

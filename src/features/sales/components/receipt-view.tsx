@@ -113,7 +113,7 @@ export function ReceiptView({
       ) : (
         x.needBankSetup && (
           <div style={{ marginTop: 6, fontSize: 10, color: '#b45309' }}>
-            Chưa cài tài khoản nhận chuyển khoản (mục Nhân sự &amp; Bảng giá)
+            Chưa cài tài khoản nhận chuyển khoản (mục Cài đặt → Tài khoản ngân hàng)
           </div>
         )
       )}

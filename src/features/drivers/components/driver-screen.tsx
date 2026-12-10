@@ -145,8 +145,8 @@ export function DriverScreen({
         )
       }
       const msg = res.data.busy
-        ? '🔥 Khách đang đợi — về bãi báo sẵn sàng, quầy vé sẽ gọi'
-        : 'Đã trả khách. Về bãi rồi bấm BÁO SẴN SÀNG'
+        ? '🔥 Khách đang đợi — về bãi quét QR trên vé để nhận chuyến tiếp'
+        : 'Đã trả khách. Về bãi chờ khách mới'
       setBusyMsg(msg)
       toast(msg)
     })

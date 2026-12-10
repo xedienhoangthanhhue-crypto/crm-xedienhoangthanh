@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
@@ -70,7 +71,7 @@ export function SettingsScreen(p: Props) {
     after?: (d: T) => void,
   ) =>
     start(async () => {
-      const res = await promise
+      const res = await safeAction(promise)
       if (!res.ok) {
         toast(res.error, 'error')
         return

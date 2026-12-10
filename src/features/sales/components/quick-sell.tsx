@@ -3,7 +3,9 @@
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { LeadLookup, type LeadMatch } from '@/features/leads'
+import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
+import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import { duplicateCheckAction, sellAction } from '../actions'
@@ -66,7 +68,7 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
     }
     let cancelled = false
     const t = setTimeout(async () => {
-      const res = await duplicateCheckAction({ phone })
+      const res = await safeAction(duplicateCheckAction({ phone }))
       if (!cancelled && res.ok) setDups(res.data)
     }, 600)
     return () => {
@@ -80,11 +82,8 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
     if (saved && COUNTERS.some((c) => c.value === saved)) setCounter(saved)
   }, [])
 
-  // Cập nhật danh sách đơn đang chạy/chờ mỗi 15 giây
-  useEffect(() => {
-    const t = setInterval(() => router.refresh(), 15000)
-    return () => clearInterval(t)
-  }, [router])
+  // Cập nhật danh sách đơn đang chạy/chờ mỗi 15 giây (bỏ qua khi tab ẩn / mất mạng)
+  useLiveRefresh(15000)
 
   const cars = carsFor(guests)
   const route = data.routes.find((r) => r.code === routeCode)
@@ -105,6 +104,14 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
     setCtvCode(m.ctvCode)
     setName(m.customerName)
     setPhone('')
+  }
+
+  /** Bỏ khách giữ chỗ: trả nguồn khách, CTV, tên về mặc định để không ghi nhầm hoa hồng. */
+  function dropLead() {
+    setLead(null)
+    setSource('Khách tự đến')
+    setCtvCode('')
+    setName('')
   }
 
   function validate(): string {
@@ -274,7 +281,7 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
           </span>
           <button
             type="button"
-            onClick={() => setLead(null)}
+            onClick={dropLead}
             className="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"
           >
             Bỏ

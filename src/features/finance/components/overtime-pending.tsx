@@ -1,6 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
@@ -17,7 +18,7 @@ export function OvertimePending({ rows, canReceive }: { rows: OvertimeRow[]; can
 
   const receive = (code: string, method?: 'Tiền mặt' | 'Chuyển khoản QR') =>
     start(async () => {
-      const res = await receiveOvertimeAction({ code, ...(method ? { method } : {}) })
+      const res = await safeAction(receiveOvertimeAction({ code, ...(method ? { method } : {}) }))
       toast(res.ok ? `Đã nhận tiền bù giờ đơn ${code}` : res.error, res.ok ? 'success' : 'error')
     })
 

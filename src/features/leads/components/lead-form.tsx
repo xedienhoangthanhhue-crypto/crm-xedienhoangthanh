@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
 import { createLeadAction } from '../actions'
@@ -27,13 +28,15 @@ export function LeadForm({ routes }: { routes: LeadRoute[] }) {
     e.preventDefault()
     setError('')
     start(async () => {
-      const res = await createLeadAction({
-        phone,
-        name: name || undefined,
-        guests,
-        routeCode,
-        note: note || undefined,
-      })
+      const res = await safeAction(
+        createLeadAction({
+          phone,
+          name: name || undefined,
+          guests,
+          routeCode,
+          note: note || undefined,
+        }),
+      )
       if (!res.ok) {
         setError(res.error)
         toast(res.error, 'warning')

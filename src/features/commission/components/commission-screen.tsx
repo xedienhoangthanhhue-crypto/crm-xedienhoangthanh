@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
 import { exportCtvAction } from '../actions'
@@ -32,7 +33,7 @@ export function CommissionScreen({
 
   function download() {
     start(async () => {
-      const res = await exportCtvAction({ from: report.from, to: report.to })
+      const res = await safeAction(exportCtvAction({ from: report.from, to: report.to }))
       if (!res.ok) {
         toast(res.error, 'error')
         return

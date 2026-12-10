@@ -148,12 +148,12 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
   quick: {
     badge: 'Quầy vé',
     title: 'Bán nhanh',
-    subtitle: 'Chọn số khách → gói → thanh toán → BÁN. Xe tự giao, xe về bấm XE VỀ',
+    subtitle: 'Chọn số khách → gói → thanh toán → BÁN. Lái xe quét QR trên vé để nhận chuyến',
   },
   drivers: {
     badge: 'Lái xe',
     title: 'Lái xe & Hàng lượt',
-    subtitle: 'Vào ca → nhận xe → điểm danh lượt → đón khách → trả khách. Hàng chung tại Điện Thái Hòa',
+    subtitle: 'Vào ca → nhận xe → quét QR trên vé → chở khách → chụp ảnh trả khách',
   },
   dashboard: {
     badge: 'Mục 1/7',

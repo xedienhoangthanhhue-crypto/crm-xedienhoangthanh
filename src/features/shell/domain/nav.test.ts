@@ -92,10 +92,11 @@ describe('khung trang', () => {
     expect(viewKeyFromPath('/doi-xe/chi-tiet')).toBe('fleet')
     expect(viewKeyFromPath('/khong-co')).toBeNull()
   })
-  it('tiêu đề màn lấy nguyên văn legacy', () => {
+  it('tiêu đề màn theo quy trình quét QR nhận chuyến (0048)', () => {
     expect(VIEW_META.quick.subtitle).toBe(
-      'Chọn số khách → gói → thanh toán → BÁN. Xe tự giao, xe về bấm XE VỀ',
+      'Chọn số khách → gói → thanh toán → BÁN. Lái xe quét QR trên vé để nhận chuyến',
     )
+    expect(VIEW_META.drivers.subtitle).not.toContain('điểm danh lượt')
     expect(VIEW_META['ctv-khach'].title).toBe('Khách CTV giữ chỗ')
   })
 })

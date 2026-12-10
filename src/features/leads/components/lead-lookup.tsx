@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { lookupLeadAction } from '../actions'
 import { cleanLast3, describeMatch, isLast3, type LeadMatch } from '../domain/lead'
@@ -20,7 +21,7 @@ export function LeadLookup({ onPick }: { onPick: (lead: LeadMatch) => void }) {
     }
     const id = ++seq.current
     const t = setTimeout(async () => {
-      const res = await lookupLeadAction(value)
+      const res = await safeAction(lookupLeadAction(value))
       if (id !== seq.current) return
       if (res.ok) {
         setMatches(res.data)

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { useToast } from '@/shared/ui/toast'
 import { completeTripAction, previewTripAction, startManualAction } from '../actions'
@@ -66,11 +67,13 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
     if (busy.has(o.code)) return // chống bấm XE VỀ 2 lần
     lock(o.code, true)
     start(async () => {
-      const res = await completeTripAction({
-        code: o.code,
-        ...(overtime === undefined ? {} : { overtime }),
-        ...(reason ? { reason } : {}),
-      })
+      const res = await safeAction(
+        completeTripAction({
+          code: o.code,
+          ...(overtime === undefined ? {} : { overtime }),
+          ...(reason ? { reason } : {}),
+        }),
+      )
       lock(o.code, false)
       if (!res.ok) {
         toast(res.error, 'error')
@@ -92,7 +95,7 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
     if (busy.has(o.code)) return
     lock(o.code, true)
     start(async () => {
-      const res = await previewTripAction(o.code)
+      const res = await safeAction(previewTripAction(o.code))
       lock(o.code, false)
       if (!res.ok) {
         toast(res.error, 'error')
@@ -151,7 +154,7 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
                     pending={pending}
                     onAllowStart={(driver, why) =>
                       start(async () => {
-                        const res = await startManualAction({ code: w.code, driver, reason: why })
+                        const res = await safeAction(startManualAction({ code: w.code, driver, reason: why }))
                         toast(
                           res.ok ? `Đã cho xe chạy vé ${w.code}, bắt đầu tính giờ.` : res.error,
                           res.ok ? 'success' : 'warning',

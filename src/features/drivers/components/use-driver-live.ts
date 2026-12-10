@@ -1,9 +1,7 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/browser'
-import { vnDay } from '../domain/driver'
+import { useLiveRefresh } from '@/shared/lib/live-refresh'
 
 /** Giờ hiện tại đã bù lệch với đồng hồ máy chủ, cập nhật mỗi `everyMs`. */
 export function useNow(serverNowIso: string, everyMs = 1000): number {
@@ -18,38 +16,12 @@ export function useNow(serverNowIso: string, everyMs = 1000): number {
 }
 
 /**
- * Chỉ nghe `driver_status` của HÔM NAY (không tải lại 30 ngày như legacy). Có thay đổi → tải lại dữ liệu trang.
- * Dự phòng: tải lại mỗi 20 giây khi tab đang hiện, phòng mạng 4G rớt kênh realtime.
+ * Màn lái xe tự cập nhật: máy chủ phát tín hiệu rỗng khi HÀNG CHỜ đổi (vé mới / vé được nhận / vé hủy —
+ * không mã vé, không SĐT), mỗi máy chờ ngẫu nhiên rồi mới tải, tối đa 1 lần / 5 giây; dự phòng 30 giây.
+ * Thao tác của chính lái xe đã tự tải lại sau khi máy chủ trả lời nên không cần nghe `driver_status`.
  */
 export function useDriverLive() {
-  const router = useRouter()
-  useEffect(() => {
-    const supabase = createClient()
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const refresh = () => {
-      clearTimeout(timer)
-      timer = setTimeout(() => router.refresh(), 250)
-    }
-    const channel = supabase
-      .channel('driver-status-today')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'driver_status', filter: `day=eq.${vnDay(new Date())}` },
-        refresh,
-      )
-      .subscribe()
-    // Vé mới / vé đổi trạng thái: máy chủ chỉ phát tín hiệu rỗng (không mã vé, không SĐT) → tải lại danh sách chờ
-    const pulse = supabase.channel('orders-pulse').on('broadcast', { event: 'changed' }, refresh).subscribe()
-    const poll = setInterval(() => {
-      if (document.visibilityState === 'visible') router.refresh()
-    }, 20000)
-    return () => {
-      clearTimeout(timer)
-      clearInterval(poll)
-      void supabase.removeChannel(channel)
-      void supabase.removeChannel(pulse)
-    }
-  }, [router])
+  useLiveRefresh(30000, { pulse: true })
 }
 
 /** Giữ màn hình sáng khi đang chờ lượt / tới lượt (Wake Lock). Không hỗ trợ thì bỏ qua. */

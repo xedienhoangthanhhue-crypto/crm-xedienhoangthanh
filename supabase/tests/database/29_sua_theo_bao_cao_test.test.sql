@@ -84,7 +84,7 @@ select is((select (r ->> 'cash_orders')::int from _sh), 1, 'Chốt ca: vẫn đ�
 -- ---------- 5. Luật bảo mật hàm ----------
 select ok((select 'search_path=""' = any (proconfig) from pg_proc where proname = 'orders_guard'),
   'orders_guard: search_path rỗng (AGENTS 11)');
-select ok(exists (select 1 from pg_trigger where tgname = 'orders_pulse_trg'), 'Có tín hiệu vé mới cho màn lái xe');
+select ok(exists (select 1 from pg_trigger where tgname = 'orders_pulse_ins'), 'Có tín hiệu vé mới cho màn lái xe');
 select ok(not has_function_privilege('authenticated', 'private.orders_pulse()', 'execute'),
   'Tài khoản thường không gọi hàm phát tín hiệu');
 

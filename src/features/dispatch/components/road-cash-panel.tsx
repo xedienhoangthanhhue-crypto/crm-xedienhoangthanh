@@ -1,6 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
@@ -16,7 +17,7 @@ export function RoadCashPanel({ items, canReceive }: { items: RoadCash[]; canRec
 
   function receive(code: string) {
     start(async () => {
-      const res = await roadCashReceivedAction(code)
+      const res = await safeAction(roadCashReceivedAction(code))
       toast(res.ok ? `Đã nhận tiền đơn ${code}` : res.error, res.ok ? 'success' : 'error')
     })
   }

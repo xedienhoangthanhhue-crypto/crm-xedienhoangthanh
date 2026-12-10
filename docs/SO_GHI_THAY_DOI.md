@@ -299,3 +299,17 @@ AI khác test 27 tài khoản TEST, 100 vé. Đã kiểm chứng từng mục r�
 - Dọn action thừa ở màn lái xe (`checkinAction`, `passAction`, `reorderAction`).
 - Giữ nguyên có chủ ý: màn Điều xe vẫn hiện vé chờ từ hôm trước (để quầy hủy/hoàn), màn lái xe chỉ hiện vé trong 1 ngày; lái xe tạm nghỉ vẫn nhận được khách dọc đường.
 - Test: pgTAP 01, 07, 21 sửa theo luật mới; thêm 29.
+
+## 10/12/2026 — Sửa theo báo cáo test vòng 2, 1000 vé (0051)
+
+AI khác chạy 1000 vé với 25 lái xe + 2 quầy: tiền, bù giờ, hoa hồng, chốt ca khớp từng đồng; không trùng vé, không xe chạy 2 đơn. Đã kiểm chứng từng mục rồi mới sửa.
+
+- Chống "bão tải lại" giờ cao điểm (gặp 86 lỗi quá thời gian ở mốc 320–500 vé): tín hiệu `orders-pulse` chỉ phát khi HÀNG CHỜ đổi (vé mới chờ xe, vé được nhận / hủy), không phát khi gắn ảnh, trả khách, bù giờ. Màn lái xe / Điều xe / Bán nhanh dùng chung `useLiveRefresh`: mỗi máy chờ ngẫu nhiên 0,5–3 giây, tối đa 1 lần / 5 giây, bỏ qua khi tab ẩn hoặc mất mạng, có mạng lại thì tải bù. Bỏ kênh `driver-status-today` (lỗi `invalid column for filter day`, nghe trạng thái cả đội không cần thiết).
+- Mất mạng ở quầy / điều xe / kế toán / đội xe / nhân sự / cài đặt / CTV: mọi nút gọi máy chủ đi qua `safeAction` (trước chỉ màn lái xe). Nút "Thử lại" ở `error.tsx` vẫn dùng `retry` (đúng Next.js 16.3+; báo cáo nhầm sang `reset` của bản cũ), thêm dự phòng tải lại trang.
+- Tan ca rồi quay lại: nhận xe khác không bắt nhập "lý do đổi xe"; tạm nghỉ sau tan ca mà xe cũ đã có người nhận thì rời xe; quay lại với xe cũ thì xe Đang sạc → Sẵn sàng. Mỗi lái xe chỉ đứng tên 1 xe.
+- Xe "Đang sạc" không nhận chuyến (phải nhận lại xe, kiểm xe trước).
+- Chốt ca: số đơn chuyển khoản / tiền mặt đếm cả đơn trả thêm bằng cách đó khi đổi gói (tiền không đổi).
+- Tổng quan + Báo cáo kỳ: ô "Hoàn tất" và biểu đồ 30 ngày đếm theo NGÀY TRẢ KHÁCH (khớp số chuyến lái xe, đội xe). Doanh thu vẫn theo ngày bán.
+- Bán nhanh: bấm "Bỏ" khách CTV giữ chỗ thì trả nguồn khách / CTV / tên về mặc định.
+- Chữ cũ: tiêu đề Bán nhanh và Lái xe theo quy trình quét QR; câu sau khi trả khách; chỗ cài tài khoản ngân hàng trên vé.
+- Test: pgTAP 29 sửa tên trigger; thêm 30. Vitest thêm `refresh-delay.test.ts`.

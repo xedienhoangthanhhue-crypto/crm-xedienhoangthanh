@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
@@ -115,7 +116,7 @@ export function FinanceScreen({
     after?: () => void,
   ) =>
     start(async () => {
-      const res = await p
+      const res = await safeAction(p)
       if (!res.ok) {
         toast(res.error, 'error')
         return

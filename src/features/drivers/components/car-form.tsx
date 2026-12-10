@@ -18,7 +18,8 @@ export function CarForm({ cars, currentCar, rejoin }: Props) {
   const [battery, setBattery] = useState('')
   const [checks, setChecks] = useState<Checks>(EMPTY_CHECKS)
   const [reason, setReason] = useState('')
-  const changing = Boolean(currentCar && car && car !== currentCar)
+  // Đã tan ca là đã trả xe: nhận lại xe khác không phải "đổi xe", không hỏi lý do
+  const changing = Boolean(!rejoin && currentCar && car && car !== currentCar)
 
   function submit(e: React.FormEvent) {
     e.preventDefault()

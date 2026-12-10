@@ -1,7 +1,7 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { useLiveRefresh } from '@/shared/lib/live-refresh'
 
 /** Giờ hiện tại đã bù lệch với đồng hồ máy chủ. */
 export function useNow(serverNowMs: number, everyMs = 15000): number {
@@ -16,18 +16,7 @@ export function useNow(serverNowMs: number, everyMs = 15000): number {
   return now
 }
 
-/** Tải lại dữ liệu trang mỗi `everyMs` khi tab đang hiện (xe về / đơn mới từ máy khác). */
+/** Tải lại dữ liệu trang mỗi `everyMs` khi tab đang hiện và còn mạng (xe về / đơn mới từ máy khác). */
 export function useAutoRefresh(everyMs = 15000) {
-  const router = useRouter()
-  useEffect(() => {
-    const tick = () => {
-      if (document.visibilityState === 'visible') router.refresh()
-    }
-    const id = setInterval(tick, everyMs)
-    document.addEventListener('visibilitychange', tick)
-    return () => {
-      clearInterval(id)
-      document.removeEventListener('visibilitychange', tick)
-    }
-  }, [router, everyMs])
+  useLiveRefresh(everyMs)
 }

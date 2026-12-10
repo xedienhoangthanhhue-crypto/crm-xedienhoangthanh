@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
 import { exportReportAction } from '../actions'
@@ -102,7 +103,7 @@ export function ReportsScreen({ tab, today, dashboard, report, canReport, canExp
   function download() {
     if (!report) return
     start(async () => {
-      const res = await exportReportAction({ from: report.from, to: report.to })
+      const res = await safeAction(exportReportAction({ from: report.from, to: report.to }))
       if (!res.ok) {
         toast(res.error, 'error')
         return
