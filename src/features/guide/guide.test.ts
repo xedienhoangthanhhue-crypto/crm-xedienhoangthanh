@@ -1,6 +1,7 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { guideData } from './data/guide-data'
+import { SHOTS } from './data/shots'
 import { searchGuide, splitRoute } from './domain/search'
 
 /** Route có thật = có page.tsx trong một nhóm route của src/app. */
@@ -37,6 +38,19 @@ describe('cẩm nang', () => {
     unique(guideData.workflows.map((w) => w.id))
     unique(guideData.modules.map((m) => m.id))
     unique(guideData.rules.flatMap((g) => g.rules.map((r) => r.rule)))
+  })
+
+  it('mọi ảnh minh hoạ đều có file trong public, và có trang dùng tới', () => {
+    const used = [
+      ...guideData.workflows.flatMap((w) => w.nodes.flatMap((n) => n.shots ?? [])),
+      ...guideData.modules.flatMap((m) => m.features.flatMap((f) => f.shots ?? [])),
+    ]
+    expect(used.length).toBeGreaterThan(20)
+    expect(used.filter((s) => !existsSync(`public${s.src}`)).map((s) => s.src)).toEqual([])
+    const declared = Object.values(SHOTS).map((s) => s.src)
+    expect(declared.filter((src) => !used.some((s) => s.src === src))).toEqual([])
+    const files = readdirSync('public/huong-dan').map((f) => `/huong-dan/${f}`)
+    expect(files.filter((f) => !declared.includes(f))).toEqual([])
   })
 
   it('tìm không phân biệt hoa thường và dấu', () => {

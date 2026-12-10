@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import type { ModuleGuide } from '../types'
 import { card, GuideIcon, pick } from './icons'
+import { ShotList } from './shot-view'
 
 export function ModuleGuideView({
   modules,
@@ -69,11 +70,19 @@ export function ModuleGuideView({
             <h4 className="font-bold text-slate-900">{f.name}</h4>
             <p className="text-sm text-slate-600">{f.description}</p>
             <p className="text-[11px] font-bold uppercase text-slate-500">Cách thực hiện</p>
-            <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-800">
-              {f.howTo.map((h) => (
-                <li key={h}>{h}</li>
+            <ol className="space-y-1 text-sm text-slate-800">
+              {f.howTo.map((h, i) => (
+                <li key={h} className="flex gap-2">
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${f.shots ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}`}
+                  >
+                    {i + 1}
+                  </span>
+                  <span>{h}</span>
+                </li>
               ))}
             </ol>
+            {f.shots && <ShotList shots={f.shots} />}
             {f.tips && (
               <p className="flex gap-2 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900">
                 <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

@@ -123,6 +123,9 @@ select is((select (r -> 'cur' ->> 'done')::int from _p), (select n from _base), 
 select is((select (x ->> 'done')::int from _d, jsonb_array_elements(r -> 'days') x
             where (x ->> 'day')::date = (now() at time zone 'Asia/Ho_Chi_Minh')::date), (select n from _base),
   'Biểu đồ 30 ngày: Hoàn tất theo ngày trả khách');
+-- 0052: ngày trong bảng 30 ngày là "YYYY-MM-DD", không kèm giờ / múi giờ
+select is((select count(*)::int from _d, jsonb_array_elements(r -> 'days') x
+            where x ->> 'day' !~ '^\d{4}-\d{2}-\d{2}$'), 0, 'Bảng 30 ngày trả ngày dạng YYYY-MM-DD');
 
 select * from finish();
 rollback;

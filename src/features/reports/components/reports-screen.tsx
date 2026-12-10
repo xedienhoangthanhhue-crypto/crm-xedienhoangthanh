@@ -304,7 +304,7 @@ export function ReportsScreen({ tab, today, dashboard, report, canReport, canExp
           <tbody>
             {d.days.map((r) => (
               <tr key={r.day} className="border-t border-slate-100">
-                <td className="p-2">{r.day.split('-').reverse().join('/')}</td>
+                <td className="p-2">{r.day.slice(0, 10).split('-').reverse().join('/')}</td>
                 <td className="p-2 text-right">{r.orders}</td>
                 <td className="p-2 text-right">{r.guests}</td>
                 <td className="p-2 text-right">{r.done}</td>

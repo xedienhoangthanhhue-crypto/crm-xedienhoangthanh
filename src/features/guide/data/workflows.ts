@@ -1,4 +1,5 @@
 import type { WorkflowDiagram, WorkflowNode } from '../types'
+import { SHOTS } from './shots'
 
 /** Đánh số bước theo thứ tự khai báo. Nội dung đối chiếu code ngày 09/12/2026 (AGENTS 10: không ghi SĐT, số tài khoản). */
 function steps(prefix: string, list: Omit<WorkflowNode, 'id' | 'stepNumber'>[]): WorkflowNode[] {
@@ -24,6 +25,7 @@ export const workflows: WorkflowDiagram[] = [
           "'② CHỌN GÓI (phím 1–8)'. Số xe = số khách chia 7, làm tròn lên. Tiền = giá gói × số xe.",
           "Khách do CTV giới thiệu đã ghi sẵn: ô '🙋 Khách CTV', gõ 3 số cuối SĐT rồi bấm 'Dùng'.",
         ],
+        shots: [SHOTS.qvChonGoi],
       },
       {
         title: 'Thông tin thêm',
@@ -36,6 +38,7 @@ export const workflows: WorkflowDiagram[] = [
           "'+ Thêm: tên trưởng đoàn, nguồn CTV, hóa đơn'. Nguồn là CTV thì phải chọn CTV.",
           "Khách lấy hóa đơn: tick '🧾 Khách lấy hóa đơn điện tử', nhập tên công ty, mã số thuế (từ 10 số), địa chỉ.",
         ],
+        shots: [SHOTS.qvThongTin],
       },
       {
         title: 'Thu tiền',
@@ -49,6 +52,7 @@ export const workflows: WorkflowDiagram[] = [
         ],
         caution:
           'Không xuất vé khi chỉ nghe khách nói đã chuyển. Phải thấy tiền về hoặc màn hình báo chuyển THÀNH CÔNG.',
+        shots: [SHOTS.qvThuTien, SHOTS.qvChuyenKhoan],
       },
       {
         title: 'In vé và dặn khách',
@@ -57,10 +61,11 @@ export const workflows: WorkflowDiagram[] = [
         screen: '/ban-nhanh',
         details: [
           'Vé in đủ SĐT khách (nếu có nhập) và mã QR ở cuối vé.',
-          "Cửa sổ in bị chặn: cho phép pop-up, rồi vào '2. Bán vé' bấm '🖨️ In vé'.",
+          "Cửa sổ in bị chặn: cho phép pop-up, rồi vào '2. Bán vé' bấm '🖨️ In vé' (trên trang vé bấm '🖨️ In lại').",
           "Báo 'CHƯA LƯU ĐƯỢC VÉ': kiểm tra mạng, bấm BÁN lại. Không tự viết vé tay.",
         ],
         caution: 'Mất vé là mất cách bắt đầu chuyến bằng quét mã, quầy phải xác nhận tay kèm lý do.',
+        shots: [SHOTS.qvInVe],
       },
     ]),
   },
@@ -82,6 +87,7 @@ export const workflows: WorkflowDiagram[] = [
           'Máy in tất cả vé của đoàn một lượt; đưa mỗi lái xe đúng vé của xe mình.',
           'Muốn đổi số khách vượt 7 người trên một vé thì hủy vé và bán lại.',
         ],
+        shots: [SHOTS.dxMotXeMotVe],
       },
       {
         title: 'Xem khách đang chờ',
@@ -92,6 +98,7 @@ export const workflows: WorkflowDiagram[] = [
           'Khách xếp theo giờ mua vé, chờ lâu nhất ở trên. Vé của đoàn có nhãn Xe 1/2, Xe 2/2.',
           'Chờ từ 10 phút trở lên tô đỏ để quầy nhắc lái xe.',
         ],
+        shots: [SHOTS.dxChoXe],
       },
       {
         title: 'Lái xe tự thống nhất thứ tự',
@@ -100,9 +107,11 @@ export const workflows: WorkflowDiagram[] = [
           'Trong nhóm Zalo của lái xe, thống nhất ai đón đoàn nào. Xe về trước thì đón đoàn chờ lâu nhất.',
         screen: '/lai-xe',
         details: [
-          "Màn '/lai-xe' có danh sách khách đang chờ kèm tên khách và số điện thoại đã che (090****4567).",
+          'Thống nhất xong ai đón đoàn nào thì người đó mới bấm nút quét QR.',
+          'Danh sách khách đang chờ: chờ lâu nhất ở trên, có tên khách và số điện thoại đã che (090****4567).',
           'Lái xe không xem được số đủ của khách đang chờ. Cần liên hệ khách thì báo quầy.',
         ],
+        shots: [SHOTS.lxChoChuyen],
       },
       {
         title: 'Quét QR để nhận chuyến',
@@ -110,17 +119,19 @@ export const workflows: WorkflowDiagram[] = [
         action: "Bấm '📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN' rồi quét mã trên vé của khách mình đón.",
         screen: '/lai-xe',
         details: [
-          'Quét xong, máy ghi tên lái xe, số xe và bắt đầu tính giờ của riêng xe đó.',
+          'Đưa mã QR cuối vé vào khung xanh, máy tự nhận, không cần bấm chụp. Máy ghi tên lái xe, số xe và bắt đầu tính giờ của riêng xe đó.',
           'Quầy thấy ngay tên lái xe và số xe trên vé trong Điều xe.',
           'Phải Vào ca và nhận xe (kiểm xe) trước. Đang chở khách thì chưa nhận thêm vé.',
         ],
+        shots: [SHOTS.lxQuetQr],
       },
       {
         title: 'Không quét được vé',
         role: 'Bán vé / Điều hành',
         action: "Bấm 'Lái xe không quét được vé? Cho xe chạy', chọn lái xe, ghi lý do 3–150 ký tự.",
         screen: '/dieu-xe',
-        details: ['Chọn trong các lái xe đã vào ca và nhận xe.'],
+        details: ["Chọn lái xe (trong các lái xe đã vào ca và nhận xe), ghi lý do rồi bấm 'Cho xe chạy'."],
+        shots: [SHOTS.dxKhongQuet],
         caution:
           "Chuyến chạy không quét vé được ghi lại và hiện '⚠ Chạy không quét vé' kèm lý do trên '📋 Bảng tin chuyến hôm nay'.",
       },
@@ -139,18 +150,25 @@ export const workflows: WorkflowDiagram[] = [
         action: "Bấm '📍 Điểm danh' ở góc trên rồi bấm 'Vào ca'.",
         screen: '/lai-xe',
         details: [
-          'Cho phép trình duyệt dùng vị trí.',
-          'Đứng quá xa bãi / quầy máy sẽ từ chối.',
+          "Bấm '📍 Điểm danh' rồi 'Vào ca'. Máy hỏi vị trí thì chọn Cho phép.",
+          'Lái xe điểm danh ở Bãi xe Trần Văn Kỳ hoặc Bãi xe Dịch vụ. Đứng quá xa máy sẽ từ chối.',
           "Cuối ca bấm lại, chọn 'Ra ca'.",
         ],
+        shots: [SHOTS.lxDiemDanhNut, SHOTS.lxDiemDanh],
       },
       {
         title: 'Nhận xe và kiểm xe',
         role: 'Lái xe',
         action: "Chọn xe, nhập % pin, tick đủ 5 mục kiểm rồi bấm '🚗 NHẬN XE'.",
         screen: '/lai-xe',
-        details: ['5 mục: lốp xe; đèn - xi nhan - còi; phanh; gương; ghế và sàn.', 'Pin nhập từ 0 đến 100.'],
+        details: [
+          "Ô 'Xe bạn lái hôm nay': chọn đúng xe mình lái.",
+          "Ô '% pin còn lại': nhập từ 0 đến 100.",
+          'Kiểm thật rồi tick đủ 5 mục: lốp xe; đèn - xi nhan - còi; phanh; gương; ghế và sàn.',
+          "Bấm '🚗 NHẬN XE'.",
+        ],
         caution: 'Tick là xác nhận đã kiểm thật. Hỏng gì thì báo hỏng, không tick cho qua.',
+        shots: [SHOTS.lxNhanXe],
       },
       {
         title: 'Chờ nhận chuyến',
@@ -158,9 +176,10 @@ export const workflows: WorkflowDiagram[] = [
         action: 'Xem khách đang chờ, thống nhất với anh em rồi quét QR trên vé để nhận chuyến.',
         screen: '/lai-xe',
         details: [
-          'Không cần bấm báo sẵn sàng. Vào ca và nhận xe là sẵn sàng.',
-          'Thứ tự đón do lái xe tự thống nhất, hệ thống không xếp.',
+          'Không cần bấm báo sẵn sàng. Vào ca và nhận xe là sẵn sàng; tới lượt mình đón thì bấm nút quét QR.',
+          'Xem khách đang chờ. Thứ tự đón do lái xe tự thống nhất, hệ thống không xếp.',
         ],
+        shots: [SHOTS.lxChoChuyen],
       },
       {
         title: 'Nghỉ giữa ca / tan ca',
@@ -172,6 +191,7 @@ export const workflows: WorkflowDiagram[] = [
           "'🏁 TAN CA': xe chuyển 'Đang sạc'. Vào lại bấm '↩️ QUAY LẠI CA'.",
           'Đang chở khách thì phải xong chuyến mới nghỉ được.',
         ],
+        shots: [SHOTS.lxNghiTanCa],
       },
     ]),
   },
@@ -183,28 +203,30 @@ export const workflows: WorkflowDiagram[] = [
     primaryRole: 'Lái xe',
     nodes: steps('lx2', [
       {
-        title: 'Nhận báo TỚI LƯỢT',
-        role: 'Lái xe',
-        action: 'Đọc mã đơn, số khách, số xe rồi ra đón ngay.',
-        screen: '/lai-xe',
-        details: [
-          "Cần gọi khách: bấm '📞 Xem SĐT khách', bấm vào số để gọi, số tự ẩn sau 1 phút.",
-          "Không đón được: bấm 'Không đón được (vắng / bận) — trả đơn về quầy'.",
-        ],
-        caution: 'Mỗi lần xem SĐT đều được ghi lại. Không lưu số khách vào danh bạ riêng.',
-      },
-      {
         title: 'Khách lên xe: quét vé',
         role: 'Lái xe',
-        action: "Bấm '🔳 QUÉT VÉ & BẮT ĐẦU' và đưa mã QR cuối vé vào khung.",
+        action: "Bấm '📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN' và đưa mã QR cuối vé vào khung.",
         screen: '/lai-xe',
         details: [
           'Camera quét trực tiếp, không cần chụp. Chỉ khi không mở được camera mới có nút chụp ảnh mã.',
           'Mở app trong Zalo thì không quét được: mở bằng Chrome hoặc Safari.',
-          "Không quét được: nhờ quầy bấm 'Cho xe chạy', rồi bấm dòng 'Không quét được?…' trên màn.",
+          "Không quét được: nhờ quầy bấm 'Lái xe không quét được vé? Cho xe chạy'.",
         ],
         caution:
           'Vé của đơn khác, vé đã hủy hoặc mã lạ đều bị máy từ chối. Không chở khách không có đơn trên app.',
+        shots: [SHOTS.lxQuetQr],
+      },
+      {
+        title: 'Trên đường',
+        role: 'Lái xe',
+        action: 'Chở khách đúng gói, theo dõi đồng hồ đếm ngược.',
+        screen: '/lai-xe',
+        details: [
+          "Cần gọi khách: bấm '📞 Xem SĐT khách', bấm vào số để gọi, số tự ẩn sau 1 phút.",
+          'Đồng hồ đếm ngược thời gian còn lại của gói. Quá giờ thì chuyển đỏ và khách phải trả bù giờ.',
+        ],
+        caution: 'Mỗi lần xem SĐT đều được ghi lại. Không lưu số khách vào danh bạ riêng.',
+        shots: [SHOTS.lxTrenDuong],
       },
       {
         title: 'Trả khách',
@@ -212,12 +234,13 @@ export const workflows: WorkflowDiagram[] = [
         action: "Chọn điểm trả rồi bấm '📷 ĐÃ TRẢ KHÁCH' và chụp khách vừa xuống xe.",
         screen: '/lai-xe',
         details: [
-          "Chọn ở '📍 Trả khách ở đâu?' hoặc 'Khác…' rồi gõ nơi khách xuống.",
+          "Chọn ở '📍 Trả khách ở đâu?' (hoặc 'Khác…' rồi gõ nơi khách xuống), bấm '📷 ĐÃ TRẢ KHÁCH', bấm '📸 CHỤP'.",
           "Xem lại ảnh cho rõ rồi bấm '✅ GỬI ẢNH · XONG CHUYẾN'.",
           'Xe cuối cùng của đoàn trả khách thì đơn tự chuyển Hoàn tất.',
         ],
         caution:
           'Giờ trả tính theo giờ máy chủ nhận ảnh. Gửi trễ là khách bị tính thêm giờ, gửi sớm khi khách chưa xuống là gian lận.',
+        shots: [SHOTS.lxDangChay, SHOTS.lxChupAnh, SHOTS.lxGuiAnh],
       },
       {
         title: 'Thu bù giờ (nếu có)',
@@ -261,7 +284,8 @@ export const workflows: WorkflowDiagram[] = [
           "Miễn nhiều hơn: bấm '✓ Hoàn tất & gửi xin duyệt miễn'. Trong lúc chờ vẫn thu đủ.",
         ],
         caution:
-          'Chuyến lái xe đã gửi ảnh trả khách thì tự Hoàn tất với đủ tiền bù giờ, không còn hộp miễn giảm này.',
+          'Chuyến lái xe đã gửi ảnh trả khách thì tự Hoàn tất với đủ tiền bù giờ, không còn hộp miễn giảm này. Chuyến không quá giờ thì bấm là xong ngay, không hiện hộp.',
+        shots: [SHOTS.dxDangChay],
       },
       {
         title: 'Duyệt miễn',
@@ -301,10 +325,11 @@ export const workflows: WorkflowDiagram[] = [
         action: "Mở '🙋 Có khách dọc đường muốn đi', chọn số khách và gói.",
         screen: '/lai-xe',
         details: [
-          'Tối đa 7 khách (1 xe). Phải đã nhận xe và đang không có khách.',
+          "Mở '🙋 Có khách dọc đường muốn đi', nhập số khách (tối đa 7) và gói. Phải đã nhận xe và đang không có khách.",
           "Ghi 'Đón ở đâu?', bấm '✅ Tạo vé & chở khách' rồi 'Tạo vé và chạy'.",
         ],
         caution: 'Chở khách mà không tạo vé là thất thoát doanh thu.',
+        shots: [SHOTS.lxDocDuong],
       },
       {
         title: 'Thu tiền và trả khách',
@@ -335,7 +360,12 @@ export const workflows: WorkflowDiagram[] = [
         role: 'Bán vé',
         action: 'Tra bằng 3 số cuối SĐT, cả số, tên khách hoặc mã đơn.',
         screen: '/ban-ve',
-        details: ['Kết quả tra trong 30 ngày gần nhất.', "Chỉ đơn 'Chờ điều xe' mới đổi hoặc hủy được."],
+        details: [
+          "Gõ vào ô tra rồi bấm 'Tra'. Kết quả trong 30 ngày gần nhất.",
+          "Bấm 'Bỏ tra' / 'Xóa lọc' để về danh sách.",
+          "Chỉ đơn 'Chờ điều xe' mới đổi hoặc hủy được.",
+        ],
+        shots: [SHOTS.bvTraDon],
       },
       {
         title: 'Đổi gói / số khách',
@@ -343,10 +373,11 @@ export const workflows: WorkflowDiagram[] = [
         action: "Bấm '✎ Đổi gói / số khách', ghi 'Lý do đổi' rồi 'Lưu thay đổi'.",
         screen: '/ban-ve',
         details: [
-          'Tiền tăng: chọn cách khách trả thêm.',
-          'Tiền giảm: cần quyền hủy đơn (quầy vé, giám đốc).',
-          'Số xe đổi: lái xe đang ra đón quay lại đúng vị trí cũ trong hàng.',
+          "Chọn gói / số khách mới, ghi 'Lý do đổi' rồi bấm 'Lưu thay đổi'.",
+          'Tiền tăng: chọn cách khách trả thêm. Tiền giảm: cần quyền hủy đơn (quầy vé, giám đốc).',
+          'Mỗi vé tối đa 7 khách. Đoàn đông hơn thì hủy vé và bán lại.',
         ],
+        shots: [SHOTS.bvDoiGoi],
       },
       {
         title: 'Hủy đơn',
@@ -354,18 +385,22 @@ export const workflows: WorkflowDiagram[] = [
         action: "Bấm '✕ Hủy đơn', ghi 'Lý do hủy' rồi 'Hủy đơn này'.",
         screen: '/ban-ve',
         details: [
+          "Ghi 'Lý do hủy' rồi bấm 'Hủy đơn này'.",
           'Thu lại vé giấy. Quét mã vé đã hủy sẽ hiện “VÉ ĐÃ HỦY”.',
-          'Xe đã giao được trả về cho khách kế tiếp.',
         ],
         caution: 'Đơn đã chạy, đã Hoàn tất hoặc thuộc ca đã chốt thì không hủy được.',
+        shots: [SHOTS.bvHuy],
       },
       {
         title: 'Hoàn tiền',
         role: 'Bán vé / Kế toán',
         action: "Trả tiền cho khách rồi bấm 'Đã hoàn'.",
         screen: '/doi-soat',
-        details: ["Mục 'Hoàn tiền cho khách', chọn 'Tiền mặt' hoặc 'Chuyển khoản QR'."],
+        details: [
+          "Mục 'Hoàn tiền cho khách': trả tiền rồi bấm 'Đã hoàn', chọn 'Tiền mặt' hoặc 'Chuyển khoản QR'.",
+        ],
         caution: "Chỉ bấm 'Đã hoàn' khi tiền đã về tay khách.",
+        shots: [SHOTS.ktHoanTien],
       },
     ]),
   },
@@ -402,11 +437,12 @@ export const workflows: WorkflowDiagram[] = [
         action: "Bấm 'Đếm tiền & chốt ca', nhập hai số, bấm 'Chốt ca'.",
         screen: '/doi-soat',
         details: [
-          'Không có khoản nào thì gõ 0.',
-          "Lệch: đếm lại; vẫn lệch thì ghi 'Lý do lệch (bắt buộc)' và bấm 'Chốt ca (có lệch)'.",
+          'Nhập tiền mặt và chuyển khoản đã đếm. Không có khoản nào thì gõ 0. Máy báo Khớp / THIẾU / THỪA ngay.',
+          "Bấm 'Chốt ca'. Lệch: đếm lại; vẫn lệch thì ghi 'Lý do lệch (bắt buộc)' và bấm 'Chốt ca (có lệch)'.",
           'Chi tiền từ ngăn kéo không được tự trừ: ghi vào lý do lệch.',
         ],
         caution: 'Chốt xong không hủy / đổi được vé của ca đó.',
+        shots: [SHOTS.ktChotCa],
       },
       {
         title: 'Mở lại ca (khi sai)',
@@ -430,7 +466,8 @@ export const workflows: WorkflowDiagram[] = [
         role: 'Kế toán',
         action: 'Chọn ngày, lọc theo cách trả và trạng thái.',
         screen: '/doi-soat',
-        details: ['Đơn đã thu là đối soát được ngay, không chờ chuyến Hoàn tất.'],
+        details: ['Chọn ngày và lọc. Đơn đã thu là đối soát được ngay, không chờ chuyến Hoàn tất.'],
+        shots: [SHOTS.ktGiaoDich],
       },
       {
         title: 'Xác nhận khớp',
@@ -511,10 +548,11 @@ export const workflows: WorkflowDiagram[] = [
         action: "Mở '🛠️ Báo hỏng xe · làm thay ca', mô tả lỗi rồi bấm 'BÁO HỎNG'.",
         screen: '/lai-xe',
         details: [
-          'Mô tả 3–500 ký tự, ví dụ “lốp sau xẹp”.',
-          "Xe chuyển 'Bảo trì', lái xe rời hàng.",
+          "Mở '🛠️ Báo hỏng xe · làm thay ca', mô tả lỗi 3–500 ký tự, ví dụ “lốp sau xẹp”.",
+          "Bấm 'BÁO HỎNG': xe chuyển 'Bảo trì', lái xe rời hàng.",
           'Đang có khách thì xong chuyến mới báo được.',
         ],
+        shots: [SHOTS.lxBaoHong],
       },
       {
         title: 'Nhận xe khác',
@@ -522,9 +560,10 @@ export const workflows: WorkflowDiagram[] = [
         action: "Bấm '🔁 Đổi xe', chọn xe, ghi pin, tick kiểm xe và chọn lý do.",
         screen: '/lai-xe',
         details: [
-          'Lý do: Xe hỏng, Hết pin, Đổi theo điều hành, Khác.',
+          "Mở '🔁 Đổi xe'. Lý do: Xe hỏng, Hết pin, Đổi theo điều hành, Khác.",
           "Tổ trưởng / điều hành bấm 'Xác nhận' trong nhật ký lái xe.",
         ],
+        shots: [SHOTS.lxDoiXe],
       },
       {
         title: 'Sửa xong, trả xe về đội',

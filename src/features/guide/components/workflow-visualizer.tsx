@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import type { WorkflowDiagram, WorkflowNode } from '../types'
 import { card, pick } from './icons'
+import { ShotList } from './shot-view'
 
 /** Người đã đăng nhập bị đưa về trang chủ khi mở màn kích hoạt (src/proxy.ts). */
 const needsLogout = (path: string) => path === '/kich-hoat'
@@ -39,15 +40,26 @@ function StepDetail({ node }: { node: WorkflowNode }) {
         <p className="text-[11px] font-bold uppercase text-slate-500">Mô tả hành động tiêu chuẩn</p>
         <p className="text-sm text-slate-800">{node.action}</p>
       </div>
-      <div>
-        <p className="mb-1 text-[11px] font-bold uppercase text-slate-500">Các bước thực hiện cụ thể</p>
-        <ul className="space-y-1.5">
-          {node.details.map((d) => (
-            <li key={d} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm">
-              {d}
-            </li>
-          ))}
-        </ul>
+      <div className={node.shots ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : ''}>
+        <div>
+          <p className="mb-1 text-[11px] font-bold uppercase text-slate-500">Các bước thực hiện cụ thể</p>
+          <ol className="space-y-1.5">
+            {node.details.map((d, i) => (
+              <li
+                key={d}
+                className="flex gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm"
+              >
+                {node.shots && (
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-600 text-[11px] font-bold text-white">
+                    {i + 1}
+                  </span>
+                )}
+                <span>{d}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {node.shots && <ShotList shots={node.shots} />}
       </div>
       {node.caution && (
         <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">

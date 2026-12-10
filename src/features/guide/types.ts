@@ -15,6 +15,9 @@ export type IconName =
   | 'crown'
   | 'flag'
 
+/** Ảnh chụp màn hình minh hoạ (file trong public/huong-dan). Số đỏ trên ảnh khớp số thứ tự các bước. */
+export type GuideShot = { src: string; alt: string; width: number; height: number }
+
 export type WorkflowNode = {
   id: string
   stepNumber: number
@@ -24,6 +27,7 @@ export type WorkflowNode = {
   screen: string
   details: string[]
   caution?: string
+  shots?: GuideShot[]
 }
 
 export type WorkflowDiagram = {
@@ -57,7 +61,7 @@ export type ModuleGuide = {
   iconName: IconName
   summary: string
   rolesInvolved: string[]
-  features: { name: string; description: string; howTo: string[]; tips?: string }[]
+  features: { name: string; description: string; howTo: string[]; tips?: string; shots?: GuideShot[] }[]
   faq: { q: string; a: string }[]
 }
 

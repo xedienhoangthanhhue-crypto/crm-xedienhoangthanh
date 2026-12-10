@@ -313,3 +313,12 @@ AI khác chạy 1000 vé với 25 lái xe + 2 quầy: tiền, bù giờ, hoa h�
 - Bán nhanh: bấm "Bỏ" khách CTV giữ chỗ thì trả nguồn khách / CTV / tên về mặc định.
 - Chữ cũ: tiêu đề Bán nhanh và Lái xe theo quy trình quét QR; câu sau khi trả khách; chỗ cài tài khoản ngân hàng trên vé.
 - Test: pgTAP 29 sửa tên trigger; thêm 30. Vitest thêm `refresh-delay.test.ts`.
+
+## 10/12/2026 — Ảnh minh hoạ cho Hướng dẫn & SOP (0052)
+Chủ yêu cầu mỗi bước hướng dẫn có ảnh chi tiết cho nhân viên dễ hiểu.
+
+- 33 ảnh chụp màn hình thật (`public/huong-dan/*.jpg`, 1,9 MB) bằng tài khoản TEST và dữ liệu thử. Khung đỏ + số trên ảnh khớp số thứ tự dòng hướng dẫn. Gắn vào 10/12 SOP (các bước có màn hình quầy / lái xe / kế toán) và các phân hệ. Bấm ảnh mở ảnh gốc để phóng to; bản in SOP in kèm ảnh.
+- Ảnh không có dữ liệu khách thật: SĐT thử 0999…, mã QR chuyển khoản và số tài khoản bị làm mờ.
+- Viết lại chữ cũ SOP-LX-02 (còn "TỚI LƯỢT", "QUÉT VÉ & BẮT ĐẦU", "trả đơn về quầy" từ trước 0048) và câu các bước khác cho khớp số trên ảnh.
+- Chưa có ảnh: Nhân sự, Cài đặt, CTV / hoa hồng, sửa xe ở Đội xe, đối soát / phiếu chi của kế toán — cần tài khoản có quyền Giám đốc để chụp.
+- `0052`: bảng "Tổng kết theo ngày (30 ngày)" ở Tổng quan in "10T00:00:00+00:00/12/2026" (có từ 0036: `generate_series` trả timestamptz). Trả kiểu date; màn hình cắt 10 ký tự cho chắc. Test pgTAP 30 thêm 1 kiểm tra; Vitest kiểm mọi ảnh có file và được dùng.

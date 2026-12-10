@@ -1,4 +1,5 @@
 import type { ModuleGuide } from '../types'
+import { SHOTS } from './shots'
 
 export const modules: ModuleGuide[] = [
   {
@@ -13,12 +14,14 @@ export const modules: ModuleGuide[] = [
         name: 'Bán vé',
         description: 'Chọn số khách, gói, cách trả.',
         howTo: [
-          "Chọn '📍 Quầy'.",
-          'Nhập số khách, chọn gói (phím 1–8).',
-          "Chọn '💵 Tiền mặt' hoặc '🏦 Chuyển khoản'.",
-          "Bấm 'BÁN' hoặc Enter.",
+          "Chọn '📍 Quầy' đúng quầy mình.",
+          'Nhập số khách.',
+          'Chọn gói (phím 1–8).',
+          "Khách CTV: gõ 3 số cuối SĐT ở ô '🙋 Khách CTV'.",
+          "Chọn '💵 Tiền mặt' hoặc '🏦 Chuyển khoản' rồi bấm 'BÁN' (Enter).",
         ],
         tips: 'Đoàn trên 7 khách ra nhiều vé (mỗi xe một vé), máy in hết một lượt. Lái xe quét QR trên vé để nhận chuyến.',
+        shots: [SHOTS.qvChonGoi],
       },
       {
         name: 'Khách CTV giữ chỗ',
@@ -65,13 +68,18 @@ export const modules: ModuleGuide[] = [
       {
         name: 'Tra đơn',
         description: 'Tìm theo SĐT, tên, mã đơn; lọc ngày, nguồn, CTV.',
-        howTo: ['Gõ 3 số cuối, cả số, tên khách hoặc mã đơn.', "Bấm 'Bỏ tra' / 'Xóa lọc' để quay lại."],
+        howTo: [
+          "Gõ 3 số cuối, cả số, tên khách hoặc mã đơn rồi bấm 'Tra'.",
+          "Bấm 'Bỏ tra' / 'Xóa lọc' để quay lại.",
+        ],
         tips: 'Tra cứu trong 30 ngày gần nhất.',
+        shots: [SHOTS.bvTraDon],
       },
       {
         name: 'In vé / tạo đơn',
         description: 'In lại vé hoặc bán thêm ngay trong màn.',
         howTo: ["Bấm '🖨️ In vé' ở dòng đơn.", "Bán mới: '➕ Tạo khách hàng & xuất vé'."],
+        shots: [SHOTS.bvInTao],
       },
       {
         name: 'Đổi gói, hủy đơn',
@@ -81,12 +89,14 @@ export const modules: ModuleGuide[] = [
           "'✕ Hủy đơn' → 'Lý do hủy' → 'Hủy đơn này'.",
         ],
         tips: 'Hủy đơn đã thu thì hoàn 100% và ghi nhận ở Đối soát.',
+        shots: [SHOTS.bvDoiHuy],
       },
       {
         name: 'Ảnh vé và ảnh trả khách',
         description: 'Bằng chứng khi khách khiếu nại.',
         howTo: ["Bấm '📷 Ảnh vé & ảnh trả khách' ở đơn.", "Xem cả ngày ở '📷 Kho ảnh trả khách'."],
         tips: 'Link xem ảnh chỉ có hiệu lực vài phút.',
+        shots: [SHOTS.bvAnh],
       },
     ],
     faq: [
@@ -108,7 +118,10 @@ export const modules: ModuleGuide[] = [
       {
         name: 'Cho xe chạy khi không quét được',
         description: 'Lái xe tự nhận chuyến bằng QR; quầy chỉ can thiệp khi vé hỏng.',
-        howTo: ["Bấm 'Lái xe không quét được vé? Cho xe chạy'.", 'Chọn lái xe, ghi lý do rồi xác nhận.'],
+        howTo: [
+          "Bấm 'Lái xe không quét được vé? Cho xe chạy', chọn lái xe, ghi lý do rồi bấm 'Cho xe chạy'.",
+        ],
+        shots: [SHOTS.dxKhongQuet],
       },
       {
         name: 'Hoàn tất chuyến',
@@ -118,7 +131,8 @@ export const modules: ModuleGuide[] = [
           'Kiểm số phút quá và tiền bù giờ máy tính.',
           'Xác nhận.',
         ],
-        tips: "Có '📷 Đã có ảnh' thì giờ tính đến lúc lái xe gửi ảnh, bấm trễ không làm tiền thay đổi.",
+        tips: "Có '📷 Đã có ảnh' thì giờ tính đến lúc lái xe gửi ảnh, bấm trễ không làm tiền thay đổi. Chuyến không quá giờ thì bấm là xong ngay.",
+        shots: [SHOTS.dxDangChay],
       },
       {
         name: 'Bảng tin và đối chiếu bù giờ',
@@ -129,6 +143,7 @@ export const modules: ModuleGuide[] = [
           "'🕵️ Miễn bù giờ theo người' (người xem được báo cáo).",
         ],
         tips: 'Người miễn từ 3 chuyến và từ 40% số chuyến quá giờ bị tô đỏ.',
+        shots: [SHOTS.dxBangTin],
       },
     ],
     faq: [{ q: 'Khách chờ lâu chưa ai đón?', a: 'Khách chờ từ 10 phút tô đỏ. Nhắc lái xe trong nhóm Zalo.' }],
@@ -143,8 +158,9 @@ export const modules: ModuleGuide[] = [
     features: [
       {
         name: 'Ca lái',
-        description: 'Vào ca, nhận xe, nghỉ, tan ca.',
-        howTo: ["'🚗 NHẬN XE'.", "'☕ TẠM NGHỈ' / '🏁 TAN CA'."],
+        description: 'Vào ca và nhận xe (xem SOP-LX-01), nghỉ giữa ca, tan ca.',
+        howTo: ["'☕ TẠM NGHỈ' khi nghỉ giữa ca, quay lại bấm '↩️ QUAY LẠI LÀM'.", "'🏁 TAN CA' khi hết ca."],
+        shots: [SHOTS.lxNghiTanCa],
       },
       {
         name: 'Chuyến đang giao',
@@ -212,17 +228,23 @@ export const modules: ModuleGuide[] = [
         name: 'Đối soát',
         description: 'Xác nhận tiền khớp đơn.',
         howTo: ['Chọn ngày, lọc.', "'Xác nhận khớp' hoặc 'Đối soát tất cả khoản chờ'."],
+        shots: [SHOTS.ktGiaoDich],
         tips: 'Chỉ Kế toán và Giám đốc đối soát được.',
       },
       {
         name: 'Chốt ca',
         description: 'Hiện số theo máy, báo Khớp / Thiếu / Thừa.',
-        howTo: ["'Đếm tiền & chốt ca' ở đúng quầy.", 'Nhập tiền mặt và chuyển khoản.', "'Chốt ca'."],
+        howTo: [
+          "Bấm 'Đếm tiền & chốt ca' ở đúng quầy, nhập tiền mặt và chuyển khoản đã đếm.",
+          "Bấm 'Chốt ca'.",
+        ],
+        shots: [SHOTS.ktChotCa],
       },
       {
         name: 'Bù giờ và hoàn tiền',
         description: 'Các khoản còn treo.',
-        howTo: ["'Tiền bù giờ lái xe chưa nộp' → 'Đã nhận'.", "'Hoàn tiền cho khách' → 'Đã hoàn'."],
+        howTo: ["'Hoàn tiền cho khách' → 'Đã hoàn'.", "'Tiền bù giờ lái xe chưa nộp' → 'Đã nhận'."],
+        shots: [SHOTS.ktHoanTien],
       },
       {
         name: 'Phiếu chi',
@@ -287,6 +309,7 @@ export const modules: ModuleGuide[] = [
         name: 'Tổng quan ngày',
         description: 'Tính theo ngày giờ Việt Nam, không tính đơn hủy.',
         howTo: ['Chọn ngày.', 'Đọc mục Cảnh báo: chuyến quá giờ, đơn chờ trên 10 phút.'],
+        shots: [SHOTS.tqNgay],
       },
       {
         name: 'Báo cáo theo kỳ',
