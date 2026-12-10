@@ -275,7 +275,7 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - Bán vé: đoàn N khách ra `ceil(N/7)` vé (7 + 7 + … + phần còn lại), mỗi vé 1 xe, tiền = giá gói. Các vé cùng đoàn có `group_id`, `group_seq`, `group_size`; chỉ vé đầu mang mã chống bấm đúp, bấm đúp trả lại cả đoàn. Máy in tất cả vé một lượt.
 - Lái xe đã Vào ca + nhận xe quét QR trên vé → `driver_start`: máy chủ ghi tên lái xe, số xe, giờ bắt đầu; quầy thấy ngay ở Điều xe. Mỗi vé tính giờ riêng, xe nào trả khách thì vé đó Hoàn tất.
 - Không quét được: quầy chọn lái xe đã nhận xe + lý do → `order_start_manual` (ghi `START_NO_SCAN`).
-- Lái xe xem khách đang chờ (`driver_waiting`, xếp theo giờ mua vé, SĐT che) và bấm xem đủ số (`driver_waiting_phone`, giới hạn tần suất, ghi `PHONE_VIEW`). Ngoại lệ AGENTS 13.
+- Lái xe xem khách đang chờ (`driver_waiting`, xếp theo giờ mua vé, SĐT che) — 0049: chủ chốt lái xe KHÔNG xem được số đủ của khách đang chờ (sợ lái xe gọi khách bỏ mua vé ra đón riêng); `driver_waiting_phone` luôn từ chối.
 - Giữ cảnh báo đỏ khách chờ từ 10 phút (màn Điều xe và màn lái xe).
 - Số chuyến tính lương: `driver_trip_report(từ, đến)` (quyền `finance.reconcile`): 1 chuyến = 1 vé Hoàn tất của lái xe đó. Chưa có màn hình, mới có hàm.
 - `order_change`: một vé không đổi lên quá 7 khách (hủy và bán lại).

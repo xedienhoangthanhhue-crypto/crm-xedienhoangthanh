@@ -100,8 +100,8 @@ export const workflows: WorkflowDiagram[] = [
           'Trong nhóm Zalo của lái xe, thống nhất ai đón đoàn nào. Xe về trước thì đón đoàn chờ lâu nhất.',
         screen: '/lai-xe',
         details: [
-          "Màn '/lai-xe' có danh sách khách đang chờ kèm tên khách và số điện thoại (che, bấm để xem đủ).",
-          'Mỗi lần xem số đủ đều được ghi lại.',
+          "Màn '/lai-xe' có danh sách khách đang chờ kèm tên khách và số điện thoại đã che (090****4567).",
+          'Lái xe không xem được số đủ của khách đang chờ. Cần liên hệ khách thì báo quầy.',
         ],
       },
       {

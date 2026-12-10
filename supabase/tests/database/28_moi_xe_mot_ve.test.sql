@@ -52,9 +52,8 @@ create temp table _w as select public.driver_waiting() as w;
 select ok((select jsonb_array_length(w -> 'rows') >= 3 from _w), 'Lái xe thấy khách chờ');
 select ok((select w::text like '%0911222333%' from _w) is false, 'Danh sách chờ không chứa SĐT đầy đủ');
 select ok((select w::text like '%091****2333%' from _w), 'Danh sách chờ chỉ có SĐT che');
-select is((select public.driver_waiting_phone((select r ->> 'code' from _s))), '0911222333', 'Bấm xem thì thấy đủ số');
+select throws_ok($$select public.driver_waiting_phone((select r ->> 'code' from _s))$$, 'P0001', null, 'Lái xe không xem được số đủ của khách đang chờ');
 reset role;
-select ok(exists (select 1 from public.change_log where tbl = 'orders' and row_key = (select r ->> 'code' from _s) and op = 'PHONE_VIEW'), 'Xem SĐT có nhật ký');
 
 -- Quét QR: nhận chuyến, máy chủ ghi tên + xe + giờ
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}', true);

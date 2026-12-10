@@ -20,7 +20,6 @@ import {
   staffCodeSchema,
   takeCarSchema,
   tokenSchema,
-  waitingCodeSchema,
 } from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
@@ -78,21 +77,6 @@ export async function startTripAction(token: unknown): Promise<ActionResult> {
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)
-}
-
-/**
- * Lái xe xem SĐT đầy đủ của khách ĐANG CHỜ xe (chủ chốt 10/12/2026). Máy chủ giới hạn tần suất và ghi nhật ký.
- * Số chỉ nằm trong kết quả này: không vào URL, log hay cache (AGENTS 9).
- */
-export async function waitingPhoneAction(code: unknown): Promise<ActionResult<{ phone: string }>> {
-  const parsed = waitingCodeSchema.safeParse(code)
-  if (!parsed.success) return fail('Mã vé chưa đúng')
-  const allowed = await requirePermission('queue.self')
-  if (!allowed.ok) return allowed
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('driver_waiting_phone', { p_code: parsed.data })
-  if (error) return fail(mapError(error.code, error.message))
-  return ok({ phone: typeof data === 'string' ? data : '' })
 }
 
 /** Lái xe ghi đã thu tiền bù giờ (số tiền do máy chủ giữ, client chỉ chọn cách khách trả). */

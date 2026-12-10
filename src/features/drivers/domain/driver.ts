@@ -232,7 +232,7 @@ export type OvertimeDue = {
   bank: { code: string; account: string; name: string } | null
 }
 
-/** Khách đang chờ xe (mỗi vé một xe). SĐT đã che; xem đủ qua nút Xem SĐT (AGENTS 13, ngoại lệ 10/12/2026). */
+/** Khách đang chờ xe (mỗi vé một xe). SĐT luôn che: lái xe không xem được số đủ của khách đang chờ (chủ chốt 10/12/2026). */
 export type WaitingTicket = {
   code: string
   customer: string

@@ -190,5 +190,3 @@ export const waitingPayload = z.object({
     }),
   ),
 })
-
-export const waitingCodeSchema = z.string().trim().min(3).max(60)
