@@ -1,15 +1,16 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { isRoadPay } from '../domain/receipt'
 import { minutesLeft, minutesSince } from '../domain/sale'
 import type { QuickSaleData } from '../domain/types'
 
-const ROAD_PAY = 'Khách dọc đường'
-
 /** Cột phải màn Bán nhanh: xe đang chạy (đếm ngược, quá giờ đỏ) và đơn đang chờ xe. */
 export function QuickSaleLists({ data }: { data: QuickSaleData }) {
-  const [now, setNow] = useState(() => Date.now())
+  // Lấy giờ máy chủ làm mốc ban đầu: server và client vẽ giống nhau (không lỗi hydrate #418)
+  const [now, setNow] = useState(data.nowMs)
   useEffect(() => {
+    setNow(Date.now())
     const t = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(t)
   }, [])
@@ -48,7 +49,7 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
                 {!o.paid && (
                   <div className="mt-1 flex flex-wrap items-center gap-1">
                     <span className="font-bold text-rose-700">
-                      {o.paymentMethod === ROAD_PAY ? '💰 Lái xe đang giữ tiền' : '💰 Chưa thu tiền'}
+                      {isRoadPay(o.paymentMethod) ? '💰 Lái xe đang giữ tiền' : '💰 Chưa thu tiền'}
                     </span>
                   </div>
                 )}

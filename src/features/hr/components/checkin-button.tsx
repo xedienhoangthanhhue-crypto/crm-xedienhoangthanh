@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
@@ -26,12 +27,14 @@ export function CheckinButton({ last }: { last: Last }) {
       (pos) => {
         setLocating(false)
         start(async () => {
-          const res = await checkinAction({
-            kind,
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
-          })
+          const res = await safeAction(
+            checkinAction({
+              kind,
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
+            }),
+          )
           if (!res.ok) {
             toast(res.error, 'error')
             return
@@ -59,7 +62,7 @@ export function CheckinButton({ last }: { last: Last }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+        className="px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
       >
         📍 Điểm danh
       </button>

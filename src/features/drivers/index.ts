@@ -1,11 +1,8 @@
 export {
   ackNoticeAction,
   attachPhotoAction,
-  checkinAction,
   customerPhoneAction,
   dropoffAction,
-  passAction,
-  reorderAction,
   setStateAction,
   startTripAction,
   takeCarAction,

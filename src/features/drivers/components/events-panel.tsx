@@ -1,6 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
+import { NETWORK_ERROR } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { useToast } from '@/shared/ui/toast'
 import { confirmEventAction, markCarReadyAction } from '../actions'
@@ -16,8 +17,12 @@ export function EventsPanel({ events, canConfirm, canFixCar }: Props) {
 
   function run(fn: () => Promise<{ ok: boolean; error?: string }>, okMsg: string) {
     start(async () => {
-      const res = await fn()
-      toast(res.ok ? okMsg : (res.error ?? 'Không thực hiện được'), res.ok ? 'success' : 'warning')
+      try {
+        const res = await fn()
+        toast(res.ok ? okMsg : (res.error ?? 'Không thực hiện được'), res.ok ? 'success' : 'warning')
+      } catch {
+        toast(NETWORK_ERROR, 'error')
+      }
     })
   }
 

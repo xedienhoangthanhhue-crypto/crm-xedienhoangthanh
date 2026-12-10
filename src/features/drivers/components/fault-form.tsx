@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import { coverAction, reportFaultAction } from '../actions'
 
@@ -34,7 +35,7 @@ export function FaultForm({ roster }: { roster: { code: string; name: string }[]
             disabled={pending}
             onClick={() =>
               start(async () => {
-                const res = await reportFaultAction({ description: desc })
+                const res = await safeAction(reportFaultAction({ description: desc }))
                 toast(
                   res.ok ? 'Đã báo hỏng — xe chuyển Bảo trì, điều hành và kỹ thuật sẽ thấy' : res.error,
                   res.ok ? 'success' : 'warning',
@@ -69,7 +70,7 @@ export function FaultForm({ roster }: { roster: { code: string; name: string }[]
             disabled={pending || !cover}
             onClick={() =>
               start(async () => {
-                const res = await coverAction({ staff: cover })
+                const res = await safeAction(coverAction({ staff: cover }))
                 toast(
                   res.ok ? 'Đã ghi — chờ tổ trưởng / vận hành xác nhận' : res.error,
                   res.ok ? 'success' : 'warning',

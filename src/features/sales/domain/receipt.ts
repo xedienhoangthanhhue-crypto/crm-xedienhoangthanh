@@ -34,7 +34,13 @@ export const COMPANY = {
   phone: '090 581 1101',
 }
 
-export const ROAD_PAY = 'Khách dọc đường'
+/** Cách trả của đơn khách dọc đường — đúng chữ máy chủ ghi (`driver_road_order`). */
+export const ROAD_PAY = 'Tiền mặt (lái xe thu)'
+
+/** Đơn khách dọc đường: lái xe thu tiền mặt, về nộp quầy. Nhận cả chữ cũ để đơn trước đây vẫn đúng. */
+export function isRoadPay(paymentMethod: string): boolean {
+  return paymentMethod === ROAD_PAY || paymentMethod === 'Khách dọc đường'
+}
 
 /** Đọc số tiền bằng chữ (giống `vndInWords` của legacy). */
 export function vndInWords(input: number): string {
@@ -83,7 +89,7 @@ export function receiptView(o: ReceiptOrder, mode: ReceiptMode, bank: Bank | nul
   const total = mode === 'bugio' ? ot : base
   const ref = mode === 'bugio' ? `${o.code}-BG` : o.code
   const isTransfer = /chuyển|ví/i.test(o.paymentMethod)
-  const isRoad = o.paymentMethod === ROAD_PAY
+  const isRoad = isRoadPay(o.paymentMethod)
   // Vé chuyển khoản chỉ in SAU khi đã nhận tiền → không cần QR; QR chỉ còn cho bù giờ hoặc đơn chưa thu.
   const qr = isTransfer && total > 0 && (mode === 'bugio' || !o.paid) ? vietQrUrl(bank, total, ref) : ''
   return {

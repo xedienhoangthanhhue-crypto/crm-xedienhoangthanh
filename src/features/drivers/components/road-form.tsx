@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
@@ -21,7 +22,7 @@ export function RoadForm({ routes }: { routes: RoadRoute[] }) {
 
   function send() {
     start(async () => {
-      const res = await roadOrderAction({ guests, route, note: note || undefined })
+      const res = await safeAction(roadOrderAction({ guests, route, note: note || undefined }))
       setConfirm(false)
       if (!res.ok) {
         toast(res.error, 'warning')

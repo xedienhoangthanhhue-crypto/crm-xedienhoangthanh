@@ -16,7 +16,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       roleLabel={ROLE_LABEL[access.role] ?? access.role}
       userName={access.full_name}
       withSidebar={hasSidebar(access.role)}
-      canLookup={access.permissions.includes('lead.lookup')}
       logout={logoutAction}
       headerSlot={mine ? <CheckinButton last={{ kind: mine.lastKind, at: mine.lastAt }} /> : null}
     >

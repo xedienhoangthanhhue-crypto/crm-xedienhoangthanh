@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
 import { collectOvertimeAction } from '../actions'
@@ -15,7 +16,7 @@ export function OvertimeDuePanel({ due }: { due: OvertimeDue }) {
 
   const collect = (code: string, method: 'Tiền mặt' | 'Chuyển khoản QR') =>
     start(async () => {
-      const res = await collectOvertimeAction({ code, method })
+      const res = await safeAction(collectOvertimeAction({ code, method }))
       toast(
         res.ok
           ? method === 'Tiền mặt'

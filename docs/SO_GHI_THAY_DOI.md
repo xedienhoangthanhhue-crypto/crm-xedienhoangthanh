@@ -281,3 +281,21 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - `order_change`: một vé không đổi lên quá 7 khách (hủy và bán lại).
 - Bỏ khỏi giao diện: BÁO SẴN SÀNG, tới lượt, giao lái xe, gỡ lái xe, giao xe tay, bảng sắp xếp hàng lượt. Các hàm cũ (`order_assign_drivers`, `assign_cars_manual`, `order_unassign`, `driver_pickup`) vẫn còn trong DB cho bản cũ, app mới không gọi nữa.
 - Test: pgTAP 06, 14, 16 sửa theo luồng mới; thêm 28.
+
+## 10/12/2026 — Sửa theo báo cáo test tải cao điểm (0050)
+
+AI khác test 27 tài khoản TEST, 100 vé. Đã kiểm chứng từng mục rồi mới sửa. Hai mục chủ chốt GIỮ NGUYÊN: lái xe chỉ điểm danh ở 2 bãi (không ở Đại Nội); quầy vé được xem doanh thu cả công ty ở Tổng quan.
+
+- Mất 4G không văng màn trắng: mọi nút gọi máy chủ trên màn lái xe + nút điểm danh đi qua `safeAction` (báo tiếng Việt); thêm `src/app/(app)/error.tsx` làm lớp dự phòng.
+- Thu quyền ghi thẳng `expenses`, `driver_events` (bỏ policy insert/update/delete + revoke) — chỉ qua RPC. `next_order_code()` chỉ hàm bán vé gọi được.
+- Bán nhanh gửi `leadId` khi bán cho khách CTV giữ chỗ (trước đó CTV mất hoa hồng, giữ chỗ không đóng).
+- Chốt ca (`shift_expected`): tiền thu thêm khi đổi gói cộng vào đúng cách khách trả thêm.
+- Nhận xe đang sạc → Sẵn sàng; đổi xe thì xe cũ bỏ tên lái xe; danh sách nhận xe bỏ xe đang chạy; bỏ câu "đang đang chạy".
+- Báo hỏng xe: lái xe rời xe hỏng (phải nhận xe khác). "Cho xe chạy" ở quầy chỉ liệt kê lái xe có xe Sẵn sàng.
+- Số chuyến ở Báo cáo kỳ và Đội xe: chuyến Hoàn tất theo ngày TRẢ KHÁCH (khớp `driver_trip_report`). Doanh thu vẫn theo ngày bán (đã gồm bù giờ).
+- `orders_guard`: `search_path ''` + tên đầy đủ.
+- Vé mới hiện ngay ở màn lái xe: trigger phát tín hiệu rỗng `orders-pulse` (không mã vé, không SĐT); vẫn giữ tải lại 20 giây phòng rớt kênh.
+- Giao diện: hộp hỏi lại trước TAN CA; nút đầu trang cao 44px trên điện thoại; gỡ ô "Tra nhanh 3 số cuối" bị khoá (tra giữ chỗ CTV vẫn ở Bán nhanh); sửa chữ cũ (thời xếp lượt, chỗ cài tài khoản ngân hàng); đơn khách dọc đường hiện đúng "Lái xe đang giữ tiền"; hết lỗi hydrate #418 ở Bán nhanh.
+- Dọn action thừa ở màn lái xe (`checkinAction`, `passAction`, `reorderAction`).
+- Giữ nguyên có chủ ý: màn Điều xe vẫn hiện vé chờ từ hôm trước (để quầy hủy/hoàn), màn lái xe chỉ hiện vé trong 1 ngày; lái xe tạm nghỉ vẫn nhận được khách dọc đường.
+- Test: pgTAP 01, 07, 21 sửa theo luật mới; thêm 29.

@@ -38,7 +38,7 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       .eq('status', 'Chờ điều xe')
       .order('created_at'),
     supabase.from('vehicles').select('code', { count: 'exact', head: true }).eq('status', 'Sẵn sàng'),
-    supabase.from('driver_status').select('staff_code,state').eq('day', day),
+    supabase.from('driver_status').select('staff_code,state,car_code').eq('day', day),
     supabase
       .from('staff')
       .select('code,full_name')
@@ -50,7 +50,7 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
 
   const routeRows = (routes.data ?? []) as RouteRow[]
   const routeByCode = new Map(routeRows.map((r) => [r.code, r]))
-  const queueRows = (queue.data ?? []) as { staff_code: string; state: string }[]
+  const queueRows = (queue.data ?? []) as { staff_code: string; state: string; car_code: string | null }[]
   const set = new Map(
     ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
   )
@@ -84,8 +84,9 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       driverCodes: o.driver_codes ?? '',
     })),
     readyCars: ready.count ?? 0,
-    queueSize: queueRows.filter((q) => q.state === 'cho').length,
-    queueActive: queueRows.some((q) => ['cho', 'toi_luot', 'dang_chay'].includes(q.state)),
+    // lái xe đã vào ca + nhận xe, đang rảnh (quét QR trên vé là nhận chuyến)
+    queueSize: queueRows.filter((q) => (q.state === 'nghi' || q.state === 'cho') && q.car_code).length,
+    nowMs: Date.now(),
     ctvs: ((ctvs.data ?? []) as { code: string; full_name: string }[]).map((c) => ({
       code: c.code,
       name: c.full_name,

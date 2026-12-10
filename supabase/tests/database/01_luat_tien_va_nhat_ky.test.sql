@@ -70,13 +70,14 @@ select throws_ok(
     values ('KT-TRUNG', 'T01', 2, 1, 0, 'Tiền mặt', true, 'Đang chạy', 'KT1')$$,
   'P0001', null, '5. Chặn giao trùng xe');
 
--- 6. Phiếu chi số âm
-insert into public.expenses (code, title, receiver, items)
-  values ('KT-PC', 'kiem tra', 'A', '[{"name":"x","qty":-5,"unit":"cai","price":100000}]'::jsonb);
+-- 6. Phiếu chi không ghi thẳng vào bảng được (0050: chỉ qua RPC expense_create có kiểm quyền)
+select throws_ok(
+  $$insert into public.expenses (code, title, receiver, items)
+    values ('KT-PC', 'kiem tra', 'A', '[{"name":"x","qty":-5,"unit":"cai","price":100000}]'::jsonb)$$,
+  '42501', null, '6. Không ghi thẳng phiếu chi qua API');
 -- 7. Giả tên người ghi nhật ký
 insert into public.audit_logs (actor_id, action) values (1, 'KT gia mao');
 reset role;
-select is((select total from public.expenses where code = 'KT-PC'), 0::bigint, '6. Phiếu chi không âm');
 select is((select actor_id from public.audit_logs where action = 'KT gia mao'),
   (select id from public.staff where code = 'TS-DH'), '7. Nhật ký ghi đúng người làm, không giả được');
 
@@ -123,8 +124,8 @@ select is((select trips from public.driver_status
 select ok((select count(*) >= 2 from public.change_log where row_key = 'KT-1'), '13. change_log tự ghi cho đơn KT-1');
 
 -- 14. Mã đơn do máy chủ cấp, tăng dần, đúng định dạng (0002)
+-- 0050: chỉ hàm bán vé (SECURITY DEFINER) gọi được next_order_code, nên gọi bằng quyền hệ thống
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
-set local role authenticated;
 create temp table _codes as select public.next_order_code() as a, public.next_order_code() as b;
 reset role;
 select ok((select a ~ '^HD-[0-9]{6}-[0-9]{4}$' and b > a from _codes), '14. Mã đơn HD-yymmdd-NNNN do máy chủ cấp, tăng dần');

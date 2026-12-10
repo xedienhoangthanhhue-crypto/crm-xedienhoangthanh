@@ -144,6 +144,8 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
           payment,
           source,
           ctvCode: source === 'CTV' ? ctvCode : undefined,
+          // Khách CTV giữ chỗ: gửi MÃ giữ chỗ, máy chủ tự lấy SĐT + CTV và đóng giữ chỗ (không gửi số đã che)
+          leadId: lead?.id,
           customerName: name || undefined,
           phone: phone || undefined,
           invoice: invOn
@@ -222,14 +224,11 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
     return () => document.removeEventListener('keydown', onKey)
   }, [qrOpen, guests, data.routes, setGuestsTo])
 
-  const hint = data.queueActive
-    ? data.queueSize >= cars
-      ? `Có ${data.queueSize} lái xe sẵn sàng — bán xong chọn người chạy ở màn Điều xe.`
-      : `🔥 Mới có ${data.queueSize}/${cars} lái xe sẵn sàng — đơn chờ, nhắc lái xe báo sẵn sàng.`
-    : data.readyCars >= cars
-      ? `Còn ${data.readyCars} xe sẵn sàng — bán xong chọn xe ở màn Điều xe.`
-      : `Chỉ còn ${data.readyCars}/${cars} xe sẵn sàng — đơn sẽ chờ xe về.`
-  const hintBad = data.queueActive ? data.queueSize < cars : data.readyCars < cars
+  const hint =
+    data.queueSize >= cars
+      ? `Có ${data.queueSize} lái xe sẵn sàng — bán xong lái xe quét QR trên vé để nhận chuyến.`
+      : `🔥 Mới có ${data.queueSize}/${cars} lái xe sẵn sàng — vé chờ, nhắc lái xe về bãi nhận khách.`
+  const hintBad = data.queueSize < cars
   const qr = vietQrUrl(data.bank, total, qrRef)
   const payOn = 'border-imperial-700 bg-purple-50 text-imperial-800'
   const payOff = 'border-slate-200 text-slate-500'
@@ -255,9 +254,7 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
             </option>
           ))}
         </select>
-        <span className="ml-auto font-semibold text-emerald-700">
-          {data.queueActive ? `${data.queueSize} lái xe sẵn sàng` : `${data.readyCars} xe sẵn sàng`}
-        </span>
+        <span className="ml-auto font-semibold text-emerald-700">{data.queueSize} lái xe sẵn sàng</span>
         <a
           href="https://anhminhgps.com/map/online"
           target="_blank"
@@ -543,8 +540,7 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
               </>
             ) : (
               <div className="p-3 rounded-lg bg-amber-50 text-amber-800 text-xs">
-                Chưa cài tài khoản nhận chuyển khoản (Nhân sự &amp; Bảng giá) — đưa khách số tài khoản công
-                ty.
+                Chưa cài tài khoản nhận chuyển khoản (Cài đặt) — đưa khách số tài khoản công ty.
               </div>
             )}
             <p className="text-xs text-rose-700 font-semibold mt-3">

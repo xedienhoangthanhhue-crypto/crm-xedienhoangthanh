@@ -74,6 +74,7 @@ select throws_ok($$select public.driver_road_order(2, 'T02')$$, 'P0001', null, '
 reset role;
 select is((select status from public.vehicles where code = 'NK2'), 'Bảo trì', 'Xe báo hỏng → Bảo trì');
 select is((select state from public.driver_status where staff_code = 'NK-L2'), 'nghi', 'Rời hàng khi xe hỏng');
+select is((select car_code from public.driver_status where staff_code = 'NK-L2'), null, '0050: Báo hỏng là rời xe hỏng, phải nhận xe khác');
 select is((select ok from public.driver_events where staff_code = 'NK-L2' and kind = 'kiem_xe' order by id desc limit 1), false, 'Ghi nhật ký báo hỏng');
 
 -- Kỹ thuật báo sửa xong; lái xe thì không
@@ -99,6 +100,7 @@ reset role;
 insert into public.app_settings (key, value) values ('depot_check', 'off') on conflict (key) do update set value = 'off';
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}', true);
 set local role authenticated;
+select public.driver_take_car('NK2', 80, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb);
 select lives_ok($$select public.driver_checkin(null, null)$$, 'Tắt kiểm tra vị trí: điểm danh không cần toạ độ');
 reset role;
 select is((select state from public.driver_status where staff_code = 'NK-L2'), 'cho', 'Đã vào hàng khi tắt kiểm tra vị trí');

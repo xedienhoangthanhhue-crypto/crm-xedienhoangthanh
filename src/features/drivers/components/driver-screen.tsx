@@ -2,7 +2,9 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import { createClient } from '@/lib/supabase/browser'
+import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
+import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
@@ -70,6 +72,7 @@ export function DriverScreen({
   const [place, setPlace] = useState('')
   useEffect(() => setNative(/iPhone|iPad|iPod|Zalo/i.test(navigator.userAgent)), [])
   const [busyMsg, setBusyMsg] = useState('')
+  const [confirmEnd, setConfirmEnd] = useState(false)
   const nowMs = useNow(home.serverNow)
   useDriverLive()
 
@@ -82,7 +85,7 @@ export function DriverScreen({
   function startTrip(token: string) {
     setScanning(false)
     start(async () => {
-      const res = await startTripAction(token)
+      const res = await safeAction(startTripAction(token))
       toast(
         res.ok ? 'Đã nhận chuyến — bắt đầu tính giờ, chúc chạy an toàn!' : res.error,
         res.ok ? 'success' : 'error',
@@ -92,7 +95,7 @@ export function DriverScreen({
 
   function setState(s: 'tam_nghi' | 'tan_ca' | 'nghi') {
     start(async () => {
-      const res = await setStateAction(s)
+      const res = await safeAction(setStateAction(s))
       if (!res.ok) {
         toast(res.error, 'warning')
         return
@@ -110,20 +113,26 @@ export function DriverScreen({
     start(async () => {
       toast('📷 Đang gửi ảnh trả khách…', 'warning')
       const path = photoPath(orderCode, home.myCode, new Date())
-      const up = await createClient().storage.from('tra-khach').upload(path, blob, {
-        contentType: 'image/jpeg',
-        upsert: false,
-      })
-      if (up.error) {
+      let upError = false
+      try {
+        const up = await createClient().storage.from('tra-khach').upload(path, blob, {
+          contentType: 'image/jpeg',
+          upsert: false,
+        })
+        upError = Boolean(up.error)
+      } catch {
+        upError = true
+      }
+      if (upError) {
         toast('Chưa gửi được ảnh. Kiểm tra mạng rồi bấm ĐÃ TRẢ KHÁCH chụp lại.', 'error')
         return
       }
-      const attached = await attachPhotoAction({ orderCode, path })
+      const attached = await safeAction(attachPhotoAction({ orderCode, path }))
       if (!attached.ok) {
         toast(`Đã lưu ảnh nhưng chưa gắn vào đơn: ${attached.error}`, 'error')
         return
       }
-      const res = await dropoffAction(place)
+      const res = await safeAction(dropoffAction(place))
       if (!res.ok) {
         toast(res.error, 'error')
         return
@@ -157,7 +166,12 @@ export function DriverScreen({
           <button
             type="button"
             disabled={pending}
-            onClick={() => start(async () => void (await ackNoticeAction()))}
+            onClick={() =>
+              start(async () => {
+                const res = await safeAction(ackNoticeAction())
+                if (!res.ok) toast(res.error, 'warning')
+              })
+            }
             className="mt-2 block w-full py-2 rounded-xl bg-amber-500 text-white font-bold"
           >
             Đã đọc
@@ -169,7 +183,13 @@ export function DriverScreen({
         <div className="rounded-2xl royal-gradient text-white p-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">
             <div className="text-xs opacity-80">Trạng thái của bạn</div>
-            <div className="text-lg font-extrabold">{state ? STATE_LABEL[state] : 'Chưa vào ca'}</div>
+            <div className="text-lg font-extrabold">
+              {!state
+                ? 'Chưa vào ca'
+                : !me?.carCode && state !== 'tan_ca'
+                  ? 'Chưa nhận xe'
+                  : STATE_LABEL[state]}
+            </div>
           </div>
           <div className="text-right text-sm">
             <div>{me?.carCode ? `Xe ${me.carCode}` : 'Chưa nhận xe'}</div>
@@ -243,7 +263,7 @@ export function DriverScreen({
             <button
               type="button"
               disabled={pending}
-              onClick={() => setState('tan_ca')}
+              onClick={() => setConfirmEnd(true)}
               className="py-4 rounded-2xl border-2 border-rose-300 bg-white text-rose-700 font-bold disabled:opacity-60"
             >
               🏁 TAN CA
@@ -328,6 +348,35 @@ export function DriverScreen({
           onSend={sendDropoff}
         />
       )}
+
+      <Modal open={confirmEnd} onClose={() => setConfirmEnd(false)} title="Tan ca?">
+        <div className="space-y-3 text-sm">
+          <p>
+            Tan ca là trả xe{me?.carCode ? ` ${me.carCode}` : ''} về bãi sạc và thôi nhận khách hôm nay. Muốn
+            chạy tiếp phải nhận xe lại.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setConfirmEnd(false)}
+              className="py-4 rounded-2xl border-2 border-slate-300 bg-white font-bold"
+            >
+              Chưa, làm tiếp
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setConfirmEnd(false)
+                setState('tan_ca')
+              }}
+              className="py-4 rounded-2xl bg-rose-600 text-white font-bold disabled:opacity-60"
+            >
+              🏁 Tan ca
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       <EventsPanel events={events} canConfirm={canConfirm} canFixCar={canFixCar} />
     </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import { customerPhoneAction } from '../actions'
 
@@ -29,7 +30,7 @@ export function CustomerPhone({
 
   function show() {
     start(async () => {
-      const res = await customerPhoneAction()
+      const res = await safeAction(customerPhoneAction())
       if (!res.ok) {
         toast(res.error, 'error')
         return

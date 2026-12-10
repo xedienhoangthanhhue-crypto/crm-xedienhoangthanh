@@ -3,8 +3,8 @@
 export type DriverState = 'nghi' | 'cho' | 'toi_luot' | 'dang_chay' | 'tam_nghi' | 'tan_ca'
 
 export const STATE_LABEL: Record<DriverState, string> = {
-  nghi: 'Chưa vào lượt',
-  cho: 'Đang chờ lượt',
+  nghi: 'Sẵn sàng nhận khách',
+  cho: 'Sẵn sàng nhận khách',
   toi_luot: 'Tới lượt',
   dang_chay: 'Đang chạy',
   tam_nghi: 'Tạm nghỉ',

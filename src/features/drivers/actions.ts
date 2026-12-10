@@ -7,17 +7,14 @@ import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import {
   carCodeSchema,
-  checkinSchema,
   collectSchema,
   coverSchema,
   eventIdSchema,
   faultSchema,
   photoSchema,
   placeSchema,
-  reorderSchema,
   roadSchema,
   setStateSchema,
-  staffCodeSchema,
   takeCarSchema,
   tokenSchema,
 } from './schemas'
@@ -43,23 +40,6 @@ export async function takeCarAction(input: unknown): Promise<ActionResult> {
     p_battery: v.battery,
     p_checks: v.checks,
     p_reason: v.reason ?? null,
-  })
-  if (error) return fail(mapError(error.code, error.message))
-  done()
-  return ok(undefined)
-}
-
-/** Toạ độ chỉ đi qua Server Action → RPC để máy chủ so khoảng cách; không lưu, không log (AGENTS 9). */
-export async function checkinAction(input: unknown): Promise<ActionResult> {
-  const parsed = checkinSchema.safeParse(input)
-  if (!parsed.success) return fail('Không lấy được vị trí — bật GPS và cho phép dùng vị trí')
-  const allowed = await requirePermission('queue.self')
-  if (!allowed.ok) return allowed
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('driver_checkin', {
-    p_lat: parsed.data.lat ?? null,
-    p_lng: parsed.data.lng ?? null,
-    p_accuracy: parsed.data.accuracy ?? null,
   })
   if (error) return fail(mapError(error.code, error.message))
   done()
@@ -160,38 +140,6 @@ export async function setStateAction(input: unknown): Promise<ActionResult<{ car
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok({ carLost: (data as { car_lost?: boolean } | null)?.car_lost === true })
-}
-
-/** `staff` bỏ trống = tự nhường lượt (queue.self); có mã = chuyển lượt người vắng (queue.pass_other). */
-export async function passAction(staff?: unknown): Promise<ActionResult> {
-  let target: string | null = null
-  if (staff !== undefined && staff !== null) {
-    const parsed = staffCodeSchema.safeParse(staff)
-    if (!parsed.success) return fail('Mã lái xe không hợp lệ')
-    target = parsed.data
-  }
-  const allowed = await requirePermission(target ? 'queue.pass_other' : 'queue.self')
-  if (!allowed.ok) return allowed
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('driver_pass', { p_staff: target })
-  if (error) return fail(mapError(error.code, error.message))
-  done()
-  return ok(undefined)
-}
-
-export async function reorderAction(input: unknown): Promise<ActionResult> {
-  const parsed = reorderSchema.safeParse(input)
-  if (!parsed.success) return fail('Dữ liệu chưa đúng')
-  const allowed = await requirePermission('queue.reorder')
-  if (!allowed.ok) return allowed
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('queue_reorder', {
-    p_staff: parsed.data.staff,
-    p_dir: parsed.data.dir,
-  })
-  if (error) return fail(mapError(error.code, error.message))
-  done()
-  return ok(undefined)
 }
 
 export async function reportFaultAction(input: unknown): Promise<ActionResult> {

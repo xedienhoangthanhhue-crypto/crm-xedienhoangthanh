@@ -26,7 +26,8 @@ export type QuickSaleData = {
   waiting: WaitingOrder[]
   readyCars: number
   queueSize: number
-  queueActive: boolean
+  /** Giờ máy chủ lúc tải trang — client đếm tiếp từ đây (tránh lệch khi hydrate). */
+  nowMs: number
   ctvs: CtvOption[]
   bank: Bank | null
 }

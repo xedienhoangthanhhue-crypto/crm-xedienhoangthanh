@@ -16,7 +16,7 @@ insert into public.orders (code, route_code, guests, vehicles_needed, amount, st
   ('HD-990130-0002', 'TQR', 2, 1, 300000, 'Chờ điều xe', 'B', true, 'Facebook', 'Cửa Hiển Nhơn', null, null),
   ('HD-990130-0003', 'TQR', 2, 1, 300000, 'Hủy', 'C', true, 'Facebook', 'Cửa Hiển Nhơn', null, null),
   ('HD-990130-0004', 'TQR', 3, 1, 300000, 'Hoàn tất', 'D', false, null, 'Sau Điện Thái Hòa', 'TQ1', 'TQ-L1');
-update public.orders set created_at = now() where code like 'HD-990130-%';
+update public.orders set created_at = now(), ended_at = case when status = 'Hoàn tất' then now() end where code like 'HD-990130-%';
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000901","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;

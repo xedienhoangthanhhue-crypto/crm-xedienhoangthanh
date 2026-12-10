@@ -7,7 +7,6 @@ import {
   HandCoins,
   LayoutDashboard,
   Menu,
-  Search,
   Settings,
   Ticket,
   UserCheck,
@@ -48,7 +47,6 @@ type Props = {
   roleLabel: string
   userName: string
   withSidebar: boolean
-  canLookup: boolean
   logout: () => Promise<void>
   /** Chỗ đặt nút phụ trên header (vd: Điểm danh). */
   headerSlot?: React.ReactNode
@@ -84,16 +82,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
   )
 }
 
-export function AppShell({
-  nav,
-  roleLabel,
-  userName,
-  withSidebar,
-  canLookup,
-  logout,
-  headerSlot,
-  children,
-}: Props) {
+export function AppShell({ nav, roleLabel, userName, withSidebar, logout, headerSlot, children }: Props) {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const activeKey = viewKeyFromPath(pathname)
@@ -221,29 +210,12 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {canLookup && (
-              <div className="relative">
-                <label htmlFor="global-quick-phone" className="sr-only">
-                  {vi.shell.searchPlaceholder}
-                </label>
-                <input
-                  id="global-quick-phone"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={3}
-                  disabled
-                  placeholder={vi.shell.searchPlaceholder}
-                  className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:border-imperial-600 focus:outline-none w-44 sm:w-52 bg-slate-50 disabled:opacity-60"
-                />
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" aria-hidden="true" />
-              </div>
-            )}
             {headerSlot}
             {/* Lái xe, CTV không có sidebar */}
             {!withSidebar && (
               <Link
                 href={onGuide ? '/' : '/guide'}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
+                className="flex items-center gap-1.5 px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
               >
                 <BookOpen className="w-3.5 h-3.5 text-imperial-600" aria-hidden="true" />
                 <span>{onGuide ? 'Về màn làm việc' : 'Hướng dẫn & SOP'}</span>
@@ -252,7 +224,7 @@ export function AppShell({
             <Link
               href="/xac-thuc"
               title="Xác thực 2 lớp"
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
+              className="flex items-center gap-1.5 px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
             >
               <UserCheck className="w-3.5 h-3.5 text-imperial-600" aria-hidden="true" />
               <span>{userName}</span>
@@ -260,7 +232,7 @@ export function AppShell({
             <form action={logout}>
               <button
                 type="submit"
-                className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-100"
+                className="px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-100"
               >
                 {vi.shell.logout}
               </button>

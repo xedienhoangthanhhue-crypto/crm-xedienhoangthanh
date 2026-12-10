@@ -98,12 +98,6 @@ export const takeCarSchema = z.object({
   reason: z.string().trim().max(200).optional(),
 })
 
-export const checkinSchema = z.object({
-  lat: z.number().min(-90).max(90).optional(),
-  lng: z.number().min(-180).max(180).optional(),
-  accuracy: z.number().min(0).max(100000).optional(),
-})
-
 export const setStateSchema = z.enum(['tam_nghi', 'tan_ca', 'nghi'])
 
 export const tokenSchema = z.uuid({ message: 'Mã này không phải vé của công ty' })
@@ -127,13 +121,6 @@ export const photoSchema = z.object({
   orderCode: z.string().min(1).max(60),
   path: z.string().regex(/^[A-Za-z0-9._/-]{5,200}$/, 'Đường dẫn ảnh không hợp lệ'),
 })
-
-export const reorderSchema = z.object({
-  staff: z.string().min(1).max(40),
-  dir: z.enum(['up', 'down']),
-})
-
-export const staffCodeSchema = z.string().min(1).max(40)
 
 const eventRow = z.object({
   id: z.number(),

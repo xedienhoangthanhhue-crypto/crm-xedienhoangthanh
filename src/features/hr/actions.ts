@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { deleteLoginAccount } from '@/features/auth/server'
 import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
+import { getClaims } from '@/shared/auth/session'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import {
@@ -169,6 +170,8 @@ export type CheckinResult = {
 export async function checkinAction(input: unknown): Promise<ActionResult<CheckinResult>> {
   const parsed = checkinSchema.safeParse(input)
   if (!parsed.success) return fail('Không đọc được vị trí, bật định vị rồi thử lại')
+  // Không có mã quyền riêng (ai gắn nhân viên cũng điểm danh); phải đăng nhập, RPC kiểm lại nhân viên
+  if (!(await getClaims())) return fail('Phiên đăng nhập đã hết, đăng nhập lại rồi điểm danh')
   const v = parsed.data
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('attendance_checkin', {

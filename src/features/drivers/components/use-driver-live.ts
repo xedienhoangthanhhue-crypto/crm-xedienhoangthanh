@@ -38,6 +38,8 @@ export function useDriverLive() {
         refresh,
       )
       .subscribe()
+    // Vé mới / vé đổi trạng thái: máy chủ chỉ phát tín hiệu rỗng (không mã vé, không SĐT) → tải lại danh sách chờ
+    const pulse = supabase.channel('orders-pulse').on('broadcast', { event: 'changed' }, refresh).subscribe()
     const poll = setInterval(() => {
       if (document.visibilityState === 'visible') router.refresh()
     }, 20000)
@@ -45,6 +47,7 @@ export function useDriverLive() {
       clearTimeout(timer)
       clearInterval(poll)
       void supabase.removeChannel(channel)
+      void supabase.removeChannel(pulse)
     }
   }, [router])
 }

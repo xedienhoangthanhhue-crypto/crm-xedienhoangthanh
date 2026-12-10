@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import { takeCarAction } from '../actions'
 import { CHECKLIST, type Checks, EMPTY_CHECKS, SWAP_REASONS } from '../domain/driver'
@@ -22,12 +23,14 @@ export function CarForm({ cars, currentCar, rejoin }: Props) {
   function submit(e: React.FormEvent) {
     e.preventDefault()
     start(async () => {
-      const res = await takeCarAction({
-        car,
-        battery: battery === '' ? undefined : Number(battery),
-        checks,
-        reason: changing ? reason : undefined,
-      })
+      const res = await safeAction(
+        takeCarAction({
+          car,
+          battery: battery === '' ? undefined : Number(battery),
+          checks,
+          reason: changing ? reason : undefined,
+        }),
+      )
       if (!res.ok) {
         toast(res.error, 'warning')
         return

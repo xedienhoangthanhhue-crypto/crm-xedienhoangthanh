@@ -11,7 +11,6 @@ export const vi = {
     hotline: '090 581 1101',
     taxLabel: 'MST:',
     taxId: '3301463399',
-    searchPlaceholder: 'Tra nhanh 3 số cuối SĐT...',
     logout: 'Đăng xuất',
     openMenu: 'Mở menu',
     closeMenu: 'Đóng menu',
