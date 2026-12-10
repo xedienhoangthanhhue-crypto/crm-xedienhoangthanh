@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import type { DriverEvent, DriverHome, OvertimeDue, RoadRoute } from '../domain/driver'
-import { duePayload, eventRows, mapHome, rosterRows } from '../schemas'
+import type { DriverEvent, DriverHome, OvertimeDue, RoadRoute, WaitingTicket } from '../domain/driver'
+import { duePayload, eventRows, mapHome, rosterRows, waitingPayload } from '../schemas'
 
 /** Một lần gọi RPC cho cả màn lái xe và bảng hàng lượt (4G). Không có SĐT khách. */
 export async function getDriverHome(): Promise<DriverHome | null> {
@@ -74,4 +74,24 @@ export async function getDriverExtras(canSelf: boolean): Promise<{
     roster: roster.success ? roster.data.map((r) => ({ code: r.code, name: r.full_name })) : [],
     routes: ((rt.data ?? []) as RoadRoute[]).map((r) => ({ code: r.code, name: r.name, price: r.price })),
   }
+}
+
+/** Khách đang chờ xe, xếp theo giờ mua vé (chờ lâu nhất trước). SĐT đã che. */
+export async function getWaitingTickets(canSelf: boolean): Promise<WaitingTicket[]> {
+  if (!canSelf) return []
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_waiting')
+  const p = waitingPayload.safeParse(data)
+  if (error || !p.success) return []
+  return p.data.rows.map((r) => ({
+    code: r.code,
+    customer: r.customer ?? 'Khách lẻ',
+    guests: r.guests,
+    routeName: r.route_name ?? '',
+    pickup: r.pickup ?? '',
+    createdAt: r.created_at,
+    phone: r.phone ?? '',
+    groupSeq: r.group_seq,
+    groupSize: r.group_size,
+  }))
 }

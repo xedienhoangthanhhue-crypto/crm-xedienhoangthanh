@@ -57,22 +57,20 @@ set local role authenticated;
 select throws_ok($$select public.order_change('HD-990107-0001', 'DG1', null, 'tự đổi')$$, '42501', null, 'Lái xe không đổi được đơn');
 reset role;
 
--- Giám đốc: tăng số khách từ 3 lên 9 → 2 xe; lái xe về lại vị trí cũ; hoàn nếu giảm
+-- Mỗi xe một vé (10/12/2026): không tăng số khách vượt 7 trên một vé; muốn đi đông hơn thì hủy vé và bán lại
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000204","role":"authenticated"}', true);
 set local role authenticated;
-select lives_ok($$select public.order_change('HD-990107-0001', null, 9, 'thêm người', 'Chuyển khoản QR')$$, 'Giám đốc tăng số khách → 2 xe');
+select throws_ok($$select public.order_change('HD-990107-0001', null, 9, 'thêm người', 'Chuyển khoản QR')$$, 'P0001', null, 'Không tăng một vé lên quá 7 khách');
 reset role;
-select is((select vehicles_needed from public.orders where code = 'HD-990107-0001'), 2, 'Số xe = ceil(9/7) = 2');
-select is((select amount from public.orders where code = 'HD-990107-0001'), 1000000, 'Tiền = 500.000 × 2 xe');
-select ok((select queued_at < now() - interval '1 hour' from public.driver_status where staff_code = 'DG-L1'), 'Lái xe giữ vị trí cũ trong hàng');
-select ok((select notice like '%HD-990107-0001%' from public.driver_status where staff_code = 'DG-L1'), 'Lái xe được báo đơn đổi số xe');
+select is((select vehicles_needed from public.orders where code = 'HD-990107-0001'), 1, 'Vé vẫn 1 xe');
+select is((select amount from public.orders where code = 'HD-990107-0001'), 500000, 'Tiền giữ nguyên 500.000');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000204","role":"authenticated"}', true);
 set local role authenticated;
-select lives_ok($$select public.order_change('HD-990107-0001', 'DG1', 3, 'khách bớt người')$$, 'Giám đốc giảm gói và số khách → hoàn khách');
+select lives_ok($$select public.order_change('HD-990107-0001', 'DG1', 3, 'khách bớt người')$$, 'Giám đốc giảm gói → hoàn khách');
 reset role;
 select is((select amount from public.orders where code = 'HD-990107-0001'), 300000, 'Tiền về 300.000');
 select is((select kind || ':' || amount::text || ':' || settled::text from public.order_adjustments where order_code = 'HD-990107-0001' order by id desc limit 1),
-  'hoan:700000:false', 'Khoản hoàn 700.000 ghi lại, chưa chi');
+  'hoan:200000:false', 'Khoản hoàn 200.000 ghi lại, chưa chi');
 select ok(exists (select 1 from public.change_log where tbl = 'orders' and row_key = 'HD-990107-0001' and op = 'CHANGE'), 'Có nhật ký CHANGE');
 
 -- Hủy đơn chưa chạy (đã gán xe): hoàn 100%, lái xe về hàng giữ vị trí

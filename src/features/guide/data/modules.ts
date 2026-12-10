@@ -18,7 +18,7 @@ export const modules: ModuleGuide[] = [
           "Chọn '💵 Tiền mặt' hoặc '🏦 Chuyển khoản'.",
           "Bấm 'BÁN' hoặc Enter.",
         ],
-        tips: 'Bán xong chưa có xe nào được gán: sang Điều xe chọn lái xe.',
+        tips: 'Đoàn trên 7 khách ra nhiều vé (mỗi xe một vé), máy in hết một lượt. Lái xe quét QR trên vé để nhận chuyến.',
       },
       {
         name: 'Khách CTV giữ chỗ',
@@ -42,7 +42,7 @@ export const modules: ModuleGuide[] = [
     faq: [
       {
         q: 'Vì sao bán xong không thấy tên lái xe?',
-        a: 'Công ty bỏ xếp lượt tự động. Vào Điều xe chọn lái xe cho đơn đó.',
+        a: 'Lái xe tự thống nhất thứ tự với nhau rồi quét QR trên vé để nhận chuyến. Quét xong tên lái xe và số xe hiện trên vé.',
       },
       {
         q: 'Mất mạng lúc bán thì sao?',
@@ -106,9 +106,9 @@ export const modules: ModuleGuide[] = [
     rolesInvolved: ['Bán vé', 'Điều hành', 'Giám đốc'],
     features: [
       {
-        name: 'Giao lái xe',
-        description: 'Chọn người chạy cho từng đoàn.',
-        howTo: ['Chọn lái xe trong danh sách đã báo sẵn sàng.', "Bấm 'Giao N lái xe ra đón khách'."],
+        name: 'Cho xe chạy khi không quét được',
+        description: 'Lái xe tự nhận chuyến bằng QR; quầy chỉ can thiệp khi vé hỏng.',
+        howTo: ["Bấm 'Lái xe không quét được vé? Cho xe chạy'.", 'Chọn lái xe, ghi lý do rồi xác nhận.'],
       },
       {
         name: 'Hoàn tất chuyến',
@@ -131,44 +131,34 @@ export const modules: ModuleGuide[] = [
         tips: 'Người miễn từ 3 chuyến và từ 40% số chuyến quá giờ bị tô đỏ.',
       },
     ],
-    faq: [
-      { q: 'Lái xe đã giao nhưng không ra?', a: "Bấm 'Gỡ lái xe để chọn người khác' và ghi lý do." },
-      {
-        q: 'Hết xe sẵn sàng?',
-        a: "Màn hiện giờ dự kiến có xe về ('🚗 Dự kiến có xe về lúc …'). Đơn nằm chờ trong hàng.",
-      },
-    ],
+    faq: [{ q: 'Khách chờ lâu chưa ai đón?', a: 'Khách chờ từ 10 phút tô đỏ. Nhắc lái xe trong nhóm Zalo.' }],
   },
   {
     id: 'lai-xe',
     title: 'Lái xe & Hàng lượt',
     route: '/lai-xe',
     iconName: 'steering',
-    summary: 'Màn điện thoại của lái xe; tổ trưởng và điều hành thấy thêm bảng hàng lượt và nhật ký.',
+    summary: 'Màn điện thoại của lái xe: ca, nhận xe, khách chờ, quét QR nhận chuyến, trả khách.',
     rolesInvolved: ['Lái xe', 'Tổ trưởng', 'Điều hành', 'Bán vé', 'Giám đốc'],
     features: [
       {
         name: 'Ca lái',
-        description: 'Nhận xe, báo sẵn sàng, nghỉ, tan ca.',
-        howTo: ["'🚗 NHẬN XE'.", "'📍 BÁO SẴN SÀNG'.", "'☕ TẠM NGHỈ' / '🏁 TAN CA'."],
+        description: 'Vào ca, nhận xe, nghỉ, tan ca.',
+        howTo: ["'🚗 NHẬN XE'.", "'☕ TẠM NGHỈ' / '🏁 TAN CA'."],
       },
       {
         name: 'Chuyến đang giao',
         description: 'Quét vé, trả khách, thu bù giờ.',
         howTo: [
-          "'🔳 QUÉT VÉ & BẮT ĐẦU'.",
+          "'📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN'.",
           "'📷 ĐÃ TRẢ KHÁCH' kèm ảnh.",
           "Thu theo ô '⏱️ THU TIỀN BÙ GIỜ CỦA KHÁCH'.",
         ],
       },
       {
-        name: 'Điều hàng lượt',
-        description: 'Dành cho người có quyền.',
-        howTo: [
-          'Mũi tên lên / xuống đổi thứ tự một bậc.',
-          "'Chuyển lượt' khi người tới lượt không ra.",
-          "'Xác nhận' mục đổi xe, làm thay ca.",
-        ],
+        name: 'Xác nhận đổi xe, làm thay ca',
+        description: 'Dành cho người có quyền. Thứ tự đón do lái xe tự thống nhất, hệ thống không xếp.',
+        howTo: ["'Xác nhận' mục đổi xe, làm thay ca trong nhật ký."],
       },
     ],
     faq: [

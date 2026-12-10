@@ -231,3 +231,23 @@ export type OvertimeDue = {
   /** Tài khoản công ty; null = chưa cài, không hiện QR. */
   bank: { code: string; account: string; name: string } | null
 }
+
+/** Khách đang chờ xe (mỗi vé một xe). SĐT đã che; xem đủ qua nút Xem SĐT (AGENTS 13, ngoại lệ 10/12/2026). */
+export type WaitingTicket = {
+  code: string
+  customer: string
+  guests: number
+  routeName: string
+  pickup: string
+  createdAt: string
+  phone: string
+  groupSeq: number | null
+  groupSize: number | null
+}
+
+/** Chờ quá ngần này phút thì báo đỏ (chủ giữ cảnh báo 10/12/2026). */
+export const WAIT_ALERT_MIN = 10
+
+export function waitedMinutes(createdAt: string, nowMs: number): number {
+  return Math.max(0, Math.floor((nowMs - Date.parse(createdAt)) / 60000))
+}

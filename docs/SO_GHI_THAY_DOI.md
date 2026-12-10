@@ -268,3 +268,16 @@ Chủ chốt 05/12/2026. Chỉ đổi khoảng thời gian trong `driver_custome
 - Thu quyền ghi thẳng `orders`, `driver_status` của `authenticated` (đóng nhóm 2 và phần driver_status của nhóm 3).
 - Chưa làm (đợt 2): đối chiếu GPS để phát hiện xe chạy không có chuyến / quét trễ.
 - 09/12/2026 (0047): chủ chốt TẠM TẮT xác thực 2 lớp trên production (`private.switches`, `mfa = off`). Trái AGENTS 15 trong thời gian tắt. Bật lại: `delete from private.switches where key = 'mfa';`
+
+## 10/12/2026 — Mỗi xe một vé, lái xe tự xếp (0048)
+
+- Chủ chốt: lái xe tự thống nhất thứ tự đón và ca làm trong nhóm Zalo; hệ thống KHÔNG xếp lượt, quầy không giao lái xe nữa.
+- Bán vé: đoàn N khách ra `ceil(N/7)` vé (7 + 7 + … + phần còn lại), mỗi vé 1 xe, tiền = giá gói. Các vé cùng đoàn có `group_id`, `group_seq`, `group_size`; chỉ vé đầu mang mã chống bấm đúp, bấm đúp trả lại cả đoàn. Máy in tất cả vé một lượt.
+- Lái xe đã Vào ca + nhận xe quét QR trên vé → `driver_start`: máy chủ ghi tên lái xe, số xe, giờ bắt đầu; quầy thấy ngay ở Điều xe. Mỗi vé tính giờ riêng, xe nào trả khách thì vé đó Hoàn tất.
+- Không quét được: quầy chọn lái xe đã nhận xe + lý do → `order_start_manual` (ghi `START_NO_SCAN`).
+- Lái xe xem khách đang chờ (`driver_waiting`, xếp theo giờ mua vé, SĐT che) và bấm xem đủ số (`driver_waiting_phone`, giới hạn tần suất, ghi `PHONE_VIEW`). Ngoại lệ AGENTS 13.
+- Giữ cảnh báo đỏ khách chờ từ 10 phút (màn Điều xe và màn lái xe).
+- Số chuyến tính lương: `driver_trip_report(từ, đến)` (quyền `finance.reconcile`): 1 chuyến = 1 vé Hoàn tất của lái xe đó. Chưa có màn hình, mới có hàm.
+- `order_change`: một vé không đổi lên quá 7 khách (hủy và bán lại).
+- Bỏ khỏi giao diện: BÁO SẴN SÀNG, tới lượt, giao lái xe, gỡ lái xe, giao xe tay, bảng sắp xếp hàng lượt. Các hàm cũ (`order_assign_drivers`, `assign_cars_manual`, `order_unassign`, `driver_pickup`) vẫn còn trong DB cho bản cũ, app mới không gọi nữa.
+- Test: pgTAP 06, 14, 16 sửa theo luồng mới; thêm 28.

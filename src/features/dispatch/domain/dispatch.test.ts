@@ -31,6 +31,8 @@ const waiting = (code: string, vehicles = 1): WaitingOrder => ({
   inQueue: false,
   drivers: '',
   cars: '',
+  groupSeq: null,
+  groupSize: null,
 })
 const active = (over: Partial<ActiveOrder>): ActiveOrder => ({
   code: 'A',
@@ -44,6 +46,8 @@ const active = (over: Partial<ActiveOrder>): ActiveOrder => ({
   startedAt: '2026-12-04T01:30:00Z',
   drivers: '',
   hasPhoto: false,
+  groupSeq: null,
+  groupSize: null,
   ...over,
 })
 

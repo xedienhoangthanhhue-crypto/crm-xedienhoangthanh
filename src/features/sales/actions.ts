@@ -60,6 +60,7 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
     code: r.code,
     amount: r.amount,
     vehicles: r.vehicles,
+    codes: r.codes,
     vehicleCodes: r.vehicle_codes,
     driverCodes: r.driver_codes ?? '',
     status: r.status,

@@ -77,8 +77,11 @@ export const rules: RuleGroup[] = [
     title: 'Thời hạn và giới hạn nhập liệu',
     iconName: 'clock',
     rules: [
-      { rule: 'Tới lượt quá 3 phút', detail: 'Chưa đón thì bị tô cảnh báo cho tổ trưởng.', where: '/lai-xe' },
-      { rule: 'Đơn chờ trên 10 phút', detail: 'Hiện cảnh báo ở Tổng quan.', where: '/tong-quan' },
+      {
+        rule: 'Khách chờ từ 10 phút',
+        detail: 'Tô đỏ ở màn Điều xe, màn lái xe và cảnh báo ở Tổng quan.',
+        where: '/dieu-xe',
+      },
       { rule: 'Lý do cho xe chạy không quét', detail: '3–150 ký tự.', where: '/dieu-xe' },
       {
         rule: 'Giữ chỗ CTV',

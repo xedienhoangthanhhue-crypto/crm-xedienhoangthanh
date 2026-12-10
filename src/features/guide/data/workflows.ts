@@ -67,51 +67,60 @@ export const workflows: WorkflowDiagram[] = [
   {
     id: 'giao-xe',
     code: 'SOP-DX-01',
-    title: 'Giao lái xe cho đoàn khách',
-    description: 'Hệ thống không tự xếp lượt. Quầy / điều hành chọn người chạy cho từng chuyến.',
-    primaryRole: 'Bán vé · Điều hành',
+    title: 'Khách chờ xe và lái xe nhận chuyến',
+    description:
+      'Lái xe tự thống nhất thứ tự đón với nhau, quét mã QR trên vé thì nhận chuyến đó. Mỗi xe một vé.',
+    primaryRole: 'Bán vé · Lái xe · Điều hành',
     nodes: steps('dx1', [
       {
-        title: 'Xem hàng khách đang đợi',
-        role: 'Bán vé / Điều hành',
-        action: 'Lấy đoàn vào hàng sớm nhất để giao trước.',
-        screen: '/dieu-xe',
+        title: 'Bán vé: mỗi xe một vé',
+        role: 'Bán vé',
+        action: 'Đoàn trên 7 khách được bán thành nhiều vé, vé nào xe đó.',
+        screen: '/ban-nhanh',
         details: [
-          'Mỗi đoàn hiện thời gian đã chờ, số khách, số xe cần và điểm đón.',
-          "Đoàn chưa có đơn: bấm '+ Thêm đoàn vào hàng chờ'.",
-          'Ưu tiên đoàn vào trước hoặc có người cao tuổi, trẻ nhỏ.',
+          '10 khách ra 2 vé (7 + 3), 15 khách ra 3 vé (7 + 7 + 1). Mỗi vé tính tiền 1 xe và có mã QR riêng.',
+          'Máy in tất cả vé của đoàn một lượt; đưa mỗi lái xe đúng vé của xe mình.',
+          'Muốn đổi số khách vượt 7 người trên một vé thì hủy vé và bán lại.',
         ],
       },
       {
-        title: 'Chọn lái xe đã báo sẵn sàng',
+        title: 'Xem khách đang chờ',
         role: 'Bán vé / Điều hành',
-        action: "Chọn đủ số lái xe rồi bấm 'Giao N lái xe ra đón khách'.",
+        action: 'Theo dõi, không xếp lái xe nữa.',
         screen: '/dieu-xe',
         details: [
-          'Danh sách ghi tên, xe, số chuyến hôm nay, sẵn sàng từ lúc nào.',
-          "Thiếu người: nhắc lái xe bấm '📍 BÁO SẴN SÀNG' trên điện thoại.",
-          'Quy ước công ty ghi trên màn: chỉ phân xe pin từ 25% trở lên. Máy không tự chặn, người giao phải tự nhìn pin.',
+          'Khách xếp theo giờ mua vé, chờ lâu nhất ở trên. Vé của đoàn có nhãn Xe 1/2, Xe 2/2.',
+          'Chờ từ 10 phút trở lên tô đỏ để quầy nhắc lái xe.',
         ],
       },
       {
-        title: 'Theo dõi lái xe ra đón',
-        role: 'Bán vé / Điều hành',
-        action: 'Lái xe không ra thì gỡ và chọn người khác.',
-        screen: '/dieu-xe',
-        details: [
-          "'Gỡ lái xe để chọn người khác', ghi lý do rồi bấm 'Gỡ lái xe, chọn người khác'.",
-          "Ở '/lai-xe', người tới lượt quá 3 phút chưa đón bị tô cảnh báo; tổ trưởng bấm 'Chuyển lượt'.",
-        ],
-      },
-      {
-        title: 'Xe chạy',
+        title: 'Lái xe tự thống nhất thứ tự',
         role: 'Lái xe',
-        action: 'Lái xe quét mã trên vé thì đơn chuyển sang Đang chạy.',
+        action:
+          'Trong nhóm Zalo của lái xe, thống nhất ai đón đoàn nào. Xe về trước thì đón đoàn chờ lâu nhất.',
         screen: '/lai-xe',
         details: [
-          "Không quét được (vé rách, camera hỏng): quầy bấm 'Không quét được vé? Cho xe chạy', ghi lý do 3–150 ký tự.",
-          "Lái xe không dùng app: 'Giao xe không qua app lái xe →', chọn xe, ghi lý do, bấm 'Điều N xe khởi hành cùng lúc (không qua app lái xe)'.",
+          "Màn '/lai-xe' có danh sách khách đang chờ kèm tên khách và số điện thoại (che, bấm để xem đủ).",
+          'Mỗi lần xem số đủ đều được ghi lại.',
         ],
+      },
+      {
+        title: 'Quét QR để nhận chuyến',
+        role: 'Lái xe',
+        action: "Bấm '📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN' rồi quét mã trên vé của khách mình đón.",
+        screen: '/lai-xe',
+        details: [
+          'Quét xong, máy ghi tên lái xe, số xe và bắt đầu tính giờ của riêng xe đó.',
+          'Quầy thấy ngay tên lái xe và số xe trên vé trong Điều xe.',
+          'Phải Vào ca và nhận xe (kiểm xe) trước. Đang chở khách thì chưa nhận thêm vé.',
+        ],
+      },
+      {
+        title: 'Không quét được vé',
+        role: 'Bán vé / Điều hành',
+        action: "Bấm 'Lái xe không quét được vé? Cho xe chạy', chọn lái xe, ghi lý do 3–150 ký tự.",
+        screen: '/dieu-xe',
+        details: ['Chọn trong các lái xe đã vào ca và nhận xe.'],
         caution:
           "Chuyến chạy không quét vé được ghi lại và hiện '⚠ Chạy không quét vé' kèm lý do trên '📋 Bảng tin chuyến hôm nay'.",
       },
@@ -120,8 +129,8 @@ export const workflows: WorkflowDiagram[] = [
   {
     id: 'vao-ca',
     code: 'SOP-LX-01',
-    title: 'Lái xe vào ca và vào hàng lượt',
-    description: 'Nhận xe, kiểm xe, báo sẵn sàng. Thiếu bước nào quầy không giao khách được.',
+    title: 'Lái xe vào ca và nhận xe',
+    description: 'Vào ca, nhận xe, kiểm xe. Phải xong mới quét QR nhận chuyến được.',
     primaryRole: 'Lái xe',
     nodes: steps('lx1', [
       {
@@ -144,14 +153,13 @@ export const workflows: WorkflowDiagram[] = [
         caution: 'Tick là xác nhận đã kiểm thật. Hỏng gì thì báo hỏng, không tick cho qua.',
       },
       {
-        title: 'Báo sẵn sàng',
+        title: 'Chờ nhận chuyến',
         role: 'Lái xe',
-        action: "Bấm '📍 BÁO SẴN SÀNG' để quầy thấy tên mình.",
+        action: 'Xem khách đang chờ, thống nhất với anh em rồi quét QR trên vé để nhận chuyến.',
         screen: '/lai-xe',
         details: [
-          "Trạng thái chuyển thành 'Đang chờ lượt'.",
-          'Thứ tự báo sẵn sàng chỉ để tham khảo, quầy chọn người chạy.',
-          'Giữ app mở và bật tiếng để nghe báo TỚI LƯỢT.',
+          'Không cần bấm báo sẵn sàng. Vào ca và nhận xe là sẵn sàng.',
+          'Thứ tự đón do lái xe tự thống nhất, hệ thống không xếp.',
         ],
       },
       {
@@ -160,9 +168,9 @@ export const workflows: WorkflowDiagram[] = [
         action: 'Bấm đúng nút để quầy không gọi nhầm.',
         screen: '/lai-xe',
         details: [
-          "'↩️ RỜI HÀNG' khi tạm không nhận khách; '☕ TẠM NGHỈ' khi nghỉ giữa ca, quay lại bấm '↩️ QUAY LẠI LÀM'.",
+          "'☕ TẠM NGHỈ' khi nghỉ giữa ca, quay lại bấm '↩️ QUAY LẠI LÀM'.",
           "'🏁 TAN CA': xe chuyển 'Đang sạc'. Vào lại bấm '↩️ QUAY LẠI CA'.",
-          'Đang tới lượt hoặc đang chạy thì phải xong chuyến mới nghỉ được.',
+          'Đang chở khách thì phải xong chuyến mới nghỉ được.',
         ],
       },
     ]),

@@ -35,6 +35,7 @@ export type SellInput = z.input<typeof sellSchema>
 
 export const sellResultSchema = z.object({
   code: z.string(),
+  codes: z.array(z.string()).min(1),
   amount: z.number(),
   vehicles: z.number(),
   vehicle_codes: z.string(),
@@ -45,6 +46,8 @@ export const sellResultSchema = z.object({
 
 export type SellResult = {
   code: string
+  /** Mỗi xe một vé: đoàn nhiều xe có nhiều mã vé */
+  codes: string[]
   amount: number
   vehicles: number
   vehicleCodes: string

@@ -1,1 +1,7 @@
-export { getDriverExtras, getDriverHome, getLocationCheck, getOvertimeDue } from './data/driver-home'
+export {
+  getDriverExtras,
+  getDriverHome,
+  getLocationCheck,
+  getOvertimeDue,
+  getWaitingTickets,
+} from './data/driver-home'

@@ -162,14 +162,14 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
         }
         const r = res.data
         toast(
-          r.vehicleCodes
-            ? `Đã bán ${r.code} — giao xe ${r.vehicleCodes}`
-            : `Đã bán ${r.code} — vào màn Điều xe chọn lái xe / xe chạy chuyến này`,
-          r.vehicleCodes ? 'success' : 'warning',
+          r.codes.length > 1
+            ? `Đã bán ${r.codes.length} vé (${r.codes.join(', ')}) — mỗi xe một vé, lái xe quét QR trên vé để nhận chuyến`
+            : `Đã bán ${r.code} — lái xe quét QR trên vé để nhận chuyến`,
+          'success',
         )
         // Vé chỉ in SAU khi máy chủ lưu thành công (AGENTS 20)
         const w = window.open(
-          `/in/ve/${encodeURIComponent(r.code)}?print=1`,
+          `/in/ve/${encodeURIComponent(r.code)}?print=1${r.codes.length > 1 ? `&codes=${encodeURIComponent(r.codes.join(','))}` : ''}`,
           '_blank',
           'width=420,height=700',
         )

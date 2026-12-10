@@ -21,6 +21,9 @@ export type WaitingOrder = {
   /** Tên lái xe + xe đã giao (nếu có). */
   drivers: string
   cars: string
+  /** Đoàn nhiều xe: vé thứ mấy trên tổng số (mỗi xe một vé). */
+  groupSeq: number | null
+  groupSize: number | null
 }
 
 export type ActiveOrder = {
@@ -35,6 +38,8 @@ export type ActiveOrder = {
   startedAt: string | null
   drivers: string
   hasPhoto: boolean
+  groupSeq: number | null
+  groupSize: number | null
 }
 
 /** Lái xe đã báo sẵn sàng (đã nhận xe) — quầy chọn người chạy chuyến từ danh sách này. */

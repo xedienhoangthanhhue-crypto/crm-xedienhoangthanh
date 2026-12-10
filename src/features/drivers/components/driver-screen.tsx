@@ -7,11 +7,9 @@ import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
   attachPhotoAction,
-  checkinAction,
   dropoffAction,
-  passAction,
-  pickupAction,
   setStateAction,
+  startTripAction,
 } from '../actions'
 import {
   countdownText,
@@ -20,9 +18,9 @@ import {
   minutesLeft,
   type OvertimeDue,
   photoPath,
-  queueOf,
   type RoadRoute,
   STATE_LABEL,
+  type WaitingTicket,
 } from '../domain/driver'
 import { CameraCapture } from './camera-capture'
 import { CarForm } from './car-form'
@@ -32,24 +30,20 @@ import { FaultForm } from './fault-form'
 import { OvertimeDuePanel } from './overtime-due'
 import { PlacePicker } from './place-picker'
 import { QrScanner } from './qr-scanner'
-import { QueueView } from './queue-view'
 import { RoadForm } from './road-form'
-import { SupervisorBoard } from './supervisor-board'
-import { TurnAlert } from './turn-alert'
-import { useDriverLive, useNow, useTurnAlert, useWakeLock } from './use-driver-live'
+import { useDriverLive, useNow, useWakeLock } from './use-driver-live'
+import { WaitingList } from './waiting-list'
 
 type Props = {
   home: DriverHome
   canSelf: boolean
-  canReorder: boolean
-  canPassOther: boolean
   canConfirm: boolean
   canFixCar: boolean
-  locationCheck: boolean
   events: DriverEvent[]
   roster: { code: string; name: string }[]
   routes: RoadRoute[]
   overtime: OvertimeDue
+  waitingTickets: WaitingTicket[]
 }
 
 const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:opacity-60'
@@ -58,15 +52,13 @@ const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:o
 export function DriverScreen({
   home,
   canSelf,
-  canReorder,
-  canPassOther,
   canConfirm,
   canFixCar,
-  locationCheck,
   events,
   roster,
   routes,
   overtime,
+  waitingTickets,
 }: Props) {
   const toast = useToast()
   const [pending, start] = useTransition()
@@ -83,51 +75,18 @@ export function DriverScreen({
 
   const me = home.me
   const state = me?.state ?? null
-  useWakeLock(canSelf && (state === 'cho' || state === 'toi_luot'))
-  const unlockSound = useTurnAlert(canSelf && state === 'toi_luot')
+  const ready = state === 'nghi' || state === 'cho'
+  useWakeLock(canSelf && ready)
 
-  function checkin() {
-    unlockSound()
-    if (!locationCheck) {
-      start(async () => {
-        const res = await checkinAction({})
-        toast(res.ok ? 'Đã báo sẵn sàng — quầy vé sẽ gọi bạn' : res.error, res.ok ? 'success' : 'warning')
-      })
-      return
-    }
-    if (!navigator.geolocation) {
-      toast('Điện thoại không có định vị — không báo sẵn sàng được', 'error')
-      return
-    }
-    toast('Đang kiểm tra vị trí…', 'warning')
-    navigator.geolocation.getCurrentPosition(
-      (p) =>
-        start(async () => {
-          const res = await checkinAction({
-            lat: p.coords.latitude,
-            lng: p.coords.longitude,
-            accuracy: p.coords.accuracy,
-          })
-          toast(res.ok ? 'Đã báo sẵn sàng — quầy vé sẽ gọi bạn' : res.error, res.ok ? 'success' : 'warning')
-        }),
-      () => toast('Không lấy được vị trí — bật GPS và cho phép trình duyệt dùng vị trí', 'error'),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    )
-  }
-
-  /** Quét đúng vé (hoặc quầy đã cho phép) thì máy chủ mới bắt đầu chuyến. */
-  function startTrip(token?: string) {
+  /** Quét QR trên vé nào thì NHẬN chuyến đó: máy chủ ghi tên lái xe + số xe, bắt đầu tính giờ. */
+  function startTrip(token: string) {
     setScanning(false)
     start(async () => {
-      const res = await pickupAction(token)
-      toast(res.ok ? 'Bắt đầu chuyến — chúc chạy an toàn!' : res.error, res.ok ? 'success' : 'error')
-    })
-  }
-
-  function pass() {
-    start(async () => {
-      const res = await passAction()
-      toast(res.ok ? 'Đã trả đơn về quầy, bạn vẫn đang sẵn sàng' : res.error, res.ok ? 'success' : 'error')
+      const res = await startTripAction(token)
+      toast(
+        res.ok ? 'Đã nhận chuyến — bắt đầu tính giờ, chúc chạy an toàn!' : res.error,
+        res.ok ? 'success' : 'error',
+      )
     })
   }
 
@@ -186,7 +145,6 @@ export function DriverScreen({
 
   const order = home.order
   const left = order ? minutesLeft(order, nowMs) : null
-  const waitingQueue = queueOf(home.rows).length
 
   return (
     <div className="max-w-xl mx-auto space-y-3 pb-24">
@@ -236,16 +194,11 @@ export function DriverScreen({
         </>
       )}
 
-      {canSelf && me?.carCode && (state === 'nghi' || state === 'tam_nghi') && (
+      {canSelf && me?.carCode && (ready || state === 'tam_nghi') && (
         <div className="space-y-3">
           {busyMsg && (
             <div className="p-3 rounded-xl bg-amber-100 border border-amber-300 text-sm font-bold">
               {busyMsg}
-            </div>
-          )}
-          {home.waiting > 0 && waitingQueue === 0 && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-sm font-bold text-rose-800">
-              🔥 Đang có {home.waiting} đơn chờ xe — báo sẵn sàng để quầy vé gọi nhận khách
             </div>
           )}
           {state === 'tam_nghi' ? (
@@ -257,17 +210,25 @@ export function DriverScreen({
             >
               ↩️ QUAY LẠI LÀM
             </button>
-          ) : null}
-          <button
-            type="button"
-            disabled={pending}
-            onClick={checkin}
-            className={`${big} bg-emerald-600 text-white`}
-          >
-            📍 BÁO SẴN SÀNG
-          </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => setScanning(true)}
+                className={`${big} bg-emerald-600 text-white`}
+              >
+                📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN
+              </button>
+              <p className="text-center text-xs text-slate-500">
+                Thống nhất thứ tự đón với anh em trong nhóm Zalo, rồi quét mã trên vé của khách mình đón.
+              </p>
+            </>
+          )}
+          <WaitingList tickets={waitingTickets} nowMs={nowMs} />
+          <CustomerPhone label="📞 SĐT khách chuyến vừa xong (xem được 2 ngày)" />
           <div className="grid grid-cols-2 gap-3">
-            {state === 'nghi' && (
+            {state === 'nghi' || state === 'cho' ? (
               <button
                 type="button"
                 disabled={pending}
@@ -276,6 +237,8 @@ export function DriverScreen({
               >
                 ☕ TẠM NGHỈ
               </button>
+            ) : (
+              <span />
             )}
             <button
               type="button"
@@ -293,31 +256,6 @@ export function DriverScreen({
             <CarForm cars={home.cars} currentCar={me.carCode} rejoin={false} />
           </details>
         </div>
-      )}
-
-      {canSelf && state === 'cho' && (
-        <>
-          <QueueView rows={home.rows} myCode={home.myCode} waiting={home.waiting} />
-          <CustomerPhone label="📞 SĐT khách chuyến vừa xong (xem được 2 ngày)" />
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setState('tam_nghi')}
-              className="py-4 rounded-2xl border-2 border-slate-300 bg-white font-bold disabled:opacity-60"
-            >
-              ☕ TẠM NGHỈ
-            </button>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setState('nghi')}
-              className="py-4 rounded-2xl border-2 border-slate-300 bg-white font-bold disabled:opacity-60"
-            >
-              ↩️ RỜI HÀNG
-            </button>
-          </div>
-        </>
       )}
 
       {canSelf && state === 'dang_chay' && order && (
@@ -373,19 +311,7 @@ export function DriverScreen({
         </div>
       )}
 
-      {canSelf && state === 'toi_luot' && (
-        <TurnAlert
-          order={order}
-          pending={pending}
-          onScan={() => setScanning(true)}
-          onPass={pass}
-          onStartAllowed={() => startTrip()}
-        />
-      )}
-
-      {scanning && state === 'toi_luot' && (
-        <QrScanner onToken={startTrip} onCancel={() => setScanning(false)} />
-      )}
+      {scanning && ready && <QrScanner onToken={startTrip} onCancel={() => setScanning(false)} />}
 
       {camera && me?.orderCode && me.carCode && (
         <CameraCapture
@@ -404,16 +330,6 @@ export function DriverScreen({
       )}
 
       <EventsPanel events={events} canConfirm={canConfirm} canFixCar={canFixCar} />
-
-      {(canReorder || canPassOther) && (
-        <SupervisorBoard
-          rows={home.rows}
-          nowMs={nowMs}
-          canReorder={canReorder}
-          canPassOther={canPassOther}
-          myCode={home.myCode}
-        />
-      )}
     </div>
   )
 }

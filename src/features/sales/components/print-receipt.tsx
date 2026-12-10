@@ -12,8 +12,11 @@ export function PrintReceipt({
   mode,
   bank,
   autoPrint,
+  more = [],
 }: {
   order: ReceiptOrder
+  /** Vé còn lại của đoàn nhiều xe (mỗi xe một vé), in nối tiếp trên cùng cuộn giấy */
+  more?: ReceiptOrder[]
   mode: ReceiptMode
   bank: Bank | null
   autoPrint: boolean
@@ -64,6 +67,11 @@ export function PrintReceipt({
       </div>
       <div style={{ width: '74mm', margin: '0 auto', background: '#fff', padding: 4 }}>
         <ReceiptView order={order} mode={mode} bank={bank} />
+        {more.map((m) => (
+          <div key={m.code} style={{ breakBefore: 'page', marginTop: 12 }}>
+            <ReceiptView order={m} mode={mode} bank={bank} />
+          </div>
+        ))}
       </div>
     </div>
   )

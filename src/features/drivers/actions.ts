@@ -20,6 +20,7 @@ import {
   staffCodeSchema,
   takeCarSchema,
   tokenSchema,
+  waitingCodeSchema,
 } from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
@@ -66,17 +67,32 @@ export async function checkinAction(input: unknown): Promise<ActionResult> {
   return ok(undefined)
 }
 
-/** Bắt đầu chuyến: gửi mã quét từ vé. Không có mã chỉ qua khi quầy đã bấm "Cho xe chạy" (máy chủ kiểm). */
-export async function pickupAction(token?: unknown): Promise<ActionResult> {
+/** Nhận chuyến: lái xe quét mã QR trên vé. Máy chủ kiểm xe đã nhận, vé còn chờ, chưa xe nào nhận (AGENTS 21). */
+export async function startTripAction(token: unknown): Promise<ActionResult> {
   const parsed = tokenSchema.safeParse(token)
   if (!parsed.success) return fail('Mã này không phải vé của công ty')
   const allowed = await requirePermission('queue.self')
   if (!allowed.ok) return allowed
   const supabase = await createClient()
-  const { error } = await supabase.rpc('driver_pickup', parsed.data ? { p_token: parsed.data } : {})
+  const { error } = await supabase.rpc('driver_start', { p_token: parsed.data })
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)
+}
+
+/**
+ * Lái xe xem SĐT đầy đủ của khách ĐANG CHỜ xe (chủ chốt 10/12/2026). Máy chủ giới hạn tần suất và ghi nhật ký.
+ * Số chỉ nằm trong kết quả này: không vào URL, log hay cache (AGENTS 9).
+ */
+export async function waitingPhoneAction(code: unknown): Promise<ActionResult<{ phone: string }>> {
+  const parsed = waitingCodeSchema.safeParse(code)
+  if (!parsed.success) return fail('Mã vé chưa đúng')
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_waiting_phone', { p_code: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  return ok({ phone: typeof data === 'string' ? data : '' })
 }
 
 /** Lái xe ghi đã thu tiền bù giờ (số tiền do máy chủ giữ, client chỉ chọn cách khách trả). */

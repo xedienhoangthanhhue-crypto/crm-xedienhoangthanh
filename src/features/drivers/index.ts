@@ -5,10 +5,11 @@ export {
   customerPhoneAction,
   dropoffAction,
   passAction,
-  pickupAction,
   reorderAction,
   setStateAction,
+  startTripAction,
   takeCarAction,
+  waitingPhoneAction,
 } from './actions'
 export { DriverScreen } from './components/driver-screen'
 export { SwRegister } from './components/sw-register'

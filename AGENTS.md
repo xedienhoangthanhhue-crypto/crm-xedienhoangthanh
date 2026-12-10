@@ -18,7 +18,7 @@ Dành cho mọi người viết code trong repo, kể cả AI coding agent. Vi p
 10. Không hardcode SĐT, mật khẩu, mã kích hoạt, khoá API (GoTrack, Gemini, Supabase secret) trong code/test/seed/README.
 11. Bảng mới = bật RLS + policy trong cùng migration. SECURITY DEFINER: `set search_path = ''` + tên đầy đủ (`public.orders`). Hàm nội bộ ở schema `private`.
 12. Xác thực server dùng `supabase.auth.getClaims()`, không `getSession()` để phân quyền.
-13. SĐT khách chỉ đọc qua RPC có che (`090****101`), kiểm quyền, giới hạn tần suất, audit. **Ngoại lệ chủ chốt 04/12/2026:** lái xe chỉ xem được SĐT của đơn mình ĐANG GIỮ (tới lượt / đang chạy) qua `driver_customer_phone()`: mỗi lần xem giới hạn tần suất + `change_log` `PHONE_VIEW`, xong chuyến còn xem được thêm 2 NGÀY (chủ chốt 05/12/2026), quá hạn hết xem; không đưa vào danh sách, realtime, URL, log, cache. **Ngoại lệ chủ chốt 09/12/2026:** vé / phiếu thu in đủ SĐT khách qua `order_receipt_phones()` (quyền `ticket.view`, ghi `PHONE_VIEW`, quá 200 vé/giờ/người thì trả số che); các màn hình khác vẫn che.
+13. SĐT khách chỉ đọc qua RPC có che (`090****101`), kiểm quyền, giới hạn tần suất, audit. **Ngoại lệ chủ chốt 04/12/2026:** lái xe chỉ xem được SĐT của đơn mình ĐANG GIỮ (tới lượt / đang chạy) qua `driver_customer_phone()`: mỗi lần xem giới hạn tần suất + `change_log` `PHONE_VIEW`, xong chuyến còn xem được thêm 2 NGÀY (chủ chốt 05/12/2026), quá hạn hết xem; không đưa vào danh sách, realtime, URL, log, cache. **Ngoại lệ chủ chốt 09/12/2026:** vé / phiếu thu in đủ SĐT khách qua `order_receipt_phones()` (quyền `ticket.view`, ghi `PHONE_VIEW`, quá 200 vé/giờ/người thì trả số che); các màn hình khác vẫn che. **Ngoại lệ chủ chốt 10/12/2026:** lái xe xem danh sách khách đang chờ xe (`driver_waiting()`, SĐT che) và bấm xem đủ số của vé còn chờ qua `driver_waiting_phone()` (giới hạn tần suất + `PHONE_VIEW`).
 14. Audit nằm TRONG RPC/trigger (bảng `change_log` hiện có, trigger tự ghi trước/sau). App không gọi hàm log qua API.
 15. Thao tác nhạy cảm (xuất Excel toàn bộ, đổi quyền, sửa tiền sau khi chốt, xem đầy đủ SĐT hàng loạt) bắt buộc MFA (AAL2) + lý do + giới hạn dòng + audit.
 
@@ -28,7 +28,7 @@ Dành cho mọi người viết code trong repo, kể cả AI coding agent. Vi p
 18. **Hoa hồng CTV** = số xe × `staff.commission_per_car` của CTV, máy chủ chốt khi đơn Hoàn tất.
 19. `started_at`, `ended_at`, `created_at`, `created_by` do máy chủ ghi. Đơn đã "đã thu" không quay về "chưa thu"; đơn Hoàn tất/Hủy không mở lại; chỉ Giám đốc/Kế toán đổi đối soát và sửa tiền (có MFA + lý do).
 20. Vé/phiếu thu chỉ in SAU khi máy chủ lưu thành công. Mã đơn do máy chủ cấp (sequence theo ngày), không sinh ở client.
-21. Một xe không chạy 2 đơn cùng lúc; giao khách hàng lượt tuần tự (khoá advisory). Mọi kiểm tra này nằm ở DB, không chỉ ở UI.
+21. Một xe không chạy 2 đơn cùng lúc; một vé chỉ một xe nhận (khoá advisory). **Chủ chốt 10/12/2026:** mỗi xe một vé (đoàn N khách → `ceil(N/7)` vé), lái xe tự thống nhất thứ tự và quét QR trên vé để nhận chuyến (`driver_start`), hệ thống không xếp lượt. Mọi kiểm tra này nằm ở DB, không chỉ ở UI.
 
 ## Dữ liệu
 22. Schema chỉ đổi bằng migration trong `supabase/migrations/`. Không sửa migration đã chạy production. Không sửa schema trên dashboard production.

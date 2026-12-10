@@ -2,10 +2,9 @@
 -- đoàn nhiều xe, tạm nghỉ/tan ca, sắp xếp hàng, chống sửa trực tiếp.
 begin;
 select no_plan();
--- mã trên vé của đơn lái xe đang giữ
-create function pg_temp.token() returns uuid language sql security definer as $$
-  select o.public_token from public.orders o join public.driver_status d on d.order_code = o.code
-   where d.staff_code = public.my_code() and d.day = (now() at time zone 'Asia/Ho_Chi_Minh')::date
+-- mã QR trên vé của một đơn
+create function pg_temp.tok(p_code text) returns uuid language sql security definer as $$
+  select public_token from public.orders where code = p_code
 $$;
 -- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
 grant insert, update, delete on public.orders, public.driver_status to authenticated;
@@ -68,37 +67,38 @@ reset role;
 select is((select trips from public.driver_status where staff_code = 'HL-L2'), 0, 'Sửa trực tiếp trips bị chặn');
 select is((select state from public.driver_status where staff_code = 'HL-L2'), 'cho', 'Tự đặt "tới lượt" bị chặn');
 
--- ================= Quầy bán vé → giao khách cho người đầu hàng =================
+-- ================= Quầy bán vé → lái xe tự quét QR nhận chuyến (10/12/2026) =================
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
 set local role authenticated;
 create temp table _s1 as select public.sell_order('aaaaaaaa-0000-0000-0000-000000000001', 'Sau Điện Thái Hòa', 3, 'T02', 'Tiền mặt') as r;
 select is((select state from public.driver_status where staff_code = 'HL-L1'), 'cho', 'Bán vé xong KHÔNG tự giao: Lái 1 vẫn chờ');
-select lives_ok($$select public.order_assign_drivers((select r ->> 'code' from _s1), array['HL-L1'])$$, 'Quầy chọn Lái 1 chạy chuyến này');
+select is((select r ->> 'status' from _s1), 'Chờ điều xe', 'Vé chờ lái xe quét');
+select is((select jsonb_array_length(r -> 'codes') from _s1), 1, '3 khách → 1 vé');
 reset role;
-select is((select state from public.driver_status where staff_code = 'HL-L1'), 'toi_luot', 'Quầy chọn → Lái 1 tới lượt');
-select is((select state from public.driver_status where staff_code = 'HL-L2'), 'cho', 'Lái 2 vẫn chờ');
 
--- Lái 2 không đón thay được
+-- Lái 2 chưa nhận chuyến: không trả khách được
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Chưa tới lượt của bạn', 'Chưa tới lượt không đón được');
 select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Bạn chưa có chuyến đang chạy', 'Chưa chạy không trả khách được');
 reset role;
 
--- Lái 1 đón khách
+-- Lái 1 quét QR trên vé → nhận chuyến, bắt đầu tính giờ
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Quét mã QR trên vé của khách. Không quét được thì báo quầy bấm "Cho xe chạy"', 'Không quét vé → không đón được');
-select throws_ok($$select public.order_add_pickup_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L9_090000.jpg')$$, 'P0001', 'Ảnh không phải do bạn chụp', 'Ảnh vé mang tên người khác bị từ chối');
-select throws_ok($$select public.driver_pickup()$$, 'P0001', 'Quét mã QR trên vé của khách. Không quét được thì báo quầy bấm "Cho xe chạy"', 'Ảnh vé không thay được việc quét');
-select lives_ok($$select public.order_add_pickup_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L1_090001.jpg')$$, 'Lái 1 gắn ảnh vé lúc đón');
-select lives_ok($$select public.driver_pickup(pg_temp.token())$$, 'Lái 1 quét vé, đã đón khách');
+select throws_ok($$select public.driver_start(gen_random_uuid())$$, 'P0001', 'Mã này không phải vé của công ty', 'Mã lạ bị từ chối');
+select lives_ok($$select public.driver_start(pg_temp.tok((select r ->> 'code' from _s1)))$$, 'Lái 1 quét vé, nhận chuyến');
 select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Chụp ảnh khách xuống xe trước khi báo đã trả khách', 'Chưa có ảnh → không trả khách được');
 reset role;
 select is((select status from public.orders where code = (select r ->> 'code' from _s1)), 'Đang chạy', 'Đơn Đang chạy');
 select ok((select started_at is not null from public.orders where code = (select r ->> 'code' from _s1)), 'Giờ bắt đầu do máy chủ ghi');
+select is((select driver_codes from public.orders where code = (select r ->> 'code' from _s1)), 'HL-L1', 'Máy chủ ghi tên lái xe trên vé');
+select is((select vehicle_codes from public.orders where code = (select r ->> 'code' from _s1)), 'HL1', 'Máy chủ ghi số xe trên vé');
 select is((select status from public.vehicles where code = 'HL1'), 'Đang chạy', 'Xe Đang chạy');
-select ok((select pickup_photo_at is not null from public.orders where code = (select r ->> 'code' from _s1)), 'Giờ ảnh vé do máy chủ ghi');
+-- Lái 2 quét lại vé đã có người nhận → từ chối
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.driver_start(pg_temp.tok((select r ->> 'code' from _s1)))$$, 'P0001', null, 'Vé đã có xe nhận, xe khác không nhận được');
+reset role;
 
 -- Ảnh của người khác không tính
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
@@ -124,34 +124,35 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
 set local role authenticated;
 create temp table _s2 as select public.sell_order('aaaaaaaa-0000-0000-0000-000000000002', 'Sau Điện Thái Hòa', 10, 'T02', 'Tiền mặt') as r;
-select lives_ok($$select public.order_assign_drivers((select r ->> 'code' from _s2), array['HL-L2', 'HL-L3'])$$, 'Quầy chọn 2 lái xe cho đoàn 2 xe');
 reset role;
-select is((select (r ->> 'vehicles')::int from _s2), 2, '10 khách → 2 xe');
-select is((select count(*)::int from public.driver_status where order_code = (select r ->> 'code' from _s2) and state = 'toi_luot'), 2,
-  'Hai người đầu hàng cùng tới lượt');
+-- Mỗi xe một vé: 10 khách → 2 vé (7 + 3), mỗi vé 1 xe, tiền = giá × 1
+select is((select jsonb_array_length(r -> 'codes') from _s2), 2, '10 khách → 2 vé');
+select is((select count(*)::int from public.orders where group_id is not null and group_size = 2 and group_id = (select group_id from public.orders where code = (select r -> 'codes' ->> 0 from _s2))), 2, 'Hai vé cùng một đoàn');
+select is((select string_agg(guests::text, '+' order by group_seq) from public.orders where code in (select jsonb_array_elements_text(r -> 'codes') from _s2)), '7+3', 'Chia 7 + 3 khách');
+select is((select max(vehicles_needed) from public.orders where code in (select jsonb_array_elements_text(r -> 'codes') from _s2)), 1, 'Mỗi vé 1 xe');
+select is((select sum(amount)::int from public.orders where code in (select jsonb_array_elements_text(r -> 'codes') from _s2)), (select price * 2 from public.routes where code = 'T02'), 'Tổng tiền = giá × 2 xe');
 
+-- Lái 2 quét vé 1, Lái 3 quét vé 2; mỗi xe tính giờ riêng
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
 set local role authenticated;
-select public.order_add_pickup_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L2_090002.jpg');
-select public.driver_pickup(pg_temp.token());
+select lives_ok($$select public.driver_start(pg_temp.tok((select r -> 'codes' ->> 0 from _s2)))$$, 'Lái 2 quét vé 1');
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
 set local role authenticated;
-select public.order_add_pickup_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L3_090003.jpg');
-select public.driver_pickup(pg_temp.token());
-select public.order_add_dropoff_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L3_101012.jpg');
+select lives_ok($$select public.driver_start(pg_temp.tok((select r -> 'codes' ->> 1 from _s2)))$$, 'Lái 3 quét vé 2');
+select public.order_add_dropoff_photo((select r -> 'codes' ->> 1 from _s2), '2026-12-03/' || (select r -> 'codes' ->> 1 from _s2) || '_HL-L3_101012.jpg');
 create temp table _d3 as select public.driver_dropoff() as r;
 reset role;
-select is((select r ->> 'finished' from _d3), 'false', 'Xe thứ nhất trả khách: đơn CHƯA hoàn tất (còn xe đang chạy)');
-select is((select status from public.orders where code = (select r ->> 'code' from _s2)), 'Đang chạy', 'Đơn vẫn Đang chạy');
+select is((select r ->> 'finished' from _d3), 'true', 'Xe thứ nhất trả khách: vé của xe đó Hoàn tất');
+select is((select status from public.orders where code = (select r -> 'codes' ->> 1 from _s2)), 'Hoàn tất', 'Vé 2 Hoàn tất');
+select is((select status from public.orders where code = (select r -> 'codes' ->> 0 from _s2)), 'Đang chạy', 'Vé 1 vẫn Đang chạy (xe khác còn chở khách)');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
 set local role authenticated;
-select public.order_add_dropoff_photo((select r ->> 'code' from _s2), '2026-12-03/' || (select r ->> 'code' from _s2) || '_HL-L2_101013.jpg');
+select public.order_add_dropoff_photo((select r -> 'codes' ->> 0 from _s2), '2026-12-03/' || (select r -> 'codes' ->> 0 from _s2) || '_HL-L2_101013.jpg');
 create temp table _d2 as select public.driver_dropoff() as r;
 reset role;
-select is((select r ->> 'finished' from _d2), 'true', 'Xe CUỐI trả khách → đơn Hoàn tất');
-select ok((select dropoff_photos like '%HL-L3%' and dropoff_photos like '%HL-L2%' from public.orders where code = (select r ->> 'code' from _s2)),
-  'Ảnh của cả 2 xe đều còn (nối thêm, không ghi đè)');
+select is((select r ->> 'finished' from _d2), 'true', 'Xe còn lại trả khách → vé 1 Hoàn tất');
+select is((select count(*)::int from public.orders where status = 'Hoàn tất' and code in (select jsonb_array_elements_text(r -> 'codes') from _s2)), 2, 'Số chuyến: 2 xe = 2 vé Hoàn tất');
 
 -- ================= Tạm nghỉ / tan ca =================
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);

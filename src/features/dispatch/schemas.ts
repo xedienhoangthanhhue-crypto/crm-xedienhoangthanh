@@ -14,6 +14,8 @@ const waitingRow = z.object({
   in_queue: z.boolean(),
   drivers: z.string().nullable(),
   cars: z.string().nullable(),
+  group_seq: z.number().nullable().optional(),
+  group_size: z.number().nullable().optional(),
 })
 const activeRow = z.object({
   code: z.string(),
@@ -27,6 +29,8 @@ const activeRow = z.object({
   started_at: z.string().nullable(),
   drivers: z.string().nullable(),
   has_photo: z.boolean(),
+  group_seq: z.number().nullable().optional(),
+  group_size: z.number().nullable().optional(),
 })
 const readyRow = z.object({
   code: z.string(),
@@ -75,6 +79,8 @@ export function mapBoard(raw: unknown): DispatchBoard | null {
       source: w.source ?? '',
       createdAt: w.created_at,
       inQueue: w.in_queue,
+      groupSeq: w.group_seq ?? null,
+      groupSize: w.group_size ?? null,
       drivers: w.drivers ?? '',
       cars: w.cars ?? '',
     })),
@@ -90,6 +96,8 @@ export function mapBoard(raw: unknown): DispatchBoard | null {
       startedAt: a.started_at,
       drivers: a.drivers ?? '',
       hasPhoto: a.has_photo,
+      groupSeq: a.group_seq ?? null,
+      groupSize: a.group_size ?? null,
     })),
     ready: b.ready.map((r) => ({ code: r.code, battery: r.battery, driver: r.driver ?? '', trips: r.trips })),
     readyDrivers: b.ready_drivers.map((r) => ({
@@ -154,24 +162,9 @@ export function mapPreview(raw: unknown): TripPreview | null {
 
 export const orderCodeSchema = z.string().trim().min(1, 'Thiếu mã đơn').max(40)
 
-export const assignSchema = z.object({
+export const startManualSchema = z.object({
   code: orderCodeSchema,
-  cars: z.array(z.string().trim().min(1)).min(1, 'Chọn xe để giao').max(10),
-  reason: z.string().trim().min(3, 'Ghi lý do không giao qua app lái xe').max(150),
-})
-
-export const assignDriversSchema = z.object({
-  code: orderCodeSchema,
-  staff: z.array(z.string().trim().min(1)).min(1, 'Chọn lái xe chạy chuyến này').max(10),
-})
-
-export const unassignSchema = z.object({
-  code: orderCodeSchema,
-  reason: z.string().trim().min(3, 'Gỡ lái xe phải ghi lý do').max(300),
-})
-
-export const allowStartSchema = z.object({
-  code: orderCodeSchema,
+  driver: z.string().trim().min(1, 'Chọn lái xe nhận chuyến'),
   reason: z.string().trim().min(3, 'Ghi lý do không quét được vé').max(150),
 })
 

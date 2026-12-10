@@ -106,7 +106,7 @@ export const checkinSchema = z.object({
 
 export const setStateSchema = z.enum(['tam_nghi', 'tan_ca', 'nghi'])
 
-export const tokenSchema = z.uuid().optional()
+export const tokenSchema = z.uuid({ message: 'Mã này không phải vé của công ty' })
 export const collectSchema = z.object({
   code: z.string().trim().min(3).max(60),
   method: z.enum(['Tiền mặt', 'Chuyển khoản QR'], { message: 'Chọn cách khách trả' }),
@@ -173,3 +173,22 @@ export const placeSchema = z
   .trim()
   .min(2, 'Chọn hoặc gõ điểm trả khách')
   .max(60, 'Điểm trả tối đa 60 ký tự')
+
+export const waitingPayload = z.object({
+  now: z.string(),
+  rows: z.array(
+    z.object({
+      code: z.string(),
+      customer: z.string().nullable(),
+      guests: z.number(),
+      route_name: z.string().nullable(),
+      pickup: z.string().nullable(),
+      created_at: z.string(),
+      phone: z.string().nullable(),
+      group_seq: z.number().nullable(),
+      group_size: z.number().nullable(),
+    }),
+  ),
+})
+
+export const waitingCodeSchema = z.string().trim().min(3).max(60)

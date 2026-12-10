@@ -28,7 +28,7 @@ select is((select driver_codes from public.orders where code = 'HD-990109-0001')
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000404","role":"authenticated"}', true);
 set local role authenticated;
 select is((select public.queue_dispatch()), 0, 'Không còn tự động giao theo hàng lượt');
-select is((select jsonb_array_length(public.dispatch_board() -> 'ready_drivers')), 2, 'Bảng điều xe liệt kê 2 lái xe sẵn sàng');
+select is((select jsonb_array_length(public.dispatch_board() -> 'ready_drivers')), 3, 'Bảng điều xe liệt kê 3 lái xe đã nhận xe (chờ và chưa báo)');
 select throws_ok($$select public.order_assign_drivers('HD-990109-0001', array['QC-L1', 'QC-L2'])$$, 'P0001', null, 'Chọn sai số xe bị từ chối');
 select throws_ok($$select public.order_assign_drivers('HD-990109-0001', array['QC-L3'])$$, 'P0001', null, 'Lái xe chưa sẵn sàng bị từ chối');
 select lives_ok($$select public.order_assign_drivers('HD-990109-0001', array['QC-L2'])$$, 'Quầy chọn Lái 2 (không cần theo thứ tự đến)');

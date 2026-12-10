@@ -11,6 +11,8 @@ import {
   queueOf,
   queueSpot,
   scaleToFit,
+  WAIT_ALERT_MIN,
+  waitedMinutes,
 } from './driver'
 
 const row = (
@@ -107,5 +109,14 @@ describe('ảnh trả khách', () => {
   it('nén về cạnh dài 1280', () => {
     expect(scaleToFit(1920, 1080)).toEqual({ width: 1280, height: 720 })
     expect(scaleToFit(800, 600)).toEqual({ width: 800, height: 600 })
+  })
+})
+
+describe('khách chờ xe (10/12/2026)', () => {
+  it('tính số phút đã chờ theo giờ máy chủ, không âm', () => {
+    const t = '2026-12-10T02:00:00Z'
+    expect(waitedMinutes(t, Date.parse('2026-12-10T02:09:59Z'))).toBe(9)
+    expect(waitedMinutes(t, Date.parse('2026-12-10T02:10:00Z'))).toBe(WAIT_ALERT_MIN)
+    expect(waitedMinutes(t, Date.parse('2026-12-10T01:59:00Z'))).toBe(0)
   })
 })

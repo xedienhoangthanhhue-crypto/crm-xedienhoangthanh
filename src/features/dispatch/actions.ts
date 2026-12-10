@@ -6,16 +6,7 @@ import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import type { TripPreview } from './domain/dispatch'
-import {
-  allowStartSchema,
-  assignDriversSchema,
-  assignSchema,
-  completeSchema,
-  decideSchema,
-  mapPreview,
-  orderCodeSchema,
-  unassignSchema,
-} from './schemas'
+import { completeSchema, decideSchema, mapPreview, orderCodeSchema, startManualSchema } from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
@@ -30,68 +21,16 @@ const done = () => {
   revalidatePath('/ban-nhanh')
 }
 
-/** Giao xe tay (không qua app lái xe, nên không quét vé): bắt buộc lý do. Xe vừa bị quầy khác giao → máy chủ báo rõ. */
-export async function assignCarsAction(input: unknown): Promise<ActionResult<{ cars: string }>> {
-  const parsed = assignSchema.safeParse(input)
+/** Lái xe không quét được vé: quầy cho lái xe đã nhận xe chạy chuyến này, có lý do (máy chủ ghi nhật ký). */
+export async function startManualAction(input: unknown): Promise<ActionResult> {
+  const parsed = startManualSchema.safeParse(input)
   if (!parsed.success) return fail(first(parsed.error))
   const allowed = await requirePermission('dispatch.assign')
   if (!allowed.ok) return allowed
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('assign_cars_manual', {
+  const { error } = await supabase.rpc('order_start_manual', {
     p_code: parsed.data.code,
-    p_cars: parsed.data.cars,
-    p_reason: parsed.data.reason,
-  })
-  if (error) return fail(mapError(error.code, error.message))
-  done()
-  const cars = (data as { cars?: string } | null)?.cars ?? parsed.data.cars.join(', ')
-  return ok({ cars })
-}
-
-/** Quầy chọn lái xe (đã báo sẵn sàng) chạy chuyến: lái xe nhận thông báo TỚI LƯỢT. */
-export async function assignDriversAction(
-  input: unknown,
-): Promise<ActionResult<{ drivers: string; cars: string }>> {
-  const parsed = assignDriversSchema.safeParse(input)
-  if (!parsed.success) return fail(first(parsed.error))
-  const allowed = await requirePermission('dispatch.assign')
-  if (!allowed.ok) return allowed
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('order_assign_drivers', {
-    p_code: parsed.data.code,
-    p_staff: parsed.data.staff,
-  })
-  if (error) return fail(mapError(error.code, error.message))
-  done()
-  const r = (data ?? {}) as { drivers?: string; cars?: string }
-  return ok({ drivers: r.drivers ?? '', cars: r.cars ?? '' })
-}
-
-/** Gỡ lái xe đã giao (chưa ra đón xong) để chọn người khác; có lý do. */
-export async function unassignDriversAction(input: unknown): Promise<ActionResult> {
-  const parsed = unassignSchema.safeParse(input)
-  if (!parsed.success) return fail(first(parsed.error))
-  const allowed = await requirePermission('dispatch.assign')
-  if (!allowed.ok) return allowed
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('order_unassign', {
-    p_code: parsed.data.code,
-    p_reason: parsed.data.reason,
-  })
-  if (error) return fail(mapError(error.code, error.message))
-  done()
-  return ok(undefined)
-}
-
-/** Không quét được vé: quầy cho xe chạy, có lý do (máy chủ ghi người cho phép). */
-export async function allowStartAction(input: unknown): Promise<ActionResult> {
-  const parsed = allowStartSchema.safeParse(input)
-  if (!parsed.success) return fail(first(parsed.error))
-  const allowed = await requirePermission('dispatch.assign')
-  if (!allowed.ok) return allowed
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('order_allow_start', {
-    p_code: parsed.data.code,
+    p_driver: parsed.data.driver,
     p_reason: parsed.data.reason,
   })
   if (error) return fail(mapError(error.code, error.message))
