@@ -42,7 +42,7 @@ const readyDriverRow = z.object({
   staff_code: z.string(),
   name: z.string().nullable(),
   car: z.string(),
-  since: z.string(),
+  since: z.string().nullable(),
   trips: z.number(),
 })
 const fleetRow = z.object({
@@ -104,7 +104,7 @@ export function mapBoard(raw: unknown): DispatchBoard | null {
       staffCode: r.staff_code,
       name: r.name ?? r.staff_code,
       car: r.car,
-      since: r.since,
+      since: r.since ?? '',
       trips: r.trips,
     })),
     fleet: b.fleet.map((f) => ({
