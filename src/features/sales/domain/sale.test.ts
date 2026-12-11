@@ -69,7 +69,7 @@ const bank = { bankCode: 'VCB', bankAcc: '123456789', bankName: 'CTY HOANG THANH
 describe('vé / phiếu thu', () => {
   it('số vé và tiêu đề', () => {
     const v = receiptView(order, 've', bank)
-    expect(v.no).toBe('VE-261202-0001')
+    expect(v.no).toBe('HD-261202-0001')
     expect(v.title).toBe('VÉ XE ĐIỆN')
     expect(v.total).toBe(400000)
   })
@@ -80,7 +80,7 @@ describe('vé / phiếu thu', () => {
   })
   it('phiếu bù giờ: thu thêm đúng số bù giờ máy chủ chốt, QR nội dung <mã>-BG', () => {
     const v = receiptView({ ...order, amount: 450000, overtimeAmount: 50000, overtimeMin: 7 }, 'bugio', bank)
-    expect(v.no).toBe('BG-261202-0001')
+    expect(v.no).toBe('HD-261202-0001')
     expect(v.total).toBe(50000)
     expect(v.base).toBe(400000)
     expect(v.qr).toContain('addInfo=HD-261202-0001-BG')

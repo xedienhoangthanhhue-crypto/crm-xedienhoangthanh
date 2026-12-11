@@ -49,7 +49,7 @@ select is((select count(distinct staff_code)::int from public.driver_events_toda
 -- Khách dọc đường
 create temp table _r as select public.driver_road_order(3, 'T02', 'trước Điện Kiến Trung') as r;
 reset role;
-select ok((select r ->> 'code' ~ '^HD-\d{6}-\d{4}$' from _r), 'Mã đơn dọc đường do máy chủ cấp (cùng định dạng)');
+select ok((select r ->> 'code' ~ '^HD-\d{8}-\d{4}$' from _r), 'Mã đơn dọc đường do máy chủ cấp (cùng định dạng)');
 select is((select status from public.orders where code = (select r ->> 'code' from _r)), 'Đang chạy', 'Đơn dọc đường Đang chạy');
 select is((select paid from public.orders where code = (select r ->> 'code' from _r)), false, 'Chưa nộp tiền');
 select is((select payment_method from public.orders where code = (select r ->> 'code' from _r)), 'Tiền mặt (lái xe thu)', 'Lái xe thu tiền mặt');

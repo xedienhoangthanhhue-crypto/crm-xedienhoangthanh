@@ -22,7 +22,7 @@ create temp table _r1 as select public.sell_order('11111111-1111-1111-1111-11111
 create temp table _r1b as select public.sell_order('11111111-1111-1111-1111-111111111111', 'Sau Điện Thái Hòa', 1, 'T02', 'Tiền mặt') as r;
 reset role;
 
-select ok((select r ->> 'code' ~ '^HD-\d{6}-\d{4}$' from _r1), 'Mã đơn do máy chủ cấp (HD-yymmdd-NNNN)');
+select ok((select r ->> 'code' ~ '^HD-\d{8}-\d{4}$' from _r1), 'Mã đơn do máy chủ cấp (HD-ddmmyyyy-NNNN)');
 select is((select (r ->> 'amount')::int from _r1), (select price from public.routes where code = 'T02'),
   'Số tiền = giá gói × 1 xe (máy chủ tính)');
 select is((select r ->> 'status' from _r1), 'Chờ điều xe', 'Bán vé KHÔNG tự chọn xe: đơn Chờ điều xe (quầy chọn ở màn Điều xe)');

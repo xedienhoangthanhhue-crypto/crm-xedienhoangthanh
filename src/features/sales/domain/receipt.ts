@@ -107,7 +107,7 @@ export function receiptView(o: ReceiptOrder, mode: ReceiptMode, bank: Bank | nul
     qr,
     isTransfer,
     isRoad,
-    no: `${mode === 'bugio' ? 'BG-' : 'VE-'}${o.code.replace(/^HD-?/, '')}`,
+    no: o.code,
     title: mode === 'bugio' ? 'PHIẾU THU BÙ GIỜ' : 'VÉ XE ĐIỆN',
     sub: mode === 'bugio' ? '' : 'Kiêm phiếu thu · Trình vé khi lên xe',
     when: mode === 'bugio' ? (o.endedAt ?? o.createdAt) : o.createdAt,

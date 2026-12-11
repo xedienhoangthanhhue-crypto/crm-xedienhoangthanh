@@ -127,7 +127,7 @@ select ok((select count(*) >= 2 from public.change_log where row_key = 'KT-1'), 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
 create temp table _codes as select public.next_order_code() as a, public.next_order_code() as b;
 reset role;
-select ok((select a ~ '^HD-[0-9]{6}-[0-9]{4}$' and b > a from _codes), '14. Mã đơn HD-yymmdd-NNNN do máy chủ cấp, tăng dần');
+select ok((select a ~ '^HD-[0-9]{8}-[0-9]{4}$' and b > a from _codes), '14. Mã đơn HD-ddmmyyyy-NNNN do máy chủ cấp, tăng dần');
 
 select * from finish();
 rollback;

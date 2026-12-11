@@ -359,3 +359,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Thanh đầu trang chỉ một hàng: menu, tên màn, Điểm danh, nút tài khoản (tên, hướng dẫn, đăng xuất nằm trong nút này).
 - Danh sách dài (Điều xe, Bán vé, Bán nhanh) hiện 20 dòng đầu, có nút "Xem thêm".
 - Nút bấm và ô chọn trên điện thoại cao tối thiểu 44px.
+
+## 11/12/2026 — Mã đơn theo ngày tháng năm (0055)
+- Mã đơn mới: HD-ddmmyyyy-NNNN (vd HD-11122026-0001), số cuối chạy từ 0001 mỗi ngày giờ Việt Nam, nên số lớn nhất trong ngày = số vé đã bán hôm đó.
+- Vé / phiếu thu chỉ in một số (mã đơn), bỏ số "VE-…" trùng. Đơn cũ giữ mã cũ.
