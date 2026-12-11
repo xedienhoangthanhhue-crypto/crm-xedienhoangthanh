@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { cancelOrderAction } from '@/features/ticketing'
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { useShowMore } from '@/shared/lib/use-show-more'
@@ -29,13 +31,22 @@ type Props = {
   canAssign: boolean
   canComplete: boolean
   canReceiveCash: boolean
+  canCancel?: boolean
 }
 
 const card = 'bg-white rounded-xl p-4 border border-slate-200 shadow-xs'
 
 /** Điều xe: theo dõi khách chờ, xe đang chạy + XE VỀ, đội xe (03_GIAO_DIEN, tab "3. Điều xe"). */
-export function DispatchScreen({ board, roadCash, canAssign, canComplete, canReceiveCash }: Props) {
+export function DispatchScreen({
+  board,
+  roadCash,
+  canAssign,
+  canComplete,
+  canReceiveCash,
+  canCancel = false,
+}: Props) {
   const toast = useToast()
+  const router = useRouter()
   const [pending, start] = useTransition()
   const nowMs = useNow(board.nowMs)
   useAutoRefresh()
@@ -156,6 +167,14 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
                     readyDrivers={board.readyDrivers}
                     nowMs={nowMs}
                     canAssign={canAssign}
+                    canCancel={canCancel}
+                    onCancel={(why) =>
+                      start(async () => {
+                        const res = await safeAction(cancelOrderAction({ code: w.code, reason: why }))
+                        toast(res.ok ? `Đã hủy vé ${w.code}.` : res.error, res.ok ? 'success' : 'warning')
+                        if (res.ok) router.refresh()
+                      })
+                    }
                     pending={pending}
                     onAllowStart={(driver, why) =>
                       start(async () => {
@@ -299,8 +318,10 @@ function WaitingCard({
   readyDrivers,
   nowMs,
   canAssign,
+  canCancel,
   pending,
   onAllowStart,
+  onCancel,
 }: {
   order: WaitingOrder
   index: number
@@ -309,7 +330,11 @@ function WaitingCard({
   canAssign: boolean
   pending: boolean
   onAllowStart: (driver: string, reason: string) => void
+  canCancel: boolean
+  onCancel: (reason: string) => void
 }) {
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelWhy, setCancelWhy] = useState('')
   const [allowing, setAllowing] = useState(false)
   const [driver, setDriver] = useState('')
   const [why, setWhy] = useState('')
@@ -353,62 +378,110 @@ function WaitingCard({
           {w.code} · {w.customer || 'Khách lẻ'} · {w.source || '—'}
         </p>
       </div>
-      {canAssign && (
+      {(canAssign || canCancel) && (
         <div className="flex flex-col gap-2 shrink-0 md:max-w-md">
-          {allowing ? (
-            <div className="space-y-1.5">
-              <select
-                value={driver}
-                aria-label="Lái xe nhận chuyến"
-                onChange={(e) => setDriver(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
-              >
-                <option value="">-- Chọn lái xe (đã vào ca, đã nhận xe) --</option>
-                {readyDrivers.map((d) => (
-                  <option key={d.staffCode} value={d.staffCode}>
-                    {d.name} · xe {d.car} · {d.trips} chuyến
-                  </option>
-                ))}
-              </select>
-              <input
-                value={why}
-                maxLength={150}
-                onChange={(e) => setWhy(e.target.value)}
-                aria-label="Lý do không quét được vé"
-                placeholder="Lý do (VD: vé rách, camera lái xe hỏng)"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAllowing(false)}
-                  className="flex-1 px-3 py-2 rounded-lg text-xs font-bold border border-slate-300 bg-white"
+          {canAssign &&
+            !cancelling &&
+            (allowing ? (
+              <div className="space-y-1.5">
+                <select
+                  value={driver}
+                  aria-label="Lái xe nhận chuyến"
+                  onChange={(e) => setDriver(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
                 >
-                  Thôi
-                </button>
-                <button
-                  type="button"
-                  disabled={pending || !driver || why.trim().length < 3}
-                  onClick={() => {
-                    onAllowStart(driver, why.trim())
-                    setAllowing(false)
-                    setWhy('')
-                  }}
-                  className="flex-[2] px-3 py-2 rounded-lg text-xs font-bold bg-amber-600 text-white disabled:opacity-40"
-                >
-                  Cho xe chạy
-                </button>
+                  <option value="">-- Chọn lái xe (đã vào ca, đã nhận xe) --</option>
+                  {readyDrivers.map((d) => (
+                    <option key={d.staffCode} value={d.staffCode}>
+                      {d.name} · xe {d.car} · {d.trips} chuyến
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={why}
+                  maxLength={150}
+                  onChange={(e) => setWhy(e.target.value)}
+                  aria-label="Lý do không quét được vé"
+                  placeholder="Lý do (VD: vé rách, camera lái xe hỏng)"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAllowing(false)}
+                    className="flex-1 px-3 py-2 rounded-lg text-xs font-bold border border-slate-300 bg-white"
+                  >
+                    Thôi
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pending || !driver || why.trim().length < 3}
+                    onClick={() => {
+                      onAllowStart(driver, why.trim())
+                      setAllowing(false)
+                      setWhy('')
+                    }}
+                    className="flex-[2] px-3 py-2 rounded-lg text-xs font-bold bg-amber-600 text-white disabled:opacity-40"
+                  >
+                    Cho xe chạy
+                  </button>
+                </div>
               </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAllowing(true)}
-              className="px-3 py-2 rounded-lg text-xs font-bold border border-amber-400 bg-white text-amber-800"
-            >
-              Lái xe không quét được vé? Cho xe chạy
-            </button>
-          )}
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAllowing(true)}
+                className="px-3 py-2 rounded-lg text-xs font-bold border border-amber-400 bg-white text-amber-800"
+              >
+                Lái xe không quét được vé? Cho xe chạy
+              </button>
+            ))}
+          {canCancel &&
+            !allowing &&
+            (cancelling ? (
+              <div className="space-y-1.5">
+                <input
+                  value={cancelWhy}
+                  maxLength={300}
+                  onChange={(e) => setCancelWhy(e.target.value)}
+                  aria-label="Lý do hủy đơn"
+                  placeholder="Lý do hủy (VD: khách đổi ý, bán nhầm)"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCancelling(false)
+                      setCancelWhy('')
+                    }}
+                    className="flex-1 px-3 py-2 rounded-lg text-xs font-bold border border-slate-300 bg-white"
+                  >
+                    Thôi
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pending || cancelWhy.trim().length < 3}
+                    onClick={() => {
+                      onCancel(cancelWhy.trim())
+                      setCancelling(false)
+                      setCancelWhy('')
+                    }}
+                    className="flex-[2] px-3 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white disabled:opacity-40"
+                  >
+                    Xác nhận hủy đơn
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCancelling(true)}
+                className="px-3 py-2 rounded-lg text-xs font-bold border border-rose-300 bg-white text-rose-700"
+              >
+                Hủy đơn
+              </button>
+            ))}
         </div>
       )}
     </div>

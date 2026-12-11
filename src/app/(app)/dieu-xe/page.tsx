@@ -35,6 +35,7 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
         board={board}
         roadCash={roadCash}
         canAssign={has('dispatch.assign')}
+        canCancel={has('ticket.cancel')}
         canComplete={has('dispatch.complete')}
         canReceiveCash={has('finance.mark_paid')}
       />
