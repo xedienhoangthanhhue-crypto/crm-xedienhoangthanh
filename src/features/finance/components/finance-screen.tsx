@@ -27,6 +27,7 @@ import {
   matchRow,
   STATE_FILTERS,
   toNumber,
+  toQty,
 } from '../domain/finance'
 import { OvertimePending } from './overtime-pending'
 import { ShiftClosing } from './shift-closing'
@@ -107,7 +108,7 @@ export function FinanceScreen({
   )
   const pendingRefunds = data.refunds.filter((r) => !r.settled)
   const draftTotal = form
-    ? itemsTotal(form.items.map((i) => ({ qty: toNumber(i.qty), price: toNumber(i.price) })))
+    ? itemsTotal(form.items.map((i) => ({ qty: toQty(i.qty), price: toNumber(i.price) })))
     : 0
 
   const run = <T,>(
@@ -140,7 +141,7 @@ export function FinanceScreen({
         note: f.note,
         items: f.items.map((i) => ({
           name: i.name,
-          qty: toNumber(i.qty),
+          qty: toQty(i.qty),
           unit: i.unit,
           price: toNumber(i.price),
         })),

@@ -155,3 +155,8 @@ export const toNumber = (s: string): number => {
   const n = Number(s.replace(/\./g, '').replace(',', '.'))
   return Number.isFinite(n) && n >= 0 ? n : 0
 }
+/** Số lượng (có thể thập phân): dấu chấm hoặc phẩy đều là dấu thập phân, KHÔNG phải dấu nghìn (QA-005: "1.5" không thành 15). */
+export const toQty = (s: string): number => {
+  const n = Number(s.trim().replace(',', '.'))
+  return Number.isFinite(n) && n >= 0 ? n : 0
+}

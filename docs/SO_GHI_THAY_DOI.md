@@ -330,3 +330,19 @@ Chủ báo phóng to bản đồ không thấy rõ (ghim số xe đè lên nhau,
 - Xe đang chạy / đỗ ngoài bãi vẫn cắm ghim theo vị trí thật; ghim sát nhau trên màn hình xếp lưới, tính lại khi phóng to.
 - Nút "⛶ Phóng to bản đồ" mở toàn màn hình (Esc / "✕ Thu nhỏ" để về). Sửa lỗi nền trắng khi phóng to (React ghi đè lớp `leaflet-container`).
 - Ảnh vệ tinh phóng tới mức 20 (dùng ảnh mức 18 phóng lên), không còn ô trống. Mở ra tự canh thấy đủ 4 bãi.
+
+## 11/12/2026 — Sửa theo báo cáo kiểm thử độc lập (0053)
+Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `qa/kiem-thu`) tìm 19 lỗi; em kiểm lại từng lỗi trên database thật rồi sửa. Gốc chung: vài bảng cho người dùng ghi THẲNG qua API, bỏ qua các hàm đã kiểm quyền.
+- QA-101: không ghi thẳng bảng cài đặt (Kế toán sửa được hạn mức tự miễn, ngưỡng bù giờ, tài khoản ngân hàng). Chỉ ghi qua hàm có quyền.
+- QA-102: không chèn thẳng "đã chốt ca" giả (tiền 0, khoá quầy khác). Chỉ qua `shift_close`.
+- QA-103: ảnh trả khách phải CÓ THẬT trong kho, do chính người gắn tải lên, tên khớp mã đơn + mã lái xe (trước đây gắn đường dẫn bịa được).
+- QA-104: không PATCH thẳng trạng thái xe (xe Bảo trì thành Sẵn sàng). Đổi qua hàm có quyền.
+- QA-105 + QA-108: bỏ hàm cũ `road_order_create`; các hàm cũ `queue_*`, `set_staff_team`, `order_add_dropoff_photo` không còn mở cho người chưa đăng nhập.
+- QA-106: CTV và lái xe chỉ đọc dòng nhân sự của chính mình (trước đọc được SĐT + hoa hồng của tất cả).
+- QA-107: `queue_pass` không còn lọt kiểm quyền khi người gọi không phải nhân viên.
+- QA-109: không chèn thẳng nhật ký (`audit_logs`).
+- QA-110: kho ảnh trả khách chỉ lái xe, quầy, điều hành, giám đốc được tải lên.
+- QA-112: `order_add_dropoff_photo` đổi sang `search_path = ''`.
+- QA-005: số lượng phiếu chi gõ "1.5" không còn thành 15 (hàm `toQty`).
+- Chưa sửa (Low, giữ lại): QA-001…004, 006…008 (NaN khi chuỗi giờ sai, đọc số âm thành chữ…); QA-111 MFA đang tắt cố ý, nhắc bật trước khi chạy thật.
+- Bài test của AI kiểm thử (`31_qa_tien_quyen`) đã đưa vào bộ test, giờ xanh cả.

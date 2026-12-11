@@ -6,6 +6,10 @@ select no_plan();
 create function pg_temp.tok(p_code text) returns uuid language sql security definer as $$
   select public_token from public.orders where code = p_code
 $$;
+-- 0053: ảnh trả khách phải có thật trong kho Storage; bài này dựng sẵn "ảnh đã tải lên" cho từng lái xe
+create function pg_temp.obj(p_path text, p_uid uuid) returns void language sql security definer as $$
+  insert into storage.objects (bucket_id, name, owner) values ('tra-khach', p_path, p_uid)
+$$;
 -- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
 grant insert, update, delete on public.orders, public.driver_status to authenticated;
 
@@ -103,8 +107,10 @@ reset role;
 -- Ảnh của người khác không tính
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
 set local role authenticated;
-select public.order_add_dropoff_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L9_101010.jpg');
+select pg_temp.obj('2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L9_101010.jpg', '00000000-0000-0000-0000-0000000000e1');
+select throws_ok($$select public.order_add_dropoff_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L9_101010.jpg')$$, 'P0001', 'Tên ảnh không khớp đơn và lái xe', 'Ảnh mang tên người khác không gắn được (0053)');
 select throws_ok($$select public.driver_dropoff()$$, 'P0001', 'Chụp ảnh khách xuống xe trước khi báo đã trả khách', 'Ảnh mang tên người khác không đủ điều kiện');
+select pg_temp.obj('2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L1_101011.jpg', '00000000-0000-0000-0000-0000000000e1');
 select public.order_add_dropoff_photo((select r ->> 'code' from _s1), '2026-12-03/' || (select r ->> 'code' from _s1) || '_HL-L1_101011.jpg');
 create temp table _d1 as select public.driver_dropoff() as r;
 reset role;
@@ -140,6 +146,7 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
 set local role authenticated;
 select lives_ok($$select public.driver_start(pg_temp.tok((select r -> 'codes' ->> 1 from _s2)))$$, 'Lái 3 quét vé 2');
+select pg_temp.obj('2026-12-03/' || (select r -> 'codes' ->> 1 from _s2) || '_HL-L3_101012.jpg', '00000000-0000-0000-0000-0000000000e3');
 select public.order_add_dropoff_photo((select r -> 'codes' ->> 1 from _s2), '2026-12-03/' || (select r -> 'codes' ->> 1 from _s2) || '_HL-L3_101012.jpg');
 create temp table _d3 as select public.driver_dropoff() as r;
 reset role;
@@ -148,6 +155,7 @@ select is((select status from public.orders where code = (select r -> 'codes' ->
 select is((select status from public.orders where code = (select r -> 'codes' ->> 0 from _s2)), 'Đang chạy', 'Vé 1 vẫn Đang chạy (xe khác còn chở khách)');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
 set local role authenticated;
+select pg_temp.obj('2026-12-03/' || (select r -> 'codes' ->> 0 from _s2) || '_HL-L2_101013.jpg', '00000000-0000-0000-0000-0000000000e2');
 select public.order_add_dropoff_photo((select r -> 'codes' ->> 0 from _s2), '2026-12-03/' || (select r -> 'codes' ->> 0 from _s2) || '_HL-L2_101013.jpg');
 create temp table _d2 as select public.driver_dropoff() as r;
 reset role;

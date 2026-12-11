@@ -75,11 +75,10 @@ select throws_ok(
   $$insert into public.expenses (code, title, receiver, items)
     values ('KT-PC', 'kiem tra', 'A', '[{"name":"x","qty":-5,"unit":"cai","price":100000}]'::jsonb)$$,
   '42501', null, '6. Không ghi thẳng phiếu chi qua API');
--- 7. Giả tên người ghi nhật ký
-insert into public.audit_logs (actor_id, action) values (1, 'KT gia mao');
+-- 7. Nhật ký không ghi thẳng qua API được (0053, QA-109): không giả người làm, không bơm dòng rác
+select throws_ok($$insert into public.audit_logs (actor_id, action) values (1, 'KT gia mao')$$,
+  '42501', null, '7. Không ghi thẳng nhật ký qua API');
 reset role;
-select is((select actor_id from public.audit_logs where action = 'KT gia mao'),
-  (select id from public.staff where code = 'TS-DH'), '7. Nhật ký ghi đúng người làm, không giả được');
 
 -- ================= vai trò LÁI XE =================
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);

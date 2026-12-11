@@ -1,6 +1,10 @@
 -- M07 đợt 1: bảng điều xe, giao xe tay, XE VỀ (bù giờ do máy chủ tính), tiền lái xe thu dọc đường.
 begin;
 select no_plan();
+-- 0053: ảnh trả khách phải có thật trong kho Storage; bài này dựng sẵn "ảnh đã tải lên" cho từng lái xe
+create function pg_temp.obj(p_path text, p_uid uuid) returns void language sql security definer as $$
+  insert into storage.objects (bucket_id, name, owner) values ('tra-khach', p_path, p_uid)
+$$;
 -- 0046: app gọi assign_cars_manual (bắt buộc lý do); bài này kiểm luật giao xe ở hàm gốc
 grant execute on function public.assign_cars(text, text[]) to authenticated;
 -- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
@@ -192,6 +196,7 @@ select is((select ended_at from public.orders where code = 'HD-990101-0006'),
 -- lái xe gửi ảnh → máy chủ ghi giờ trả; lái xe không tự sửa giờ trả
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
 set local role authenticated;
+select pg_temp.obj('2026-12-04/HD-990101-0007_DX-L1_090000.jpg', '00000000-0000-0000-0000-0000000000a3');
 select lives_ok($$select public.order_add_dropoff_photo('HD-990101-0007', '2026-12-04/HD-990101-0007_DX-L1_090000.jpg')$$, 'Lái xe gắn ảnh trả khách');
 update public.orders set dropoff_at = now() - interval '300 minutes' where code = 'HD-990101-0007';
 reset role;
