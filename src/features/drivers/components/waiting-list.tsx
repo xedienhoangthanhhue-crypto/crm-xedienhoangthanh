@@ -12,11 +12,15 @@ function Row({ t, nowMs, index }: { t: WaitingTicket; nowMs: number; index: numb
           {index + 1}
         </span>
         <span
+          className={`font-extrabold text-lg tracking-wide ${t.phone ? 'text-slate-900' : 'text-slate-400 text-sm font-semibold'}`}
+        >
+          📞 {t.phone || 'Chưa có SĐT'}
+        </span>
+        <span
           className={`px-2.5 py-1 rounded-lg font-extrabold ${late ? 'bg-rose-600 text-white' : waited >= 5 ? 'bg-amber-400 text-slate-950' : 'bg-emerald-600 text-white'}`}
         >
           ⏱ Chờ {waited} phút
         </span>
-        {t.phone && <span className="font-extrabold text-slate-900 tracking-wide">📞 {t.phone}</span>}
         <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-xs">
           1 xe
           {t.groupSize && t.groupSize > 1 ? ` (xe ${t.groupSeq}/${t.groupSize} của đoàn)` : ''}

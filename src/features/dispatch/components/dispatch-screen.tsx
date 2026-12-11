@@ -327,13 +327,15 @@ function WaitingCard({
             {index + 1}
           </span>
           <span
+            className={`font-extrabold text-lg tracking-wide ${w.phone ? 'text-slate-900' : 'text-slate-400 text-sm font-semibold'}`}
+          >
+            📞 {w.phone || 'Chưa có SĐT'}
+          </span>
+          <span
             className={`px-2.5 py-1 rounded-lg font-extrabold text-sm ${late ? 'bg-rose-600 text-white' : waited >= 5 ? 'bg-amber-400 text-slate-950' : 'bg-emerald-600 text-white'}`}
           >
             ⏱ Chờ {waited} phút
           </span>
-          {w.phone && (
-            <span className="font-extrabold text-base text-slate-900 tracking-wide">📞 {w.phone}</span>
-          )}
           <span className="px-2 py-0.5 rounded bg-imperial-100 text-imperial-800 font-bold text-xs">
             {w.vehicles} xe
           </span>
