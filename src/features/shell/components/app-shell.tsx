@@ -85,6 +85,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
 export function AppShell({ nav, roleLabel, userName, withSidebar, logout, headerSlot, children }: Props) {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [userOpen, setUserOpen] = useState(false)
   const activeKey = viewKeyFromPath(pathname)
   const meta = activeKey ? VIEW_META[activeKey] : null
   const close = () => setMenuOpen(false)
@@ -178,14 +179,14 @@ export function AppShell({ nav, roleLabel, userName, withSidebar, logout, header
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs print:hidden">
-          <div className="flex items-center gap-3">
+        <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 lg:px-6 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 sm:flex-wrap shadow-xs print:hidden">
+          <div className="flex items-center gap-3 min-w-0">
             {withSidebar && (
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
                 aria-label={vi.shell.openMenu}
-                className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+                className="lg:hidden grid place-items-center size-11 sm:size-auto sm:p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -209,13 +210,13 @@ export function AppShell({ nav, roleLabel, userName, withSidebar, logout, header
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 sm:flex-wrap shrink-0">
             {headerSlot}
             {/* Lái xe, CTV không có sidebar */}
             {!withSidebar && (
               <Link
                 href={onGuide ? '/' : '/guide'}
-                className="flex items-center gap-1.5 px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
+                className="hidden sm:flex items-center gap-1.5 px-3 sm:py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
               >
                 <BookOpen className="w-3.5 h-3.5 text-imperial-600" aria-hidden="true" />
                 <span>{onGuide ? 'Về màn làm việc' : 'Hướng dẫn & SOP'}</span>
@@ -224,19 +225,70 @@ export function AppShell({ nav, roleLabel, userName, withSidebar, logout, header
             <Link
               href="/xac-thuc"
               title="Xác thực 2 lớp"
-              className="flex items-center gap-1.5 px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
+              className="hidden sm:flex items-center gap-1.5 px-3 sm:py-1 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200"
             >
               <UserCheck className="w-3.5 h-3.5 text-imperial-600" aria-hidden="true" />
               <span>{userName}</span>
             </Link>
-            <form action={logout}>
+            <form action={logout} className="hidden sm:block">
               <button
                 type="submit"
-                className="px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-100"
+                className="px-3 sm:py-1 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-100"
               >
                 {vi.shell.logout}
               </button>
             </form>
+
+            {/* Điện thoại: tên, hướng dẫn, đăng xuất gom vào một nút để thanh đầu trang chỉ một hàng */}
+            <div className="relative sm:hidden">
+              <button
+                type="button"
+                onClick={() => setUserOpen((v) => !v)}
+                aria-label="Tài khoản"
+                aria-expanded={userOpen}
+                className="grid place-items-center size-11 rounded-lg bg-slate-100 text-slate-700"
+              >
+                <UserCheck className="w-5 h-5 text-imperial-600" aria-hidden="true" />
+              </button>
+              {userOpen && (
+                <>
+                  <button
+                    type="button"
+                    aria-label={vi.shell.closeMenu}
+                    onClick={() => setUserOpen(false)}
+                    className="fixed inset-0 z-40 cursor-default"
+                  />
+                  <div className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-slate-200 bg-white shadow-lg p-1.5 text-sm">
+                    <Link
+                      href="/xac-thuc"
+                      onClick={() => setUserOpen(false)}
+                      className="flex items-center gap-2 min-h-11 px-3 rounded-lg hover:bg-slate-100"
+                    >
+                      <UserCheck className="w-4 h-4 text-imperial-600" aria-hidden="true" />
+                      <span className="truncate">{userName}</span>
+                    </Link>
+                    {!withSidebar && (
+                      <Link
+                        href={onGuide ? '/' : '/guide'}
+                        onClick={() => setUserOpen(false)}
+                        className="flex items-center gap-2 min-h-11 px-3 rounded-lg hover:bg-slate-100"
+                      >
+                        <BookOpen className="w-4 h-4 text-imperial-600" aria-hidden="true" />
+                        {onGuide ? 'Về màn làm việc' : 'Hướng dẫn & SOP'}
+                      </Link>
+                    )}
+                    <form action={logout}>
+                      <button
+                        type="submit"
+                        className="w-full text-left min-h-11 px-3 rounded-lg font-semibold hover:bg-slate-100"
+                      >
+                        {vi.shell.logout}
+                      </button>
+                    </form>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </header>
 

@@ -354,3 +354,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chốt ca: tiền hoàn chia theo kênh khách đã trả (tiền mặt / chuyển khoản, kể cả đơn đã nâng gói), trừ đúng kênh đã chi ra.
 - Chốt ca: còn chuyến lái xe chưa nộp tiền bù giờ thì chưa chốt được.
 - Đọc tiền bằng chữ với số âm.
+
+## 11/12/2026 — Giao diện điện thoại
+- Thanh đầu trang chỉ một hàng: menu, tên màn, Điểm danh, nút tài khoản (tên, hướng dẫn, đăng xuất nằm trong nút này).
+- Danh sách dài (Điều xe, Bán vé, Bán nhanh) hiện 20 dòng đầu, có nút "Xem thêm".
+- Nút bấm và ô chọn trên điện thoại cao tối thiểu 44px.

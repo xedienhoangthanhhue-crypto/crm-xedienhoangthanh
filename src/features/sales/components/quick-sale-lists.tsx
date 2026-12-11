@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useShowMore } from '@/shared/lib/use-show-more'
+import { ShowMore } from '@/shared/ui/show-more'
 import { isRoadPay } from '../domain/receipt'
 import { minutesLeft, minutesSince } from '../domain/sale'
 import type { QuickSaleData } from '../domain/types'
@@ -19,6 +21,9 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
     .map((o) => ({ o, left: minutesLeft(o.startedAt, o.durationMin, now) }))
     .sort((a, b) => (a.left ?? 999) - (b.left ?? 999))
 
+  const runningMore = useShowMore(running)
+  const waitingMore = useShowMore(data.waiting)
+
   return (
     <div className="space-y-3">
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -29,7 +34,7 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
           {running.length === 0 && (
             <div className="text-center text-xs text-slate-500 py-4">Chưa có xe nào đang chạy.</div>
           )}
-          {running.map(({ o, left }) => (
+          {runningMore.visible.map(({ o, left }) => (
             <div
               key={o.code}
               className={`flex items-center gap-2 p-2.5 rounded-xl border ${left !== null && left < 0 ? 'border-rose-300 bg-rose-50' : 'border-slate-200'}`}
@@ -56,6 +61,7 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
               </div>
             </div>
           ))}
+          <ShowMore remaining={runningMore.remaining} onMore={runningMore.more} />
         </div>
       </div>
 
@@ -65,7 +71,7 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
             ⏳ Đang chờ xe
           </div>
           <div className="p-3 space-y-2">
-            {data.waiting.map((o) => (
+            {waitingMore.visible.map((o) => (
               <div key={o.code} className="p-2.5 rounded-xl border border-amber-200 bg-amber-50/50 text-xs">
                 <div className="font-bold">
                   {o.code.slice(-7)} · {o.customerName} · {o.vehicles} xe
@@ -77,6 +83,7 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
                 </div>
               </div>
             ))}
+            <ShowMore remaining={waitingMore.remaining} onMore={waitingMore.more} />
           </div>
         </div>
       )}

@@ -62,7 +62,7 @@ export function CheckinButton({ last }: { last: Last }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+        className="px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg text-xs font-semibold whitespace-nowrap border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
       >
         📍 Điểm danh
       </button>

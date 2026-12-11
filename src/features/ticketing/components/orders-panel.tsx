@@ -5,7 +5,9 @@ import { type ReactNode, useEffect, useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
+import { useShowMore } from '@/shared/lib/use-show-more'
 import { Modal } from '@/shared/ui/modal'
+import { ShowMore } from '@/shared/ui/show-more'
 import { useToast } from '@/shared/ui/toast'
 import { cancelOrderAction, changeOrderAction, orderPhotosAction, searchOrdersAction } from '../actions'
 import {
@@ -72,6 +74,7 @@ export function OrdersPanel({
   useEffect(() => setFound(null), [orders])
 
   const rows = found ?? orders
+  const rowsMore = useShowMore(rows)
 
   function go(next: Partial<{ filter: string; day: string; source: string; ctv: string }>) {
     const p = new URLSearchParams()
@@ -291,7 +294,7 @@ export function OrdersPanel({
         </div>
       ) : (
         <div className="space-y-2">
-          {rows.map((o) => (
+          {rowsMore.visible.map((o) => (
             <div key={o.code} className="p-3 rounded-lg border border-slate-200 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-imperial-800">{o.code}</span>
@@ -370,6 +373,7 @@ export function OrdersPanel({
               </div>
             </div>
           ))}
+          <ShowMore remaining={rowsMore.remaining} onMore={rowsMore.more} />
         </div>
       )}
 

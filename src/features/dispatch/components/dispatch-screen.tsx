@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
+import { useShowMore } from '@/shared/lib/use-show-more'
+import { ShowMore } from '@/shared/ui/show-more'
 import { useToast } from '@/shared/ui/toast'
 import { completeTripAction, previewTripAction, startManualAction } from '../actions'
 import {
@@ -43,6 +45,9 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
   const active = [...board.active].sort(
     (a, b) => (tripLeft(a, nowMs)?.left ?? 999) - (tripLeft(b, nowMs)?.left ?? 999),
   )
+
+  const waitingMore = useShowMore(board.waiting)
+  const activeMore = useShowMore(active)
 
   function lock(code: string, on: boolean) {
     setBusy((cur) => {
@@ -143,7 +148,7 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
                   Không có khách nào đang chờ xe.
                 </div>
               ) : (
-                board.waiting.map((w, idx) => (
+                waitingMore.visible.map((w, idx) => (
                   <WaitingCard
                     key={w.code}
                     order={w}
@@ -164,6 +169,7 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
                   />
                 ))
               )}
+              <ShowMore remaining={waitingMore.remaining} onMore={waitingMore.more} />
             </div>
           </div>
 
@@ -183,7 +189,7 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
                   Chưa có chuyến xe nào đang chạy trên tuyến.
                 </div>
               ) : (
-                active.map((o) => (
+                activeMore.visible.map((o) => (
                   <ActiveCard
                     key={o.code}
                     order={o}
@@ -194,6 +200,7 @@ export function DispatchScreen({ board, roadCash, canAssign, canComplete, canRec
                   />
                 ))
               )}
+              <ShowMore remaining={activeMore.remaining} onMore={activeMore.more} />
             </div>
           </div>
 
