@@ -230,55 +230,67 @@ export function DispatchScreen({
           <div className={card}>
             <h3 className="text-sm font-bold text-slate-900 mb-3">Đội xe sẵn sàng tại bến</h3>
             <div className="space-y-2.5">
-              {board.fleet.map((c) => {
-                const back = c.status === 'Sẵn sàng' ? returningMinutes(c.location, nowMs) : null
-                if (back !== null) {
+              {[...board.fleet]
+                // xe sắp về bãi lên đầu (trả khách lâu nhất = sắp tới bãi nhất), còn lại giữ thứ tự
+                .map((c, i) => ({
+                  c,
+                  i,
+                  back: c.status === 'Sẵn sàng' ? returningMinutes(c.location, nowMs) : null,
+                }))
+                .sort(
+                  (a, b) =>
+                    Number(b.back !== null) - Number(a.back !== null) ||
+                    (b.back ?? 0) - (a.back ?? 0) ||
+                    a.i - b.i,
+                )
+                .map(({ c, back }) => {
+                  if (back !== null) {
+                    return (
+                      <div
+                        key={c.code}
+                        className="p-2.5 rounded-lg border border-amber-300 bg-amber-50 flex items-center justify-between text-xs"
+                      >
+                        <div>
+                          <div className="font-bold text-slate-900">
+                            {c.code} <span className="font-normal text-slate-500">· {c.driver}</span>
+                          </div>
+                          <div className="text-[11px] text-amber-800 font-semibold">
+                            Đã trả khách {back ? `${back} phút trước` : 'vừa xong'} · Pin {c.battery ?? '—'}%
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900">
+                          🔙 Đang về bãi
+                        </span>
+                      </div>
+                    )
+                  }
+                  const badge =
+                    c.status === 'Sẵn sàng'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : c.status === 'Đang chạy'
+                        ? 'bg-blue-100 text-blue-800'
+                        : c.status === 'Đang sạc'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-rose-100 text-rose-800'
                   return (
                     <div
                       key={c.code}
-                      className="p-2.5 rounded-lg border border-amber-300 bg-amber-50 flex items-center justify-between text-xs"
+                      className="p-2.5 rounded-lg border border-slate-200 flex items-center justify-between text-xs"
                     >
                       <div>
                         <div className="font-bold text-slate-900">
                           {c.code} <span className="font-normal text-slate-500">· {c.driver}</span>
                         </div>
-                        <div className="text-[11px] text-amber-800 font-semibold">
-                          Đã trả khách {back ? `${back} phút trước` : 'vừa xong'} · Pin {c.battery ?? '—'}%
+                        <div className="text-[11px] text-slate-500">
+                          {c.location} · Pin {c.battery ?? '—'}%
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900">
-                        🔙 Đang về bãi
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${badge}`}>
+                        {c.status}
                       </span>
                     </div>
                   )
-                }
-                const badge =
-                  c.status === 'Sẵn sàng'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : c.status === 'Đang chạy'
-                      ? 'bg-blue-100 text-blue-800'
-                      : c.status === 'Đang sạc'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-rose-100 text-rose-800'
-                return (
-                  <div
-                    key={c.code}
-                    className="p-2.5 rounded-lg border border-slate-200 flex items-center justify-between text-xs"
-                  >
-                    <div>
-                      <div className="font-bold text-slate-900">
-                        {c.code} <span className="font-normal text-slate-500">· {c.driver}</span>
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        {c.location} · Pin {c.battery ?? '—'}%
-                      </div>
-                    </div>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${badge}`}>
-                      {c.status}
-                    </span>
-                  </div>
-                )
-              })}
+                })}
             </div>
           </div>
 
