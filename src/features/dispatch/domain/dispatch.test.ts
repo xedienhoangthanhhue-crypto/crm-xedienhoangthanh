@@ -105,7 +105,8 @@ describe('queueEtas', () => {
 
 describe('returningMinutes', () => {
   it('vừa trả 5 phút trước', () => expect(returningMinutes('Đang về bãi · trả khách 08:55', NOW)).toBe(5))
-  it('qua nửa đêm vẫn tính', () => expect(returningMinutes('Đang về bãi · trả khách 23:55', Date.parse('2026-12-10T17:05:00Z'))).toBe(10))
+  it('qua nửa đêm vẫn tính', () =>
+    expect(returningMinutes('Đang về bãi · trả khách 23:55', Date.parse('2026-12-10T17:05:00Z'))).toBe(10))
   it('XE VỀ ở quầy cũng tính', () => expect(returningMinutes('Đang về bãi · xe về 08:50', NOW)).toBe(10))
   it('quá 30 phút → bỏ nhãn', () => expect(returningMinutes('Đang về bãi · trả khách 08:00', NOW)).toBeNull())
   it('vị trí khác → null', () => expect(returningMinutes('Sau Điện Thái Hòa', NOW)).toBeNull())
