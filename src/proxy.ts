@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 
 const PUBLIC = ['/dang-nhap', '/kich-hoat']
 /** Mở cho mọi người, kể cả đã đăng nhập (khách quét QR trên vé). Chỉ đọc dữ liệu tối thiểu qua RPC. */
-const OPEN = ['/ve/', '/tivi']
+const OPEN = ['/ve/', '/tivi', '/luot']
 
 /** Làm mới phiên + chặn route chưa đăng nhập. Mặc định TỪ CHỐI (AGENTS 7). Quyền chi tiết kiểm ở Server Action/RPC. */
 export async function proxy(request: NextRequest) {
