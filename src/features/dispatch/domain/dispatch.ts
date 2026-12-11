@@ -153,7 +153,8 @@ export function returningMinutes(location: string, nowMs: number): number | null
   // giờ Việt Nam hiện tại (UTC+7)
   const vn = new Date(nowMs + 7 * 3600000)
   const nowMin = vn.getUTCHours() * 60 + vn.getUTCMinutes()
-  const mins = nowMin - (Number(m[1]) * 60 + Number(m[2]))
+  let mins = nowMin - (Number(m[1]) * 60 + Number(m[2]))
+  if (mins < 0) mins += 1440 // báo về lúc 23:55, xem lúc 00:05 hôm sau
   return mins >= 0 && mins <= RETURNING_MAX_MIN ? mins : null
 }
 

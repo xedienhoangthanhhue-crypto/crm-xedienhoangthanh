@@ -113,8 +113,10 @@ export function isLate(row: DriverRow, nowMs: number): boolean {
 /** Số phút còn lại của gói (âm = quá giờ). Gói không có thời lượng → null. */
 export function minutesLeft(order: MyOrder, nowMs: number): number | null {
   if (!order.durationMin || !order.startedAt) return null
-  const used = minutesSince(order.startedAt, nowMs)
-  return used === null ? null : order.durationMin - used
+  const t = Date.parse(order.startedAt)
+  if (Number.isNaN(t)) return null
+  // Làm tròn LÊN như cách máy chủ tính bù giờ, để màn quầy và màn lái xe cùng một số
+  return order.durationMin - Math.max(0, Math.ceil((nowMs - t) / 60000))
 }
 
 export function countdownText(left: number | null): string {
