@@ -321,33 +321,34 @@ function WaitingCard({
     <div
       className={`p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-4 ${late ? 'border-rose-400 bg-rose-50' : 'border-amber-300 bg-amber-50/60'}`}
     >
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-[11px]">
-            #{index + 1}
+          <span className="grid place-items-center min-w-8 h-8 px-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-sm">
+            {index + 1}
           </span>
-          <span className="font-bold text-sm text-imperial-800">
-            {w.code} — {w.customer}
+          <span
+            className={`px-2.5 py-1 rounded-lg font-extrabold text-sm ${late ? 'bg-rose-600 text-white' : waited >= 5 ? 'bg-amber-400 text-slate-950' : 'bg-emerald-600 text-white'}`}
+          >
+            ⏱ Chờ {waited} phút
+          </span>
+          {w.phone && (
+            <span className="font-extrabold text-base text-slate-900 tracking-wide">📞 {w.phone}</span>
+          )}
+          <span className="px-2 py-0.5 rounded bg-imperial-100 text-imperial-800 font-bold text-xs">
+            {w.vehicles} xe
           </span>
           {tag && (
             <span className="px-2 py-0.5 rounded bg-imperial-100 text-imperial-800 font-bold text-[11px]">
               {tag}
             </span>
           )}
-          <span
-            className={`px-2.5 py-1 rounded-lg font-extrabold text-sm ${late ? 'bg-rose-600 text-white' : waited >= 5 ? 'bg-amber-400 text-slate-950' : 'bg-emerald-600 text-white'}`}
-          >
-            ⏱ Đã chờ {waited} phút
-          </span>
-          <span className="text-[11px] text-slate-500">
-            mua vé lúc {formatTimeDate(w.createdAt).slice(0, 5)}
-          </span>
         </div>
         <p className="text-xs text-slate-800 font-medium">
-          {w.routeName} · <strong className="text-imperial-700">{w.guests} khách (1 xe)</strong>
+          {w.routeName} · <strong className="text-imperial-700">{w.guests} khách</strong>
         </p>
         <p className="text-xs text-slate-600">
-          📍 Điểm đón: <strong>{w.pickup || '—'}</strong> · Nguồn: {w.source || '—'}
+          📍 <strong>{w.pickup || '—'}</strong> · mua vé lúc {formatTimeDate(w.createdAt).slice(0, 5)} ·{' '}
+          {w.code} · {w.customer || 'Khách lẻ'} · {w.source || '—'}
         </p>
       </div>
       {canAssign && (

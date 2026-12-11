@@ -9,6 +9,8 @@ export const RETURNING_MAX_MIN = 30
 export type WaitingOrder = {
   code: string
   customer: string
+  /** SĐT đã che (090****1234), không bao giờ là số đủ. */
+  phone: string
   guests: number
   vehicles: number
   routeCode: string

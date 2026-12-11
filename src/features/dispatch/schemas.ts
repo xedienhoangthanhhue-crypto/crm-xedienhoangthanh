@@ -4,6 +4,7 @@ import type { DispatchBoard, PublicTrip, TripPreview, WaivePending } from './dom
 const waitingRow = z.object({
   code: z.string(),
   customer: z.string().nullable(),
+  phone: z.string().nullable().optional(),
   guests: z.number(),
   vehicles: z.number(),
   route_code: z.string(),
@@ -71,6 +72,7 @@ export function mapBoard(raw: unknown): DispatchBoard | null {
     waiting: b.waiting.map((w) => ({
       code: w.code,
       customer: w.customer ?? '',
+      phone: w.phone ?? '',
       guests: w.guests,
       vehicles: w.vehicles,
       routeCode: w.route_code,

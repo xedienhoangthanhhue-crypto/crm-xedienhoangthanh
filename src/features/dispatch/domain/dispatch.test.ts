@@ -21,6 +21,7 @@ const NOW = Date.parse('2026-12-04T02:00:00Z') // 09:00 giờ Việt Nam
 const waiting = (code: string, vehicles = 1): WaitingOrder => ({
   code,
   customer: '',
+  phone: '',
   guests: 3,
   vehicles,
   routeCode: 'T02',

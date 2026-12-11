@@ -1,25 +1,29 @@
 import { WAIT_ALERT_MIN, type WaitingTicket, waitedMinutes } from '../domain/driver'
 
-function Row({ t, nowMs, first }: { t: WaitingTicket; nowMs: number; first: boolean }) {
+function Row({ t, nowMs, index }: { t: WaitingTicket; nowMs: number; index: number }) {
   const waited = waitedMinutes(t.createdAt, nowMs)
   const late = waited >= WAIT_ALERT_MIN
   return (
     <li
-      className={`rounded-xl border p-3 text-sm space-y-1 ${late ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200'}`}
+      className={`rounded-xl border p-3 text-sm space-y-1.5 ${late ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200'}`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-extrabold text-slate-900">
-          {first ? '⭐ ' : ''}
-          {t.customer} · {t.guests} khách
-          {t.groupSize && t.groupSize > 1 ? ` · xe ${t.groupSeq}/${t.groupSize} của đoàn` : ''}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="grid place-items-center min-w-8 h-8 px-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">
+          {index + 1}
         </span>
-        <span className={`font-bold ${late ? 'text-rose-700' : 'text-slate-500'}`}>
-          {late ? '🔥 ' : ''}chờ {waited} phút
+        <span
+          className={`px-2.5 py-1 rounded-lg font-extrabold ${late ? 'bg-rose-600 text-white' : waited >= 5 ? 'bg-amber-400 text-slate-950' : 'bg-emerald-600 text-white'}`}
+        >
+          ⏱ Chờ {waited} phút
+        </span>
+        {t.phone && <span className="font-extrabold text-slate-900 tracking-wide">📞 {t.phone}</span>}
+        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-xs">
+          1 xe
+          {t.groupSize && t.groupSize > 1 ? ` (xe ${t.groupSeq}/${t.groupSize} của đoàn)` : ''}
         </span>
       </div>
       <div className="text-xs text-slate-600">
-        {t.routeName} · đón tại {t.pickup} · vé {t.code}
-        {t.phone ? ` · 📞 ${t.phone}` : ''}
+        {t.routeName} · {t.guests} khách · 📍 đón tại <strong>{t.pickup}</strong> · vé {t.code}
       </div>
     </li>
   )
@@ -41,7 +45,7 @@ export function WaitingList({ tickets, nowMs }: { tickets: WaitingTicket[]; nowM
       </h2>
       <ul className="space-y-2">
         {tickets.map((t, i) => (
-          <Row key={t.code} t={t} nowMs={nowMs} first={i === 0} />
+          <Row key={t.code} t={t} nowMs={nowMs} index={i} />
         ))}
       </ul>
     </section>
