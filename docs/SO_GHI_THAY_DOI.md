@@ -363,3 +363,12 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 11/12/2026 — Mã đơn theo ngày tháng năm (0055)
 - Mã đơn mới: HD-ddmmyyyy-NNNN (vd HD-11122026-0001), số cuối chạy từ 0001 mỗi ngày giờ Việt Nam, nên số lớn nhất trong ngày = số vé đã bán hôm đó.
 - Vé / phiếu thu chỉ in một số (mã đơn), bỏ số "VE-…" trùng. Đơn cũ giữ mã cũ.
+
+## Hàng chờ đăng ký (migration 0057) — 11/12/2026
+- Khách đăng ký chờ khi hết xe (SĐT, số khách, tên). Hệ thống cấp số thứ tự theo ngày, tính phút chờ.
+- Màn mới "Hàng chờ đăng ký" (`/hang-cho`): banner gợi ý "Có N xe sẵn sàng, gọi khách #a, #b"; nút Gọi / Bán vé / Bỏ qua / Hủy (bỏ qua và hủy phải có lý do).
+- SĐT chỉ hiện che; bấm "Gọi" mới hiện đủ số (giới hạn tần suất + ghi `PHONE_VIEW`), giữ chỗ 10 phút.
+- "Bán vé" mở Bán nhanh điền sẵn số khách; `sell_order` nhận thêm `p_waitlist_id`, tự lấy SĐT và đóng dòng chờ trong cùng giao dịch.
+- Quyền mới `waitlist.manage` cho giám đốc, điều hành, quầy bán vé. Cuối ngày dòng chưa bán tự hết hạn.
+- Kèm 23 test pgTAP (cho phép + từ chối) và test Vitest cho gợi ý gọi khách.
+- Cũng ghi nhận: migration 0056 (Điều xe hiện SĐT che) và nút "Hủy đơn" có lý do ở khách đang chờ xe.

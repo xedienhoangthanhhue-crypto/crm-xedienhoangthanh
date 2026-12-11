@@ -2,6 +2,7 @@ import type { PermissionKey } from '@/shared/auth/permission-keys'
 
 export type ViewKey =
   | 'quick'
+  | 'waitlist'
   | 'drivers'
   | 'dashboard'
   | 'ticketing'
@@ -47,6 +48,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'zap',
     group: 'top',
     anyOf: ['ticket.sell'],
+  },
+  {
+    key: 'waitlist',
+    href: '/hang-cho',
+    label: 'Hàng chờ đăng ký',
+    emoji: '⏳',
+    group: 'top',
+    anyOf: ['waitlist.manage'],
   },
   {
     key: 'drivers',
@@ -149,6 +158,11 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
     badge: 'Quầy vé',
     title: 'Bán nhanh',
     subtitle: 'Chọn số khách → gói → thanh toán → BÁN. Lái xe quét QR trên vé để nhận chuyến',
+  },
+  waitlist: {
+    badge: 'Quầy vé',
+    title: 'Hàng chờ đăng ký',
+    subtitle: 'Khách đăng ký khi hết xe → xe về thì gọi khách mua vé theo thứ tự',
   },
   drivers: {
     badge: 'Lái xe',

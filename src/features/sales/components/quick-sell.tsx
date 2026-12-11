@@ -33,12 +33,20 @@ function groupedSources() {
   return [...groups.entries()]
 }
 
-export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLookupLeads: boolean }) {
+export function QuickSell({
+  data,
+  canLookupLeads,
+  waitEntry,
+}: {
+  data: QuickSaleData
+  canLookupLeads: boolean
+  waitEntry?: { id: string; seq: number; name: string; phone: string; guests: number } | null
+}) {
   const router = useRouter()
   const toast = useToast()
   const [pending, start] = useTransition()
-  const [guests, setGuests] = useState(1)
-  const [guestText, setGuestText] = useState('1')
+  const [guests, setGuests] = useState(waitEntry?.guests ?? 1)
+  const [guestText, setGuestText] = useState(String(waitEntry?.guests ?? 1))
   const [routeCode, setRouteCode] = useState(
     data.routes.find((r) => r.code === 'T02')?.code ?? data.routes[0]?.code ?? '',
   )
@@ -46,7 +54,8 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
   const [counter, setCounter] = useState<string>(COUNTERS[0].value)
   const [source, setSource] = useState<string>('Khách tự đến')
   const [ctvCode, setCtvCode] = useState('')
-  const [name, setName] = useState('')
+  const [name, setName] = useState(waitEntry?.name ?? '')
+  const [waitId, setWaitId] = useState<string | null>(waitEntry?.id ?? null)
   const [phone, setPhone] = useState('')
   const [dups, setDups] = useState<DuplicateOrder[]>([])
   const [invOn, setInvOn] = useState(false)
@@ -153,8 +162,10 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
           ctvCode: source === 'CTV' ? ctvCode : undefined,
           // Khách CTV giữ chỗ: gửi MÃ giữ chỗ, máy chủ tự lấy SĐT + CTV và đóng giữ chỗ (không gửi số đã che)
           leadId: lead?.id,
+          // Hàng chờ đăng ký: gửi MÃ dòng chờ, máy chủ tự lấy SĐT và đóng dòng chờ (không gửi số đã che)
+          waitlistId: waitId ?? undefined,
           customerName: name || undefined,
-          phone: phone || undefined,
+          phone: waitId ? undefined : phone || undefined,
           invoice: invOn
             ? {
                 company: inv.company,
@@ -273,6 +284,20 @@ export function QuickSell({ data, canLookupLeads }: { data: QuickSaleData; canLo
       </div>
 
       {canLookupLeads && <LeadLookup onPick={pickLead} />}
+      {waitEntry && waitId && (
+        <div className="flex items-center gap-2 p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs">
+          <span className="flex-1 font-semibold text-amber-900">
+            Đang bán cho khách hàng chờ số {waitEntry.seq} ({waitEntry.phone}) · {waitEntry.guests} khách
+          </span>
+          <button
+            type="button"
+            onClick={() => setWaitId(null)}
+            className="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"
+          >
+            Bỏ
+          </button>
+        </div>
+      )}
       {lead && (
         <div className="flex items-center gap-2 p-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-xs">
           <span className="flex-1 font-semibold text-emerald-900">

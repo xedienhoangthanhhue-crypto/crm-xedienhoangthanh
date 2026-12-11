@@ -50,6 +50,7 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
         }
       : null,
     p_lead_id: v.leadId ?? null,
+    p_waitlist_id: v.waitlistId ?? null,
   })
   if (error) return fail(mapError(error.code, error.message))
 

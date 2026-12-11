@@ -25,6 +25,7 @@ export const sellSchema = z
     phone: z.string().transform(normalizePhone).optional(),
     invoice: invoiceSchema.optional(),
     leadId: z.string().uuid().optional(),
+    waitlistId: z.string().uuid().optional(),
   })
   .refine((v) => v.source !== 'CTV' || !!v.ctvCode, {
     message: 'Chọn CTV đã giới thiệu khách',

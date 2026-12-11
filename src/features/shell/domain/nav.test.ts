@@ -14,6 +14,7 @@ const BAN_VE = [
   'lead.lookup',
   'fleet.view',
   'fleet.gps',
+  'waitlist.manage',
 ]
 const LAI_XE = ['queue.self']
 const CTV = ['lead.create', 'commission.view_own']
@@ -33,6 +34,7 @@ describe('sidebar theo quyền', () => {
   it('quầy bán vé thấy Bán nhanh, Lái xe (sắp hàng), Bán vé, Điều xe, Đội xe, Đối soát, Khách CTV; không thấy Nhân sự', () => {
     expect(keys(BAN_VE)).toEqual([
       'quick',
+      'waitlist',
       'drivers',
       'dashboard',
       'ticketing',
@@ -58,6 +60,7 @@ describe('sidebar theo quyền', () => {
   it('thứ tự các mục giữ như sidebar legacy', () => {
     expect(NAV_ITEMS.map((i) => i.key)).toEqual([
       'quick',
+      'waitlist',
       'drivers',
       'dashboard',
       'ticketing',
