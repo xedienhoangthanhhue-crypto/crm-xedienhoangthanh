@@ -42,14 +42,9 @@ export async function activateAction(input: unknown): Promise<ActionResult> {
     user_metadata: { phone, code },
   })
   if (error) {
-    if (!/already registered|already exists|email_exists/i.test(`${error.code ?? ''} ${error.message}`)) {
-      await gate.rpc('activation_fail', { p_phone: phone })
-    }
-    return fail(
-      /already registered|already exists|email_exists/i.test(`${error.code ?? ''} ${error.message}`)
-        ? vi.login.alreadyActivated
-        : vi.login.wrongCode,
-    )
+    // Lỗi nào cũng đếm và trả cùng một câu, để người ngoài không dò ra SĐT nào đã kích hoạt
+    await gate.rpc('activation_fail', { p_phone: phone })
+    return fail(vi.login.wrongCode)
   }
   const supabase = await createClient()
   const { error: signInError } = await supabase.auth.signInWithPassword({

@@ -39,6 +39,7 @@ describe('đọc tiền bằng chữ', () => {
     [1200000, 'Một triệu hai trăm nghìn đồng'],
     [105000, 'Một trăm linh năm nghìn đồng'],
     [21000, 'Hai mươi mốt nghìn đồng'],
+    [-250000, 'Âm hai trăm năm mươi nghìn đồng'],
   ])('%i → %s', (n, s) => {
     expect(vndInWords(n)).toBe(s)
   })

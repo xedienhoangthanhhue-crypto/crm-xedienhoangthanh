@@ -74,7 +74,7 @@ select is((select note from public.attendance where staff_code = 'HR-BV' and kin
 -- giả khoảng cách qua ghi thẳng bảng (bản legacy): trigger vẫn tính lại / từ chối
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000802","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$insert into public.attendance (kind, lat, lng, distance_m) values ('vao', 16.0, 108.0, 5)$$, 'P0001', null, 'Khai distance_m=5 nhưng ở xa → từ chối');
+select throws_ok($$insert into public.attendance (kind, lat, lng, distance_m) values ('vao', 16.0, 108.0, 5)$$, '42501', null, 'Khai distance_m=5 nhưng ở xa → từ chối');
 reset role;
 -- lái xe không được dùng Đại Nội
 update public.staff set active = true where code = 'HR-L1';

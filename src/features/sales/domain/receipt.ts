@@ -46,6 +46,10 @@ export function isRoadPay(paymentMethod: string): boolean {
 export function vndInWords(input: number): string {
   let n = Math.round(Number(input) || 0)
   if (n === 0) return 'Không đồng'
+  if (n < 0) {
+    const abs = vndInWords(-n)
+    return `Âm ${abs.charAt(0).toLowerCase()}${abs.slice(1)}`
+  }
   const d = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
   const read3 = (x: number, full: boolean) => {
     const h = Math.floor(x / 100)

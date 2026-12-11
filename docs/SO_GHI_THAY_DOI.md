@@ -346,3 +346,11 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - QA-005: số lượng phiếu chi gõ "1.5" không còn thành 15 (hàm `toQty`).
 - Chưa sửa (Low, giữ lại): QA-001…004, 006…008 (NaN khi chuỗi giờ sai, đọc số âm thành chữ…); QA-111 MFA đang tắt cố ý, nhắc bật trước khi chạy thật.
 - Bài test của AI kiểm thử (`31_qa_tien_quyen`) đã đưa vào bộ test, giờ xanh cả.
+
+## 11/12/2026 — Sửa theo báo cáo kiểm thử tổng hợp (0054)
+- QR trên vé lấy tên miền từ cấu hình (`APP_URL` / tên miền production của Vercel), không tin header người gọi gửi.
+- Kích hoạt tài khoản: mọi lỗi đều đếm vào giới hạn thử và trả cùng một câu, người ngoài không dò ra SĐT nào đã kích hoạt.
+- Chấm công và khách hàng: khoá ghi thẳng bảng, chỉ ghi qua hàm của hệ thống.
+- Chốt ca: tiền hoàn chia theo kênh khách đã trả (tiền mặt / chuyển khoản, kể cả đơn đã nâng gói), trừ đúng kênh đã chi ra.
+- Chốt ca: còn chuyến lái xe chưa nộp tiền bù giờ thì chưa chốt được.
+- Đọc tiền bằng chữ với số âm.

@@ -62,10 +62,8 @@ export async function getReceiptOrder(
   const bank: Bank | null =
     bankCode && bankAcc ? { bankCode, bankAcc, bankName: set.get('bank_name') ?? '' } : null
 
-  const h = await headers()
-  const host = h.get('x-forwarded-host') ?? h.get('host')
-  const proto = h.get('x-forwarded-proto') ?? (host?.startsWith('localhost') ? 'http' : 'https')
-  const track = host ? qrPath(`${proto}://${host}/ve/${o.public_token}`) : undefined
+  const origin = await trustedOrigin()
+  const track = origin ? qrPath(`${origin}/ve/${o.public_token}`) : undefined
   const complaintPhone = set.get('complaint_phone') || undefined
 
   return {
@@ -99,4 +97,21 @@ export async function getReceiptOrder(
         : null,
     },
   }
+}
+
+// Tên miền in trên QR vé lấy từ cấu hình, KHÔNG tin header do người gọi gửi (chống giả tên miền).
+async function trustedOrigin(): Promise<string | null> {
+  const fixed = process.env.APP_URL ?? process.env.NEXT_PUBLIC_SITE_URL
+  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  const raw = fixed || (prod ? `https://${prod}` : '')
+  if (raw) {
+    try {
+      return new URL(raw).origin
+    } catch {
+      return null
+    }
+  }
+  // Chạy máy cá nhân: chỉ chấp nhận localhost
+  const host = (await headers()).get('host') ?? ''
+  return /^localhost(:\d+)?$/.test(host) ? `http://${host}` : null
 }

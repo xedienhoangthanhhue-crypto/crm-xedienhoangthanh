@@ -112,8 +112,8 @@ reset role;
 -- ===== Đúng thiết kế (bằng chứng không phải lỗi) =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000aa01","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$insert into public.attendance (staff_code, kind, lat, lng) values ('QA-BV', 'vao', 0, 0)$$, 'P0001', null,
-  'Chấm công giả toạ độ / giả người bị trigger chặn (đúng)');
+select throws_ok($$insert into public.attendance (staff_code, kind, lat, lng) values ('QA-BV', 'vao', 0, 0)$$, '42501', null,
+  'Chấm công giả toạ độ / giả người bị khoá ghi thẳng (đúng)');
 select throws_ok($$select activation_code from public.staff limit 1$$, '42501', null, 'Lái xe không đọc được mã kích hoạt (đúng)');
 select throws_ok($$select * from public.orders limit 1$$, '42501', null, 'Lái xe không đọc thẳng bảng orders (đúng)');
 select throws_ok($$select public.order_assign_drivers('x', array['QA-L1'])$$, '42501', null, 'Hàm cũ order_assign_drivers chặn lái xe (đúng)');
