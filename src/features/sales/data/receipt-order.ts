@@ -1,5 +1,6 @@
 import 'server-only'
 import { headers } from 'next/headers'
+import { getTicketInvoice } from '@/features/einvoice/server'
 import { createClient } from '@/lib/supabase/server'
 import { qrPath } from '@/shared/lib/qr-path'
 import type { Bank, ReceiptOrder } from '../domain/receipt'
@@ -41,7 +42,7 @@ export async function getReceiptOrder(
   const o = data as Row | null
   if (!o) return null
 
-  const [route, cashier, settings, phones] = await Promise.all([
+  const [route, cashier, settings, phones, einvoice] = await Promise.all([
     supabase.from('routes').select('name').eq('code', o.route_code).maybeSingle(),
     o.created_by == null
       ? Promise.resolve({ data: null })
@@ -52,6 +53,7 @@ export async function getReceiptOrder(
       .in('key', ['bank_code', 'bank_acc', 'bank_name', 'complaint_phone']),
     // Vé in đủ số (chủ chốt 09/12/2026); cột gốc không đọc thẳng được, RPC kiểm quyền + ghi nhật ký (AGENTS 13)
     supabase.rpc('order_receipt_phones', { p_code: o.code }),
+    o.invoice_company ? getTicketInvoice(o.code) : Promise.resolve(null),
   ])
   const set = new Map(
     ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
@@ -93,6 +95,9 @@ export async function getReceiptOrder(
             tax: o.invoice_tax_code ?? '',
             address: o.invoice_address ?? '',
             phone: contact.invoice_phone ?? '',
+            no: einvoice?.invoiceNo ?? '',
+            series: einvoice?.series ?? '',
+            lookupCode: einvoice?.lookupCode ?? '',
           }
         : null,
     },

@@ -393,3 +393,10 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Màn `/hoa-don-dien-tu`: cài đặt (thuế, mẫu số, ký hiệu, bên bán), danh sách đoàn chờ xuất, hóa đơn đã xuất, Kiểm tra lại, tải PDF.
 - Tài khoản Viettel ở biến môi trường `SINVOICE_*` (chưa cài: nút Xuất báo chưa nối Viettel). Chưa thử với Viettel thật; phần `getPdf` chờ xác nhận định dạng file (mảng byte hay Base64).
 - Chưa làm (đợt 2): chạy tự động định kỳ, hóa đơn thay thế / điều chỉnh, khách lẻ không lấy hóa đơn.
+
+## M14b Xuất hóa đơn ngay lúc bán (12/12/2026, chủ chốt)
+- Khách đề nghị hóa đơn (tích ô trong Bán nhanh) thì sau khi lưu đơn, máy chủ gửi Viettel ngay và in số hóa đơn, ký hiệu, mã tra cứu lên vé. Khách không đề nghị thì không có hóa đơn.
+- Đoàn nhiều xe: MỘT hóa đơn, mọi vé in cùng số. Hóa đơn lúc bán chỉ có tiền vé; bù giờ thu thêm sau KHÔNG vào hóa đơn (chủ: khách bù giờ thì trả tiền, không xuất).
+- Đơn đã xuất hóa đơn: khóa đổi tiền vé / hủy (chủ: xuất vé rồi khả năng đổi trả thấp). Bù giờ thu thêm vẫn ghi được.
+- Lỗi Viettel / chưa nối Viettel không làm hỏng việc bán: vé in "Hóa đơn chưa có số", kế toán xuất hoặc Kiểm tra lại ở màn Hóa đơn điện tử.
+- `0065`: `einvoice_prepare_sale`, `einvoice_for_order`; quầy (ticket.invoice) chỉ ghi hóa đơn của chính mình vừa tạo trong 15 phút; trigger khóa chỉ phần tiền vé.

@@ -17,7 +17,16 @@ export type ReceiptOrder = {
   paid: boolean
   driverCodes: string
   cashier: string
-  invoice: { company: string; tax: string; address: string; phone: string } | null
+  invoice: {
+    company: string
+    tax: string
+    address: string
+    phone: string
+    /** Số hóa đơn Viettel (rỗng nếu chưa xuất được). Cả đoàn cùng một số. */
+    no?: string
+    series?: string
+    lookupCode?: string
+  } | null
   /** Mã QR dẫn tới trang công khai xem giờ đón/trả và bù giờ (không có tên, SĐT). */
   track?: { size: number; d: string } | undefined
   /** Số khiếu nại in ở chân vé, đọc từ cài đặt — không viết cứng trong code. */

@@ -1,6 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import { type EinvoiceData, getSchema, listSchema } from './schemas'
+import { mapError, runIssue } from './issue'
+import { type EinvoiceData, forOrderSchema, getSchema, listSchema } from './schemas'
 import { getPdf, sinvoiceConfigured } from './sinvoice'
 
 export async function getEinvoiceList(): Promise<{ data: EinvoiceData; configured: boolean } | null> {
@@ -27,5 +28,41 @@ export async function getInvoicePdf(id: number): Promise<PdfResult> {
       : { ok: false, status: 502, error: 'Viettel chưa trả file, đợi 5 giây rồi tải lại' }
   } catch {
     return { ok: false, status: 502, error: 'Không tải được từ Viettel, thử lại sau' }
+  }
+}
+
+export type SaleInvoice = {
+  status: 'da_phat_hanh' | 'cho' | 'loi' | 'bo_qua'
+  invoiceNo?: string
+  message?: string
+}
+
+/** Khách đề nghị hóa đơn: xuất NGAY sau khi đơn đã lưu. Lỗi không làm hỏng việc bán; kế toán xử lý tiếp ở màn Hóa đơn điện tử. */
+export async function issueInvoiceForSale(orderCode: string): Promise<SaleInvoice> {
+  if (!sinvoiceConfigured())
+    return { status: 'bo_qua', message: 'Chưa nối Viettel, kế toán xuất hóa đơn sau' }
+  const supabase = await createClient()
+  const prep = await supabase.rpc('einvoice_prepare_sale', { p_order_code: orderCode })
+  if (prep.error) return { status: 'loi', message: mapError(prep.error.code, prep.error.message) }
+  const r = await runIssue(supabase, prep.data)
+  if (!r.ok) return { status: 'loi', message: r.error }
+  return r.data.status === 'da_phat_hanh'
+    ? { status: 'da_phat_hanh', invoiceNo: r.data.invoiceNo ?? '' }
+    : { status: 'cho', message: 'Viettel chưa trả số hóa đơn, kế toán bấm Kiểm tra lại' }
+}
+
+export type TicketInvoice = { status: string; invoiceNo: string; series: string; lookupCode: string }
+
+/** Số hóa đơn in lên vé (mọi vé của đoàn cùng số). Không có hóa đơn / chưa có số → null. */
+export async function getTicketInvoice(orderCode: string): Promise<TicketInvoice | null> {
+  const supabase = await createClient()
+  const { data } = await supabase.rpc('einvoice_for_order', { p_code: orderCode })
+  const p = forOrderSchema.safeParse(data)
+  if (!p.success || !p.data?.invoice_no) return null
+  return {
+    status: p.data.status,
+    invoiceNo: p.data.invoice_no,
+    series: p.data.series ?? '',
+    lookupCode: p.data.reservation_code ?? '',
   }
 }

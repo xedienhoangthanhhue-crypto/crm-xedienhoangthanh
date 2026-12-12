@@ -55,6 +55,8 @@ export type SellResult = {
   driverCodes: string
   status: string
   duplicate: boolean
+  /** Chỉ có khi khách đề nghị hóa đơn. */
+  invoice?: { status: 'da_phat_hanh' | 'cho' | 'loi' | 'bo_qua'; invoiceNo?: string; message?: string }
 }
 
 export const duplicateSchema = z.object({ phone: z.string().transform(normalizePhone) })

@@ -1,5 +1,6 @@
 'use server'
 
+import { issueInvoiceForSale } from '@/features/einvoice/server'
 import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
@@ -57,6 +58,8 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
   const res = sellResultSchema.safeParse(data)
   if (!res.success) return fail(mapError(undefined, ''))
   const r = res.data
+  // Khách đề nghị hóa đơn: xuất ngay sau khi đơn đã lưu. Bán trùng (bấm đúp) không xuất lần hai.
+  const invoice = v.invoice && !r.duplicate ? await issueInvoiceForSale(r.code) : undefined
   return ok({
     code: r.code,
     amount: r.amount,
@@ -66,6 +69,7 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
     driverCodes: r.driver_codes ?? '',
     status: r.status,
     duplicate: r.duplicate,
+    ...(invoice ? { invoice } : {}),
   })
 }
 

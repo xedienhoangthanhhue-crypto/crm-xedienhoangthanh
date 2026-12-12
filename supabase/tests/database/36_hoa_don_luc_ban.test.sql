@@ -1,0 +1,64 @@
+-- Hóa đơn xuất ngay lúc bán: quầy chỉ xuất cho đơn có thông tin công ty, ghi hóa đơn của chính mình; số in lên mọi vé của đoàn.
+begin;
+select no_plan();
+
+insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
+  ('EL-BV1', 'EL Quầy 1', '0992000001', 'Bán vé', 'ban_ve', '1', false),
+  ('EL-BV2', 'EL Quầy 2', '0992000002', 'Bán vé', 'ban_ve', '1', false),
+  ('EL-LX',  'EL Lái xe', '0992000003', 'Lái xe', 'lai_xe', '1', false);
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000f01', 'bv1@el.local', '{"phone":"0992000001","code":"1"}'),
+  ('00000000-0000-0000-0000-000000000f02', 'bv2@el.local', '{"phone":"0992000002","code":"1"}'),
+  ('00000000-0000-0000-0000-000000000f03', 'lx@el.local',  '{"phone":"0992000003","code":"1"}');
+insert into public.routes (code, name, route_group, duration_min, price) values ('EL1', 'Gói EL', 'Nhóm 1', 60, 300000);
+insert into public.app_settings (key, value) values
+  ('einvoice_vat_percent', '8'), ('einvoice_template_code', '1/001'), ('einvoice_series', 'C26GPA'),
+  ('einvoice_seller_name', 'Công ty Hoàng Thành'), ('einvoice_seller_address', 'Huế')
+on conflict (key) do update set value = excluded.value;
+-- đoàn 2 xe chưa chạy (đã thu), 1 đơn lẻ không có thông tin công ty
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, paid, payment_method, counter, group_id,
+                           invoice_company, invoice_tax_code, invoice_address) values
+  ('EL-0001', 'EL1', 14, 1, 300000, 'Chờ điều xe', true, 'Tiền mặt', 'Cửa Hiển Nhơn', '00000000-0000-0000-0000-00000000aaaa', 'Công ty Thử', '0100109106', '1 Lê Lợi, Huế'),
+  ('EL-0002', 'EL1', 14, 1, 300000, 'Chờ điều xe', true, 'Tiền mặt', 'Cửa Hiển Nhơn', '00000000-0000-0000-0000-00000000aaaa', 'Công ty Thử', '0100109106', '1 Lê Lợi, Huế');
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, paid, payment_method, counter) values
+  ('EL-0003', 'EL1', 2, 1, 300000, 'Chờ điều xe', true, 'Tiền mặt', 'Cửa Hiển Nhơn');
+
+-- Lái xe bị từ chối
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000f03","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.einvoice_prepare_sale('EL-0001')$$, '42501', null, 'Lái xe KHÔNG xuất hóa đơn lúc bán');
+reset role;
+
+-- Quầy 1
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000f01","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.einvoice_prepare_sale('EL-0003')$$, 'P0001', 'Đơn này không có thông tin công ty để xuất hóa đơn', 'Khách không đề nghị thì không xuất');
+select throws_ok($$select public.einvoice_prepare('EL-0001', 'X Y Z', '0100109106', 'A B C', null)$$, '42501', null, 'Quầy KHÔNG dùng hàm của kế toán');
+select is(jsonb_array_length(public.einvoice_prepare_sale('EL-0001') -> 'lines'), 2, 'Hóa đơn một đoàn gồm cả 2 vé');
+select throws_ok($$select public.einvoice_prepare_sale('EL-0002')$$, 'P0001', null, 'Vé thứ 2 của đoàn không xuất thêm hóa đơn thứ hai');
+reset role;
+select set_config('el.id', (select id::text from public.einvoices where group_key = '00000000-0000-0000-0000-00000000aaaa'), false);
+
+set local role authenticated;
+select lives_ok($$select public.einvoice_set_payload(current_setting('el.id')::bigint,
+  '{"summarizeInfo":{"totalAmountWithTax":600000},"generalInvoiceInfo":{"templateCode":"1/001","invoiceSeries":"C26GPA"}}'::jsonb, 555556, 44444, 600000)$$, 'Quầy lưu nội dung hóa đơn của mình');
+select lives_ok($$select public.einvoice_record(current_setting('el.id')::bigint, '{"kind":"ok","invoice_no":"31858","reservation_code":"ABC123"}'::jsonb)$$, 'Quầy ghi số hóa đơn');
+select is(public.einvoice_for_order('EL-0001') ->> 'invoice_no', '31858', 'Vé 1 in số 31858');
+select is(public.einvoice_for_order('EL-0002') ->> 'invoice_no', '31858', 'Vé 2 của đoàn in CÙNG số');
+select is(public.einvoice_for_order('EL-0002') ->> 'series', 'C26GPA', 'Có ký hiệu để in');
+select is(public.einvoice_for_order('EL-0003'), null::jsonb, 'Vé không hóa đơn thì không có số');
+reset role;
+
+-- Quầy 2 không ghi đè hóa đơn của quầy 1
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000f02","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.einvoice_record(current_setting('el.id')::bigint, '{"kind":"ok","invoice_no":"999"}'::jsonb)$$, '42501', null, 'Quầy khác KHÔNG ghi hóa đơn của quầy 1');
+reset role;
+select is((select invoice_no from public.einvoices where id = current_setting('el.id')::bigint), '31858', 'Số hóa đơn giữ nguyên');
+
+-- Khóa: không hủy đơn đã xuất hóa đơn, nhưng bù giờ thu thêm vẫn được
+select throws_ok($$update public.orders set status = 'Hủy' where code = 'EL-0002'$$, 'P0001', null, 'Đơn đã xuất hóa đơn không hủy được');
+select lives_ok($$update public.orders set note = 'khách thêm' where code = 'EL-0001'$$, 'Sửa ghi chú vẫn được');
+
+select * from finish();
+rollback;

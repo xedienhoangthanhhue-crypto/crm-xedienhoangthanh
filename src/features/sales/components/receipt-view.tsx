@@ -89,6 +89,28 @@ export function ReceiptView({
           Xuất HĐĐT cho: <b>{order.invoice.company}</b>
           <br />
           MST: {order.invoice.tax} · {order.invoice.address}
+          {order.invoice.no ? (
+            <>
+              <br />
+              <b>
+                Hóa đơn số {order.invoice.no}
+                {order.invoice.series ? ` · ký hiệu ${order.invoice.series}` : ''}
+              </b>
+              {order.invoice.lookupCode && (
+                <>
+                  <br />
+                  Mã tra cứu: {order.invoice.lookupCode}
+                </>
+              )}
+              <br />
+              Tra cứu: vinvoice.viettel.vn/utilities/invoice-search
+            </>
+          ) : (
+            <>
+              <br />
+              <i>Hóa đơn chưa có số, kế toán sẽ xuất sau</i>
+            </>
+          )}
           {order.invoice.phone && (
             <>
               <br />

@@ -109,3 +109,12 @@ export const getSchema = z.object({
   transaction_uuid: z.string(),
   template_code: z.string().nullable(),
 })
+
+export const forOrderSchema = z
+  .object({
+    status: z.string(),
+    invoice_no: z.string().nullable(),
+    series: z.string().nullable(),
+    reservation_code: z.string().nullable(),
+  })
+  .nullable()

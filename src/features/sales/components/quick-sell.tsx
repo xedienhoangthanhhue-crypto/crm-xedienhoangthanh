@@ -187,6 +187,13 @@ export function QuickSell({
             : `Đã bán ${r.code} — lái xe quét QR trên vé để nhận chuyến`,
           'success',
         )
+        if (r.invoice?.status === 'da_phat_hanh')
+          toast(`Đã xuất hóa đơn số ${r.invoice.invoiceNo}, in trên vé`, 'success')
+        else if (r.invoice)
+          toast(
+            `Hóa đơn chưa xuất được: ${r.invoice.message ?? 'kế toán xuất sau'}. Vé vẫn bán bình thường`,
+            'warning',
+          )
         // Vé chỉ in SAU khi máy chủ lưu thành công (AGENTS 20)
         const w = window.open(
           `/in/ve/${encodeURIComponent(r.code)}?print=1${r.codes.length > 1 ? `&codes=${encodeURIComponent(r.codes.join(','))}` : ''}`,
@@ -497,6 +504,12 @@ export function QuickSell({
             />{' '}
             🧾 Khách lấy hóa đơn điện tử (đoàn / HDV)
           </label>
+          {invOn && (
+            <p className="text-xs font-semibold text-rose-700">
+              Bấm BÁN là phát hành hóa đơn thật ngay (không xóa được), số hóa đơn in trên vé. Chỉ tiền vé, bù
+              giờ không nằm trong hóa đơn.
+            </p>
+          )}
           {invOn && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200">
               <input
