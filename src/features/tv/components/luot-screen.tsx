@@ -13,18 +13,30 @@ const mins = (from: string, now: number) => Math.max(0, Math.floor((now - new Da
 export function LuotScreen({ data }: { data: TvData | null }) {
   useLiveRefresh(15000)
   const [last3, setLast3] = useState('')
+  const [pick, setPick] = useState<number | null>(null)
   useEffect(() => {
     setLast3(localStorage.getItem(KEY) ?? '')
+    const k = Number(localStorage.getItem(`${KEY}_seq`))
+    setPick(Number.isFinite(k) && k > 0 ? k : null)
   }, [])
   const set = (v: string) => {
     const d = v.replace(/\D/g, '').slice(0, 3)
     setLast3(d)
+    setPick(null)
     localStorage.setItem(KEY, d)
+    localStorage.removeItem(`${KEY}_seq`)
+  }
+  const choose = (seq: number) => {
+    setPick(seq)
+    localStorage.setItem(`${KEY}_seq`, String(seq))
   }
   const now = data ? new Date(data.now).getTime() : Date.now()
   const rows = data?.waitlist ?? []
-  const idx = last3.length === 3 ? rows.findIndex((w) => w.last3 === last3) : -1
-  const mine = idx >= 0 ? rows[idx] : null
+  const matches = last3.length === 3 ? rows.filter((w) => w.last3 === last3) : []
+  // Trùng 3 số cuối: khách tự chọn đúng lượt của mình (theo số thứ tự + số phút chờ)
+  const chosen = matches.length === 1 ? matches[0] : (matches.find((w) => w.seq === pick) ?? null)
+  const idx = chosen ? rows.findIndex((w) => w.seq === chosen.seq) : -1
+  const mine = chosen
   const up = data ? nextUp(rows, freeCarsFor(data.ready, data.tickets.length)) : new Set<number>()
 
   return (
@@ -45,7 +57,37 @@ export function LuotScreen({ data }: { data: TvData | null }) {
           />
         </label>
 
-        {last3.length === 3 && !mine && (
+        {matches.length > 1 && !chosen && (
+          <div className="rounded-2xl bg-white/10 border border-amber-300/50 p-4 space-y-2">
+            <div className="text-sm">
+              Có <b>{matches.length} khách</b> trùng 3 số cuối này. Quý khách bấm vào lượt của mình (nhìn số
+              phút đã chờ):
+            </div>
+            {matches.map((w) => (
+              <button
+                key={w.seq}
+                type="button"
+                onClick={() => choose(w.seq)}
+                className="w-full flex items-center justify-between rounded-xl bg-white text-slate-900 px-4 py-3 font-bold"
+              >
+                <span>
+                  Lượt {rows.findIndex((r) => r.seq === w.seq) + 1} · {`•••${w.last3}`}
+                </span>
+                <span>chờ {mins(w.created_at, now)} phút</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {matches.length > 1 && chosen && (
+          <button
+            type="button"
+            onClick={() => setPick(null)}
+            className="w-full text-xs text-slate-300 underline"
+          >
+            Không phải lượt của tôi, chọn lại
+          </button>
+        )}
+        {last3.length === 3 && matches.length === 0 && (
           <div className="rounded-2xl bg-white/10 p-5 text-center text-lg">
             Chưa thấy lượt nào với 3 số này. Quý khách hỏi quầy vé để đăng ký chờ nhé.
           </div>
