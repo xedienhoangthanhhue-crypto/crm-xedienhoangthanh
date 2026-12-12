@@ -38,12 +38,15 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
 
   const add = () =>
     start(async () => {
+      // Khách nước ngoài: nếu quầy lỡ gõ chữ vào ô SĐT (VD "2 khách áo đỏ") thì coi đó là ghi chú nhận diện, không báo lỗi
+      const phoneLooksReal = /^\+?[\d\s.()-]{6,20}$/.test(phone.trim())
+      const asNote = foreign && phone.trim() !== '' && !phoneLooksReal
       const res = await safeAction(
         addWaitAction({
-          phone: phone || undefined,
+          phone: asNote ? undefined : phone || undefined,
           foreign,
           guests: Number(guests),
-          name: name || undefined,
+          name: [name.trim(), asNote ? phone.trim() : ''].filter(Boolean).join(' · ') || undefined,
         }),
       )
       if (!res.ok) return toast(res.error, 'error')
@@ -95,30 +98,71 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
           />
           🌍 Khách nước ngoài (không cần SĐT)
         </label>
-        <label className="block text-xs font-bold text-slate-600">
-          {foreign ? 'SĐT / WhatsApp (không bắt buộc)' : 'Số điện thoại'}
-          <input
-            inputMode="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder={foreign ? '+44 7911 …' : '0905 …'}
-            className={`${field} w-full mt-1 text-base`}
-          />
-        </label>
-        <label className="block text-xs font-bold text-slate-600">
-          Số khách
-          <input
-            inputMode="numeric"
-            value={guests}
-            onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
-            className={`${field} w-full mt-1 text-base`}
-          />
-          <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
-        </label>
-        <label className="block text-xs font-bold text-slate-600">
-          Tên khách (không bắt buộc)
-          <input value={name} onChange={(e) => setName(e.target.value)} className={`${field} w-full mt-1`} />
-        </label>
+        {foreign ? (
+          <>
+            <label className="block text-xs font-bold text-slate-600">
+              Tên hoặc đặc điểm khách (để quầy nhận ra)
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={foreign ? 'VD: 2 khách áo đỏ' : ''}
+                className={`${field} w-full mt-1 text-base`}
+              />
+            </label>
+            <label className="block text-xs font-bold text-slate-600">
+              Số khách
+              <input
+                inputMode="numeric"
+                value={guests}
+                onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
+                className={`${field} w-full mt-1 text-base`}
+              />
+              <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
+            </label>
+            <label className="block text-xs font-bold text-slate-600">
+              {foreign ? 'SĐT / WhatsApp (nếu có, không bắt buộc)' : 'Số điện thoại'}
+              <input
+                inputMode="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder={foreign ? '+44 7911 …' : '0905 …'}
+                className={`${field} w-full mt-1 text-base`}
+              />
+            </label>
+          </>
+        ) : (
+          <>
+            <label className="block text-xs font-bold text-slate-600">
+              {foreign ? 'SĐT / WhatsApp (nếu có, không bắt buộc)' : 'Số điện thoại'}
+              <input
+                inputMode="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder={foreign ? '+44 7911 …' : '0905 …'}
+                className={`${field} w-full mt-1 text-base`}
+              />
+            </label>
+            <label className="block text-xs font-bold text-slate-600">
+              Số khách
+              <input
+                inputMode="numeric"
+                value={guests}
+                onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
+                className={`${field} w-full mt-1 text-base`}
+              />
+              <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
+            </label>
+            <label className="block text-xs font-bold text-slate-600">
+              Tên khách (không bắt buộc)
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={foreign ? 'VD: 2 khách áo đỏ' : ''}
+                className={`${field} w-full mt-1 text-base`}
+              />
+            </label>
+          </>
+        )}
         <button
           type="button"
           disabled={pending}
