@@ -67,6 +67,7 @@ describe('sidebar theo quyền', () => {
       'dispatch',
       'fleet',
       'finance',
+      'einvoice',
       'marketing',
       'ctv-khach',
       'hr',

@@ -9,6 +9,7 @@ export type ViewKey =
   | 'dispatch'
   | 'fleet'
   | 'finance'
+  | 'einvoice'
   | 'marketing'
   | 'ctv-khach'
   | 'hr'
@@ -106,6 +107,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     anyOf: ['finance.mark_paid', 'finance.reconcile'],
   },
   {
+    key: 'einvoice',
+    href: '/hoa-don-dien-tu',
+    label: 'Hóa đơn điện tử',
+    emoji: '🧾',
+    group: 'tien-ctv',
+    anyOf: ['finance.einvoice_view'],
+  },
+  {
     key: 'marketing',
     href: '/ctv',
     label: '6. CTV & Hoa hồng',
@@ -158,6 +167,11 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
     badge: 'Quầy vé',
     title: 'Bán nhanh',
     subtitle: 'Chọn số khách → gói → thanh toán → BÁN. Lái xe quét QR trên vé để nhận chuyến',
+  },
+  einvoice: {
+    badge: 'Kế toán',
+    title: 'Hóa đơn điện tử',
+    subtitle: 'Xuất hóa đơn Viettel SInvoice cho đoàn đã hoàn tất, đã thu tiền',
   },
   waitlist: {
     badge: 'Quầy vé',

@@ -19,7 +19,7 @@ update public.staff set active = false where code = 'PQ-NGH';
 create temp table _expected (staff_code text, perms text[]);
 insert into _expected values
   ('PQ-GD',  (select array_agg(key) from public.permissions)),
-  ('PQ-KT',  array['ticket.view','finance.mark_paid','finance.reconcile','finance.edit_money','expense.create',
+  ('PQ-KT',  array['ticket.view','finance.mark_paid','finance.reconcile','finance.edit_money','finance.einvoice_view','finance.einvoice_issue','expense.create',
                     'expense.edit','expense.delete','report.view','report.export','commission.view_all','audit.view',
                     'settings.bank_accounts']),
   ('PQ-DH',  array['ticket.sell','ticket.view','ticket.change','dispatch.assign','dispatch.complete','dispatch.overtime_waive',

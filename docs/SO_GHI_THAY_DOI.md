@@ -387,3 +387,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Tivi hiện số xe và tên khách (12/12/2026, chủ yêu cầu)
 - `0063`: `tv_board()` thêm `name` (tên khách ghi ở hàng chờ, cắt 40 ký tự). Quyết định của chủ: tên hiện công khai trên /tivi; mã đơn và SĐT đủ vẫn không lộ.
 - Tivi: "N khách" đổi thành "N xe" (ceil(N/7)), thêm tên nếu có.
+
+## M14 Hóa đơn điện tử Viettel (12/12/2026)
+- `0064`: quyền `finance.einvoice_view/issue` (giám đốc, kế toán), bảng `einvoices` (RLS), RPC `einvoice_list/prepare/set_payload/record/recheck_ticket/get/save_settings`, trigger khóa tiền / hủy đơn đã có hóa đơn. Số `0057`/test `33` trong đầu bài đã bị dùng nên đổi thành `0064`/test `35`.
+- Màn `/hoa-don-dien-tu`: cài đặt (thuế, mẫu số, ký hiệu, bên bán), danh sách đoàn chờ xuất, hóa đơn đã xuất, Kiểm tra lại, tải PDF.
+- Tài khoản Viettel ở biến môi trường `SINVOICE_*` (chưa cài: nút Xuất báo chưa nối Viettel). Chưa thử với Viettel thật; phần `getPdf` chờ xác nhận định dạng file (mảng byte hay Base64).
+- Chưa làm (đợt 2): chạy tự động định kỳ, hóa đơn thay thế / điều chỉnh, khách lẻ không lấy hóa đơn.

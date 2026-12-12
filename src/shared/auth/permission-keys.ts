@@ -19,6 +19,8 @@ export const PERMISSION_KEYS = [
   'lead.lookup',
   'lead.report',
   'waitlist.manage',
+  'finance.einvoice_view',
+  'finance.einvoice_issue',
   'commission.view_own',
   'commission.view_all',
   'finance.mark_paid',
