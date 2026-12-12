@@ -26,9 +26,12 @@ export function LuotScreen({ data }: { data: TvData | null }) {
   }
   const now = data ? new Date(data.now).getTime() : Date.now()
   const rows = data?.waitlist ?? []
-  const seq = Number(text)
-  const idx = text ? rows.findIndex((w) => w.seq === seq) : -1
-  const mine = idx >= 0 ? rows[idx] : null
+  // Gõ số thứ tự HOẶC 3 số cuối SĐT. Trùng thì tô sáng các dòng khớp, khách bấm vào dòng của mình.
+  const bySeq = rows.filter((w) => String(w.seq) === text)
+  const matches =
+    bySeq.length > 0 ? bySeq : text.length >= 3 ? rows.filter((w) => w.last3 === text.slice(-3)) : []
+  const mine = matches.length === 1 ? matches[0] : null
+  const idx = mine ? rows.findIndex((w) => w.seq === mine.seq) : -1
   const up = data ? nextUp(rows, freeCarsFor(data.ready, data.tickets.length)) : new Set<number>()
 
   return (
@@ -39,7 +42,9 @@ export function LuotScreen({ data }: { data: TvData | null }) {
           <h1 className="text-3xl font-extrabold mt-1">Xem lượt chờ xe</h1>
         </div>
         <label className="block rounded-2xl bg-white/10 border border-white/15 p-4">
-          <span className="text-sm text-slate-200">Nhập SỐ THỨ TỰ quầy vé đã báo cho quý khách</span>
+          <span className="text-sm text-slate-200">
+            Nhập số thứ tự quầy vé đã báo, hoặc 3 số cuối điện thoại
+          </span>
           <input
             inputMode="numeric"
             value={text}
@@ -49,10 +54,16 @@ export function LuotScreen({ data }: { data: TvData | null }) {
           />
         </label>
 
-        {text && !mine && (
+        {text && matches.length === 0 && (
           <div className="rounded-2xl bg-white/10 p-5 text-center text-lg">
-            Không thấy số {text} trong hàng chờ. Có thể quý khách đã được gọi mua vé, hoặc nhập nhầm số. Quý
-            khách hỏi quầy vé giúp nhé.
+            Không thấy "{text}" trong hàng chờ. Có thể quý khách đã được gọi mua vé, hoặc nhập nhầm. Quý khách
+            hỏi quầy vé giúp nhé.
+          </div>
+        )}
+        {matches.length > 1 && (
+          <div className="rounded-2xl bg-white/10 border border-amber-300/50 p-4 text-center">
+            Có {matches.length} khách cùng đuôi số này. Quý khách <b>bấm vào dòng của mình</b> trong danh sách
+            bên dưới.
           </div>
         )}
         {mine && (
@@ -79,23 +90,27 @@ export function LuotScreen({ data }: { data: TvData | null }) {
             <ol className="space-y-1.5">
               {rows.slice(0, 30).map((w) => {
                 const me = w.seq === mine?.seq
+                const hit = matches.some((m) => m.seq === w.seq)
                 return (
-                  <li
-                    key={w.seq}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2 ${me ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-white/10'}`}
-                  >
-                    <span className="w-10 text-center font-extrabold">#{w.seq}</span>
-                    <span className="flex-1 tracking-widest text-lg">
-                      {w.mask || `•••${w.last3}`}
-                      {me ? '  (bạn)' : ''}
-                    </span>
-                    <span className="text-sm">
-                      {w.called
-                        ? 'mời ra quầy'
-                        : up.has(w.seq)
-                          ? 'sắp tới lượt'
-                          : `chờ ${mins(w.created_at, now)} phút`}
-                    </span>
+                  <li key={w.seq}>
+                    <button
+                      type="button"
+                      onClick={() => set(String(w.seq))}
+                      className={`w-full text-left flex items-center gap-3 rounded-xl px-3 py-2 ${me ? 'bg-amber-400 text-slate-900 font-bold' : hit ? 'bg-amber-400/30 ring-2 ring-amber-300' : 'bg-white/10'}`}
+                    >
+                      <span className="w-10 text-center font-extrabold">#{w.seq}</span>
+                      <span className="flex-1 tracking-widest text-lg">
+                        {w.mask || `•••${w.last3}`}
+                        {me ? '  (bạn)' : ''}
+                      </span>
+                      <span className="text-sm">
+                        {w.called
+                          ? 'mời ra quầy'
+                          : up.has(w.seq)
+                            ? 'sắp tới lượt'
+                            : `chờ ${mins(w.created_at, now)} phút`}
+                      </span>
+                    </button>
                   </li>
                 )
               })}
