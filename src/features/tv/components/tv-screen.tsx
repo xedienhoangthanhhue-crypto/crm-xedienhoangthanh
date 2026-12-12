@@ -124,6 +124,11 @@ export function TvScreen({ data }: { data: TvData | null }) {
                 ))}
               </ul>
             )}
+            {data.running.length > 0 && (
+              <p className="mt-3 text-xl text-slate-200">
+                🚐 Đang chạy: <b className="text-sky-300">{data.running.map((r) => r.car).join(', ')}</b>
+              </p>
+            )}
             <p className="mt-4 text-2xl">
               Xe sẵn sàng tại bến: <b className="text-emerald-300 text-4xl">{data.ready}</b>
             </p>

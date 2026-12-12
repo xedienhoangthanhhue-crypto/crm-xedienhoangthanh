@@ -9,6 +9,7 @@ select lives_ok($$select public.tv_board()$$, 'Chưa đăng nhập vẫn xem đ�
 select ok((public.tv_board() -> 'tickets') @> '[{"last3": "456"}]', 'Chỉ có 3 số cuối SĐT');
 select ok(public.tv_board()::text not like '%0905123456%' and public.tv_board()::text not like '%Bí Mật%' and public.tv_board()::text not like '%HD-990112%',
   'Không lộ SĐT đủ, tên khách, mã đơn');
+select ok((public.tv_board() -> 'running') is not null, 'Có danh sách xe đang chạy');
 select throws_ok($$select * from public.waitlist$$, '42501', null, 'Anon không đọc thẳng bảng hàng chờ');
 reset role;
 select * from finish();

@@ -10,6 +10,7 @@ const schema = z.object({
     z.object({ seq: z.number(), last3: z.string(), created_at: z.string(), called: z.boolean() }),
   ),
   returning: z.array(z.object({ car: z.string(), location: z.string().nullable() })),
+  running: z.array(z.object({ car: z.string(), started_at: z.string().nullable() })),
 })
 export type TvData = z.infer<typeof schema>
 

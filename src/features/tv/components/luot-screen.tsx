@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import type { TvData } from '../server'
+import { CarsPanel } from './cars-panel'
 
 const KEY = 'ht_luot_last3'
 const mins = (from: string, now: number) => Math.max(0, Math.floor((now - new Date(from).getTime()) / 60000))
@@ -70,9 +71,38 @@ export function LuotScreen({ data }: { data: TvData | null }) {
             </div>
           </div>
         )}
-        <p className="text-center text-sm text-slate-300">
-          Trang tự cập nhật. Đang có {data?.tickets.length ?? 0} khách chờ · {data?.ready ?? 0} xe sẵn sàng.
-        </p>
+        {data && (
+          <div className="rounded-2xl bg-white/10 border border-white/15 p-4">
+            <h2 className="font-extrabold text-lg text-amber-300 mb-2">
+              Khách đang chờ ({data.tickets.length})
+            </h2>
+            {data.tickets.length === 0 ? (
+              <p className="text-sm text-slate-300">Không có khách chờ, mua vé là có xe đón ngay.</p>
+            ) : (
+              <ol className="space-y-1.5">
+                {data.tickets.slice(0, 30).map((t, i) => {
+                  const m = mins(t.created_at, now)
+                  const me = i === idx
+                  return (
+                    <li
+                      key={t.created_at + t.last3}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-2 ${me ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-white/10'}`}
+                    >
+                      <span className="w-7 text-center font-extrabold">{i + 1}</span>
+                      <span className="flex-1 tracking-widest text-lg">
+                        {`•••${t.last3}`}
+                        {me ? '  (bạn)' : ''}
+                      </span>
+                      <span className="text-sm">{i < data.ready ? 'sắp được đón' : `chờ ${m} phút`}</span>
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+          </div>
+        )}
+        {data && <CarsPanel data={data} now={now} />}
+        <p className="text-center text-xs text-slate-300 pb-6">Trang tự cập nhật mỗi 15 giây.</p>
       </div>
     </div>
   )
