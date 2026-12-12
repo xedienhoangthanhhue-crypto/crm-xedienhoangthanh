@@ -6,12 +6,23 @@ const schema = z.object({
   now: z.string(),
   ready: z.number(),
   tickets: z.array(
-    z.object({ last3: z.string(), mask: z.string().default(''), created_at: z.string(), guests: z.number() }),
+    z.object({
+      last3: z
+        .string()
+        .nullable()
+        .transform((v) => v ?? ''),
+      mask: z.string().default(''),
+      created_at: z.string(),
+      guests: z.number(),
+    }),
   ),
   waitlist: z.array(
     z.object({
       seq: z.number(),
-      last3: z.string(),
+      last3: z
+        .string()
+        .nullable()
+        .transform((v) => v ?? ''),
       mask: z.string().default(''),
       foreign: z.boolean().default(false),
       created_at: z.string(),
