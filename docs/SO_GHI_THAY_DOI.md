@@ -372,3 +372,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Quyền mới `waitlist.manage` cho giám đốc, điều hành, quầy bán vé. Cuối ngày dòng chưa bán tự hết hạn.
 - Kèm 23 test pgTAP (cho phép + từ chối) và test Vitest cho gợi ý gọi khách.
 - Cũng ghi nhận: migration 0056 (Điều xe hiện SĐT che) và nút "Hủy đơn" có lý do ở khách đang chờ xe.
+
+## Tivi /tivi và trang khách /luot (migration 0058–0060) — 12/12/2026
+- `/tivi` (màn hình tivi) và `/luot` (khách quét QR xem lượt) mở cho người chưa đăng nhập, dữ liệu qua `public.tv_board()`.
+- Hiện số thứ tự đăng ký, SĐT che kiểu `0352***727` (chủ chốt 12/12/2026: 4 số đầu + 3 số cuối), số phút chờ, xe sẵn sàng / đang về / đang chạy. Không tên, mã đơn, SĐT đầy đủ.
+- Khách xem lượt bằng SỐ THỨ TỰ quầy báo khi đăng ký (không trùng trong ngày).

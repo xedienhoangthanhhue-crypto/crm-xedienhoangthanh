@@ -86,7 +86,7 @@ export function LuotScreen({ data }: { data: TvData | null }) {
                   >
                     <span className="w-10 text-center font-extrabold">#{w.seq}</span>
                     <span className="flex-1 tracking-widest text-lg">
-                      {`•••${w.last3}`}
+                      {w.mask || `•••${w.last3}`}
                       {me ? '  (bạn)' : ''}
                     </span>
                     <span className="text-sm">

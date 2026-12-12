@@ -5,11 +5,14 @@ import { createClient } from '@/lib/supabase/server'
 const schema = z.object({
   now: z.string(),
   ready: z.number(),
-  tickets: z.array(z.object({ last3: z.string(), created_at: z.string(), guests: z.number() })),
+  tickets: z.array(
+    z.object({ last3: z.string(), mask: z.string().default(''), created_at: z.string(), guests: z.number() }),
+  ),
   waitlist: z.array(
     z.object({
       seq: z.number(),
       last3: z.string(),
+      mask: z.string().default(''),
       created_at: z.string(),
       called: z.boolean(),
       guests: z.number().default(1),

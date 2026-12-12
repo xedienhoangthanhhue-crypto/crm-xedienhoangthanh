@@ -1,4 +1,12 @@
--- tv_board: hàng chờ đăng ký thêm số khách (để biết mỗi người cần mấy xe). Vẫn chỉ 3 số cuối SĐT.
+-- tv_board: thêm số khách (mỗi người cần mấy xe) và SĐT che kiểu 0352***727 (4 số đầu + 3 số cuối, chủ chốt 12/12/2026).
+-- Không có tên, mã đơn, SĐT đầy đủ.
+create or replace function private.tv_mask(p text) returns text
+language sql immutable set search_path = '' as $f$
+  select case when length(regexp_replace(coalesce(p, ''), '\D', '', 'g')) >= 8
+    then left(regexp_replace(p, '\D', '', 'g'), 4) || '***' || right(regexp_replace(p, '\D', '', 'g'), 3) else '' end
+$f$;
+revoke execute on function private.tv_mask(text) from public, anon;
+
 create or replace function public.tv_board() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare v_day date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
@@ -7,13 +15,13 @@ begin
     'now', now(),
     'ready', (select count(*)::int from public.driver_status where day = v_day and state = 'cho' and car_code is not null),
     'tickets', coalesce((
-      select jsonb_agg(jsonb_build_object('last3', right(regexp_replace(coalesce(o.customer_phone, ''), '\D', '', 'g'), 3),
+      select jsonb_agg(jsonb_build_object('last3', right(regexp_replace(coalesce(o.customer_phone, ''), '\D', '', 'g'), 3), 'mask', private.tv_mask(o.customer_phone),
                'created_at', o.created_at, 'guests', o.guests) order by o.created_at, o.code)
         from public.orders o
        where o.status = 'Chờ điều xe' and coalesce(o.driver_codes, '') = '' and o.created_at > now() - interval '1 day'
     ), '[]'::jsonb),
     'waitlist', coalesce((
-      select jsonb_agg(jsonb_build_object('seq', w.seq, 'last3', right(w.phone, 3), 'created_at', w.created_at,
+      select jsonb_agg(jsonb_build_object('seq', w.seq, 'last3', right(w.phone, 3), 'mask', private.tv_mask(w.phone), 'created_at', w.created_at,
                'called', w.status = 'da_goi', 'guests', w.guests) order by w.seq)
         from public.waitlist w where w.day = v_day and w.status in ('cho', 'da_goi')
     ), '[]'::jsonb),
