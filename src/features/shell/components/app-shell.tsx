@@ -191,14 +191,14 @@ export function AppShell({ nav, roleLabel, userName, withSidebar, logout, header
                 <Menu className="w-5 h-5" />
               </button>
             )}
-            <div>
+            <div className="min-w-0">
               {meta ? (
                 <>
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-imperial-100 text-imperial-700">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="hidden sm:inline-block shrink-0 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-imperial-100 text-imperial-700">
                       {meta.badge}
                     </span>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900">{meta.title}</h2>
+                    <h2 className="truncate text-base sm:text-lg font-bold text-slate-900">{meta.title}</h2>
                   </div>
                   <p className="text-xs text-slate-500 hidden sm:block">{meta.subtitle}</p>
                 </>
