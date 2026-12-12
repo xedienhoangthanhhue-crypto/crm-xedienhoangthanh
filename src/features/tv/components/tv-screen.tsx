@@ -88,7 +88,11 @@ export function TvScreen({ data }: { data: TvData | null }) {
                     <span className="min-w-16 px-3 h-16 shrink-0 rounded-2xl bg-linear-to-br from-amber-300 to-amber-500 text-slate-900 text-4xl font-extrabold flex items-center justify-center shadow-lg">
                       #{w.seq}
                     </span>
-                    <span className="text-4xl lg:text-5xl font-bold tracking-widest flex-1">{tag(w)}</span>
+                    <span
+                      className={`font-bold flex-1 ${w.mask ? 'text-4xl lg:text-5xl tracking-widest' : 'text-3xl lg:text-4xl'}`}
+                    >
+                      {tag(w)}
+                    </span>
                     {w.called ? (
                       <span className="text-3xl font-extrabold text-emerald-300">Mời ra quầy mua vé</span>
                     ) : up.has(w.seq) ? (
