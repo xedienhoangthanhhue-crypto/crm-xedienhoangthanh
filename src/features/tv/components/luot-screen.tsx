@@ -38,6 +38,7 @@ export function LuotScreen({ data }: { data: TvData | null }) {
         <div className="text-center">
           <div className="text-amber-300 font-bold tracking-widest text-xs">XE ĐIỆN HOÀNG THÀNH · HUẾ</div>
           <h1 className="text-3xl font-extrabold mt-1">Xem lượt chờ xe</h1>
+          <div className="text-sm text-slate-300">Queue status · Foreign guests: enter your queue number</div>
         </div>
         <label className="block rounded-2xl bg-white/10 border border-white/15 p-4">
           <span className="text-sm text-slate-200">
@@ -70,7 +71,7 @@ export function LuotScreen({ data }: { data: TvData | null }) {
             <div className="text-8xl font-extrabold leading-none my-2">{idx + 1}</div>
             <div className="text-lg font-semibold">
               {mine.called
-                ? 'Mời quý khách ra quầy mua vé và lên xe ngay!'
+                ? 'Mời quý khách ra quầy mua vé và lên xe ngay! · Please come to the counter now!'
                 : up.has(mine.seq)
                   ? 'Sắp tới lượt, quý khách chuẩn bị ra quầy nhé!'
                   : idx === 0
@@ -98,7 +99,7 @@ export function LuotScreen({ data }: { data: TvData | null }) {
                     >
                       <span className="w-10 text-center font-extrabold">#{w.seq}</span>
                       <span className="flex-1 tracking-widest text-lg">
-                        {w.mask || `•••${w.last3}`}
+                        {w.mask || (w.foreign ? 'Khách nước ngoài · Foreign guest' : `•••${w.last3}`)}
                         {me ? '  (bạn)' : ''}
                       </span>
                       <span className="text-sm">

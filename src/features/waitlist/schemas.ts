@@ -1,15 +1,35 @@
 import { z } from 'zod'
 import { normalizePhone } from '@/shared/lib/phone'
 
-export const addSchema = z.object({
-  phone: z
-    .string()
-    .transform(normalizePhone)
-    .refine((v) => /^0\d{9}$/.test(v), 'Số điện thoại khách chưa đúng (10 số, bắt đầu bằng 0)'),
-  guests: z.number().int().min(1, 'Số khách từ 1 đến 99').max(99, 'Số khách từ 1 đến 99'),
-  name: z.string().trim().max(120).optional(),
-  note: z.string().trim().max(300).optional(),
-})
+export const addSchema = z
+  .object({
+    phone: z.string().optional(),
+    foreign: z.boolean().default(false),
+    guests: z.number().int().min(1, 'Số khách từ 1 đến 99').max(99, 'Số khách từ 1 đến 99'),
+    name: z.string().trim().max(120).optional(),
+    note: z.string().trim().max(300).optional(),
+  })
+  .superRefine((v, ctx) => {
+    const digits = (v.phone ?? '').replace(/\D/g, '')
+    if (v.foreign) {
+      if (digits && !/^\d{6,15}$/.test(digits))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['phone'],
+          message: 'Số điện thoại / WhatsApp chưa đúng (6 đến 15 số), hoặc để trống',
+        })
+    } else if (!/^0\d{9}$/.test(normalizePhone(v.phone ?? ''))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['phone'],
+        message: 'Số điện thoại khách chưa đúng (10 số, bắt đầu bằng 0)',
+      })
+    }
+  })
+  .transform((v) => ({
+    ...v,
+    phone: v.foreign ? (v.phone ?? '').replace(/\D/g, '') || undefined : normalizePhone(v.phone ?? ''),
+  }))
 
 export const idSchema = z.string().uuid('Khách không hợp lệ')
 
@@ -36,6 +56,7 @@ export const listSchema = z.object({
       called_at: z.string().nullable(),
       hold_until: z.string().nullable(),
       note: z.string().nullable(),
+      is_foreign: z.boolean().default(false),
     }),
   ),
 })

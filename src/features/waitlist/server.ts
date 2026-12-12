@@ -26,6 +26,7 @@ export async function getWaitlist(): Promise<WaitData> {
       calledAt: r.called_at,
       holdUntil: r.hold_until,
       note: r.note ?? '',
+      isForeign: r.is_foreign,
     })),
   }
 }

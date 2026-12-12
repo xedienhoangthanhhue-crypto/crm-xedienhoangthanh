@@ -21,10 +21,11 @@ export async function addWaitAction(input: unknown): Promise<ActionResult<{ seq:
   const v = parsed.data
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('waitlist_add', {
-    p_phone: v.phone,
+    p_phone: v.phone ?? undefined,
     p_guests: v.guests,
     p_name: v.name ?? undefined,
     p_note: v.note ?? undefined,
+    p_foreign: v.foreign,
   })
   if (error) return fail(mapError(error.code, error.message))
   revalidatePath('/hang-cho')

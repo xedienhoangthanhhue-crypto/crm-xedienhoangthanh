@@ -13,6 +13,7 @@ const schema = z.object({
       seq: z.number(),
       last3: z.string(),
       mask: z.string().default(''),
+      foreign: z.boolean().default(false),
       created_at: z.string(),
       called: z.boolean(),
       guests: z.number().default(1),

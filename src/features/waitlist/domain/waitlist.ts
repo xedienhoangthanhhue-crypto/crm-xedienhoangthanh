@@ -10,6 +10,7 @@ export type WaitRow = {
   calledAt: string | null
   holdUntil: string | null
   note: string
+  isForeign: boolean
 }
 
 export type WaitData = { now: string; freeCars: number; ready: number; rows: WaitRow[] }

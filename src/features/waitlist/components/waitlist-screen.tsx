@@ -26,6 +26,7 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
   const [phone, setPhone] = useState('')
   const [guests, setGuests] = useState('2')
   const [name, setName] = useState('')
+  const [foreign, setForeign] = useState(false)
   const [registered, setRegistered] = useState<number | null>(null)
   const [called, setCalled] = useState<{ seq: number; phone: string } | null>(null)
   const [closing, setClosing] = useState<{ row: WaitRow; kind: 'bo_qua' | 'huy' } | null>(null)
@@ -37,11 +38,19 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
 
   const add = () =>
     start(async () => {
-      const res = await safeAction(addWaitAction({ phone, guests: Number(guests), name: name || undefined }))
+      const res = await safeAction(
+        addWaitAction({
+          phone: phone || undefined,
+          foreign,
+          guests: Number(guests),
+          name: name || undefined,
+        }),
+      )
       if (!res.ok) return toast(res.error, 'error')
       setRegistered(res.data.seq)
       setPhone('')
       setName('')
+      setForeign(false)
       setGuests('2')
       router.refresh()
     })
@@ -77,13 +86,22 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
         <p className="text-xs text-slate-500">
           Dùng khi hết xe. Khách đăng ký trước, xe về thì gọi khách mua vé.
         </p>
+        <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+          <input
+            type="checkbox"
+            checked={foreign}
+            onChange={(e) => setForeign(e.target.checked)}
+            className="size-5"
+          />
+          🌍 Khách nước ngoài (không cần SĐT)
+        </label>
         <label className="block text-xs font-bold text-slate-600">
-          Số điện thoại
+          {foreign ? 'SĐT / WhatsApp (không bắt buộc)' : 'Số điện thoại'}
           <input
             inputMode="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="0905 …"
+            placeholder={foreign ? '+44 7911 …' : '0905 …'}
             className={`${field} w-full mt-1 text-base`}
           />
         </label>
@@ -153,22 +171,44 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
         )}
       </section>
 
+      <Modal open={registered !== null} onClose={() => setRegistered(null)} title="Đã đăng ký chờ">
+        <div className="space-y-3 text-center">
+          <div className="text-sm text-slate-600">
+            Đọc số này cho khách. Khách quét QR trên tivi rồi gõ số (hoặc số điện thoại) để xem lượt:
+          </div>
+          <div className="text-8xl font-extrabold text-amber-600 leading-none">{registered}</div>
+          <button
+            type="button"
+            onClick={() => setRegistered(null)}
+            className="w-full py-3 rounded-xl bg-amber-500 text-white font-extrabold"
+          >
+            Đã báo khách
+          </button>
+        </div>
+      </Modal>
+
       <Modal
         open={called !== null}
         onClose={() => setCalled(null)}
         title={`Gọi khách số ${called?.seq ?? ''}`}
       >
         <div className="space-y-3 text-center">
-          <div className="text-3xl font-extrabold tracking-wide">{called?.phone}</div>
+          <div className="text-3xl font-extrabold tracking-wide">{called?.phone || 'Khách không có SĐT'}</div>
           <p className="text-xs text-slate-500">
             Giữ chỗ 10 phút. Khách tới thì bấm “Bán vé” ở dòng của khách.
           </p>
-          <a
-            href={called ? `tel:${called.phone}` : undefined}
-            className="block py-3 rounded-xl bg-emerald-600 text-white font-extrabold"
-          >
-            📞 Gọi ngay
-          </a>
+          {called?.phone ? (
+            <a
+              href={`tel:${called.phone}`}
+              className="block py-3 rounded-xl bg-emerald-600 text-white font-extrabold"
+            >
+              📞 Gọi ngay
+            </a>
+          ) : (
+            <p className="text-sm text-slate-600">
+              Mời khách trực tiếp ở bến, gọi tên hoặc số thứ tự {called?.seq}.
+            </p>
+          )}
           <button
             type="button"
             onClick={() => setCalled(null)}
@@ -253,7 +293,13 @@ function Row({
           {r.seq}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-lg font-extrabold text-slate-900">📞 {r.phone}</div>
+          <div className="text-lg font-extrabold text-slate-900">
+            {r.phone
+              ? `📞 ${r.phone}`
+              : r.isForeign
+                ? `🌍 Khách nước ngoài${r.name ? ` · ${r.name}` : ''}`
+                : '📞 Chưa có SĐT'}
+          </div>
           <div className="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
             <span
               className={
@@ -268,7 +314,7 @@ function Row({
             </span>
             <span>{r.guests} khách</span>
             <span className="font-bold">{carsNeeded(r.guests)} xe</span>
-            {r.name && <span>{r.name}</span>}
+            {r.name && r.phone && <span>{r.name}</span>}
             {isCalled && (
               <span className="text-sky-700 font-bold">Đã gọi, giữ chỗ còn {Math.ceil(hold / 60)} phút</span>
             )}

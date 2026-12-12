@@ -13,6 +13,7 @@ const row = (seq: number, guests: number, status: WaitRow['status'] = 'cho'): Wa
   calledAt: null,
   holdUntil: null,
   note: '',
+  isForeign: false,
 })
 
 describe('hàng chờ đăng ký', () => {

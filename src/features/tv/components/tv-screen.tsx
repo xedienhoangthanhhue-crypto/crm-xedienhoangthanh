@@ -8,7 +8,8 @@ import { freeCarsFor, nextUp } from '../domain/turn'
 import type { TvData } from '../server'
 
 const mins = (from: string, now: number) => Math.max(0, Math.floor((now - new Date(from).getTime()) / 60000))
-const tag = (w: { mask: string; last3: string }) => w.mask || (w.last3 ? `•••${w.last3}` : '—')
+const tag = (w: { mask: string; last3: string; foreign: boolean }) =>
+  w.mask || (w.foreign ? 'Khách nước ngoài · Foreign' : w.last3 ? `•••${w.last3}` : '—')
 const waitColor = (m: number) => (m >= 10 ? 'text-rose-400' : m >= 5 ? 'text-amber-300' : 'text-emerald-300')
 const clock = (ms: number) =>
   new Intl.DateTimeFormat('vi-VN', {

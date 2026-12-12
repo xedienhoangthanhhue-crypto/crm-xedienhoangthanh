@@ -58,6 +58,15 @@ select lives_ok($$select public.waitlist_close(current_setting('hc.id2')::uuid, 
 select is(jsonb_array_length(public.waitlist_list() -> 'rows'), 0, 'Hàng chờ trống sau khi bán và bỏ qua');
 reset role;
 
+-- Khách nước ngoài: không cần SĐT Việt Nam
+set local role authenticated;
+select is((public.waitlist_add(null, 2, 'John', null, true) ->> 'seq')::int, 3, 'Khách nước ngoài đăng ký không cần SĐT');
+select lives_ok($$select public.waitlist_add('447911123456', 1, null, null, true)$$, 'Khách nước ngoài có số quốc tế được');
+select throws_ok($$select public.waitlist_add(null, 2, 'X')$$, 'P0001', null, 'Khách thường vẫn bắt buộc SĐT');
+select ok((public.waitlist_list() -> 'rows') @> '[{"seq": 3, "is_foreign": true, "phone": ""}]', 'Danh sách ghi đúng cờ nước ngoài');
+reset role;
+select ok((public.tv_board() -> 'waitlist') @> '[{"seq": 3, "foreign": true}]', 'Tivi nhận cờ khách nước ngoài');
+
 -- Không ghi/đọc thẳng bảng
 set local role authenticated;
 select throws_ok($$select * from public.waitlist$$, '42501', null, 'Không đọc thẳng bảng waitlist');
