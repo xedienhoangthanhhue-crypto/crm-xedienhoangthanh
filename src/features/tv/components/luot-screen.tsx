@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
-import { freeCarsFor, nextUp } from '../domain/turn'
+import { findMatches, freeCarsFor, nextUp } from '../domain/turn'
 import type { TvData } from '../server'
 import { CarsPanel } from './cars-panel'
 
@@ -20,16 +20,14 @@ export function LuotScreen({ data }: { data: TvData | null }) {
     setText(localStorage.getItem(KEY) ?? '')
   }, [])
   const set = (v: string) => {
-    const d = v.replace(/\D/g, '').slice(0, 4)
+    const d = v.replace(/[^\d*+ ]/g, '').slice(0, 16)
     setText(d)
     localStorage.setItem(KEY, d)
   }
   const now = data ? new Date(data.now).getTime() : Date.now()
   const rows = data?.waitlist ?? []
-  // Gõ số thứ tự HOẶC 3 số cuối SĐT. Trùng thì tô sáng các dòng khớp, khách bấm vào dòng của mình.
-  const bySeq = rows.filter((w) => String(w.seq) === text)
-  const matches =
-    bySeq.length > 0 ? bySeq : text.length >= 3 ? rows.filter((w) => w.last3 === text.slice(-3)) : []
+  // Gõ số thứ tự, 3 số cuối, số che hoặc đủ số: kiểu nào cũng ra. Trùng thì khách bấm vào dòng của mình.
+  const matches = findMatches(rows, text)
   const mine = matches.length === 1 ? matches[0] : null
   const idx = mine ? rows.findIndex((w) => w.seq === mine.seq) : -1
   const up = data ? nextUp(rows, freeCarsFor(data.ready, data.tickets.length)) : new Set<number>()
@@ -43,14 +41,14 @@ export function LuotScreen({ data }: { data: TvData | null }) {
         </div>
         <label className="block rounded-2xl bg-white/10 border border-white/15 p-4">
           <span className="text-sm text-slate-200">
-            Nhập số thứ tự quầy vé đã báo, hoặc 3 số cuối điện thoại
+            Nhập số điện thoại (đủ số hay 3 số cuối đều được) hoặc số thứ tự quầy đã báo
           </span>
           <input
             inputMode="numeric"
             value={text}
             onChange={(e) => set(e.target.value)}
-            placeholder="VD: 5"
-            className="mt-2 w-full rounded-xl bg-white text-slate-900 text-center text-4xl font-extrabold py-3"
+            placeholder="VD: 0352314727 hoặc 727"
+            className="mt-2 w-full rounded-xl bg-white text-slate-900 text-center text-3xl font-extrabold py-3"
           />
         </label>
 

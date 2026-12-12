@@ -21,3 +21,21 @@ export function nextUp(rows: readonly TurnRow[], free: number): Set<number> {
   }
   return out
 }
+
+type Findable = { seq: number; last3: string; mask: string }
+
+/**
+ * Khách gõ kiểu nào cũng ra: số thứ tự, 3 số cuối, số che "0352***727", hoặc đủ 10 số.
+ * Trang công khai chỉ có SĐT che (4 số đầu + 3 số cuối) nên so khớp ngay trên máy khách, không cần số đầy đủ ở máy chủ.
+ */
+export function findMatches<T extends Findable>(rows: readonly T[], input: string): T[] {
+  let d = input.replace(/\D/g, '')
+  if (!d) return []
+  const bySeq = rows.filter((w) => String(w.seq) === d)
+  if (bySeq.length > 0) return bySeq
+  if (d.startsWith('84') && d.length >= 11) d = `0${d.slice(2)}`
+  if (d.length < 3) return []
+  const last3 = d.slice(-3)
+  const first4 = d.length >= 7 ? d.slice(0, 4) : ''
+  return rows.filter((w) => w.last3 === last3 && (!first4 || !w.mask || w.mask.slice(0, 4) === first4))
+}
