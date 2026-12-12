@@ -7,7 +7,13 @@ const schema = z.object({
   ready: z.number(),
   tickets: z.array(z.object({ last3: z.string(), created_at: z.string(), guests: z.number() })),
   waitlist: z.array(
-    z.object({ seq: z.number(), last3: z.string(), created_at: z.string(), called: z.boolean() }),
+    z.object({
+      seq: z.number(),
+      last3: z.string(),
+      created_at: z.string(),
+      called: z.boolean(),
+      guests: z.number().default(1),
+    }),
   ),
   returning: z.array(z.object({ car: z.string(), location: z.string().nullable() })),
   running: z.array(z.object({ car: z.string(), started_at: z.string().nullable() })),

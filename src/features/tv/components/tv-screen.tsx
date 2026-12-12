@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { returningMinutes } from '@/features/dispatch'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { qrPath } from '@/shared/lib/qr-path'
+import { freeCarsFor, nextUp } from '../domain/turn'
 import type { TvData } from '../server'
 
 const mins = (from: string, now: number) => Math.max(0, Math.floor((now - new Date(from).getTime()) / 60000))
@@ -48,6 +49,7 @@ export function TvScreen({ data }: { data: TvData | null }) {
     .map((c) => ({ car: c.car, back: returningMinutes(c.location ?? '', now) }))
     .filter((c): c is { car: string; back: number } => c.back !== null)
     .sort((a, b) => b.back - a.back)
+  const up = nextUp(data.waitlist, freeCarsFor(data.ready, data.tickets.length))
 
   return (
     <div className="min-h-screen text-white p-6 lg:p-8 bg-linear-to-br from-slate-950 via-blue-950 to-slate-900">
@@ -64,33 +66,34 @@ export function TvScreen({ data }: { data: TvData | null }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-7 space-y-3">
           <h2 className="text-2xl lg:text-3xl font-bold text-amber-300">
-            Khách đang chờ xe ({data.tickets.length})
+            Khách đang chờ xe ({data.waitlist.length})
           </h2>
-          {data.tickets.length === 0 ? (
+          {data.waitlist.length === 0 ? (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-10 text-3xl text-slate-200">
-              Hiện không có khách chờ. Mời quý khách mua vé, xe sẽ đón ngay.
+              Hiện không có khách chờ. Mời quý khách ra quầy mua vé, xe sẽ đón ngay.
             </div>
           ) : (
             <ol className="space-y-3">
-              {data.tickets.slice(0, 10).map((t, i) => {
-                const m = mins(t.created_at, now)
+              {data.waitlist.slice(0, 10).map((w, i) => {
+                const m = mins(w.created_at, now)
+                const hot = w.called || up.has(w.seq)
                 return (
                   <li
-                    key={t.created_at + t.last3}
+                    key={w.seq}
                     className={`flex items-center gap-5 rounded-3xl border px-5 py-4 ${
-                      i < data.ready
-                        ? 'bg-emerald-500/15 border-emerald-400/50'
-                        : 'bg-white/5 border-white/10'
+                      hot ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-white/5 border-white/10'
                     }`}
                   >
                     <span className="size-16 shrink-0 rounded-2xl bg-linear-to-br from-amber-300 to-amber-500 text-slate-900 text-4xl font-extrabold flex items-center justify-center shadow-lg">
                       {i + 1}
                     </span>
                     <span className="text-4xl lg:text-5xl font-bold tracking-widest flex-1">
-                      {tag(t.last3)}
+                      {tag(w.last3)}
                     </span>
-                    {i < data.ready ? (
-                      <span className="text-3xl font-extrabold text-emerald-300">Sắp được đón</span>
+                    {w.called ? (
+                      <span className="text-3xl font-extrabold text-emerald-300">Mời ra quầy mua vé</span>
+                    ) : up.has(w.seq) ? (
+                      <span className="text-3xl font-extrabold text-emerald-300">Sắp tới lượt</span>
                     ) : (
                       <span className={`text-3xl lg:text-4xl font-extrabold tabular-nums ${waitColor(m)}`}>
                         {m} phút
@@ -101,8 +104,8 @@ export function TvScreen({ data }: { data: TvData | null }) {
               })}
             </ol>
           )}
-          {data.tickets.length > 10 && (
-            <p className="text-xl text-slate-300">… và {data.tickets.length - 10} khách nữa</p>
+          {data.waitlist.length > 10 && (
+            <p className="text-xl text-slate-300">… và {data.waitlist.length - 10} khách nữa</p>
           )}
         </section>
 
@@ -151,26 +154,6 @@ export function TvScreen({ data }: { data: TvData | null }) {
               </ul>
             )}
           </div>
-
-          {data.waitlist.length > 0 && (
-            <div className="rounded-3xl bg-white/5 border border-white/10 p-5">
-              <h2 className="text-2xl lg:text-3xl font-bold text-sky-300 mb-3">Đăng ký chờ</h2>
-              <ul className="space-y-2">
-                {data.waitlist.slice(0, 6).map((w) => (
-                  <li
-                    key={w.seq}
-                    className="flex items-center gap-4 rounded-2xl bg-white/10 px-4 py-3 text-2xl"
-                  >
-                    <span className="font-extrabold text-sky-300">#{w.seq}</span>
-                    <span className="flex-1 tracking-widest">{tag(w.last3)}</span>
-                    <span className={w.called ? 'text-emerald-300 font-bold' : 'text-slate-300'}>
-                      {w.called ? 'Mời ra quầy' : `${mins(w.created_at, now)} phút`}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
 
           {origin && (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-5 flex items-center gap-5">
