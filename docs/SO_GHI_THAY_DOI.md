@@ -383,3 +383,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Số quốc tế ngắn (6–7 số) vẫn có SĐT che (`12***56`), không còn rỗng hay `***`.
 - Trang `/luot`: chỉ khớp khi gõ đúng 3 số cuối hoặc từ 7 số trở lên; ví dụ gợi ý đổi thành `12 hoặc 727`.
 - Tivi: mỗi dòng hiện số khách, tối đa 8 dòng, chữ co lại trên màn hẹp. Màn quầy: giữ chỗ hết hạn hiện chữ đỏ.
+
+## Tivi hiện số xe và tên khách (12/12/2026, chủ yêu cầu)
+- `0063`: `tv_board()` thêm `name` (tên khách ghi ở hàng chờ, cắt 40 ký tự). Quyết định của chủ: tên hiện công khai trên /tivi; mã đơn và SĐT đủ vẫn không lộ.
+- Tivi: "N khách" đổi thành "N xe" (ceil(N/7)), thêm tên nếu có.

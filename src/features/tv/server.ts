@@ -25,6 +25,11 @@ const schema = z.object({
         .transform((v) => v ?? ''),
       mask: z.string().default(''),
       foreign: z.boolean().default(false),
+      name: z
+        .string()
+        .nullable()
+        .transform((v) => v ?? '')
+        .default(''),
       created_at: z.string(),
       called: z.boolean(),
       guests: z.number().default(1),

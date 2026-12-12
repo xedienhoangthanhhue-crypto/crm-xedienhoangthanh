@@ -93,8 +93,13 @@ export function TvScreen({ data }: { data: TvData | null }) {
                     >
                       {tag(w)}
                       <span className="ml-3 text-base sm:text-xl font-semibold text-slate-300 tracking-normal">
-                        {w.guests} khách
+                        {Math.max(1, Math.ceil(w.guests / 7))} xe
                       </span>
+                      {w.name && (
+                        <span className="ml-3 text-base sm:text-xl font-semibold text-amber-200 tracking-normal">
+                          · {w.name}
+                        </span>
+                      )}
                     </span>
                     {w.called ? (
                       <span className="text-xl sm:text-3xl font-extrabold text-emerald-300">
