@@ -124,14 +124,32 @@ export function TvScreen({ data }: { data: TvData | null }) {
                 ))}
               </ul>
             )}
-            {data.running.length > 0 && (
-              <p className="mt-3 text-xl text-slate-200">
-                🚐 Đang chạy: <b className="text-sky-300">{data.running.map((r) => r.car).join(', ')}</b>
-              </p>
-            )}
             <p className="mt-4 text-2xl">
               Xe sẵn sàng tại bến: <b className="text-emerald-300 text-4xl">{data.ready}</b>
             </p>
+          </div>
+
+          <div className="rounded-3xl bg-white/5 border border-white/10 p-5">
+            <h2 className="text-2xl lg:text-3xl font-bold text-sky-300 mb-3">
+              Xe đang chạy ({data.running.length})
+            </h2>
+            {data.running.length === 0 ? (
+              <p className="text-xl text-slate-300">Chưa có xe nào đang chạy</p>
+            ) : (
+              <ul className="grid grid-cols-2 gap-2">
+                {data.running.slice(0, 10).map((c) => (
+                  <li
+                    key={c.car}
+                    className="flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-2xl"
+                  >
+                    <span className="font-extrabold">Xe {c.car}</span>
+                    <span className="text-slate-200 text-xl">
+                      {c.started_at ? `${mins(c.started_at, now)} phút` : 'đang chạy'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {data.waitlist.length > 0 && (
