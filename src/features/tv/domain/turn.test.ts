@@ -33,6 +33,8 @@ describe('khách tìm lượt gõ kiểu nào cũng ra', () => {
   })
   it('không khớp hoặc quá ngắn', () => {
     expect(findMatches(rows, '12')).toEqual([])
+    expect(findMatches(rows, '99999')).toEqual([])
+    expect(findMatches(rows, '7277')).toEqual([])
     expect(findMatches(rows, '0111314555')).toEqual([])
   })
 })

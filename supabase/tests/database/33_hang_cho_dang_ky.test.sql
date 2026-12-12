@@ -62,10 +62,15 @@ reset role;
 set local role authenticated;
 select is((public.waitlist_add(null, 2, 'John', null, true) ->> 'seq')::int, 3, 'Khách nước ngoài đăng ký không cần SĐT');
 select lives_ok($$select public.waitlist_add('447911123456', 1, null, null, true)$$, 'Khách nước ngoài có số quốc tế được');
+select throws_ok($$select public.waitlist_add('abcdef', 2, 'X', null, true)$$, 'P0001', null, 'Khách nước ngoài: SĐT có chữ bị từ chối');
+select throws_ok($$select public.waitlist_add('4479abc456', 2, 'X', null, true)$$, 'P0001', null, 'Khách nước ngoài: số lẫn chữ bị từ chối');
+select lives_ok($$select public.waitlist_add('123456', 1, null, null, true)$$, 'Số quốc tế 6 số được');
 select throws_ok($$select public.waitlist_add(null, 2, 'X')$$, 'P0001', null, 'Khách thường vẫn bắt buộc SĐT');
 select ok((public.waitlist_list() -> 'rows') @> '[{"seq": 3, "is_foreign": true, "phone": ""}]', 'Danh sách ghi đúng cờ nước ngoài');
 reset role;
 select ok((public.tv_board() -> 'waitlist') @> '[{"seq": 3, "foreign": true}]', 'Tivi nhận cờ khách nước ngoài');
+
+select ok((public.tv_board() -> 'waitlist') @> '[{"mask": "12***56"}]', 'Số quốc tế ngắn vẫn có SĐT che, không rỗng');
 
 -- Không ghi/đọc thẳng bảng
 set local role authenticated;

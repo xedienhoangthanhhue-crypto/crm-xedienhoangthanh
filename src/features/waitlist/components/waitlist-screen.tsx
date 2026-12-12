@@ -359,9 +359,14 @@ function Row({
             <span>{r.guests} khách</span>
             <span className="font-bold">{carsNeeded(r.guests)} xe</span>
             {r.name && r.phone && <span>{r.name}</span>}
-            {isCalled && (
-              <span className="text-sky-700 font-bold">Đã gọi, giữ chỗ còn {Math.ceil(hold / 60)} phút</span>
-            )}
+            {isCalled &&
+              (hold > 0 ? (
+                <span className="text-sky-700 font-bold">
+                  Đã gọi, giữ chỗ còn {Math.ceil(hold / 60)} phút
+                </span>
+              ) : (
+                <span className="text-rose-600 font-bold">Hết giờ giữ chỗ — gọi lại hoặc bỏ qua</span>
+              ))}
             {suggested && !isCalled && (
               <span className="text-emerald-700 font-bold">Tới lượt, gọi được rồi</span>
             )}

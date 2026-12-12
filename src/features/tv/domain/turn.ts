@@ -34,7 +34,8 @@ export function findMatches<T extends Findable>(rows: readonly T[], input: strin
   const bySeq = rows.filter((w) => String(w.seq) === d)
   if (bySeq.length > 0) return bySeq
   if (d.startsWith('84') && d.length >= 11) d = `0${d.slice(2)}`
-  if (d.length < 3) return []
+  // Chỉ khớp khi gõ đúng 3 số cuối, hoặc từ 7 số trở lên (số che / đủ số). 4-6 số lẻ không đoán đuôi.
+  if (d.length !== 3 && d.length < 7) return []
   const last3 = d.slice(-3)
   const first4 = d.length >= 7 ? d.slice(0, 4) : ''
   return rows.filter((w) => w.last3 === last3 && (!first4 || !w.mask || w.mask.slice(0, 4) === first4))

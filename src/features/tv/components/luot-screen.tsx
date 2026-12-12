@@ -48,7 +48,7 @@ export function LuotScreen({ data }: { data: TvData | null }) {
             inputMode="numeric"
             value={text}
             onChange={(e) => set(e.target.value)}
-            placeholder="VD: 0352314727 hoặc 727"
+            placeholder="VD: 12 hoặc 727"
             className="mt-2 w-full rounded-xl bg-white text-slate-900 text-center text-3xl font-extrabold py-3"
           />
         </label>
@@ -98,7 +98,7 @@ export function LuotScreen({ data }: { data: TvData | null }) {
                       className={`w-full text-left flex items-center gap-3 rounded-xl px-3 py-2 ${me ? 'bg-amber-400 text-slate-900 font-bold' : hit ? 'bg-amber-400/30 ring-2 ring-amber-300' : 'bg-white/10'}`}
                     >
                       <span className="w-10 text-center font-extrabold">#{w.seq}</span>
-                      <span className="flex-1 tracking-widest text-lg">
+                      <span className={`flex-1 min-w-0 text-lg ${w.mask ? 'tracking-widest' : ''}`}>
                         {w.mask || (w.foreign ? 'Khách nước ngoài · Foreign guest' : `•••${w.last3}`)}
                         {me ? '  (bạn)' : ''}
                       </span>

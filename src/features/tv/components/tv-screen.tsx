@@ -75,13 +75,13 @@ export function TvScreen({ data }: { data: TvData | null }) {
             </div>
           ) : (
             <ol className="space-y-3">
-              {data.waitlist.slice(0, 10).map((w) => {
+              {data.waitlist.slice(0, 8).map((w) => {
                 const m = mins(w.created_at, now)
                 const hot = w.called || up.has(w.seq)
                 return (
                   <li
                     key={w.seq}
-                    className={`flex items-center gap-5 rounded-3xl border px-5 py-4 ${
+                    className={`flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-5 rounded-3xl border px-4 sm:px-5 py-3 ${
                       hot ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-white/5 border-white/10'
                     }`}
                   >
@@ -89,16 +89,25 @@ export function TvScreen({ data }: { data: TvData | null }) {
                       #{w.seq}
                     </span>
                     <span
-                      className={`font-bold flex-1 ${w.mask ? 'text-4xl lg:text-5xl tracking-widest' : 'text-3xl lg:text-4xl'}`}
+                      className={`font-bold flex-1 min-w-0 ${w.mask ? 'text-2xl sm:text-4xl lg:text-5xl tracking-wider sm:tracking-widest' : 'text-xl sm:text-3xl lg:text-4xl'}`}
                     >
                       {tag(w)}
+                      <span className="ml-3 text-base sm:text-xl font-semibold text-slate-300 tracking-normal">
+                        {w.guests} khách
+                      </span>
                     </span>
                     {w.called ? (
-                      <span className="text-3xl font-extrabold text-emerald-300">Mời ra quầy mua vé</span>
+                      <span className="text-xl sm:text-3xl font-extrabold text-emerald-300">
+                        Mời ra quầy mua vé
+                      </span>
                     ) : up.has(w.seq) ? (
-                      <span className="text-3xl font-extrabold text-emerald-300">Sắp tới lượt</span>
+                      <span className="text-xl sm:text-3xl font-extrabold text-emerald-300">
+                        Sắp tới lượt
+                      </span>
                     ) : (
-                      <span className={`text-3xl lg:text-4xl font-extrabold tabular-nums ${waitColor(m)}`}>
+                      <span
+                        className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tabular-nums ${waitColor(m)}`}
+                      >
                         {m} phút
                       </span>
                     )}
@@ -107,8 +116,8 @@ export function TvScreen({ data }: { data: TvData | null }) {
               })}
             </ol>
           )}
-          {data.waitlist.length > 10 && (
-            <p className="text-xl text-slate-300">… và {data.waitlist.length - 10} khách nữa</p>
+          {data.waitlist.length > 8 && (
+            <p className="text-xl text-slate-300">… và {data.waitlist.length - 8} khách nữa</p>
           )}
         </section>
 

@@ -377,3 +377,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `/tivi` (màn hình tivi) và `/luot` (khách quét QR xem lượt) mở cho người chưa đăng nhập, dữ liệu qua `public.tv_board()`.
 - Hiện số thứ tự đăng ký, SĐT che kiểu `0352***727` (chủ chốt 12/12/2026: 4 số đầu + 3 số cuối), số phút chờ, xe sẵn sàng / đang về / đang chạy. Không tên, mã đơn, SĐT đầy đủ.
 - Khách xem lượt bằng SỐ THỨ TỰ quầy báo khi đăng ký (không trùng trong ngày).
+
+## Sửa theo báo cáo test vòng 4 (migration 0062) — 12/12/2026
+- Khách nước ngoài gõ chữ vào ô SĐT / WhatsApp bị từ chối (trước đây tự cắt chữ rồi lưu số sai).
+- Số quốc tế ngắn (6–7 số) vẫn có SĐT che (`12***56`), không còn rỗng hay `***`.
+- Trang `/luot`: chỉ khớp khi gõ đúng 3 số cuối hoặc từ 7 số trở lên; ví dụ gợi ý đổi thành `12 hoặc 727`.
+- Tivi: mỗi dòng hiện số khách, tối đa 8 dòng, chữ co lại trên màn hẹp. Màn quầy: giữ chỗ hết hạn hiện chữ đỏ.
