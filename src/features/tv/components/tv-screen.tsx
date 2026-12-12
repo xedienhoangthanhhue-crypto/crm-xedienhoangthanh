@@ -74,7 +74,7 @@ export function TvScreen({ data }: { data: TvData | null }) {
             </div>
           ) : (
             <ol className="space-y-3">
-              {data.waitlist.slice(0, 10).map((w, i) => {
+              {data.waitlist.slice(0, 10).map((w) => {
                 const m = mins(w.created_at, now)
                 const hot = w.called || up.has(w.seq)
                 return (
@@ -84,8 +84,8 @@ export function TvScreen({ data }: { data: TvData | null }) {
                       hot ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-white/5 border-white/10'
                     }`}
                   >
-                    <span className="size-16 shrink-0 rounded-2xl bg-linear-to-br from-amber-300 to-amber-500 text-slate-900 text-4xl font-extrabold flex items-center justify-center shadow-lg">
-                      {i + 1}
+                    <span className="min-w-16 px-3 h-16 shrink-0 rounded-2xl bg-linear-to-br from-amber-300 to-amber-500 text-slate-900 text-4xl font-extrabold flex items-center justify-center shadow-lg">
+                      #{w.seq}
                     </span>
                     <span className="text-4xl lg:text-5xl font-bold tracking-widest flex-1">
                       {tag(w.last3)}
@@ -161,8 +161,8 @@ export function TvScreen({ data }: { data: TvData | null }) {
                 <Qr url={`${origin}/luot`} />
               </div>
               <div className="text-xl lg:text-2xl leading-snug">
-                <b className="text-amber-300">Quét mã QR</b> để xem lượt của mình ngay trên điện thoại. Quý
-                khách cứ ngồi nghỉ, tới lượt sẽ có báo.
+                <b className="text-amber-300">Quét mã QR</b> để xem lượt của mình trên điện thoại, gõ SỐ THỨ
+                TỰ quầy vé đã báo. Quý khách cứ ngồi nghỉ.
               </div>
             </div>
           )}

@@ -26,6 +26,7 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
   const [phone, setPhone] = useState('')
   const [guests, setGuests] = useState('2')
   const [name, setName] = useState('')
+  const [registered, setRegistered] = useState<number | null>(null)
   const [called, setCalled] = useState<{ seq: number; phone: string } | null>(null)
   const [closing, setClosing] = useState<{ row: WaitRow; kind: 'bo_qua' | 'huy' } | null>(null)
   const [why, setWhy] = useState('')
@@ -38,7 +39,7 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
     start(async () => {
       const res = await safeAction(addWaitAction({ phone, guests: Number(guests), name: name || undefined }))
       if (!res.ok) return toast(res.error, 'error')
-      toast(`Đã đăng ký chờ, số ${res.data.seq}`, 'success')
+      setRegistered(res.data.seq)
       setPhone('')
       setName('')
       setGuests('2')
