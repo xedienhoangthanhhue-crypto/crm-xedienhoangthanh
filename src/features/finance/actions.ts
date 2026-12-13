@@ -35,7 +35,7 @@ const done = () => {
 export async function reconcileOrderAction(code: unknown): Promise<ActionResult> {
   const parsed = orderCode.safeParse(code)
   if (!parsed.success) return fail(first(parsed.error))
-  const allowed = await requirePermission('finance.reconcile')
+  const allowed = await requirePermission(['finance.reconcile', 'finance.reconcile_own'])
   if (!allowed.ok) return allowed
   const supabase = await createClient()
   const { error } = await supabase.rpc('reconcile_order', { p_code: parsed.data })
@@ -50,7 +50,7 @@ export async function reconcileDayAction(
 ): Promise<ActionResult<{ done: number; skipped: number }>> {
   const parsed = reconcileDaySchema.safeParse(input)
   if (!parsed.success) return fail(first(parsed.error))
-  const allowed = await requirePermission('finance.reconcile')
+  const allowed = await requirePermission(['finance.reconcile', 'finance.reconcile_own'])
   if (!allowed.ok) return allowed
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('reconcile_day', { p_day: parsed.data.day })

@@ -22,6 +22,7 @@ const KE_TOAN = [
   'ticket.view',
   'finance.mark_paid',
   'finance.reconcile',
+  'finance.reconcile_own',
   'finance.edit_money',
   'report.view',
   'commission.view_all',

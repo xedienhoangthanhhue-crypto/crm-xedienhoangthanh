@@ -400,3 +400,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Đơn đã xuất hóa đơn: khóa đổi tiền vé / hủy (chủ: xuất vé rồi khả năng đổi trả thấp). Bù giờ thu thêm vẫn ghi được.
 - Lỗi Viettel / chưa nối Viettel không làm hỏng việc bán: vé in "Hóa đơn chưa có số", kế toán xuất hoặc Kiểm tra lại ở màn Hóa đơn điện tử.
 - `0065`: `einvoice_prepare_sale`, `einvoice_for_order`; quầy (ticket.invoice) chỉ ghi hóa đơn của chính mình vừa tạo trong 15 phút; trigger khóa chỉ phần tiền vé.
+
+## Bán vé tự đối soát + gọn tivi (13/12/2026, chủ chốt)
+- `0066`: quyền riêng `finance.reconcile_own` (Bán vé, Giám đốc). Bán vé đối soát được đơn DO MÌNH BÁN (tiền mặt lẫn chuyển khoản, chủ: quầy thu trực tiếp, loa công ty báo tiền về). Đơn người khác bị từ chối; "Đối soát tất cả khoản chờ" chỉ khớp đơn của mình. Không cấp `finance.reconcile` chung vì quyền đó còn mở báo cáo lương / bù giờ.
+- Trigger `orders_guard` chỉ cho phép đặt `reconciled` khi `reconcile_order` bật cờ `app.reconcile`; Bán vé không tự gỡ đối soát. Sửa tiền / mở lại vẫn Giám đốc, Kế toán.
+- `requirePermission` nhận mảng quyền (có một trong các quyền là đủ).
+- Tivi `/tivi`: bỏ khung "Xe đang chạy".

@@ -25,6 +25,7 @@ export const PERMISSION_KEYS = [
   'commission.view_all',
   'finance.mark_paid',
   'finance.reconcile',
+  'finance.reconcile_own',
   'finance.edit_money',
   'expense.create',
   'expense.edit',

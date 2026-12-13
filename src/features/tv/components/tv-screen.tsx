@@ -149,29 +149,6 @@ export function TvScreen({ data }: { data: TvData | null }) {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-white/5 border border-white/10 p-5">
-            <h2 className="text-2xl lg:text-3xl font-bold text-sky-300 mb-3">
-              Xe đang chạy ({data.running.length})
-            </h2>
-            {data.running.length === 0 ? (
-              <p className="text-xl text-slate-300">Chưa có xe nào đang chạy</p>
-            ) : (
-              <ul className="grid grid-cols-2 gap-2">
-                {data.running.slice(0, 10).map((c) => (
-                  <li
-                    key={c.car}
-                    className="flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-2xl"
-                  >
-                    <span className="font-extrabold">Xe {c.car}</span>
-                    <span className="text-slate-200 text-xl">
-                      {c.started_at ? `${mins(c.started_at, now)} phút` : 'đang chạy'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
           {origin && (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-5 flex items-center gap-5">
               <div className="w-36 shrink-0">

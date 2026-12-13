@@ -48,7 +48,7 @@ reset role;
 -- quầy: không đối soát, không lập quyền kế toán; chi hoàn; chốt ca
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000602","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.reconcile_order('HD-990110-0003')$$, '42501', null, 'Quầy không đối soát');
+select throws_ok($$select public.reconcile_order('HD-990110-0003')$$, 'P0001', null, 'Quầy không đối soát đơn của người khác');
 select throws_ok($$select public.expense_delete('PC-000000-001', 'xoá thử')$$, '42501', null, 'Quầy không xoá phiếu chi');
 select lives_ok($$select public.refund_settle((select id from public.order_adjustments where order_code = 'HD-990110-0005'), 'Tiền mặt')$$, 'Quầy chi trả khoản hoàn');
 select throws_ok($$select public.refund_settle((select id from public.order_adjustments where order_code = 'HD-990110-0005'), 'Tiền mặt')$$, 'P0001', null, 'Hoàn hai lần bị từ chối');
