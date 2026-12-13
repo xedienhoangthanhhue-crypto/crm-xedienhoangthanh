@@ -86,9 +86,9 @@ export const modules: ModuleGuide[] = [
         description: "Chỉ khi đơn còn 'Chờ điều xe'.",
         howTo: [
           "'✎ Đổi gói / số khách' → 'Lý do đổi' → 'Lưu thay đổi'.",
-          "'✕ Hủy đơn' → 'Lý do hủy' → 'Hủy đơn này'.",
+          "Bán nhầm: dùng 'Đổi gói / số khách'. Chỉ Giám đốc mới hủy được đơn.",
         ],
-        tips: 'Hủy đơn đã thu thì hoàn 100% và ghi nhận ở Đối soát.',
+        tips: 'Giám đốc hủy đơn đã thu thì hoàn 100% và ghi nhận ở Đối soát.',
         shots: [SHOTS.bvDoiHuy],
       },
       {

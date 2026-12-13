@@ -374,14 +374,14 @@ export const workflows: WorkflowDiagram[] = [
         screen: '/ban-ve',
         details: [
           "Chọn gói / số khách mới, ghi 'Lý do đổi' rồi bấm 'Lưu thay đổi'.",
-          'Tiền tăng: chọn cách khách trả thêm. Tiền giảm: cần quyền hủy đơn (quầy vé, giám đốc).',
-          'Mỗi vé tối đa 7 khách. Đoàn đông hơn thì hủy vé và bán lại.',
+          'Tiền tăng: chọn cách khách trả thêm. Tiền giảm: cần quyền hủy đơn (chỉ giám đốc).',
+          'Mỗi vé tối đa 7 khách. Đoàn đông hơn thì bán thêm một vé cho số khách còn lại.',
         ],
         shots: [SHOTS.bvDoiGoi],
       },
       {
         title: 'Hủy đơn',
-        role: 'Bán vé / Giám đốc',
+        role: 'Giám đốc',
         action: "Bấm '✕ Hủy đơn', ghi 'Lý do hủy' rồi 'Hủy đơn này'.",
         screen: '/ban-ve',
         details: [

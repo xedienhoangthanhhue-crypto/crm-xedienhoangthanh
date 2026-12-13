@@ -26,6 +26,8 @@ export type TxOrder = {
   paid: boolean
   status: string
   reconciled: boolean
+  /** Đơn do chính người đang xem bán (quầy chỉ đối soát đơn của mình) */
+  mine: boolean
   source: string
   ctv: string
   counter: string

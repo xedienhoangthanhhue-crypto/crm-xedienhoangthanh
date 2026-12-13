@@ -50,7 +50,9 @@ export function cleanTax(value: string): string {
   return value.replace(/[^\d-]/g, '')
 }
 export function isValidTax(value: string): boolean {
-  return cleanTax(value).replace(/\D/g, '').length >= 10
+  if (/[A-Za-zÀ-ỹ]/.test(value)) return false
+  const n = value.replace(/\D/g, '').length
+  return n === 10 || n === 13
 }
 
 /** Phút còn lại của gói (âm = quá giờ). Null nếu gói không có thời lượng. */

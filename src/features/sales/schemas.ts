@@ -6,7 +6,7 @@ const sourceValues = SOURCES.map((s) => s.value) as [string, ...string[]]
 
 export const invoiceSchema = z.object({
   company: z.string().trim().min(1, 'Nhập tên công ty'),
-  tax: z.string().refine(isValidTax, 'Mã số thuế cần từ 10 chữ số trở lên'),
+  tax: z.string().refine(isValidTax, 'Mã số thuế phải đủ 10 số (hoặc 13 số cho chi nhánh), không có chữ'),
   address: z.string().trim().min(1, 'Nhập địa chỉ công ty'),
   phone: z.string().optional(),
 })
@@ -26,6 +26,10 @@ export const sellSchema = z
     invoice: invoiceSchema.optional(),
     leadId: z.string().uuid().optional(),
     waitlistId: z.string().uuid().optional(),
+  })
+  .refine((v) => !v.phone || !!v.waitlistId || /^0\d{9,10}$/.test(v.phone), {
+    message: 'Số điện thoại không đúng (10–11 số, bắt đầu bằng 0). Khách nước ngoài thì để trống',
+    path: ['phone'],
   })
   .refine((v) => v.source !== 'CTV' || !!v.ctvCode, {
     message: 'Chọn CTV đã giới thiệu khách',

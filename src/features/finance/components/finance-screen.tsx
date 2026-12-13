@@ -35,6 +35,8 @@ import { ShiftClosing } from './shift-closing'
 type Props = {
   data: FinanceDay
   canReconcile: boolean
+  /** Giám đốc / kế toán: đối soát được đơn của người khác */
+  canReconcileAll: boolean
   canCreateExpense: boolean
   canEditExpense: boolean
   canDeleteExpense: boolean
@@ -84,6 +86,7 @@ function Card({ label, value, sub, tone }: { label: string; value: string; sub?:
 export function FinanceScreen({
   data,
   canReconcile: mayReconcile,
+  canReconcileAll,
   canCreateExpense,
   canEditExpense,
   canDeleteExpense,
@@ -310,7 +313,7 @@ export function FinanceScreen({
                     )}
                   </td>
                   <td className="p-2 text-right">
-                    {mayReconcile && canReconcile(o) && (
+                    {mayReconcile && (canReconcileAll || o.mine) && canReconcile(o) && (
                       <button
                         type="button"
                         disabled={pending}

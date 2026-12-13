@@ -421,3 +421,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `0069`: gỡ quyền `ticket.cancel` khỏi Bán vé (chủ: khách mua vé xong 1–2 phút là lên xe). Giám đốc vẫn hủy khi bán nhầm (lý do, hoàn 100%, nhật ký). Bán nhầm gói / số khách: quầy dùng "Đổi gói / số khách" khi xe chưa chạy.
 - Danh sách vé: ô tra khách và 4 nút lọc ở trên; ngày / nguồn / CTV / Xóa lọc gom vào "Lọc thêm". Mỗi vé có nút "In vé" lớn; "Đổi gói / số khách" và "Hủy đơn" (chỉ Giám đốc) nằm trong "⋯ Thêm".
 - Hàng chờ đăng ký (quầy) và tivi: khách đã được GỌI thì cả ô đổi nền vàng, chữ đậm tối, số thứ tự nền đen, để dễ nhận biết.
+
+## Sửa theo báo cáo test vòng 5 (13/12/2026)
+- `0070`: `sell_order` khóa theo mã chống bấm đúp (bấm song song cùng mã không còn lỗi trùng), SĐT phải 10–11 số bắt đầu bằng 0 (khách nước ngoài để trống), MST chỉ 10 hoặc 13 số, không có chữ (13 số lưu dạng `xxxxxxxxxx-xxx`). `einvoice_set_payload` / `einvoice_record` kiểm quyền trước khi tra hóa đơn (lái xe nhận 42501). `order_change` không còn bảo quầy "hủy vé". `finance_day` trả cờ `mine`.
+- `app_settings`: người đăng nhập không đọc được toạ độ bãi (`depot_lat/lng/radius_m`) và cấu hình hóa đơn (`einvoice_*`); app đọc cấu hình hóa đơn qua RPC nên không ảnh hưởng.
+- Đối soát: quầy chỉ thấy nút "Xác nhận khớp" ở đơn của mình. Bán vé: ghi chú hóa đơn nói rõ khi chưa nối Viettel. Tivi: "N xe" không xuống dòng; trang /luot bỏ dòng "Xe đang chạy". Hướng dẫn: chỉ Giám đốc hủy đơn.
+- Không sửa: `driver_start` quá 25 giây khi 25 người bấm cùng lúc là do hai bên test chạy cùng lúc trên một database (không có khóa chung trong code); `fleet_set_status`, `ot_receive`, `refund_settle` cho quầy là theo thiết kế.

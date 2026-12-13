@@ -1,3 +1,4 @@
+import { sinvoiceConfigured } from '@/features/einvoice/server'
 import { GpsMap } from '@/features/fleet'
 import { getFleet } from '@/features/fleet/server'
 import { getQuickSaleData, QuickSaleLists, QuickSell } from '@/features/sales'
@@ -21,6 +22,7 @@ export default async function BanNhanhPage({ searchParams }: { searchParams: Pro
             data={data}
             canLookupLeads={access.permissions.includes('lead.lookup')}
             waitEntry={waitEntry}
+            invoiceLinked={sinvoiceConfigured()}
           />
         </div>
         <div className="lg:col-span-2">

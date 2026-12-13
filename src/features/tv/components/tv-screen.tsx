@@ -101,7 +101,7 @@ export function TvScreen({ data }: { data: TvData | null }) {
                       <span
                         className={`ml-3 text-base sm:text-xl font-semibold tracking-normal ${w.called ? 'text-slate-800' : 'text-slate-300'}`}
                       >
-                        {Math.max(1, Math.ceil(w.guests / 7))} xe
+                        <span className="whitespace-nowrap">{Math.max(1, Math.ceil(w.guests / 7))} xe</span>
                       </span>
                       {w.name && (
                         <span

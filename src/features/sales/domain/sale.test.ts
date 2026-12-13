@@ -22,6 +22,9 @@ describe('số xe và tiền hiển thị', () => {
     expect(cleanTax('0123 456-789a')).toBe('0123456-789')
     expect(isValidTax('0123456789')).toBe(true)
     expect(isValidTax('12345')).toBe(false)
+    expect(isValidTax('0123456789-001')).toBe(true)
+    expect(isValidTax('01234567890')).toBe(false)
+    expect(isValidTax('ABC1234567')).toBe(false)
   })
   it('phút còn lại / quá giờ', () => {
     const now = new Date('2026-01-01T10:00:00Z').getTime()

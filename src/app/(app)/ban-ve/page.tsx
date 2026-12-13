@@ -1,3 +1,4 @@
+import { sinvoiceConfigured } from '@/features/einvoice/server'
 import { getQuickSaleData, QuickSell, SALE_SOURCES } from '@/features/sales'
 import { requireView } from '@/features/shell'
 import { OrdersPanel, PhotoGallery } from '@/features/ticketing'
@@ -37,7 +38,11 @@ export default async function BanVePage({ searchParams }: { searchParams: Promis
         canChange={has('ticket.change')}
         routes={(sale?.routes ?? []).map((r) => ({ code: r.code, name: r.name, price: r.price }))}
         canSell={canSell}
-        sellForm={sale ? <QuickSell data={sale} canLookupLeads={has('lead.lookup')} /> : null}
+        sellForm={
+          sale ? (
+            <QuickSell data={sale} canLookupLeads={has('lead.lookup')} invoiceLinked={sinvoiceConfigured()} />
+          ) : null
+        }
       />
       {gallery ? <PhotoGallery day={gallery.day} rows={gallery.rows} /> : null}
     </div>

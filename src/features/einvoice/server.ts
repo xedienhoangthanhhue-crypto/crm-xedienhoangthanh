@@ -4,6 +4,8 @@ import { mapError, runIssue } from './issue'
 import { type EinvoiceData, forOrderSchema, getSchema, listSchema } from './schemas'
 import { getPdf, sinvoiceConfigured } from './sinvoice'
 
+export { sinvoiceConfigured }
+
 export async function getEinvoiceList(): Promise<{ data: EinvoiceData; configured: boolean } | null> {
   const supabase = await createClient()
   const { data } = await supabase.rpc('einvoice_list', {})

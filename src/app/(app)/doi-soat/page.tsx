@@ -18,6 +18,7 @@ export default async function DoiSoatPage({ searchParams }: { searchParams: Prom
     <FinanceScreen
       data={data}
       canReconcile={has('finance.reconcile') || has('finance.reconcile_own')}
+      canReconcileAll={has('finance.reconcile')}
       canCreateExpense={has('expense.create')}
       canEditExpense={has('expense.edit')}
       canDeleteExpense={has('expense.delete')}

@@ -20,6 +20,7 @@ const o = (over: Partial<TxOrder> = {}): TxOrder => ({
   paid: true,
   status: 'Hoàn tất',
   reconciled: false,
+  mine: true,
   source: '',
   ctv: '',
   counter: '',

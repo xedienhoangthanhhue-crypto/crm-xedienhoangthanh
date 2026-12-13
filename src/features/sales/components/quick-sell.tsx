@@ -37,9 +37,12 @@ export function QuickSell({
   data,
   canLookupLeads,
   waitEntry,
+  invoiceLinked = true,
 }: {
   data: QuickSaleData
   canLookupLeads: boolean
+  /** false = chưa nối Viettel: bán vẫn được, hóa đơn làm bù sau */
+  invoiceLinked?: boolean
   waitEntry?: { id: string; seq: number; name: string; phone: string; guests: number } | null
 }) {
   const router = useRouter()
@@ -128,7 +131,7 @@ export function QuickSell({
     if (source === 'CTV' && !ctvCode) return 'Chọn CTV đã giới thiệu khách'
     if (invOn && (!inv.company.trim() || !isValidTax(inv.tax) || !inv.address.trim())) {
       setMoreOpen(true)
-      return 'Hóa đơn điện tử: nhập đủ tên công ty, mã số thuế (10 số trở lên), địa chỉ'
+      return 'Hóa đơn điện tử: nhập đủ tên công ty, mã số thuế (10 hoặc 13 số), địa chỉ'
     }
     return ''
   }
@@ -505,9 +508,10 @@ export function QuickSell({
             🧾 Khách lấy hóa đơn điện tử (đoàn / HDV)
           </label>
           {invOn && (
-            <p className="text-xs font-semibold text-rose-700">
-              Bấm BÁN là phát hành hóa đơn thật ngay (không xóa được), số hóa đơn in trên vé. Chỉ tiền vé, bù
-              giờ không nằm trong hóa đơn.
+            <p className={`text-xs font-semibold ${invoiceLinked ? 'text-rose-700' : 'text-amber-700'}`}>
+              {invoiceLinked
+                ? 'Bấm BÁN là phát hành hóa đơn thật ngay (không xóa được), số hóa đơn in trên vé. Chỉ tiền vé, bù giờ không nằm trong hóa đơn.'
+                : 'Chưa nối Viettel: bấm BÁN chỉ bán vé, hóa đơn điện tử chưa phát hành, kế toán làm bù sau. Chỉ tiền vé, bù giờ không nằm trong hóa đơn.'}
             </p>
           )}
           {invOn && (
