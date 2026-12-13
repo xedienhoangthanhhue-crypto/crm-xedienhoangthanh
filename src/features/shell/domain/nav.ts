@@ -8,6 +8,7 @@ export type ViewKey =
   | 'ticketing'
   | 'dispatch'
   | 'fleet'
+  | 'shift'
   | 'finance'
   | 'einvoice'
   | 'marketing'
@@ -56,7 +57,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Hàng chờ đăng ký',
     emoji: '⏳',
     group: 'top',
-    anyOf: ['waitlist.manage'],
+    anyOf: ['waitlist.manage', 'waitlist.view'],
   },
   {
     key: 'drivers',
@@ -64,7 +65,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Lái xe & Hàng lượt',
     emoji: '🚦',
     group: 'top',
-    anyOf: ['queue.self', 'queue.reorder'],
+    anyOf: ['queue.self', 'queue.reorder', 'queue.view'],
   },
   {
     key: 'dashboard',
@@ -88,7 +89,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: '3. Điều xe',
     icon: 'bus',
     group: 'van-hanh',
-    anyOf: ['dispatch.assign'],
+    anyOf: ['dispatch.assign', 'dispatch.view'],
   },
   {
     key: 'fleet',
@@ -97,6 +98,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'battery-charging',
     group: 'van-hanh',
     anyOf: ['fleet.view'],
+  },
+  {
+    key: 'shift',
+    href: '/ca-lam-viec',
+    label: 'Ca làm hôm nay',
+    emoji: '👥',
+    group: 'van-hanh',
+    anyOf: ['shift.view'],
   },
   {
     key: 'finance',
@@ -167,6 +176,11 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
     badge: 'Quầy vé',
     title: 'Bán nhanh',
     subtitle: 'Chọn số khách → gói → thanh toán → BÁN. Lái xe quét QR trên vé để nhận chuyến',
+  },
+  shift: {
+    badge: 'Quản lý xe',
+    title: 'Ca làm hôm nay',
+    subtitle: 'Ai đi làm, giờ vào ra, ai chạy xe nào, bao nhiêu người trong ca',
   },
   einvoice: {
     badge: 'Kế toán',

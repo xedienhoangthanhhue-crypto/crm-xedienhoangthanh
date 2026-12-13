@@ -67,6 +67,7 @@ describe('sidebar theo quyền', () => {
       'ticketing',
       'dispatch',
       'fleet',
+      'shift',
       'finance',
       'einvoice',
       'marketing',

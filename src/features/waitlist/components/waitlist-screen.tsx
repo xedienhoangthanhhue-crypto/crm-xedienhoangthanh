@@ -19,7 +19,7 @@ import {
 
 const field = 'px-3 py-2 rounded-lg border border-slate-300'
 
-export function WaitlistScreen({ data }: { data: WaitData }) {
+export function WaitlistScreen({ data, canManage = true }: { data: WaitData; canManage?: boolean }) {
   const router = useRouter()
   const toast = useToast()
   const [pending, start] = useTransition()
@@ -84,96 +84,98 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 max-w-5xl">
-      <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 lg:col-span-1 h-fit">
-        <h2 className="font-extrabold text-slate-900">Đăng ký chờ</h2>
-        <p className="text-xs text-slate-500">
-          Dùng khi hết xe. Khách đăng ký trước, xe về thì gọi khách mua vé.
-        </p>
-        <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
-          <input
-            type="checkbox"
-            checked={foreign}
-            onChange={(e) => setForeign(e.target.checked)}
-            className="size-5"
-          />
-          🌍 Khách nước ngoài (không cần SĐT)
-        </label>
-        {foreign ? (
-          <>
-            <label className="block text-xs font-bold text-slate-600">
-              Tên hoặc đặc điểm khách (để quầy nhận ra)
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={foreign ? 'VD: 2 khách áo đỏ' : ''}
-                className={`${field} w-full mt-1 text-base`}
-              />
-            </label>
-            <label className="block text-xs font-bold text-slate-600">
-              Số khách
-              <input
-                inputMode="numeric"
-                value={guests}
-                onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
-                className={`${field} w-full mt-1 text-base`}
-              />
-              <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
-            </label>
-            <label className="block text-xs font-bold text-slate-600">
-              {foreign ? 'SĐT / WhatsApp (nếu có, không bắt buộc)' : 'Số điện thoại'}
-              <input
-                inputMode="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder={foreign ? '+44 7911 …' : '0905 …'}
-                className={`${field} w-full mt-1 text-base`}
-              />
-            </label>
-          </>
-        ) : (
-          <>
-            <label className="block text-xs font-bold text-slate-600">
-              {foreign ? 'SĐT / WhatsApp (nếu có, không bắt buộc)' : 'Số điện thoại'}
-              <input
-                inputMode="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder={foreign ? '+44 7911 …' : '0905 …'}
-                className={`${field} w-full mt-1 text-base`}
-              />
-            </label>
-            <label className="block text-xs font-bold text-slate-600">
-              Số khách
-              <input
-                inputMode="numeric"
-                value={guests}
-                onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
-                className={`${field} w-full mt-1 text-base`}
-              />
-              <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
-            </label>
-            <label className="block text-xs font-bold text-slate-600">
-              Tên khách (không bắt buộc)
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={foreign ? 'VD: 2 khách áo đỏ' : ''}
-                className={`${field} w-full mt-1 text-base`}
-              />
-            </label>
-          </>
-        )}
-        <button
-          type="button"
-          disabled={pending}
-          onClick={add}
-          className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold disabled:opacity-60"
-        >
-          ĐĂNG KÝ CHỜ
-        </button>
-      </section>
+      {canManage && (
+        <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 lg:col-span-1 h-fit">
+          <h2 className="font-extrabold text-slate-900">Đăng ký chờ</h2>
+          <p className="text-xs text-slate-500">
+            Dùng khi hết xe. Khách đăng ký trước, xe về thì gọi khách mua vé.
+          </p>
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            <input
+              type="checkbox"
+              checked={foreign}
+              onChange={(e) => setForeign(e.target.checked)}
+              className="size-5"
+            />
+            🌍 Khách nước ngoài (không cần SĐT)
+          </label>
+          {foreign ? (
+            <>
+              <label className="block text-xs font-bold text-slate-600">
+                Tên hoặc đặc điểm khách (để quầy nhận ra)
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={foreign ? 'VD: 2 khách áo đỏ' : ''}
+                  className={`${field} w-full mt-1 text-base`}
+                />
+              </label>
+              <label className="block text-xs font-bold text-slate-600">
+                Số khách
+                <input
+                  inputMode="numeric"
+                  value={guests}
+                  onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
+                  className={`${field} w-full mt-1 text-base`}
+                />
+                <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
+              </label>
+              <label className="block text-xs font-bold text-slate-600">
+                {foreign ? 'SĐT / WhatsApp (nếu có, không bắt buộc)' : 'Số điện thoại'}
+                <input
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder={foreign ? '+44 7911 …' : '0905 …'}
+                  className={`${field} w-full mt-1 text-base`}
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="block text-xs font-bold text-slate-600">
+                {foreign ? 'SĐT / WhatsApp (nếu có, không bắt buộc)' : 'Số điện thoại'}
+                <input
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder={foreign ? '+44 7911 …' : '0905 …'}
+                  className={`${field} w-full mt-1 text-base`}
+                />
+              </label>
+              <label className="block text-xs font-bold text-slate-600">
+                Số khách
+                <input
+                  inputMode="numeric"
+                  value={guests}
+                  onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
+                  className={`${field} w-full mt-1 text-base`}
+                />
+                <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
+              </label>
+              <label className="block text-xs font-bold text-slate-600">
+                Tên khách (không bắt buộc)
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={foreign ? 'VD: 2 khách áo đỏ' : ''}
+                  className={`${field} w-full mt-1 text-base`}
+                />
+              </label>
+            </>
+          )}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={add}
+            className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold disabled:opacity-60"
+          >
+            ĐĂNG KÝ CHỜ
+          </button>
+        </section>
+      )}
 
-      <section className="lg:col-span-2 space-y-3">
+      <section className={canManage ? 'lg:col-span-2 space-y-3' : 'lg:col-span-3 space-y-3'}>
         <div
           className={`rounded-xl border p-3 text-sm font-semibold ${
             suggest.length > 0
@@ -200,6 +202,7 @@ export function WaitlistScreen({ data }: { data: WaitData }) {
               now={data.now}
               suggested={suggest.includes(r.seq)}
               busy={pending}
+              canManage={canManage}
               onCall={() => call(r)}
               onClose={(kind) => {
                 setWhy('')
@@ -309,6 +312,7 @@ function Row({
   now,
   suggested,
   busy,
+  canManage,
   onCall,
   onClose,
 }: {
@@ -316,6 +320,7 @@ function Row({
   now: string
   suggested: boolean
   busy: boolean
+  canManage: boolean
   onCall: () => void
   onClose: (kind: 'bo_qua' | 'huy') => void
 }) {
@@ -373,48 +378,50 @@ function Row({
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 mt-3">
-        {!isCalled && (
+      {canManage && (
+        <div className="flex flex-wrap gap-2 mt-3">
+          {!isCalled && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onCall}
+              className="px-3 py-2 rounded-lg bg-sky-600 text-white font-bold text-sm disabled:opacity-60"
+            >
+              📞 Gọi
+            </button>
+          )}
+          {isCalled && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onCall}
+              className="px-3 py-2 rounded-lg border border-sky-400 text-sky-700 font-bold text-sm disabled:opacity-60"
+            >
+              Xem số lại
+            </button>
+          )}
+          <Link
+            href={`/ban-nhanh?cho=${r.id}`}
+            className="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold text-sm"
+          >
+            🎫 Bán vé
+          </Link>
           <button
             type="button"
-            disabled={busy}
-            onClick={onCall}
-            className="px-3 py-2 rounded-lg bg-sky-600 text-white font-bold text-sm disabled:opacity-60"
+            onClick={() => onClose('bo_qua')}
+            className="px-3 py-2 rounded-lg border border-slate-300 font-semibold text-sm"
           >
-            📞 Gọi
+            Bỏ qua
           </button>
-        )}
-        {isCalled && (
           <button
             type="button"
-            disabled={busy}
-            onClick={onCall}
-            className="px-3 py-2 rounded-lg border border-sky-400 text-sky-700 font-bold text-sm disabled:opacity-60"
+            onClick={() => onClose('huy')}
+            className="px-3 py-2 rounded-lg border border-rose-300 text-rose-700 font-semibold text-sm"
           >
-            Xem số lại
+            Hủy
           </button>
-        )}
-        <Link
-          href={`/ban-nhanh?cho=${r.id}`}
-          className="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold text-sm"
-        >
-          🎫 Bán vé
-        </Link>
-        <button
-          type="button"
-          onClick={() => onClose('bo_qua')}
-          className="px-3 py-2 rounded-lg border border-slate-300 font-semibold text-sm"
-        >
-          Bỏ qua
-        </button>
-        <button
-          type="button"
-          onClick={() => onClose('huy')}
-          className="px-3 py-2 rounded-lg border border-rose-300 text-rose-700 font-semibold text-sm"
-        >
-          Hủy
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   )
 }

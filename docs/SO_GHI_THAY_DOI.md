@@ -407,3 +407,12 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `requirePermission` nhận mảng quyền (có một trong các quyền là đủ).
 - Tivi `/tivi`: bỏ khung "Xe đang chạy".
 - Đối soát tiền: cột Trạng thái dạng nhãn màu (xanh "✓ Đã đối soát", vàng "⏳ Chờ đối soát", đỏ hồng khi bị vướng), nút "Xác nhận khớp" màu xanh lá.
+
+## Quyền chỉ xem + quyền riêng từng người (13/12/2026, chủ chốt)
+- `0067`: ba quyền chỉ xem `dispatch.view` (Điều xe), `waitlist.view` (Hàng chờ), `queue.view` (Hàng lượt), không vai trò nào có sẵn (trừ Giám đốc), gán cho từng người bằng quyền riêng. Các RPC ĐỌC (`dispatch_board`, `trip_feed`, `overtime_report`, `waitlist_list`, `driver_home`, `driver_waiting`, `driver_events_today`) nhận thêm quyền xem; mọi RPC GHI vẫn kiểm quyền thao tác như cũ.
+- Màn Hàng chờ ẩn ô đăng ký và nút Gọi / Bán vé / Bỏ qua / Hủy khi chỉ có quyền xem.
+- Bác Sử (NS-100): Điều hành nhưng chỉ xem Điều xe, Hàng lượt, Hàng chờ, Đội xe. Anh Thạnh (NS-101): Điều hành xem hết, bị chặn `ticket.sell` và `ticket.change`. Cả hai là quyền riêng (bảng `user_permission_overrides`), không đổi vai trò.
+
+## Màn "Ca làm hôm nay" cho bên quản lý xe (13/12/2026, chủ chốt)
+- `0068`: quyền `shift.view` (chỉ Giám đốc có sẵn, gán từng người) + RPC `shift_board(p_day)` chỉ đọc. Màn `/ca-lam-viec`: ai đã điểm danh / chưa, giờ vào, giờ ra, đi trễ, lái xe đi xe nào, trạng thái (đang chạy / chờ lượt / tạm nghỉ / ra ca), số chuyến, xe nào đang có người nhận. Lọc Lái xe / Bán vé / Chưa điểm danh, chọn ngày xem lại. Tự cập nhật 30 giây. Không hiện SĐT.
+- Dành cho bác Sử và anh Thạnh (quản lý xe).
