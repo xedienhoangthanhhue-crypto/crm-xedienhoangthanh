@@ -329,16 +329,18 @@ function Row({
   const isCalled = r.status === 'da_goi'
   return (
     <div
-      className={`rounded-xl border p-3 bg-white ${
+      className={`rounded-xl border p-3 ${isCalled ? 'bg-amber-300' : 'bg-white'} ${
         isCalled
-          ? 'border-sky-400 ring-1 ring-sky-200'
+          ? 'border-amber-500 ring-2 ring-amber-400'
           : suggested
             ? 'border-emerald-400'
             : 'border-slate-200'
       }`}
     >
       <div className="flex items-start gap-3">
-        <div className="shrink-0 size-12 rounded-lg bg-amber-100 text-amber-900 font-extrabold text-xl flex items-center justify-center">
+        <div
+          className={`shrink-0 size-12 rounded-lg font-extrabold text-xl flex items-center justify-center ${isCalled ? 'bg-slate-900 text-amber-300' : 'bg-amber-100 text-amber-900'}`}
+        >
           {r.seq}
         </div>
         <div className="flex-1 min-w-0">
@@ -366,7 +368,7 @@ function Row({
             {r.name && r.phone && <span>{r.name}</span>}
             {isCalled &&
               (hold > 0 ? (
-                <span className="text-sky-700 font-bold">
+                <span className="text-slate-900 font-extrabold">
                   Đã gọi, giữ chỗ còn {Math.ceil(hold / 60)} phút
                 </span>
               ) : (

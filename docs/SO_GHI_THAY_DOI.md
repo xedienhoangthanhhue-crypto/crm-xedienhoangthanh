@@ -416,3 +416,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Màn "Ca làm hôm nay" cho bên quản lý xe (13/12/2026, chủ chốt)
 - `0068`: quyền `shift.view` (chỉ Giám đốc có sẵn, gán từng người) + RPC `shift_board(p_day)` chỉ đọc. Màn `/ca-lam-viec`: ai đã điểm danh / chưa, giờ vào, giờ ra, đi trễ, lái xe đi xe nào, trạng thái (đang chạy / chờ lượt / tạm nghỉ / ra ca), số chuyến, xe nào đang có người nhận. Lọc Lái xe / Bán vé / Chưa điểm danh, chọn ngày xem lại. Tự cập nhật 30 giây. Không hiện SĐT.
 - Dành cho bác Sử và anh Thạnh (quản lý xe).
+
+## Màn Bán vé gọn hơn, quầy không hủy đơn (13/12/2026, chủ chốt)
+- `0069`: gỡ quyền `ticket.cancel` khỏi Bán vé (chủ: khách mua vé xong 1–2 phút là lên xe). Giám đốc vẫn hủy khi bán nhầm (lý do, hoàn 100%, nhật ký). Bán nhầm gói / số khách: quầy dùng "Đổi gói / số khách" khi xe chưa chạy.
+- Danh sách vé: ô tra khách và 4 nút lọc ở trên; ngày / nguồn / CTV / Xóa lọc gom vào "Lọc thêm". Mỗi vé có nút "In vé" lớn; "Đổi gói / số khách" và "Hủy đơn" (chỉ Giám đốc) nằm trong "⋯ Thêm".
+- Hàng chờ đăng ký (quầy) và tivi: khách đã được GỌI thì cả ô đổi nền vàng, chữ đậm tối, số thứ tự nền đen, để dễ nhận biết.

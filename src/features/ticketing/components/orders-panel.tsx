@@ -201,57 +201,6 @@ export function OrdersPanel({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {FILTERS.map((f) => (
-          <button
-            key={f.value}
-            type="button"
-            onClick={() => go({ filter: f.value })}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold border ${filter === f.value ? 'bg-imperial-700 text-white border-imperial-700' : 'bg-white text-slate-700 border-slate-300'}`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <input
-          type="date"
-          aria-label="Ngày"
-          value={day}
-          onChange={(e) => go({ day: e.target.value })}
-          className={field}
-        />
-        <select
-          aria-label="Nguồn"
-          value={source}
-          onChange={(e) => go({ source: e.target.value })}
-          className={field}
-        >
-          <option value="">Mọi nguồn</option>
-          {sources.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <select aria-label="CTV" value={ctv} onChange={(e) => go({ ctv: e.target.value })} className={field}>
-          <option value="">Mọi CTV</option>
-          {ctvs.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.code} · {c.name}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => go({ day: '', source: '', ctv: '' })}
-          className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600"
-        >
-          Xóa lọc
-        </button>
-      </div>
-
       <form
         className="flex gap-2"
         onSubmit={(e) => {
@@ -286,6 +235,66 @@ export function OrdersPanel({
           </button>
         )}
       </form>
+      <div className="flex flex-wrap gap-1.5">
+        {FILTERS.map((f) => (
+          <button
+            key={f.value}
+            type="button"
+            onClick={() => go({ filter: f.value })}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold border ${filter === f.value ? 'bg-imperial-700 text-white border-imperial-700' : 'bg-white text-slate-700 border-slate-300'}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+      <details className="group" open={Boolean(day || source || ctv)}>
+        <summary className="cursor-pointer select-none text-xs font-bold text-slate-600 py-1">
+          Lọc thêm (ngày, nguồn, CTV)
+        </summary>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+          <input
+            type="date"
+            aria-label="Ngày"
+            value={day}
+            onChange={(e) => go({ day: e.target.value })}
+            className={field}
+          />
+          <select
+            aria-label="Nguồn"
+            value={source}
+            onChange={(e) => go({ source: e.target.value })}
+            className={field}
+          >
+            <option value="">Mọi nguồn</option>
+            {sources.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="CTV"
+            value={ctv}
+            onChange={(e) => go({ ctv: e.target.value })}
+            className={field}
+          >
+            <option value="">Mọi CTV</option>
+            {ctvs.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} · {c.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => go({ day: '', source: '', ctv: '' })}
+            className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600"
+          >
+            Xóa lọc
+          </button>
+        </div>
+      </details>
+
       {found && <p className="text-xs text-slate-500">Kết quả tra (30 ngày gần nhất): {found.length} đơn.</p>}
 
       {rows.length === 0 ? (
@@ -335,7 +344,7 @@ export function OrdersPanel({
                 <button
                   type="button"
                   onClick={() => window.open(`/in/ve/${encodeURIComponent(o.code)}`, '_blank')}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
+                  className="px-4 py-2 rounded-lg bg-imperial-700 text-white font-bold"
                 >
                   🖨️ In vé
                 </button>
@@ -349,26 +358,36 @@ export function OrdersPanel({
                     📷 Ảnh vé &amp; ảnh trả khách
                   </button>
                 )}
-                {canChange && routes.length > 0 && canChangeStatus(o.status) && (
-                  <button
-                    type="button"
-                    onClick={() => openChange(o)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
-                  >
-                    ✎ Đổi gói / số khách
-                  </button>
-                )}
-                {canCancel && canCancelStatus(o.status) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCancelling(o)
-                      setReason('')
-                    }}
-                    className="px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-rose-700 font-semibold"
-                  >
-                    ✕ Hủy đơn
-                  </button>
+                {((canChange && routes.length > 0 && canChangeStatus(o.status)) ||
+                  (canCancel && canCancelStatus(o.status))) && (
+                  <details className="relative">
+                    <summary className="list-none cursor-pointer px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold select-none">
+                      ⋯ Thêm
+                    </summary>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {canChange && routes.length > 0 && canChangeStatus(o.status) && (
+                        <button
+                          type="button"
+                          onClick={() => openChange(o)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
+                        >
+                          ✎ Đổi gói / số khách
+                        </button>
+                      )}
+                      {canCancel && canCancelStatus(o.status) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCancelling(o)
+                            setReason('')
+                          }}
+                          className="px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-rose-700 font-semibold"
+                        >
+                          ✕ Hủy đơn
+                        </button>
+                      )}
+                    </div>
+                  </details>
                 )}
               </div>
             </div>

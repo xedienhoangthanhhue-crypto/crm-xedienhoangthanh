@@ -60,7 +60,7 @@ set local role authenticated;
 select throws_ok($$select public.shift_close('Sau Điện Thái Hòa', null, 100000, 300000, null)$$, 'P0001', null, 'Chênh lệch mà không ghi lý do → từ chối');
 select is((select (public.shift_close('Sau Điện Thái Hòa', null, 600000, 300000, null) ->> 'diff_cash')::bigint), 0::bigint, 'Chốt ca khớp: tiền mặt 600.000 (đơn 0001 + 0003), CK 300.000');
 select throws_ok($$select public.shift_close('Sau Điện Thái Hòa', null, 600000, 300000, null)$$, 'P0001', null, 'Chốt ca hai lần bị từ chối');
-select throws_ok($$select public.order_cancel('HD-990110-0003', 'khách hủy')$$, 'P0001', null, 'Ca đã chốt: không hủy đơn của ca (quầy)');
+select throws_ok($$select public.order_cancel('HD-990110-0003', 'khách hủy')$$, '42501', null, 'Quầy không có quyền hủy đơn (vé đã bán thì không hủy)');
 reset role;
 
 -- giám đốc: mở lại ca cần MFA

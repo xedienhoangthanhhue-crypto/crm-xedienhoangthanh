@@ -82,27 +82,37 @@ export function TvScreen({ data }: { data: TvData | null }) {
                   <li
                     key={w.seq}
                     className={`flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-5 rounded-3xl border px-4 sm:px-5 py-3 ${
-                      hot ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-white/5 border-white/10'
+                      w.called
+                        ? 'bg-amber-400 border-amber-200 text-slate-900'
+                        : hot
+                          ? 'bg-emerald-500/15 border-emerald-400/50'
+                          : 'bg-white/5 border-white/10'
                     }`}
                   >
-                    <span className="min-w-16 px-3 h-16 shrink-0 rounded-2xl bg-linear-to-br from-amber-300 to-amber-500 text-slate-900 text-4xl font-extrabold flex items-center justify-center shadow-lg">
+                    <span
+                      className={`min-w-16 px-3 h-16 shrink-0 rounded-2xl text-4xl font-extrabold flex items-center justify-center shadow-lg ${w.called ? 'bg-slate-900 text-amber-300' : 'bg-linear-to-br from-amber-300 to-amber-500 text-slate-900'}`}
+                    >
                       #{w.seq}
                     </span>
                     <span
                       className={`font-bold flex-1 min-w-0 ${w.mask ? 'text-2xl sm:text-4xl lg:text-5xl tracking-wider sm:tracking-widest' : 'text-xl sm:text-3xl lg:text-4xl'}`}
                     >
                       {tag(w)}
-                      <span className="ml-3 text-base sm:text-xl font-semibold text-slate-300 tracking-normal">
+                      <span
+                        className={`ml-3 text-base sm:text-xl font-semibold tracking-normal ${w.called ? 'text-slate-800' : 'text-slate-300'}`}
+                      >
                         {Math.max(1, Math.ceil(w.guests / 7))} xe
                       </span>
                       {w.name && (
-                        <span className="ml-3 text-base sm:text-xl font-semibold text-amber-200 tracking-normal">
+                        <span
+                          className={`ml-3 text-base sm:text-xl font-semibold tracking-normal ${w.called ? 'text-slate-900' : 'text-amber-200'}`}
+                        >
                           · {w.name}
                         </span>
                       )}
                     </span>
                     {w.called ? (
-                      <span className="text-xl sm:text-3xl font-extrabold text-emerald-300">
+                      <span className="text-xl sm:text-3xl font-extrabold text-slate-900">
                         Mời ra quầy mua vé
                       </span>
                     ) : up.has(w.seq) ? (
