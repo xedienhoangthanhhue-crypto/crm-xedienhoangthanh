@@ -32,6 +32,7 @@ type Props = {
   canComplete: boolean
   canReceiveCash: boolean
   canCancel?: boolean
+  canSell?: boolean
 }
 
 const card = 'bg-white rounded-xl p-4 border border-slate-200 shadow-xs'
@@ -44,6 +45,7 @@ export function DispatchScreen({
   canComplete,
   canReceiveCash,
   canCancel = false,
+  canSell = true,
 }: Props) {
   const toast = useToast()
   const router = useRouter()
@@ -146,12 +148,14 @@ export function DispatchScreen({
                   xe chạy khi lái xe không quét được vé.
                 </p>
               </div>
-              <Link
-                href="/ban-nhanh"
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-imperial-700 text-white hover:bg-imperial-800"
-              >
-                + Bán vé
-              </Link>
+              {canSell && (
+                <Link
+                  href="/ban-nhanh"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-imperial-700 text-white hover:bg-imperial-800"
+                >
+                  + Bán vé
+                </Link>
+              )}
             </div>
             <div className="space-y-3">
               {board.waiting.length === 0 ? (
