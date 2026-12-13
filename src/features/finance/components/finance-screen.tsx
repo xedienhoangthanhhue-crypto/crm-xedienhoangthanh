@@ -296,9 +296,17 @@ export function FinanceScreen({
                   <td className="p-2 text-right font-semibold">{formatVnd(o.amount)}</td>
                   <td className="p-2">
                     {o.reconciled ? (
-                      <span className="text-emerald-700 font-semibold">Đã đối soát</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-300">
+                        ✓ Đã đối soát
+                      </span>
+                    ) : blockReason(o) ? (
+                      <span className="inline-flex items-center rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800 ring-1 ring-rose-300">
+                        {blockReason(o)}
+                      </span>
                     ) : (
-                      <span className="text-amber-700">{blockReason(o) || 'Chờ đối soát'}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-300">
+                        ⏳ Chờ đối soát
+                      </span>
                     )}
                   </td>
                   <td className="p-2 text-right">
@@ -306,7 +314,7 @@ export function FinanceScreen({
                       <button
                         type="button"
                         disabled={pending}
-                        className={btn}
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
                         onClick={() => run(reconcileOrderAction(o.code), () => `Đã xác nhận khớp ${o.code}`)}
                       >
                         Xác nhận khớp

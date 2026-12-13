@@ -406,3 +406,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Trigger `orders_guard` chỉ cho phép đặt `reconciled` khi `reconcile_order` bật cờ `app.reconcile`; Bán vé không tự gỡ đối soát. Sửa tiền / mở lại vẫn Giám đốc, Kế toán.
 - `requirePermission` nhận mảng quyền (có một trong các quyền là đủ).
 - Tivi `/tivi`: bỏ khung "Xe đang chạy".
+- Đối soát tiền: cột Trạng thái dạng nhãn màu (xanh "✓ Đã đối soát", vàng "⏳ Chờ đối soát", đỏ hồng khi bị vướng), nút "Xác nhận khớp" màu xanh lá.
