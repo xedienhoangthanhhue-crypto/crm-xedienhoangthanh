@@ -6,6 +6,7 @@ import {
   suggestCalls,
   type WaitRow,
   waitedMinutes,
+  waitGroups,
 } from './waitlist'
 
 const row = (seq: number, guests: number, status: WaitRow['status'] = 'cho'): WaitRow => ({
@@ -23,6 +24,9 @@ const row = (seq: number, guests: number, status: WaitRow['status'] = 'cho'): Wa
   isForeign: false,
   routeName: '',
   ctvName: '',
+  groupId: null,
+  groupSeq: 1,
+  groupSize: 1,
 })
 
 describe('hàng chờ đăng ký', () => {
@@ -75,5 +79,21 @@ describe('findInQueue', () => {
   it('không khớp thì rỗng', () => {
     expect(findInQueue(rows, '999')).toHaveLength(0)
     expect(findInQueue(rows, '')).toHaveLength(0)
+  })
+})
+
+describe('waitGroups', () => {
+  it('chỉ đoàn từ 2 xe mới có chữ và màu, các đoàn khác màu nhau', () => {
+    const g = (seq: number, groupId: string | null, groupSize: number): WaitRow => ({
+      ...row(seq, 7),
+      groupId,
+      groupSeq: 1,
+      groupSize,
+    })
+    const m = waitGroups([g(1, 'a', 2), g(2, 'a', 2), g(3, null, 1), g(4, 'b', 3)])
+    expect([...m.keys()]).toEqual(['a', 'b'])
+    expect(m.get('a')?.letter).toBe('A')
+    expect(m.get('b')?.letter).toBe('B')
+    expect(m.get('a')?.color).not.toBe(m.get('b')?.color)
   })
 })

@@ -59,6 +59,9 @@ export const listSchema = z.object({
       is_foreign: z.boolean().default(false),
       route_name: z.string().nullable().optional(),
       ctv_name: z.string().nullable().optional(),
+      group_id: z.string().nullable().optional(),
+      group_seq: z.number().nullish(),
+      group_size: z.number().nullish(),
     }),
   ),
 })

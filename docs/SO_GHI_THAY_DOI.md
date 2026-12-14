@@ -487,3 +487,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Xuất báo cáo quầy vé ra Excel (.xlsx) có màu, kẻ bảng
 - Thay file CSV bằng file Excel thật: trang "Tổng hợp" (tiêu đề, chỉ số chính, từng gói / thanh toán / quầy / nguồn, có dòng Cộng) và trang "Chi tiết đơn" (tiêu đề cố định, bộ lọc, đơn hủy tô hồng, số và giờ là dữ liệu thật).
 - Không thêm thư viện: tự viết bộ ghi xlsx (`reports/domain/xlsx.ts`). Không đổi database; quyền và ghi nhật ký xuất giữ nguyên.
+
+## Hàng chờ tách đoàn thành từng xe, tô màu theo đoàn (0082)
+- Đăng ký chờ hoặc đưa khách CTV vào hàng chờ: đoàn N khách được tách thành `ceil(N/7)` ô, mỗi ô một xe (7, 7, 7, 4…), cùng mã đoàn. Màn Hàng chờ tô màu và ghi "Đoàn A · xe 2/4"; mỗi ô gọi / bán vé / bỏ qua riêng. Dòng cũ giữ nguyên. Migration `0082`, test pgTAP `51`.

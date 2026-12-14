@@ -13,6 +13,37 @@ export type WaitRow = {
   isForeign: boolean
   routeName: string
   ctvName: string
+  /** Đoàn nhiều xe: các ô cùng groupId, groupSeq là xe thứ mấy trong đoàn. */
+  groupId: string | null
+  groupSeq: number
+  groupSize: number
+}
+
+/** Màu các đoàn nhiều xe (viết đủ tên lớp để Tailwind nhận ra). */
+export const WAIT_GROUP_COLORS = [
+  { card: 'bg-violet-100 border-violet-500', badge: 'bg-violet-600 text-white' },
+  { card: 'bg-sky-100 border-sky-500', badge: 'bg-sky-600 text-white' },
+  { card: 'bg-emerald-100 border-emerald-500', badge: 'bg-emerald-600 text-white' },
+  { card: 'bg-fuchsia-100 border-fuchsia-500', badge: 'bg-fuchsia-600 text-white' },
+  { card: 'bg-orange-100 border-orange-500', badge: 'bg-orange-600 text-white' },
+  { card: 'bg-cyan-100 border-cyan-500', badge: 'bg-cyan-600 text-white' },
+] as const
+
+export type WaitGroup = { letter: string; color: (typeof WAIT_GROUP_COLORS)[number] }
+
+/** Gán chữ (A, B, C…) và màu cho từng đoàn từ 2 xe trở lên, theo thứ tự xuất hiện. */
+export function waitGroups(rows: readonly WaitRow[]): Map<string, WaitGroup> {
+  const res = new Map<string, WaitGroup>()
+  let i = 0
+  for (const r of rows) {
+    if (!r.groupId || r.groupSize < 2 || res.has(r.groupId)) continue
+    res.set(r.groupId, {
+      letter: String.fromCharCode(65 + (i % 26)),
+      color: WAIT_GROUP_COLORS[i % WAIT_GROUP_COLORS.length] as (typeof WAIT_GROUP_COLORS)[number],
+    })
+    i++
+  }
+  return res
 }
 
 export type WaitData = { now: string; freeCars: number; ready: number; rows: WaitRow[] }

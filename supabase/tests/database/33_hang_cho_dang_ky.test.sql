@@ -20,14 +20,14 @@ reset role;
 -- Quầy
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a01","role":"authenticated"}', true);
 set local role authenticated;
-select is((public.waitlist_add('0905 123 456', 8, 'Khách A') ->> 'seq')::int, 1, 'Đăng ký đầu tiên là số 1');
+select is((public.waitlist_add('0905 123 456', 7, 'Khách A') ->> 'seq')::int, 1, 'Đăng ký đầu tiên là số 1');
 select is((public.waitlist_add('+84906111222', 2) ->> 'seq')::int, 2, 'Đăng ký tiếp là số 2, 84… chuẩn hoá về 0…');
 select throws_ok($$select public.waitlist_add('0905123456', 1)$$, 'P0001', null, 'Một SĐT không đứng hai chỗ');
 select throws_ok($$select public.waitlist_add('123', 1)$$, 'P0001', null, 'SĐT sai bị từ chối');
 select throws_ok($$select public.waitlist_add('0907000111', 0)$$, 'P0001', null, 'Số khách 0 bị từ chối');
 
 select is((public.waitlist_list() -> 'rows' -> 0 ->> 'phone'), '090****3456', 'Danh sách chỉ có SĐT che');
-select is((public.waitlist_list() -> 'rows' -> 0 ->> 'vehicles')::int, 2, '8 khách cần 2 xe');
+select is((public.waitlist_list() -> 'rows' -> 0 ->> 'vehicles')::int, 1, '7 khách cần 1 xe');
 select is(jsonb_array_length(public.waitlist_list() -> 'rows'), 2, 'Có 2 dòng chờ');
 
 reset role;

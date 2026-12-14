@@ -14,8 +14,10 @@ import {
   holdSecondsLeft,
   suggestCalls,
   type WaitData,
+  type WaitGroup,
   type WaitRow,
   waitedMinutes,
+  waitGroups,
 } from '../domain/waitlist'
 import { QueueLookup } from './queue-lookup'
 
@@ -36,6 +38,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
   useLiveRefresh(20000, { pulse: false })
 
   const suggest = suggestCalls(data.freeCars, data.rows)
+  const groups = waitGroups(data.rows)
   const waiting = data.rows.filter((r) => r.status === 'cho')
 
   const add = () =>
@@ -204,6 +207,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
             <Row
               key={r.id}
               r={r}
+              group={r.groupId ? (groups.get(r.groupId) ?? null) : null}
               now={data.now}
               suggested={suggest.includes(r.seq)}
               busy={pending}
@@ -314,6 +318,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
 
 function Row({
   r,
+  group,
   now,
   suggested,
   busy,
@@ -322,6 +327,7 @@ function Row({
   onClose,
 }: {
   r: WaitRow
+  group: WaitGroup | null
   now: string
   suggested: boolean
   busy: boolean
@@ -334,7 +340,7 @@ function Row({
   const isCalled = r.status === 'da_goi'
   return (
     <div
-      className={`rounded-xl border p-3 ${isCalled ? 'bg-amber-300' : 'bg-white'} ${
+      className={`rounded-xl border p-3 ${isCalled ? 'bg-amber-300' : (group?.color.card ?? 'bg-white')} ${
         isCalled
           ? 'border-amber-500 ring-2 ring-amber-400'
           : suggested
@@ -368,6 +374,11 @@ function Row({
             >
               ⏱ Chờ {mins} phút
             </span>
+            {group && (
+              <span className={`px-1.5 rounded font-extrabold ${group.color.badge}`}>
+                Đoàn {group.letter} · xe {r.groupSeq}/{r.groupSize}
+              </span>
+            )}
             <span>{r.guests} khách</span>
             <span className="font-bold">{carsNeeded(r.guests)} xe</span>
             {r.name && r.phone && <span>{r.name}</span>}

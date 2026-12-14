@@ -29,6 +29,9 @@ export async function getWaitlist(): Promise<WaitData> {
       isForeign: r.is_foreign,
       routeName: r.route_name ?? '',
       ctvName: r.ctv_name ?? '',
+      groupId: r.group_id ?? null,
+      groupSeq: r.group_seq ?? 1,
+      groupSize: r.group_size ?? 1,
     })),
   }
 }
