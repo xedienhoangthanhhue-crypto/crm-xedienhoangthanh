@@ -90,14 +90,17 @@ export function LeadBoard({ canWaitlist }: { canWaitlist: boolean }) {
         {rows?.map((l) => (
           <div key={l.id} className="p-3 text-xs flex items-start gap-3">
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-sm text-slate-900">
-                {l.customerName || 'Khách'} · <span className="font-mono">{l.phoneMasked}</span>
+              <div className="text-lg font-extrabold text-slate-900 tracking-wide">
+                📞 <span className="font-mono">{l.phone}</span>
               </div>
-              <div className="text-slate-600">
-                {formatTimeDate(l.createdAt).slice(0, 5)} · {l.guests} khách ·{' '}
-                {l.routeName || 'Chưa chọn gói'} · CTV {l.ctvName || l.ctvCode}
-                {l.note ? ` · ${l.note}` : ''}
+              <div className="font-bold text-sm text-slate-800">{l.customerName || 'Khách'}</div>
+              <div className="text-slate-700 text-[13px] flex flex-wrap gap-x-3">
+                <span>⏰ {formatTimeDate(l.createdAt).slice(0, 5)}</span>
+                <span className="font-bold">👥 {l.guests} khách</span>
+                <span className="font-semibold text-imperial-700">🎫 {l.routeName || 'Chưa chọn gói'}</span>
+                <span className="font-semibold text-emerald-700">🤝 CTV {l.ctvName || l.ctvCode}</span>
               </div>
+              {l.note && <div className="text-slate-500">📝 {l.note}</div>}
               {l.status === 'da_mua' && (
                 <div className="text-emerald-700 font-semibold">Đã mua vé · mã đơn {l.orderCode}</div>
               )}

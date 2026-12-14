@@ -490,3 +490,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Hàng chờ tách đoàn thành từng xe, tô màu theo đoàn (0082)
 - Đăng ký chờ hoặc đưa khách CTV vào hàng chờ: đoàn N khách được tách thành `ceil(N/7)` ô, mỗi ô một xe (7, 7, 7, 4…), cùng mã đoàn. Màn Hàng chờ tô màu và ghi "Đoàn A · xe 2/4"; mỗi ô gọi / bán vé / bỏ qua riêng. Dòng cũ giữ nguyên. Migration `0082`, test pgTAP `51`.
+
+## Quầy xem SĐT đủ khách CTV (0083) — chủ chốt 14/12/2026
+- Bảng "Khách CTV hôm nay" của quầy hiện SĐT ĐỦ (ngoại lệ AGENTS 13). Vẫn kiểm quyền, giới hạn 60 lần/phút/người, ghi `PHONE_VIEW` (không ghi số, tối đa 1 dòng/10 phút/người). Các màn khác vẫn che. Test pgTAP 47 cập nhật.

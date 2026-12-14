@@ -132,6 +132,7 @@ export async function leadBoardAction(q: unknown): Promise<ActionResult<BoardLea
       createdAt: r.created_at,
       customerName: r.customer_name ?? '',
       phoneMasked: r.phone_masked,
+      phone: r.phone,
       guests: r.guests,
       routeCode: r.route_code ?? '',
       routeName: r.route_name ?? '',

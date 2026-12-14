@@ -62,6 +62,7 @@ export const notificationsPayload = z.object({
 export const boardPayload = z.object({
   rows: z.array(
     matchRow.extend({
+      phone: z.string(),
       status: z.enum(['moi', 'da_mua']),
       order_code: z.string().nullable(),
       note: z.string().nullable(),

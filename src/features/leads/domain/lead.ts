@@ -73,6 +73,8 @@ export type CtvNotification = {
 
 /** Một dòng trong bảng khách CTV hôm nay của quầy (SĐT đã che). */
 export type BoardLead = LeadMatch & {
+  /** SĐT đủ, chỉ có ở bảng quầy (chủ chốt 14/12/2026). */
+  phone: string
   status: 'moi' | 'da_mua'
   orderCode: string
   note: string
