@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { returningMinutes } from '@/features/dispatch'
+import { returnEta, returningMinutes } from '@/features/dispatch'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { qrPath } from '@/shared/lib/qr-path'
 import { freeCarsFor, nextUp } from '../domain/turn'
@@ -47,8 +47,12 @@ export function TvScreen({ data }: { data: TvData | null }) {
   if (!data) return <div className="min-h-screen bg-slate-900 text-white p-10 text-3xl">Đang tải…</div>
 
   const returning = data.returning
-    .map((c) => ({ car: c.car, back: returningMinutes(c.location ?? '', now) }))
-    .filter((c): c is { car: string; back: number } => c.back !== null)
+    .map((c) => ({
+      car: c.car,
+      back: returningMinutes(c.location ?? '', now),
+      eta: returnEta(c.location, now),
+    }))
+    .filter((c): c is { car: string; back: number; eta: ReturnType<typeof returnEta> } => c.back !== null)
     .sort((a, b) => b.back - a.back)
   const up = nextUp(data.waitlist, freeCarsFor(data.ready, data.tickets.length))
 
@@ -149,7 +153,11 @@ export function TvScreen({ data }: { data: TvData | null }) {
                     className="flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-2xl"
                   >
                     <span className="font-extrabold">Xe {c.car}</span>
-                    <span className="text-amber-300 font-bold">🔙 trả khách {c.back} phút trước</span>
+                    <span className="text-amber-300 font-bold">
+                      {c.eta
+                        ? `🔙 về bãi lúc ${c.eta.at}${c.eta.left > 0 ? ` (còn ${c.eta.left} phút)` : ' (sắp tới)'}`
+                        : `🔙 trả khách ${c.back} phút trước`}
+                    </span>
                   </li>
                 ))}
               </ul>

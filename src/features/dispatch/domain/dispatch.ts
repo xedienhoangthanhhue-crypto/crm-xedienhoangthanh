@@ -160,6 +160,20 @@ export function returningMinutes(location: string, nowMs: number): number | null
   return mins >= 0 && mins <= RETURNING_MAX_MIN ? mins : null
 }
 
+/** "… · về bãi 09:15" (máy chủ tính theo điểm trả khách) → giờ dự kiến và số phút còn lại (0 = sắp tới / đã tới). Null nếu không có. */
+export function returnEta(
+  location: string | null | undefined,
+  nowMs: number,
+): { at: string; left: number } | null {
+  const m = / · về bãi (\d{1,2}):(\d{2})/.exec(location ?? '')
+  if (!m) return null
+  const vn = new Date(nowMs + 7 * 3600000)
+  const nowMin = vn.getUTCHours() * 60 + vn.getUTCMinutes()
+  let left = Number(m[1]) * 60 + Number(m[2]) - nowMin
+  if (left < -720) left += 1440 // hẹn 00:05, xem lúc 23:55
+  return { at: `${(m[1] ?? '').padStart(2, '0')}:${m[2]}`, left: Math.max(0, left) }
+}
+
 export const hhmmVn = (ms: number): string => {
   const d = new Date(ms + 7 * 3600000)
   return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`

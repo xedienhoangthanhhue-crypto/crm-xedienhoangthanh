@@ -427,3 +427,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `app_settings`: người đăng nhập không đọc được toạ độ bãi (`depot_lat/lng/radius_m`) và cấu hình hóa đơn (`einvoice_*`); app đọc cấu hình hóa đơn qua RPC nên không ảnh hưởng.
 - Đối soát: quầy chỉ thấy nút "Xác nhận khớp" ở đơn của mình. Bán vé: ghi chú hóa đơn nói rõ khi chưa nối Viettel. Tivi: "N xe" không xuống dòng; trang /luot bỏ dòng "Xe đang chạy". Hướng dẫn: chỉ Giám đốc hủy đơn.
 - Không sửa: `driver_start` quá 25 giây khi 25 người bấm cùng lúc là do hai bên test chạy cùng lúc trên một database (không có khóa chung trong code); `fleet_set_status`, `ot_receive`, `refund_settle` cho quầy là theo thiết kế.
+
+## Giờ xe về bãi theo điểm trả khách (14/12/2026, chủ chốt)
+- `0071`: thêm điểm trả "Nguyễn Hoàng"; cài đặt `dropoff_return_min` = Chương Đức 5 phút, Hòa Bình 10, Kiến Trung 10, Nguyễn Hoàng 15 (Thái Hòa không tính). Khi lái xe báo đã trả khách (hoặc quầy hoàn tất chuyến), máy chủ ghi giờ dự kiến về bãi vào vị trí xe: "Đang về bãi · trả khách 09:05 · về bãi 09:15". Đoàn trả nhiều điểm: lấy điểm lâu nhất.
+- Hiển thị: Điều xe (quầy) "Dự kiến về bãi lúc 09:15 (còn 10 phút)", tivi `/tivi` khung "Xe sắp về bãi", trang `/luot` (lái xe) "Xe đang về bãi: 12 (còn 7 phút)".

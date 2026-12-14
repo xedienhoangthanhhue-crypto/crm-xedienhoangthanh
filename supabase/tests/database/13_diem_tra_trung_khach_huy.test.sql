@@ -28,7 +28,7 @@ select set_config('app.queue_sys', '0', true);
 -- 1. điểm trả
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000101","role":"authenticated"}', true);
 set local role authenticated;
-select is((select jsonb_array_length(public.driver_home() -> 'places')), 4, 'Danh sách điểm trả mặc định có 4 điểm');
+select is((select jsonb_array_length(public.driver_home() -> 'places')), 5, 'Danh sách điểm trả mặc định có 5 điểm (kèm Nguyễn Hoàng)');
 select lives_ok($$select public.driver_dropoff('Chương Đức')$$, 'Lái xe báo trả khách kèm điểm trả');
 reset role;
 select is((select dropoff_place from public.orders where code = 'HD-990106-0001'), 'Chương Đức', 'Đơn ghi điểm trả');

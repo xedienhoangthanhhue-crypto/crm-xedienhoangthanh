@@ -8,6 +8,7 @@ import {
   type OvertimeRow,
   overtimeTotals,
   queueEtas,
+  returnEta,
   returningMinutes,
   type TripFeedRow,
   tripLeft,
@@ -223,4 +224,12 @@ describe('isWaiveOutlier', () => {
   it('miễn ít → bình thường', () => expect(isWaiveOutlier(st(2, 2))).toBe(false))
   it('miễn nhiều và chiếm tỷ lệ cao → cảnh báo', () => expect(isWaiveOutlier(st(4, 8))).toBe(true))
   it('miễn nhiều nhưng tỷ lệ thấp → không', () => expect(isWaiveOutlier(st(3, 20))).toBe(false))
+})
+
+describe('returnEta', () => {
+  it('còn 15 phút', () =>
+    expect(returnEta('Đang về bãi · trả khách 08:55 · về bãi 09:15', NOW)).toEqual({ at: '09:15', left: 15 }))
+  it('quá giờ hẹn → 0', () =>
+    expect(returnEta('Đang về bãi · trả khách 08:40 · về bãi 08:50', NOW)?.left).toBe(0))
+  it('không có điểm trả → null', () => expect(returnEta('Đang về bãi · trả khách 08:55', NOW)).toBeNull())
 })

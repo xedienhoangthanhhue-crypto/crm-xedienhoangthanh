@@ -1,11 +1,14 @@
-import { returningMinutes } from '@/features/dispatch'
+import { returnEta, returningMinutes } from '@/features/dispatch'
 import type { TvData } from '../server'
 
 /** Xe hôm nay, gọn: sẵn sàng / đang về / đang chạy. Dùng cho trang khách (điện thoại). */
 export function CarsPanel({ data, now }: { data: TvData; now: number }) {
   const returning = data.returning
     .filter((c) => returningMinutes(c.location ?? '', now) !== null)
-    .map((c) => c.car)
+    .map((c) => {
+      const eta = returnEta(c.location, now)
+      return eta ? `${c.car} (${eta.left > 0 ? `còn ${eta.left} phút` : 'sắp tới'})` : c.car
+    })
   const row = (label: string, value: string, color: string) => (
     <div className="flex items-baseline justify-between gap-3 py-2 border-b border-white/10 last:border-0">
       <span className="text-slate-200">{label}</span>

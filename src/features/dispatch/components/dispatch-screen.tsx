@@ -15,6 +15,7 @@ import {
   type DispatchBoard,
   minutesSince,
   type RoadCash,
+  returnEta,
   returningMinutes,
   type TripPreview,
   tripLeft,
@@ -249,6 +250,7 @@ export function DispatchScreen({
                 )
                 .map(({ c, back }) => {
                   if (back !== null) {
+                    const eta = returnEta(c.location, nowMs)
                     return (
                       <div
                         key={c.code}
@@ -261,6 +263,12 @@ export function DispatchScreen({
                           <div className="text-[11px] text-amber-800 font-semibold">
                             Đã trả khách {back ? `${back} phút trước` : 'vừa xong'} · Pin {c.battery ?? '—'}%
                           </div>
+                          {eta && (
+                            <div className="text-[12px] text-amber-900 font-extrabold">
+                              Dự kiến về bãi lúc {eta.at}{' '}
+                              {eta.left > 0 ? `(còn ${eta.left} phút)` : '(sắp tới)'}
+                            </div>
+                          )}
                         </div>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900">
                           🔙 Đang về bãi
