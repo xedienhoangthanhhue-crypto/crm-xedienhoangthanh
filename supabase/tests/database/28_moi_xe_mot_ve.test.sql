@@ -1,6 +1,7 @@
 -- 10/12/2026: mỗi xe một vé, lái xe tự quét QR nhận chuyến; quyền + từ chối của các hàm mới.
 begin;
 select no_plan();
+insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 grant insert, update, delete on public.orders, public.driver_status to authenticated;
 -- mã QR trên vé của một đơn (lái xe không đọc được đơn đang chờ qua RLS)
 create function pg_temp.tok(p_code text) returns uuid language sql security definer as $$

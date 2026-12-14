@@ -1,6 +1,7 @@
 -- 0051: sửa theo báo cáo test vòng 2 (1000 vé) — tín hiệu hàng chờ, tan ca rồi quay lại, xe đang sạc, chốt ca, số chuyến.
 begin;
 select no_plan();
+insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code) values
   ('SC-L1', 'SC Lái 1', '0958000001', 'Lái xe', 'lai_xe', '1'),

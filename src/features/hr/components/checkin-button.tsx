@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { Modal } from '@/shared/ui/modal'
@@ -9,9 +10,13 @@ import { checkinAction, checkinDistanceAction, type DistanceResult } from '../ac
 
 type Last = { kind: 'vao' | 'ra' | null; at: string | null }
 
+/** Màn khác (VD Lái xe) gửi sự kiện này để mở hộp Điểm danh. */
+export const OPEN_CHECKIN_EVENT = 'open-checkin'
+
 /** Nút "📍 Điểm danh" trên header: lấy định vị trình duyệt, gửi lên; máy chủ tính khoảng cách và quyết định. */
 export function CheckinButton({ last }: { last: Last }) {
   const toast = useToast()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [pending, start] = useTransition()
   const [state, setState] = useState<Last>(last)
@@ -19,6 +24,16 @@ export function CheckinButton({ last }: { last: Last }) {
   const [dist, setDist] = useState<DistanceResult | null>(null)
   const [distMsg, setDistMsg] = useState('')
   const [measuring, setMeasuring] = useState(false)
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: measure chỉ dùng setState ổn định
+  useEffect(() => {
+    const onOpen = () => {
+      setOpen(true)
+      measure()
+    }
+    window.addEventListener(OPEN_CHECKIN_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_CHECKIN_EVENT, onOpen)
+  }, [])
 
   /** Đo khoảng cách tới bãi điểm danh gần nhất (máy chủ tính). Chưa ghi điểm danh. */
   function measure() {
@@ -74,6 +89,7 @@ export function CheckinButton({ last }: { last: Last }) {
             res.data.lateMin > 0 ? 'warning' : 'success',
           )
           setOpen(false)
+          router.refresh()
         })
       },
       () => {
@@ -93,14 +109,14 @@ export function CheckinButton({ last }: { last: Last }) {
           setOpen(true)
           measure()
         }}
-        className="px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg text-xs font-semibold whitespace-nowrap border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+        className="px-4 min-h-11 sm:py-2 rounded-xl text-base font-extrabold whitespace-nowrap border-2 border-emerald-500 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
       >
         📍 Điểm danh
       </button>
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="📍 Điểm danh"
+        title="📍 ĐIỂM DANH"
         subtitle="Bãi xe Trần Văn Kỳ · Bãi xe Dịch vụ · Quầy vé: trong Đại Nội"
       >
         <div className="space-y-3">

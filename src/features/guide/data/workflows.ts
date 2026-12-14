@@ -121,7 +121,7 @@ export const workflows: WorkflowDiagram[] = [
         details: [
           'Đưa mã QR cuối vé vào khung xanh, máy tự nhận, không cần bấm chụp. Máy ghi tên lái xe, số xe và bắt đầu tính giờ của riêng xe đó.',
           'Quầy thấy ngay tên lái xe và số xe trên vé trong Điều xe.',
-          'Phải Vào ca và nhận xe (kiểm xe) trước. Đang chở khách thì chưa nhận thêm vé.',
+          'Phải điểm danh Vào ca và chọn xe trước. Đang chở khách thì chưa nhận thêm vé.',
         ],
         shots: [SHOTS.lxQuetQr],
       },
@@ -141,7 +141,7 @@ export const workflows: WorkflowDiagram[] = [
     id: 'vao-ca',
     code: 'SOP-LX-01',
     title: 'Lái xe vào ca và nhận xe',
-    description: 'Vào ca, nhận xe, kiểm xe. Phải xong mới quét QR nhận chuyến được.',
+    description: 'Điểm danh vào ca, rồi chọn xe. Phải xong mới quét QR nhận chuyến được.',
     primaryRole: 'Lái xe',
     nodes: steps('lx1', [
       {
@@ -157,17 +157,16 @@ export const workflows: WorkflowDiagram[] = [
         shots: [SHOTS.lxDiemDanhNut, SHOTS.lxDiemDanh],
       },
       {
-        title: 'Nhận xe và kiểm xe',
+        title: 'Chọn xe',
         role: 'Lái xe',
-        action: "Chọn xe, nhập % pin, tick đủ 5 mục kiểm rồi bấm '🚗 NHẬN XE'.",
+        action: "Điểm danh xong mới chọn được xe: chọn xe rồi bấm '🚗 NHẬN XE'.",
         screen: '/lai-xe',
         details: [
           "Ô 'Xe bạn lái hôm nay': chọn đúng xe mình lái.",
-          "Ô '% pin còn lại': nhập từ 0 đến 100.",
-          'Kiểm thật rồi tick đủ 5 mục: lốp xe; đèn - xi nhan - còi; phanh; gương; ghế và sàn.',
+          'Chưa điểm danh thì chưa chọn được xe: bấm nút to 📍 ĐIỂM DANH trên màn Lái xe.',
           "Bấm '🚗 NHẬN XE'.",
         ],
-        caution: 'Tick là xác nhận đã kiểm thật. Hỏng gì thì báo hỏng, không tick cho qua.',
+        caution: 'Xe có lỗi thì bấm Báo hỏng xe, đừng chạy xe lỗi.',
         shots: [SHOTS.lxNhanXe],
       },
       {
@@ -557,7 +556,7 @@ export const workflows: WorkflowDiagram[] = [
       {
         title: 'Nhận xe khác',
         role: 'Lái xe',
-        action: "Bấm '🔁 Đổi xe', chọn xe, ghi pin, tick kiểm xe và chọn lý do.",
+        action: "Bấm '🔁 Đổi xe', chọn xe và chọn lý do.",
         screen: '/lai-xe',
         details: [
           "Mở '🔁 Đổi xe'. Lý do: Xe hỏng, Hết pin, Đổi theo điều hành, Khác.",

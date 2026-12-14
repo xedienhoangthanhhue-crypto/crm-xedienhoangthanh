@@ -4,19 +4,17 @@ import { useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import { takeCarAction } from '../actions'
-import { CHECKLIST, type Checks, EMPTY_CHECKS, SWAP_REASONS } from '../domain/driver'
+import { SWAP_REASONS } from '../domain/driver'
 
 const field = 'w-full px-3 py-3 rounded-xl border border-slate-300 text-base'
 
 type Props = { cars: string[]; currentCar: string | null; rejoin: boolean }
 
-/** VÀO CA → NHẬN XE: chọn xe chưa ai giữ, nhập % pin, tick đủ kiểm xe (SOP lái xe). */
+/** NHẬN XE: chọn xe chưa ai giữ (đã điểm danh vào ca mới chọn được). Không còn kiểm lốp / gương / pin. */
 export function CarForm({ cars, currentCar, rejoin }: Props) {
   const toast = useToast()
   const [pending, start] = useTransition()
   const [car, setCar] = useState(currentCar ?? '')
-  const [battery, setBattery] = useState('')
-  const [checks, setChecks] = useState<Checks>(EMPTY_CHECKS)
   const [reason, setReason] = useState('')
   // Đã tan ca là đã trả xe: nhận lại xe khác không phải "đổi xe", không hỏi lý do
   const changing = Boolean(!rejoin && currentCar && car && car !== currentCar)
@@ -24,23 +22,12 @@ export function CarForm({ cars, currentCar, rejoin }: Props) {
   function submit(e: React.FormEvent) {
     e.preventDefault()
     start(async () => {
-      const res = await safeAction(
-        takeCarAction({
-          car,
-          battery: battery === '' ? undefined : Number(battery),
-          checks,
-          reason: changing ? reason : undefined,
-        }),
-      )
+      const res = await safeAction(takeCarAction({ car, reason: changing ? reason : undefined }))
       if (!res.ok) {
         toast(res.error, 'warning')
         return
       }
       toast(changing ? `Đã đổi sang xe ${car}` : `Đã nhận xe ${car}`)
-      if (Number(battery) < 30)
-        toast(`Pin xe ${car} chỉ còn ${battery}% — báo Vận hành nếu không đủ chạy`, 'warning')
-      setChecks(EMPTY_CHECKS)
-      setBattery('')
       setReason('')
     })
   }
@@ -48,7 +35,7 @@ export function CarForm({ cars, currentCar, rejoin }: Props) {
   return (
     <form onSubmit={submit} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
       <div className="text-sm font-extrabold text-slate-900">
-        {rejoin ? '🚗 Nhận lại xe để vào ca' : currentCar ? '🔁 Đổi xe' : '🚗 Vào ca · nhận xe'}
+        {rejoin ? '🚗 Nhận lại xe để vào ca' : currentCar ? '🔁 Đổi xe' : '🚗 Chọn xe · nhận xe'}
       </div>
       <div>
         <label htmlFor="dv-car" className="block text-xs font-bold text-slate-600 mb-1">
@@ -64,40 +51,6 @@ export function CarForm({ cars, currentCar, rejoin }: Props) {
           ))}
         </select>
       </div>
-      <div>
-        <label htmlFor="dv-batt" className="block text-xs font-bold text-slate-600 mb-1">
-          % pin còn lại *
-        </label>
-        <input
-          id="dv-batt"
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={100}
-          value={battery}
-          onChange={(e) => setBattery(e.target.value)}
-          className={`${field} text-xl font-bold`}
-        />
-      </div>
-      <fieldset className="space-y-1.5">
-        <legend className="text-xs font-bold text-slate-600 mb-1">
-          Kiểm xe đầu ca (tick đủ mới nhận được)
-        </legend>
-        {CHECKLIST.map((c) => (
-          <label
-            key={c.key}
-            className="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 text-base"
-          >
-            <input
-              type="checkbox"
-              checked={checks[c.key]}
-              onChange={(e) => setChecks((cur) => ({ ...cur, [c.key]: e.target.checked }))}
-              className="w-6 h-6 accent-emerald-600"
-            />
-            {c.label}
-          </label>
-        ))}
-      </fieldset>
       {changing && (
         <div>
           <label htmlFor="dv-why" className="block text-xs font-bold text-slate-600 mb-1">

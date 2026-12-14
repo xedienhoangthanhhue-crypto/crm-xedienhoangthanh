@@ -5,7 +5,6 @@ import {
   isLate,
   type MyOrder,
   minutesLeft,
-  missingChecks,
   photoPath,
   photoStamp,
   queueOf,
@@ -83,15 +82,6 @@ describe('đếm ngược gói', () => {
   it('gói không có thời lượng → không đếm', () => {
     expect(minutesLeft({ ...order, durationMin: null }, Date.now())).toBeNull()
     expect(countdownText(null)).toBe('')
-  })
-})
-
-describe('kiểm xe', () => {
-  it('liệt kê mục chưa tick', () => {
-    expect(missingChecks({ tires: true, lights: false, brakes: true, mirrors: false, seats: true })).toEqual([
-      'Đèn - xi nhan - còi',
-      'Gương',
-    ])
   })
 })
 

@@ -2,6 +2,7 @@
 -- đoàn nhiều xe, tạm nghỉ/tan ca, sắp xếp hàng, chống sửa trực tiếp.
 begin;
 select no_plan();
+insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 -- mã QR trên vé của một đơn
 create function pg_temp.tok(p_code text) returns uuid language sql security definer as $$
   select public_token from public.orders where code = p_code
@@ -34,7 +35,6 @@ insert into public.vehicles (code, status, battery) values
 -- ================= Lái xe 1: nhận xe =================
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.driver_take_car('HL1', 80, '{"tires":true}'::jsonb)$$, 'P0001', null, 'Chưa kiểm đủ → từ chối');
 select throws_ok($$select public.driver_take_car('HL1', 150, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb)$$,
   'P0001', null, 'Pin 150% → từ chối');
 select throws_ok($$select public.driver_take_car('HL4', 80, '{"tires":true,"lights":true,"brakes":true,"mirrors":true,"seats":true}'::jsonb)$$,

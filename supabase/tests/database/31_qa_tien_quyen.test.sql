@@ -2,6 +2,7 @@
 -- Dòng "not ok" = LỖI ĐÃ XÁC NHẬN, mã QA-xxx ghi trong mô tả, chi tiết ở qa/bugs.md. KHÔNG sửa test cho xanh.
 begin;
 select no_plan();
+insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 create function pg_temp.tok(p_code text) returns uuid language sql security definer as $$
   select public_token from public.orders where code = p_code $$;
 

@@ -40,8 +40,6 @@ export async function takeCarAction(input: unknown): Promise<ActionResult> {
   const supabase = await createClient()
   const { error } = await supabase.rpc('driver_take_car', {
     p_car: v.car,
-    p_battery: v.battery,
-    p_checks: v.checks,
     p_reason: v.reason ?? null,
   })
   if (error) return fail(mapError(error.code, error.message))

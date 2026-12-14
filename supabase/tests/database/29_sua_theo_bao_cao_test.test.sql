@@ -1,6 +1,7 @@
 -- 0050: sửa theo báo cáo test tải cao điểm 10/12/2026 — ghi thẳng bị chặn, chốt ca tách cách trả, nhận xe, báo hỏng.
 begin;
 select no_plan();
+insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code) values
   ('SB-L1', 'SB Lái 1', '0957000001', 'Lái xe', 'lai_xe', '1'),

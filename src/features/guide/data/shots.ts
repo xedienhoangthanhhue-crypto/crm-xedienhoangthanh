@@ -24,7 +24,7 @@ export const SHOTS = {
   dxBangTin: s('dx-bang-tin', 'Bảng tin chuyến hôm nay', 1002, 338),
   lxDiemDanhNut: s('lx-diem-danh-nut', 'Nút Điểm danh ở đầu màn hình', 780, 402),
   lxDiemDanh: s('lx-diem-danh', 'Hộp Điểm danh: Vào ca / Ra ca', 780, 563),
-  lxNhanXe: s('lx-nhan-xe', 'Nhận xe: chọn xe, nhập pin, kiểm xe', 752, 1104),
+  lxNhanXe: s('lx-nhan-xe', 'Nhận xe: điểm danh rồi chọn xe', 752, 1104),
   lxChoChuyen: s('lx-cho-chuyen', 'Lái xe: nút quét QR và khách đang chờ', 780, 1068),
   lxNghiTanCa: s('lx-nghi-tan-ca', 'Nút Tạm nghỉ và Tan ca', 780, 224),
   lxQuetQr: s('lx-quet-qr', 'Quét QR: đưa mã trên vé vào khung', 780, 1688),

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CHECKLIST, type DriverHome, type DriverRow, type DriverState } from './domain/driver'
+import type { DriverHome, DriverRow, DriverState } from './domain/driver'
 
 const state = z.enum(['nghi', 'cho', 'toi_luot', 'dang_chay', 'tam_nghi', 'tan_ca'])
 
@@ -82,19 +82,8 @@ export function mapHome(raw: unknown): DriverHome | null {
   }
 }
 
-const checksShape = Object.fromEntries(CHECKLIST.map((c) => [c.key, z.boolean()])) as Record<
-  (typeof CHECKLIST)[number]['key'],
-  z.ZodBoolean
->
-
 export const takeCarSchema = z.object({
   car: z.string().min(1, 'Chọn xe bạn lái hôm nay'),
-  battery: z
-    .number({ error: 'Nhập % pin còn lại của xe' })
-    .int()
-    .min(0, 'Pin từ 0 đến 100')
-    .max(100, 'Pin từ 0 đến 100'),
-  checks: z.object(checksShape),
   reason: z.string().trim().max(200).optional(),
 })
 

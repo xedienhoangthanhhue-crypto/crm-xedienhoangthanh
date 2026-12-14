@@ -470,3 +470,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 14/12/2026 — Hàng chờ: ô tra "khách đứng thứ mấy" (không cần migration)
 - Đầu màn Hàng chờ có ô 🔎 tra theo số thứ tự, 3–4 số cuối SĐT, số đủ (kể cả +84) hoặc tên. Hiện: đứng thứ mấy, phía trước còn bao nhiêu đơn (khách, xe), đã chờ bao lâu, đã được gọi chưa.
 - Tra ngay trên danh sách đang hiển thị (SĐT đã che), không gọi máy chủ, không lộ số đủ.
+
+## 14/12/2026 — Nhận xe phải điểm danh, bỏ kiểm xe/pin (0080)
+- Lái xe **điểm danh vào ca xong mới chọn được xe** (máy chủ kiểm: lần điểm danh gần nhất hôm nay phải là "vào ca"). Chưa điểm danh thì màn Lái xe hiện nút to 📍 ĐIỂM DANH thay cho ô chọn xe. Cài đặt `driver_need_checkin` = `0` để tắt điều kiện này (mặc định bật).
+- Bỏ phần tick kiểm lốp / đèn / phanh / gương / ghế và ô nhập % pin khi nhận xe. `driver_take_car` vẫn nhận pin tuỳ chọn.
+- Nút 📍 Điểm danh trên thanh trên cùng to hơn, tiêu đề hộp "📍 ĐIỂM DANH". Điểm danh xong màn tự tải lại.
+- Cập nhật chữ trong trang Hướng dẫn. Test `49_nhan_xe_phai_diem_danh.test.sql`.

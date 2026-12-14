@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
+import { OPEN_CHECKIN_EVENT } from '@/features/hr'
 import { createClient } from '@/lib/supabase/browser'
 import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
@@ -38,6 +39,8 @@ import { WaitingList } from './waiting-list'
 
 type Props = {
   home: DriverHome
+  /** Đã điểm danh vào ca hôm nay (lần điểm danh gần nhất là "vào ca"). */
+  checkedIn: boolean
   canSelf: boolean
   canConfirm: boolean
   canFixCar: boolean
@@ -53,6 +56,7 @@ const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:o
 /** Màn Lái xe & Hàng lượt: nút TO, dùng một tay. Mọi bước đi qua Server Action → RPC (máy chủ giữ luật). */
 export function DriverScreen({
   home,
+  checkedIn,
   canSelf,
   canConfirm,
   canFixCar,
@@ -210,7 +214,20 @@ export function DriverScreen({
               ↩️ QUAY LẠI CA
             </button>
           )}
-          <CarForm cars={home.cars} currentCar={me?.carCode ?? null} rejoin={state === 'tan_ca'} />
+          {checkedIn ? (
+            <CarForm cars={home.cars} currentCar={me?.carCode ?? null} rejoin={state === 'tan_ca'} />
+          ) : (
+            <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 space-y-3 text-center">
+              <div className="text-lg font-extrabold text-emerald-900">Điểm danh xong mới chọn được xe</div>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event(OPEN_CHECKIN_EVENT))}
+                className={`${big} bg-emerald-600 text-white`}
+              >
+                📍 ĐIỂM DANH
+              </button>
+            </div>
+          )}
         </>
       )}
 

@@ -67,7 +67,7 @@ export const roles: RoleGuide[] = [
     iconName: 'steering',
     description: 'Dùng một màn duy nhất trên điện thoại: nhận xe, chờ lượt, chạy chuyến, trả khách.',
     keyResponsibilities: [
-      'Kiểm xe đầu ca và báo đúng % pin.',
+      'Điểm danh vào ca trước, rồi chọn xe mình lái.',
       'Quét vé khi khách lên xe, chụp ảnh khi khách xuống.',
       'Thu đúng tiền bù giờ máy hiện và nộp lại.',
       'Báo hỏng xe ngay khi phát hiện.',

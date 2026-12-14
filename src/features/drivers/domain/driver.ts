@@ -50,32 +50,10 @@ export type DriverHome = {
   serverNow: string
 }
 
-export const CHECKLIST = [
-  { key: 'tires', label: '🛞 Lốp xe' },
-  { key: 'lights', label: '💡 Đèn - xi nhan - còi' },
-  { key: 'brakes', label: '🛑 Phanh' },
-  { key: 'mirrors', label: '🪞 Gương' },
-  { key: 'seats', label: '🧹 Ghế và sàn' },
-] as const
-export type ChecklistKey = (typeof CHECKLIST)[number]['key']
-export type Checks = Record<ChecklistKey, boolean>
-
-export const EMPTY_CHECKS: Checks = {
-  tires: false,
-  lights: false,
-  brakes: false,
-  mirrors: false,
-  seats: false,
-}
-
 export const SWAP_REASONS = ['Xe hỏng', 'Hết pin', 'Đổi theo điều hành', 'Khác'] as const
 
 /** Tới lượt quá 3 phút chưa đón → tô vàng cho tổ trưởng/quầy (legacy DQ_LATE_MIN). */
 export const LATE_MINUTES = 3
-
-export function missingChecks(checks: Checks): string[] {
-  return CHECKLIST.filter((c) => !checks[c.key]).map((c) => c.label.replace(/^\S+\s/, ''))
-}
 
 /** Hàng chờ theo giờ xếp hàng (giờ máy chủ). */
 export function queueOf(rows: readonly DriverRow[]): DriverRow[] {
@@ -218,7 +196,9 @@ export function describeEvent(e: DriverEvent): string {
     case 'kiem_xe':
       return e.ok === false
         ? `Báo hỏng xe ${e.carCode}: ${String(d.loi ?? '')}`
-        : `Kiểm xe ${e.carCode} · pin ${String(d.battery ?? '?')}%`
+        : d.battery == null
+          ? `Nhận xe ${e.carCode}`
+          : `Nhận xe ${e.carCode} · pin ${String(d.battery)}%`
     case 'doi_xe':
       return `Đổi ${String(d.tu_xe ?? '?')} → ${e.carCode} · ${String(d.ly_do ?? '')}`
     case 'lam_thay':

@@ -1,6 +1,7 @@
 -- M06 Nhật ký lái xe: báo hỏng, xe sửa xong, làm thay ca, xác nhận, khách dọc đường.
 begin;
 select no_plan();
+insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('NK-L1', 'NK Lái 1', '0966000001', 'Lái xe', 'lai_xe',    '1', false),

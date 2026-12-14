@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { DriverScreen, SwRegister } from '@/features/drivers'
 import { getDriverExtras, getDriverHome, getOvertimeDue, getWaitingTickets } from '@/features/drivers/server'
+import { getMyAttendance } from '@/features/hr/server'
 import { requireView } from '@/features/shell'
 
 export default async function LaiXePage() {
@@ -14,10 +15,11 @@ export default async function LaiXePage() {
     )
   }
   const has = (k: string) => access.permissions.includes(k)
-  const [extras, overtime, waitingTickets] = await Promise.all([
+  const [extras, overtime, waitingTickets, mine] = await Promise.all([
     getDriverExtras(has('queue.self')),
     getOvertimeDue(has('queue.self')),
     getWaitingTickets(has('queue.self')),
+    getMyAttendance(),
   ])
   return (
     <>
@@ -30,6 +32,7 @@ export default async function LaiXePage() {
       </Link>
       <DriverScreen
         home={home}
+        checkedIn={mine?.lastKind === 'vao'}
         canSelf={has('queue.self')}
         canConfirm={has('queue.confirm_swap')}
         canFixCar={has('fleet.edit')}
