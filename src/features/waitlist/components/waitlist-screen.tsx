@@ -369,6 +369,8 @@ function Row({
             <span>{r.guests} khách</span>
             <span className="font-bold">{carsNeeded(r.guests)} xe</span>
             {r.name && r.phone && <span>{r.name}</span>}
+            {r.routeName && <span className="font-semibold text-imperial-700">🎫 {r.routeName}</span>}
+            {r.ctvName && <span className="font-semibold text-emerald-700">🤝 CTV {r.ctvName}</span>}
             {isCalled &&
               (hold > 0 ? (
                 <span className="text-slate-900 font-extrabold">

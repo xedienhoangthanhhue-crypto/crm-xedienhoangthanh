@@ -461,3 +461,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Ô tra: 3 số cuối, số đủ (kể cả +84), tên khách hoặc tên CTV. Tự tải lại 20 giây.
 - Nút **⏳ Đưa vào hàng chờ** (quyền `waitlist.manage`): máy chủ lấy SĐT trong DB theo id, không đưa số đủ xuống trình duyệt; không đưa trùng, không đưa khách đã mua vé.
 - RPC mới `lead_board(q)`, `lead_to_waitlist(id)`. Test `47_quay_xem_khach_ctv.test.sql`.
+
+## 14/12/2026 — Hàng chờ giữ gói và CTV, Bán nhanh điền sẵn (0079)
+- Khách CTV đưa vào hàng chờ mang theo **gói khách muốn đi** và **CTV giới thiệu** (cột mới `waitlist.route_code`, `ctv_code`).
+- Màn Hàng chờ hiện thêm dòng 🎫 gói và 🤝 CTV. Bấm "Bán vé" thì Bán nhanh điền sẵn gói, tên, số khách, SĐT (che, chỉ đọc), mở sẵn ô tên.
+- Bán xong, hệ thống tự gắn CTV (khớp SĐT với khách CTV) để tính hoa hồng và báo CTV. Test `48_hang_cho_giu_goi_ctv.test.sql`.

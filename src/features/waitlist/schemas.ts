@@ -57,6 +57,8 @@ export const listSchema = z.object({
       hold_until: z.string().nullable(),
       note: z.string().nullable(),
       is_foreign: z.boolean().default(false),
+      route_name: z.string().nullable().optional(),
+      ctv_name: z.string().nullable().optional(),
     }),
   ),
 })
@@ -67,5 +69,15 @@ export const entrySchema = z.object({
   name: z.string().nullable(),
   phone: z.string(),
   guests: z.number(),
+  route_code: z.string().nullable().optional(),
+  ctv_name: z.string().nullable().optional(),
 })
-export type WaitEntry = { id: string; seq: number; name: string; phone: string; guests: number }
+export type WaitEntry = {
+  id: string
+  seq: number
+  name: string
+  phone: string
+  guests: number
+  routeCode: string
+  ctvName: string
+}

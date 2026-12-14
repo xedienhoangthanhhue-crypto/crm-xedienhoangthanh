@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { LeadAutoMatch, LeadLookup, type LeadMatch } from '@/features/leads'
+import type { WaitEntry } from '@/features/waitlist'
 import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
@@ -43,7 +44,7 @@ export function QuickSell({
   canLookupLeads: boolean
   /** false = chưa nối Viettel: bán vẫn được, hóa đơn làm bù sau */
   invoiceLinked?: boolean
-  waitEntry?: { id: string; seq: number; name: string; phone: string; guests: number } | null
+  waitEntry?: WaitEntry | null
 }) {
   const router = useRouter()
   const toast = useToast()
@@ -51,7 +52,10 @@ export function QuickSell({
   const [guests, setGuests] = useState(waitEntry?.guests ?? 1)
   const [guestText, setGuestText] = useState(String(waitEntry?.guests ?? 1))
   const [routeCode, setRouteCode] = useState(
-    data.routes.find((r) => r.code === 'T02')?.code ?? data.routes[0]?.code ?? '',
+    data.routes.find((r) => r.code === waitEntry?.routeCode)?.code ??
+      data.routes.find((r) => r.code === 'T02')?.code ??
+      data.routes[0]?.code ??
+      '',
   )
   const [payment, setPayment] = useState<Payment>('Tiền mặt')
   const [counter, setCounter] = useState<string>(COUNTERS[0].value)
@@ -63,7 +67,7 @@ export function QuickSell({
   const [dups, setDups] = useState<DuplicateOrder[]>([])
   const [invOn, setInvOn] = useState(false)
   const [inv, setInv] = useState({ company: '', tax: '', address: '', phone: '' })
-  const [moreOpen, setMoreOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(!!waitEntry?.name)
   const [error, setError] = useState('')
   const [lead, setLead] = useState<LeadMatch | null>(null)
   const [qrOpen, setQrOpen] = useState(false)
@@ -315,6 +319,7 @@ export function QuickSell({
         <div className="flex items-center gap-2 p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs">
           <span className="flex-1 font-semibold text-amber-900">
             Đang bán cho khách hàng chờ số {waitEntry.seq} ({waitEntry.phone}) · {waitEntry.guests} khách
+            {waitEntry.ctvName ? ` · CTV ${waitEntry.ctvName}` : ''}
           </span>
           <button
             type="button"
@@ -449,8 +454,9 @@ export function QuickSell({
         </label>
         <input
           id="qs-phone"
-          value={phone}
+          value={waitId && waitEntry?.phone ? waitEntry.phone : phone}
           onChange={(e) => setPhone(e.target.value)}
+          readOnly={!!waitId && !!waitEntry?.phone}
           type="tel"
           inputMode="numeric"
           autoComplete="off"

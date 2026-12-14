@@ -11,6 +11,8 @@ export type WaitRow = {
   holdUntil: string | null
   note: string
   isForeign: boolean
+  routeName: string
+  ctvName: string
 }
 
 export type WaitData = { now: string; freeCars: number; ready: number; rows: WaitRow[] }

@@ -14,6 +14,8 @@ const row = (seq: number, guests: number, status: WaitRow['status'] = 'cho'): Wa
   holdUntil: null,
   note: '',
   isForeign: false,
+  routeName: '',
+  ctvName: '',
 })
 
 describe('hàng chờ đăng ký', () => {

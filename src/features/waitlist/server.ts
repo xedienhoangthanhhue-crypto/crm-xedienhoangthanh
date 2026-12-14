@@ -27,6 +27,8 @@ export async function getWaitlist(): Promise<WaitData> {
       holdUntil: r.hold_until,
       note: r.note ?? '',
       isForeign: r.is_foreign,
+      routeName: r.route_name ?? '',
+      ctvName: r.ctv_name ?? '',
     })),
   }
 }
@@ -38,6 +40,14 @@ export async function getWaitEntry(id: string | undefined): Promise<WaitEntry | 
   const { data } = await supabase.rpc('waitlist_get', { p_id: id })
   const p = entrySchema.safeParse(data)
   return p.success
-    ? { id: p.data.id, seq: p.data.seq, name: p.data.name ?? '', phone: p.data.phone, guests: p.data.guests }
+    ? {
+        id: p.data.id,
+        seq: p.data.seq,
+        name: p.data.name ?? '',
+        phone: p.data.phone,
+        guests: p.data.guests,
+        routeCode: p.data.route_code ?? '',
+        ctvName: p.data.ctv_name ?? '',
+      }
     : null
 }
