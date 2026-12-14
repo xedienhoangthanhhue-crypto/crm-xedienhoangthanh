@@ -6,7 +6,14 @@ import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import type { LeadMatch } from './domain/lead'
-import { createLeadSchema, last3Schema, leadIdSchema, matchRows } from './schemas'
+import {
+  createLeadSchema,
+  last3Schema,
+  leadIdSchema,
+  matchPhonePayload,
+  matchPhoneSchema,
+  matchRows,
+} from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
@@ -69,4 +76,39 @@ export async function lookupLeadAction(last3: unknown): Promise<ActionResult<Lea
       ctvName: r.ctv_name ?? '',
     })),
   )
+}
+
+/** Quầy gõ ĐỦ SĐT: trùng khách CTV giữ chỗ hôm nay thì trả tên CTV (SĐT che) và máy chủ báo CTV. SĐT gửi qua Server Action (AGENTS 9). */
+export async function matchLeadPhoneAction(phone: unknown): Promise<ActionResult<LeadMatch | null>> {
+  const parsed = matchPhoneSchema.safeParse(phone)
+  if (!parsed.success) return ok(null)
+  const allowed = await requirePermission(['lead.lookup', 'ticket.sell', 'waitlist.manage'])
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('lead_match_phone', { p_phone: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  const p = matchPhonePayload.safeParse(data)
+  if (!p.success) return fail('Dữ liệu trả về không đúng định dạng')
+  const r = p.data.match
+  if (!r) return ok(null)
+  return ok({
+    id: r.id,
+    createdAt: r.created_at,
+    customerName: r.customer_name ?? '',
+    phoneMasked: r.phone_masked,
+    guests: r.guests,
+    routeCode: r.route_code ?? '',
+    routeName: r.route_name ?? '',
+    ctvCode: r.ctv_code,
+    ctvName: r.ctv_name ?? '',
+  })
+}
+
+export async function markNotificationsReadAction(): Promise<ActionResult> {
+  const allowed = await requirePermission('lead.create')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('notifications_mark_read')
+  if (error) return fail(mapError(error.code, error.message))
+  return ok(undefined)
 }

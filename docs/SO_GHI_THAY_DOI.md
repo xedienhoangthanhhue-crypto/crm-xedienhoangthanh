@@ -447,3 +447,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Khách phàn nàn: tra ai chạy chuyến (14/12/2026, chủ chốt)
 - `0075`: RPC `trip_lookup(q)` cho quầy vé, lái xe, điều hành, giám đốc (quyền hàng lượt hoặc `ticket.view`). Gõ 3 số cuối hoặc CẢ SỐ SĐT khách (chủ chốt: gõ full vẫn phải ra), hoặc mã vé (từ 4 ký tự) → xe nào, lái xe nào, đón / trả lúc mấy giờ, trả ở đâu. Kết quả luôn chỉ hiện SĐT dạng che, không bao giờ trả số đủ; giới hạn 30 lần / phút; tra theo SĐT ghi nhật ký `PHONE_LOOKUP`. Bỏ đơn đã hủy, 30 ngày gần nhất, tối đa 30 dòng.
 - Ô "🔎 Khách phàn nàn: ai chạy chuyến này?" ở đầu trang `/lai-xe/giam-sat`. Danh sách đơn ở Bán vé: dòng xe + lái xe nay là khung xanh nổi bật.
+
+## Khách CTV: hiện tên CTV + thông báo trong ứng dụng (14/12/2026, chủ chốt, cách A)
+- `0076`: bảng `ctv_notifications` (RLS: CTV chỉ đọc thông báo của mình, giám đốc đọc hết; ghi qua RPC / trigger). RPC `lead_match_phone(phone)`: quầy gõ ĐỦ SĐT (10 số) ở Bán nhanh hoặc Hàng chờ, trùng khách CTV giữ chỗ hôm nay thì trả tên CTV (SĐT che), báo CTV "khách đã tới quầy" (một lần / khách), ghi nhật ký `PHONE_LOOKUP`.
+- `sell_order` tự gắn CTV (nguồn `CTV`, hoa hồng) khi SĐT khách trùng khách CTV giữ chỗ hôm nay dù quầy không bấm chọn (kể cả bán từ Hàng chờ). Khách chuyển "Đã mua vé" thì trigger báo CTV "đã mua vé <mã đơn>".
+- CTV: chuông "🔔 Thông báo" ở đầu trang (số đỏ chưa đọc), tự cập nhật 20 giây, có thông báo mới thì hiện toast + rung. Chưa gửi Zalo / SMS (cách B làm sau khi có tài khoản dịch vụ).

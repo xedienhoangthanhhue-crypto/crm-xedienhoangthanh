@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import type { LeadRoute, MyLead } from '../domain/lead'
-import { myLeadRows } from '../schemas'
+import type { CtvNotification, LeadRoute, MyLead } from '../domain/lead'
+import { myLeadRows, notificationsPayload } from '../schemas'
 
 export async function getLeadPageData(): Promise<{ routes: LeadRoute[]; leads: MyLead[] }> {
   const supabase = await createClient()
@@ -27,5 +27,24 @@ export async function getLeadPageData(): Promise<{ routes: LeadRoute[]; leads: M
           vehicles: l.vehicles,
         }))
       : [],
+  }
+}
+
+/** Thông báo của CTV (khách tới quầy / đã mua vé). Lỗi hoặc không có quyền → rỗng. */
+export async function getMyNotifications(): Promise<{ unread: number; rows: CtvNotification[] }> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('my_notifications')
+  const p = notificationsPayload.safeParse(data)
+  if (error || !p.success) return { unread: 0, rows: [] }
+  return {
+    unread: p.data.unread,
+    rows: p.data.rows.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      message: r.message,
+      orderCode: r.order_code ?? '',
+      createdAt: r.created_at,
+      read: r.read,
+    })),
   }
 }

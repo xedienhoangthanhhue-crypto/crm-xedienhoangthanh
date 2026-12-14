@@ -42,3 +42,19 @@ export const myLeadRow = z.object({
   vehicles: z.number().nullable(),
 })
 export const myLeadRows = z.array(myLeadRow)
+
+export const matchPhoneSchema = z.string().trim().min(9).max(20)
+export const matchPhonePayload = z.object({ match: matchRow.nullable() })
+export const notificationsPayload = z.object({
+  unread: z.number(),
+  rows: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.enum(['toi_quay', 'da_mua']),
+      message: z.string(),
+      order_code: z.string().nullable(),
+      created_at: z.string(),
+      read: z.boolean(),
+    }),
+  ),
+})

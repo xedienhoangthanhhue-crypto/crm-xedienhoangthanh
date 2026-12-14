@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation'
 import { logoutAction } from '@/features/auth'
 import { CheckinButton } from '@/features/hr'
 import { getMyAttendance } from '@/features/hr/server'
+import { NotificationBell } from '@/features/leads'
+import { getMyNotifications } from '@/features/leads/server'
 import { AppShell, getAccess, hasSidebar, ROLE_LABEL, visibleNav } from '@/features/shell'
 import { getClaims } from '@/shared/auth/session'
 
@@ -10,6 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const access = await getAccess()
   if (!access) redirect('/')
   const mine = await getMyAttendance()
+  const notes = access.permissions.includes('lead.create') ? await getMyNotifications() : null
   return (
     <AppShell
       nav={visibleNav(access.permissions)}
@@ -17,7 +20,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       userName={access.full_name}
       withSidebar={hasSidebar(access.role)}
       logout={logoutAction}
-      headerSlot={mine ? <CheckinButton last={{ kind: mine.lastKind, at: mine.lastAt }} /> : null}
+      headerSlot={
+        <>
+          {notes ? <NotificationBell unread={notes.unread} rows={notes.rows} /> : null}
+          {mine ? <CheckinButton last={{ kind: mine.lastKind, at: mine.lastAt }} /> : null}
+        </>
+      }
     >
       {children}
     </AppShell>

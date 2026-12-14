@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { LeadAutoMatch } from '@/features/leads'
 import { safeAction } from '@/shared/errors'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { Modal } from '@/shared/ui/modal'
@@ -130,6 +131,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
                   className={`${field} w-full mt-1 text-base`}
                 />
               </label>
+              <LeadAutoMatch phone={phone} />
             </>
           ) : (
             <>
@@ -143,6 +145,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
                   className={`${field} w-full mt-1 text-base`}
                 />
               </label>
+              <LeadAutoMatch phone={phone} />
               <label className="block text-xs font-bold text-slate-600">
                 Số khách
                 <input

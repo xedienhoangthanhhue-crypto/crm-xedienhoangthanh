@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
-import { LeadLookup, type LeadMatch } from '@/features/leads'
+import { LeadAutoMatch, LeadLookup, type LeadMatch } from '@/features/leads'
 import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
@@ -106,6 +106,23 @@ export function QuickSell({
     const g = clampGuests(v)
     setGuests(g)
     setGuestText(String(g))
+  }, [])
+
+  /** Gõ đủ SĐT trùng khách CTV: gắn CTV vào đơn (giữ nguyên gói / số khách quầy đã chọn). Bỏ số thì bỏ gắn. */
+  const autoLeadId = useRef<string | null>(null)
+  const onAutoMatch = useCallback((m: LeadMatch | null) => {
+    if (m) {
+      autoLeadId.current = m.id
+      setLead(m)
+      setSource('CTV')
+      setCtvCode(m.ctvCode)
+      setName((n) => n || m.customerName)
+    } else if (autoLeadId.current) {
+      autoLeadId.current = null
+      setLead(null)
+      setSource('Khách tự đến')
+      setCtvCode('')
+    }
   }, [])
 
   function pickLead(m: LeadMatch) {
@@ -440,6 +457,7 @@ export function QuickSell({
           placeholder={lead ? 'Đã có số của khách CTV' : '0905 …'}
           className="w-full px-3 py-3 rounded-xl border-2 border-slate-200 text-base font-semibold focus:border-imperial-700 outline-none"
         />
+        <LeadAutoMatch phone={phone} onMatch={onAutoMatch} />
         {dups.length > 0 && (
           <div
             role="alert"

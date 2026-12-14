@@ -1,1 +1,1 @@
-export { getLeadPageData } from './data/my-leads'
+export { getLeadPageData, getMyNotifications } from './data/my-leads'

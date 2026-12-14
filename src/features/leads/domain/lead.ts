@@ -61,3 +61,12 @@ export function describeMatch(m: LeadMatch, time: string): string {
     .filter(Boolean)
     .join(' · ')
 }
+
+export type CtvNotification = {
+  id: string
+  kind: 'toi_quay' | 'da_mua'
+  message: string
+  orderCode: string
+  createdAt: string
+  read: boolean
+}
