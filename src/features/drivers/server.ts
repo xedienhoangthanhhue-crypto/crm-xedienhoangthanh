@@ -1,4 +1,5 @@
 export {
+  getDriverBoard,
   getDriverExtras,
   getDriverHome,
   getLocationCheck,

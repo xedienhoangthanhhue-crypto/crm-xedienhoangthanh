@@ -1,7 +1,8 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
+import type { DriverBoard } from '../domain/board'
 import type { DriverEvent, DriverHome, OvertimeDue, RoadRoute, WaitingTicket } from '../domain/driver'
-import { duePayload, eventRows, mapHome, rosterRows, waitingPayload } from '../schemas'
+import { boardPayload, duePayload, eventRows, mapHome, rosterRows, waitingPayload } from '../schemas'
 
 /** Một lần gọi RPC cho cả màn lái xe và bảng hàng lượt (4G). Không có SĐT khách. */
 export async function getDriverHome(): Promise<DriverHome | null> {
@@ -94,4 +95,40 @@ export async function getWaitingTickets(canSelf: boolean): Promise<WaitingTicket
     groupSeq: r.group_seq,
     groupSize: r.group_size,
   }))
+}
+
+/** Bảng giám sát chéo: xe đang chở khách + chuyến đã chạy trong ngày. Không có SĐT / tiền / toạ độ. */
+export async function getDriverBoard(): Promise<DriverBoard | null> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_board')
+  const p = boardPayload.safeParse(data)
+  if (error || !p.success) return null
+  const d = p.data
+  return {
+    now: d.now,
+    me: d.me ?? '',
+    running: d.running.map((r) => ({
+      staffCode: r.staff_code,
+      fullName: r.full_name ?? r.staff_code,
+      team: r.team ?? '',
+      carCode: r.car_code ?? '—',
+      routeName: r.route_name ?? '',
+      durationMin: r.duration_min,
+      guests: r.guests,
+      startedAt: r.started_at,
+      dropoffPlace: r.dropoff_place,
+      returnMin: r.return_min,
+    })),
+    trips: d.trips.map((t) => ({
+      staffCode: t.staff_code,
+      fullName: t.full_name ?? t.staff_code,
+      carCode: t.car_code ?? '—',
+      routeName: t.route_name ?? '',
+      guests: t.guests,
+      startedAt: t.started_at,
+      dropoffAt: t.dropoff_at,
+      dropoffPlace: t.dropoff_place,
+      status: t.status,
+    })),
+  }
 }

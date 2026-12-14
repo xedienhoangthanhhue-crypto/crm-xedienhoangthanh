@@ -177,3 +177,33 @@ export const waitingPayload = z.object({
     }),
   ),
 })
+
+const runningRow = z.object({
+  staff_code: z.string(),
+  full_name: z.string().nullable(),
+  team: z.string().nullable(),
+  car_code: z.string().nullable(),
+  route_name: z.string().nullable(),
+  duration_min: z.number().nullable(),
+  guests: z.number(),
+  started_at: z.string().nullable(),
+  dropoff_place: z.string().nullable(),
+  return_min: z.number().nullable(),
+})
+const tripRow = z.object({
+  staff_code: z.string(),
+  full_name: z.string().nullable(),
+  car_code: z.string().nullable(),
+  route_name: z.string().nullable(),
+  guests: z.number(),
+  started_at: z.string().nullable(),
+  dropoff_at: z.string().nullable(),
+  dropoff_place: z.string().nullable(),
+  status: z.string(),
+})
+export const boardPayload = z.object({
+  now: z.string(),
+  me: z.string().nullable(),
+  running: z.array(runningRow),
+  trips: z.array(tripRow),
+})

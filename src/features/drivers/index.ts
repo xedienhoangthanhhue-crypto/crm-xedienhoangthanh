@@ -7,6 +7,7 @@ export {
   startTripAction,
   takeCarAction,
 } from './actions'
+export { BoardScreen } from './components/board-screen'
 export { DriverScreen } from './components/driver-screen'
 export { SwRegister } from './components/sw-register'
 export type { DriverHome } from './domain/driver'

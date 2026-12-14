@@ -431,3 +431,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Giờ xe về bãi theo điểm trả khách (14/12/2026, chủ chốt)
 - `0071`: thêm điểm trả "Nguyễn Hoàng"; cài đặt `dropoff_return_min` = Chương Đức 5 phút, Hòa Bình 10, Kiến Trung 10, Nguyễn Hoàng 15 (Thái Hòa không tính). Khi lái xe báo đã trả khách (hoặc quầy hoàn tất chuyến), máy chủ ghi giờ dự kiến về bãi vào vị trí xe: "Đang về bãi · trả khách 09:05 · về bãi 09:15". Đoàn trả nhiều điểm: lấy điểm lâu nhất.
 - Hiển thị: Điều xe (quầy) "Dự kiến về bãi lúc 09:15 (còn 10 phút)", tivi `/tivi` khung "Xe sắp về bãi", trang `/luot` (lái xe) "Xe đang về bãi: 12 (còn 7 phút)".
+
+## Lái xe giám sát chéo nhau (14/12/2026, chủ chốt)
+- `0072`: RPC `driver_board()` (quyền `queue.self` / `queue.reorder` / `queue.view`) trả xe đang chở khách (lái xe, xe, gói, giờ đi, còn bao lâu, điểm trả, số phút về bãi) và mọi chuyến đã chạy trong ngày của từng lái xe. KHÔNG có SĐT, tên khách, tiền, toạ độ.
+- Điểm trả và giờ về bãi tự hiện khi lái xe bấm "Đã trả khách" như cũ, không có nút báo riêng.
+- Màn mới `/lai-xe/giam-sat` (nút "Xem xe khác đang chạy & chuyến trong ngày" ở đầu màn Lái xe): thẻ từng xe đang chạy (quá giờ đỏ) + danh sách chuyến trong ngày theo từng lái xe.

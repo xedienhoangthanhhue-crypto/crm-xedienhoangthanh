@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { DriverScreen, SwRegister } from '@/features/drivers'
 import { getDriverExtras, getDriverHome, getOvertimeDue, getWaitingTickets } from '@/features/drivers/server'
 import { requireView } from '@/features/shell'
@@ -21,6 +22,12 @@ export default async function LaiXePage() {
   return (
     <>
       <SwRegister />
+      <Link
+        href="/lai-xe/giam-sat"
+        className="block text-center rounded-2xl bg-slate-800 text-white font-bold py-3 mb-3"
+      >
+        👀 Xem xe khác đang chạy & chuyến trong ngày
+      </Link>
       <DriverScreen
         home={home}
         canSelf={has('queue.self')}
