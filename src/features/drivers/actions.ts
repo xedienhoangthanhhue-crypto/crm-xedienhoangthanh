@@ -5,12 +5,15 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
+import type { LookupRow } from './domain/board'
 import {
   carCodeSchema,
   collectSchema,
   coverSchema,
   eventIdSchema,
   faultSchema,
+  lookupPayload,
+  lookupQuery,
   photoSchema,
   placeSchema,
   roadSchema,
@@ -219,4 +222,33 @@ export async function ackNoticeAction(): Promise<ActionResult> {
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)
+}
+
+/** Khách phàn nàn: tra 3 số cuối SĐT (hoặc mã vé) ra xe nào, lái xe nào chạy. SĐT gửi qua Server Action, kết quả chỉ dạng che. */
+export async function tripLookupAction(q: unknown): Promise<ActionResult<LookupRow[]>> {
+  const parsed = lookupQuery.safeParse(q)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission(['queue.self', 'queue.reorder', 'queue.view', 'ticket.view'])
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('trip_lookup', { p_q: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  const p = lookupPayload.safeParse(data)
+  if (!p.success) return fail('Không đọc được kết quả tra, thử lại')
+  return ok(
+    p.data.rows.map((r) => ({
+      code: r.code,
+      createdAt: r.created_at,
+      status: r.status,
+      phoneMasked: r.phone_masked ?? '',
+      routeName: r.route_name ?? '',
+      guests: r.guests,
+      cars: r.cars ?? '',
+      drivers: r.drivers ?? '',
+      startedAt: r.started_at,
+      dropoffAt: r.dropoff_at,
+      dropoffPlace: r.dropoff_place ?? '',
+      counter: r.counter ?? '',
+    })),
+  )
 }

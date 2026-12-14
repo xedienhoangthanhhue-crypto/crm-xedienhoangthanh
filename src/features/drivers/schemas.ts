@@ -208,3 +208,28 @@ export const boardPayload = z.object({
   running: z.array(runningRow),
   trips: z.array(tripRow),
 })
+
+export const lookupQuery = z
+  .string()
+  .trim()
+  .min(3, 'Gõ 3 số cuối hoặc cả số SĐT khách, hoặc mã vé')
+  .max(30, 'Gõ ngắn lại')
+export const lookupPayload = z.object({
+  now: z.string(),
+  rows: z.array(
+    z.object({
+      code: z.string(),
+      created_at: z.string(),
+      status: z.string(),
+      phone_masked: z.string().nullable(),
+      route_name: z.string().nullable(),
+      guests: z.number(),
+      cars: z.string().nullable(),
+      drivers: z.string().nullable(),
+      started_at: z.string().nullable(),
+      dropoff_at: z.string().nullable(),
+      dropoff_place: z.string().nullable(),
+      counter: z.string().nullable(),
+    }),
+  ),
+})

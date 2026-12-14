@@ -328,8 +328,8 @@ export function OrdersPanel({
                 {o.guests} khách · {o.vehicles} xe{o.cars ? ` (${o.cars})` : ''}
               </div>
               {o.drivers && (
-                <div className="mt-0.5 text-slate-700">
-                  🧑‍✈️ Lái xe: <b>{o.drivers}</b>
+                <div className="mt-1 rounded-lg border border-blue-300 bg-blue-50 p-2 text-slate-900">
+                  🚗 Xe <b>{o.cars || '—'}</b> · 🧑‍✈️ Lái xe: <b>{o.drivers}</b>
                   {o.startedAt ? ` · đón ${formatTimeDate(o.startedAt)}` : ''}
                   {o.dropoffAt ? ` · trả ${formatTimeDate(o.dropoffAt)}` : ''}
                   {o.dropoffPlace ? ` · 📍 ${o.dropoffPlace}` : ''}

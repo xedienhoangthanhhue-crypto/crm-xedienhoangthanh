@@ -5,6 +5,7 @@ import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { type DriverBoard, expectedBackMs, progress, tripMinutes } from '../domain/board'
 import { countdownText } from '../domain/driver'
+import { TripLookup } from './trip-lookup'
 import { useNow } from './use-driver-live'
 
 const hm = (iso: string | null) => (iso ? formatTimeDate(iso).slice(0, 5) : '—')
@@ -31,6 +32,8 @@ export function BoardScreen({ board }: { board: DriverBoard }) {
           ← Về hàng lượt
         </Link>
       </div>
+
+      <TripLookup />
 
       <section className="space-y-2">
         <h2 className="font-bold text-slate-800">🚗 Đang chở khách ({board.running.length})</h2>

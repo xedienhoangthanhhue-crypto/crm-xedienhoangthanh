@@ -443,3 +443,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Khách chờ xe: tô màu theo đoàn (14/12/2026, chủ chốt)
 - `0074`: `driver_waiting` trả thêm `group_id`. Danh sách "Khách đang chờ xe" của lái xe: các vé cùng một đoàn nhiều xe cùng màu (thanh màu bên trái + nhãn "ĐOÀN A · 3 xe · còn N vé chờ"); đoàn khác màu khác chữ. Vé lẻ giữ nguyên.
+
+## Khách phàn nàn: tra ai chạy chuyến (14/12/2026, chủ chốt)
+- `0075`: RPC `trip_lookup(q)` cho quầy vé, lái xe, điều hành, giám đốc (quyền hàng lượt hoặc `ticket.view`). Gõ 3 số cuối hoặc CẢ SỐ SĐT khách (chủ chốt: gõ full vẫn phải ra), hoặc mã vé (từ 4 ký tự) → xe nào, lái xe nào, đón / trả lúc mấy giờ, trả ở đâu. Kết quả luôn chỉ hiện SĐT dạng che, không bao giờ trả số đủ; giới hạn 30 lần / phút; tra theo SĐT ghi nhật ký `PHONE_LOOKUP`. Bỏ đơn đã hủy, 30 ngày gần nhất, tối đa 30 dòng.
+- Ô "🔎 Khách phàn nàn: ai chạy chuyến này?" ở đầu trang `/lai-xe/giam-sat`. Danh sách đơn ở Bán vé: dòng xe + lái xe nay là khung xanh nổi bật.

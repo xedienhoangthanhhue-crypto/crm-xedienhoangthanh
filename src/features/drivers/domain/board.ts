@@ -50,3 +50,18 @@ export function tripMinutes(t: Pick<DayTrip, 'startedAt' | 'dropoffAt'>): number
   const m = Math.round((Date.parse(t.dropoffAt) - Date.parse(t.startedAt)) / 60000)
   return Number.isNaN(m) || m < 0 ? null : m
 }
+
+export type LookupRow = {
+  code: string
+  createdAt: string
+  status: string
+  phoneMasked: string
+  routeName: string
+  guests: number
+  cars: string
+  drivers: string
+  startedAt: string | null
+  dropoffAt: string | null
+  dropoffPlace: string
+  counter: string
+}

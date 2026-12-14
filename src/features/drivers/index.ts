@@ -6,6 +6,7 @@ export {
   setStateAction,
   startTripAction,
   takeCarAction,
+  tripLookupAction,
 } from './actions'
 export { BoardScreen } from './components/board-screen'
 export { DriverScreen } from './components/driver-screen'
