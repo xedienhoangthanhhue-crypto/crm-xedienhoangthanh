@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
+import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import {
@@ -53,6 +54,8 @@ const emptyForm: Form = {
 /** Đội xe (M08): thẻ xe, lọc trạng thái, thêm/sửa, nhập nhiều, ngừng xe, tải CSV, bản đồ GPS. */
 export function FleetScreen({ cars, drivers, canEdit, canSetStatus, canGps }: Props) {
   const toast = useToast()
+  // Lái xe nhận xe / báo trả khách thì tên tài xế, vị trí xe tự cập nhật, khỏi bấm tải lại
+  useLiveRefresh(15000, { pulse: true })
   const [pending, start] = useTransition()
   const [filter, setFilter] = useState('ALL')
   const [form, setForm] = useState<Form | null>(null)
