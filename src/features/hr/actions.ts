@@ -13,6 +13,7 @@ import {
   attSettingsSchema,
   checkinSchema,
   codeSchema,
+  distanceSchema,
   pricingSchema,
   staffSchema,
 } from './schemas'
@@ -195,5 +196,34 @@ export async function checkinAction(input: unknown): Promise<ActionResult<Checki
     place: r.place ?? '',
     distanceM: r.distance_m ?? 0,
     lateMin: r.late_min ?? 0,
+  })
+}
+
+export type DistanceResult = { place: string; distanceM: number; radiusM: number; ok: boolean; needM: number }
+
+/** Xem trước khoảng cách tới bãi điểm danh (máy chủ tính, không lộ toạ độ bãi, không ghi gì). */
+export async function checkinDistanceAction(input: unknown): Promise<ActionResult<DistanceResult>> {
+  const parsed = distanceSchema.safeParse(input)
+  if (!parsed.success) return fail('Không đọc được vị trí, bật định vị rồi thử lại')
+  if (!(await getClaims())) return fail('Phiên đăng nhập đã hết, đăng nhập lại rồi điểm danh')
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('attendance_distance', {
+    p_lat: parsed.data.lat,
+    p_lng: parsed.data.lng,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  const r = (data ?? {}) as {
+    place?: string
+    distance_m?: number
+    radius_m?: number
+    ok?: boolean
+    need_m?: number
+  }
+  return ok({
+    place: r.place ?? '',
+    distanceM: r.distance_m ?? 0,
+    radiusM: r.radius_m ?? 0,
+    ok: r.ok === true,
+    needM: r.need_m ?? 0,
   })
 }

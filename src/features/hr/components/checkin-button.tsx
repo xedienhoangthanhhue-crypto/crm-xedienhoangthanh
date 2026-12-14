@@ -5,7 +5,7 @@ import { safeAction } from '@/shared/errors'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
-import { checkinAction } from '../actions'
+import { checkinAction, checkinDistanceAction, type DistanceResult } from '../actions'
 
 type Last = { kind: 'vao' | 'ra' | null; at: string | null }
 
@@ -16,6 +16,34 @@ export function CheckinButton({ last }: { last: Last }) {
   const [pending, start] = useTransition()
   const [state, setState] = useState<Last>(last)
   const [locating, setLocating] = useState(false)
+  const [dist, setDist] = useState<DistanceResult | null>(null)
+  const [distMsg, setDistMsg] = useState('')
+  const [measuring, setMeasuring] = useState(false)
+
+  /** Đo khoảng cách tới bãi điểm danh gần nhất (máy chủ tính). Chưa ghi điểm danh. */
+  function measure() {
+    if (!navigator.geolocation) {
+      setDistMsg('Trình duyệt không hỗ trợ định vị')
+      return
+    }
+    setMeasuring(true)
+    setDistMsg('')
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const res = await safeAction(
+          checkinDistanceAction({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        )
+        setMeasuring(false)
+        if (res.ok) setDist(res.data)
+        else setDistMsg(res.error)
+      },
+      () => {
+        setMeasuring(false)
+        setDistMsg('Không lấy được vị trí. Hãy cho phép định vị cho trang này rồi bấm Đo lại')
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    )
+  }
 
   function go(kind: 'vao' | 'ra') {
     if (!navigator.geolocation) {
@@ -61,7 +89,10 @@ export function CheckinButton({ last }: { last: Last }) {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true)
+          measure()
+        }}
         className="px-3 min-h-11 sm:min-h-0 sm:py-1 rounded-lg text-xs font-semibold whitespace-nowrap border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
       >
         📍 Điểm danh
@@ -78,9 +109,42 @@ export function CheckinButton({ last }: { last: Last }) {
               ? `Lần gần nhất hôm nay: ${state.kind === 'vao' ? 'vào ca' : 'ra ca'} lúc ${formatDateTime(state.at)}`
               : 'Hôm nay bạn chưa điểm danh.'}
           </p>
-          <p className="text-[11px] text-slate-500">
-            Máy chủ tự tính khoảng cách từ vị trí của bạn; ở quá xa sẽ bị từ chối.
-          </p>
+          <div
+            role="status"
+            className={`rounded-xl border-2 p-3 text-sm ${
+              dist
+                ? dist.ok
+                  ? 'border-emerald-400 bg-emerald-50'
+                  : 'border-rose-400 bg-rose-50'
+                : 'border-slate-200 bg-slate-50'
+            }`}
+          >
+            {measuring && <span className="text-slate-600">📡 Đang đo khoảng cách tới bãi điểm danh…</span>}
+            {!measuring && dist && (
+              <>
+                <div className="font-bold text-slate-900">
+                  📏 Bạn đang cách {dist.place} khoảng {dist.distanceM.toLocaleString('vi-VN')} m
+                </div>
+                <div className={dist.ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
+                  {dist.ok
+                    ? `✅ Trong phạm vi ${dist.radiusM} m, điểm danh được`
+                    : `❌ Cần lại gần thêm khoảng ${dist.needM.toLocaleString('vi-VN')} m (phải trong ${dist.radiusM} m)`}
+                </div>
+              </>
+            )}
+            {!measuring && !dist && (
+              <span className="text-rose-700">{distMsg || 'Chưa đo được khoảng cách.'}</span>
+            )}
+            {!measuring && dist && distMsg && <div className="text-rose-700">{distMsg}</div>}
+            <button
+              type="button"
+              disabled={measuring}
+              onClick={measure}
+              className="mt-2 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 disabled:opacity-50"
+            >
+              🔄 Đo lại
+            </button>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"

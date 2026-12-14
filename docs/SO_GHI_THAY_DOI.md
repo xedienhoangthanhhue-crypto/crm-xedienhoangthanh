@@ -436,3 +436,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `0072`: RPC `driver_board()` (quyền `queue.self` / `queue.reorder` / `queue.view`) trả xe đang chở khách (lái xe, xe, gói, giờ đi, còn bao lâu, điểm trả, số phút về bãi) và mọi chuyến đã chạy trong ngày của từng lái xe. KHÔNG có SĐT, tên khách, tiền, toạ độ.
 - Điểm trả và giờ về bãi tự hiện khi lái xe bấm "Đã trả khách" như cũ, không có nút báo riêng.
 - Màn mới `/lai-xe/giam-sat` (nút "Xem xe khác đang chạy & chuyến trong ngày" ở đầu màn Lái xe): thẻ từng xe đang chạy (quá giờ đỏ) + danh sách chuyến trong ngày theo từng lái xe.
+
+## Hiện khoảng cách khi điểm danh (14/12/2026, chủ chốt)
+- `0073`: RPC `attendance_distance(lat, lng)` chỉ đọc: máy chủ trả tên bãi gần nhất, số mét, bán kính cho phép, còn phải lại gần bao nhiêu mét. Không trả toạ độ bãi, không ghi điểm danh.
+- Hộp "Điểm danh": mở ra là tự đo, hiện "Bạn đang cách Bãi xe Trần Văn Kỳ khoảng 320 m" + xanh (trong phạm vi, điểm danh được) hoặc đỏ (cần lại gần thêm N m). Nút "Đo lại".

@@ -182,3 +182,8 @@ export const checkinSchema = z.object({
   lng: z.number().min(-180).max(180),
   accuracy: z.number().int().min(0).max(100000).nullable(),
 })
+
+export const distanceSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+})
