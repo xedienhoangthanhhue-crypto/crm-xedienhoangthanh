@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
@@ -82,10 +82,19 @@ export function CounterReportScreen({ today, report, canReport, canExport, from,
   const router = useRouter()
   const toast = useToast()
   const [pending, start] = useTransition()
+  const [loading, startNav] = useTransition()
   const [f, setF] = useState(from)
   const [t, setT] = useState(to)
   const s = report.summary
-  const go = (a: string, b: string) => router.push(`/tong-quan?tab=counter&from=${a}&to=${b}`)
+  useEffect(() => {
+    setF(from)
+    setT(to)
+  }, [from, to])
+  const go = (a: string, b: string) => {
+    setF(a)
+    setT(b)
+    startNav(() => router.push(`/tong-quan?tab=counter&from=${a}&to=${b}`))
+  }
 
   function download() {
     start(async () => {
@@ -108,7 +117,7 @@ export function CounterReportScreen({ today, report, canReport, canExport, from,
   }
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${loading ? 'opacity-60 pointer-events-none' : ''}`} aria-busy={loading}>
       <ReportTabs tab="counter" today={today} canReport={canReport} canCounter />
       <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2">
         {(['today', 'week', 'month'] as Preset[]).map((p) => (
@@ -142,7 +151,7 @@ export function CounterReportScreen({ today, report, canReport, canExport, from,
           onChange={(e) => setT(e.target.value)}
         />
         <button type="button" className={btn} onClick={() => f && t && go(f, t)}>
-          Xem
+          {loading ? 'Đang tải…' : 'Xem'}
         </button>
         {canExport && (
           <button
