@@ -245,6 +245,7 @@ export type WaitingTicket = {
   phone: string
   groupSeq: number | null
   groupSize: number | null
+  groupId: string | null
 }
 
 /** Chờ quá ngần này phút thì báo đỏ (chủ giữ cảnh báo 10/12/2026). */

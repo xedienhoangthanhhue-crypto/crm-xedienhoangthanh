@@ -174,6 +174,7 @@ export const waitingPayload = z.object({
       phone: z.string().nullable(),
       group_seq: z.number().nullable(),
       group_size: z.number().nullable(),
+      group_id: z.string().nullable().optional(),
     }),
   ),
 })

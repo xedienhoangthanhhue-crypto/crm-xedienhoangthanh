@@ -94,6 +94,7 @@ export async function getWaitingTickets(canSelf: boolean): Promise<WaitingTicket
     phone: r.phone ?? '',
     groupSeq: r.group_seq,
     groupSize: r.group_size,
+    groupId: r.group_id ?? null,
   }))
 }
 

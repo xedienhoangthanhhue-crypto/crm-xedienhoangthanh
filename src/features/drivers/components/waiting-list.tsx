@@ -1,11 +1,28 @@
 import { WAIT_ALERT_MIN, type WaitingTicket, waitedMinutes } from '../domain/driver'
+import { type GroupInfo, groupInfos } from '../domain/groups'
 
-function Row({ t, nowMs, index }: { t: WaitingTicket; nowMs: number; index: number }) {
+function Row({
+  t,
+  nowMs,
+  index,
+  group,
+}: {
+  t: WaitingTicket
+  nowMs: number
+  index: number
+  group: GroupInfo | null
+}) {
   const waited = waitedMinutes(t.createdAt, nowMs)
   const late = waited >= WAIT_ALERT_MIN
   return (
     <li
-      className={`rounded-xl border p-3 text-sm space-y-1.5 ${late ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200'}`}
+      className={`rounded-xl border p-3 text-sm space-y-1.5 ${
+        group
+          ? `${group.color.card} border-l-8 ${group.color.stripe}`
+          : late
+            ? 'bg-rose-50 border-rose-300'
+            : 'bg-white border-slate-200'
+      }`}
     >
       <div className="flex items-center gap-2 flex-wrap">
         <span className="grid place-items-center min-w-8 h-8 px-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">
@@ -21,6 +38,11 @@ function Row({ t, nowMs, index }: { t: WaitingTicket; nowMs: number; index: numb
         >
           ⏱ Chờ {waited} phút
         </span>
+        {group && (
+          <span className={`px-2.5 py-1 rounded-lg font-extrabold text-xs ${group.color.badge}`}>
+            ĐOÀN {group.letter} · {group.size} xe · còn {group.waiting} vé chờ
+          </span>
+        )}
         <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-xs">
           1 xe
           {t.groupSize && t.groupSize > 1 ? ` (xe ${t.groupSeq}/${t.groupSize} của đoàn)` : ''}
@@ -42,14 +64,26 @@ export function WaitingList({ tickets, nowMs }: { tickets: WaitingTicket[]; nowM
       </div>
     )
   }
+  const groups = groupInfos(tickets)
   return (
     <section aria-label="Khách đang chờ xe" className="space-y-2">
       <h2 className="text-sm font-extrabold text-slate-800">
         👥 Khách đang chờ xe ({tickets.length}) — chờ lâu nhất đón trước
       </h2>
+      {groups.size > 0 && (
+        <p className="text-xs font-semibold text-slate-700">
+          Các vé cùng màu là cùng một đoàn: đoàn nhiều xe phải đủ xe mới chạy.
+        </p>
+      )}
       <ul className="space-y-2">
         {tickets.map((t, i) => (
-          <Row key={t.code} t={t} nowMs={nowMs} index={i} />
+          <Row
+            key={t.code}
+            t={t}
+            nowMs={nowMs}
+            index={i}
+            group={t.groupId ? (groups.get(t.groupId) ?? null) : null}
+          />
         ))}
       </ul>
     </section>

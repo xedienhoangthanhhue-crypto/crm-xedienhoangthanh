@@ -440,3 +440,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Hiện khoảng cách khi điểm danh (14/12/2026, chủ chốt)
 - `0073`: RPC `attendance_distance(lat, lng)` chỉ đọc: máy chủ trả tên bãi gần nhất, số mét, bán kính cho phép, còn phải lại gần bao nhiêu mét. Không trả toạ độ bãi, không ghi điểm danh.
 - Hộp "Điểm danh": mở ra là tự đo, hiện "Bạn đang cách Bãi xe Trần Văn Kỳ khoảng 320 m" + xanh (trong phạm vi, điểm danh được) hoặc đỏ (cần lại gần thêm N m). Nút "Đo lại".
+
+## Khách chờ xe: tô màu theo đoàn (14/12/2026, chủ chốt)
+- `0074`: `driver_waiting` trả thêm `group_id`. Danh sách "Khách đang chờ xe" của lái xe: các vé cùng một đoàn nhiều xe cùng màu (thanh màu bên trái + nhãn "ĐOÀN A · 3 xe · còn N vé chờ"); đoàn khác màu khác chữ. Vé lẻ giữ nguyên.
