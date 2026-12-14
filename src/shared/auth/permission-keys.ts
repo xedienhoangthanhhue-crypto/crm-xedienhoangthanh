@@ -41,6 +41,7 @@ export const PERMISSION_KEYS = [
   'pricing.edit',
   'report.view',
   'report.export',
+  'report.counter_export',
   'settings.roles',
   'settings.bank_accounts',
   'settings.general',

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { CounterGroup, CounterReport } from './domain/counter'
 import type { Dashboard, Report } from './domain/reports'
 
 const kpi = z.object({
@@ -105,3 +106,123 @@ export function mapReport(raw: unknown): Report | null {
 
 export const dateField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày không đúng')
 export const rangeSchema = z.object({ from: dateField, to: dateField })
+
+const cGroup = z.object({
+  name: z.string(),
+  code: z.string().nullish(),
+  orders: z.number(),
+  guests: z.number().nullish(),
+  cars: z.number().nullish(),
+  amount: z.number(),
+})
+const cRow = z.object({
+  code: z.string(),
+  created_at: z.string(),
+  counter: z.string().nullable(),
+  seller: z.string().nullable(),
+  route: z.string().nullable(),
+  guests: z.number(),
+  cars: z.number().nullable(),
+  amount: z.number(),
+  payment: z.string().nullable(),
+  status: z.string(),
+  source: z.string().nullable(),
+  ctv: z.string().nullable(),
+  customer: z.string().nullable(),
+  phone: z.string().nullable(),
+  vehicles: z.string().nullable(),
+  drivers: z.string().nullable(),
+  started_at: z.string().nullable(),
+  ended_at: z.string().nullable(),
+  overtime_min: z.number().nullable(),
+  overtime_amount: z.number().nullable(),
+  reconciled: z.boolean().nullable(),
+  note: z.string().nullable(),
+})
+const counterPayload = z.object({
+  from: z.string(),
+  to: z.string(),
+  summary: z.object({
+    orders: z.number(),
+    guests: z.number(),
+    cars: z.number(),
+    amount: z.number(),
+    cash: z.number(),
+    transfer: z.number(),
+    overtime_amount: z.number(),
+    done: z.number(),
+    running: z.number(),
+    waiting: z.number(),
+    cancelled: z.number(),
+    cancelled_amount: z.number(),
+  }),
+  routes: z.array(cGroup),
+  payments: z.array(cGroup),
+  counters: z.array(cGroup),
+  sources: z.array(cGroup),
+  rows: z.array(cRow),
+  rows_total: z.number(),
+  rows_limit: z.number(),
+})
+const grp = (g: z.infer<typeof cGroup>): CounterGroup => ({
+  name: g.name,
+  ...(g.code ? { code: g.code } : {}),
+  orders: g.orders,
+  ...(g.guests == null ? {} : { guests: g.guests }),
+  ...(g.cars == null ? {} : { cars: g.cars }),
+  amount: g.amount,
+})
+export function mapCounterReport(raw: unknown): CounterReport | null {
+  const p = counterPayload.safeParse(raw)
+  if (!p.success) return null
+  const d = p.data
+  const s = d.summary
+  return {
+    from: d.from,
+    to: d.to,
+    summary: {
+      orders: s.orders,
+      guests: s.guests,
+      cars: s.cars,
+      amount: s.amount,
+      cash: s.cash,
+      transfer: s.transfer,
+      overtimeAmount: s.overtime_amount,
+      done: s.done,
+      running: s.running,
+      waiting: s.waiting,
+      cancelled: s.cancelled,
+      cancelledAmount: s.cancelled_amount,
+    },
+    routes: d.routes.map(grp),
+    payments: d.payments.map(grp),
+    counters: d.counters.map(grp),
+    sources: d.sources.map(grp),
+    rows: d.rows.map((o) => ({
+      code: o.code,
+      createdAt: o.created_at,
+      counter: o.counter ?? '',
+      seller: o.seller ?? '',
+      route: o.route ?? '',
+      guests: o.guests,
+      cars: o.cars ?? 0,
+      amount: o.amount,
+      payment: o.payment ?? '',
+      status: o.status,
+      source: o.source ?? '',
+      ctv: o.ctv ?? '',
+      customer: o.customer ?? '',
+      phone: o.phone ?? '',
+      vehicles: o.vehicles ?? '',
+      drivers: o.drivers ?? '',
+      startedAt: o.started_at ?? '',
+      endedAt: o.ended_at ?? '',
+      overtimeMin: o.overtime_min ?? 0,
+      overtimeAmount: o.overtime_amount ?? 0,
+      reconciled: o.reconciled ?? false,
+      note: o.note ?? '',
+    })),
+    rowsTotal: d.rows_total,
+    rowsLimit: d.rows_limit,
+  }
+}

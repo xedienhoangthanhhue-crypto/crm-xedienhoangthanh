@@ -1,1 +1,1 @@
-export { getDashboard, getReport } from './data/reports'
+export { getCounterReport, getDashboard, getReport } from './data/reports'

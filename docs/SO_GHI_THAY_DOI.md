@@ -476,3 +476,10 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Bỏ phần tick kiểm lốp / đèn / phanh / gương / ghế và ô nhập % pin khi nhận xe. `driver_take_car` vẫn nhận pin tuỳ chọn.
 - Nút 📍 Điểm danh trên thanh trên cùng to hơn, tiêu đề hộp "📍 ĐIỂM DANH". Điểm danh xong màn tự tải lại.
 - Cập nhật chữ trong trang Hướng dẫn. Test `49_nhan_xe_phai_diem_danh.test.sql`.
+
+## 14/12/2026 — Báo cáo quầy vé chi tiết + xuất file (0081)
+- Trang **Tổng quan** có thẻ thứ ba **Báo cáo quầy vé** (ai có quyền xem đơn vé đều thấy). Chọn Hôm nay / Tuần này / Tháng này hoặc khoảng ngày (tối đa 3 tháng).
+- Hiện: tổng tiền vé, tiền mặt, chuyển khoản, tiền bù giờ, số xe đi, số đơn / khách, đơn hoàn tất / đang chạy / chờ xe, đơn hủy và tiền hoàn.
+- Bảng **từng gói** (số đơn, khách, xe, tiền), theo cách thanh toán, theo quầy, theo nguồn khách; **chi tiết từng đơn** (mã, giờ bán, quầy, gói, khách, xe, tiền, thanh toán, nguồn / CTV, trạng thái, xe và lái xe). SĐT khách chỉ ở dạng che.
+- Nút **⬇ Xuất file Excel** (CSV có tiếng Việt) cho quầy vé, kế toán, giám đốc: quyền mới `report.counter_export` (nhạy cảm → MFA khi bật), tối đa 3000 đơn, ghi nhật ký `EXPORT_REPORT`.
+- RPC `counter_report(từ, đến, xuất?)`. Test `50_bao_cao_quay_ve.test.sql`, `counter.test.ts`.

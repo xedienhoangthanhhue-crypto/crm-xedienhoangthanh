@@ -17,6 +17,7 @@ import {
   type Report,
   type Trips,
 } from '../domain/reports'
+import { ReportTabs } from './report-tabs'
 
 const btn = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50'
 const dateIn = 'px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white'
@@ -86,13 +87,24 @@ type Props = {
   dashboard: Dashboard | null
   report: Report | null
   canReport: boolean
+  canCounter?: boolean
   canExport: boolean
   from: string
   to: string
 }
 
 /** Tổng quan (một ngày) + Báo cáo (kỳ bất kỳ, so kỳ trước). Số liệu tính ở máy chủ, màn này không tải danh sách đơn. */
-export function ReportsScreen({ tab, today, dashboard, report, canReport, canExport, from, to }: Props) {
+export function ReportsScreen({
+  tab,
+  today,
+  dashboard,
+  report,
+  canReport,
+  canCounter = false,
+  canExport,
+  from,
+  to,
+}: Props) {
   const router = useRouter()
   const toast = useToast()
   const [pending, start] = useTransition()
@@ -118,26 +130,7 @@ export function ReportsScreen({ tab, today, dashboard, report, canReport, canExp
     })
   }
 
-  const tabs = (
-    <div className="flex gap-2">
-      <button
-        type="button"
-        onClick={() => router.push('/tong-quan')}
-        className={`px-4 py-2 rounded-lg text-sm font-bold ${tab === 'overview' ? 'text-imperial-900 gold-gradient' : 'bg-white border border-slate-300'}`}
-      >
-        Tổng quan
-      </button>
-      {canReport && (
-        <button
-          type="button"
-          onClick={() => go(presetRange('month', today).from, today)}
-          className={`px-4 py-2 rounded-lg text-sm font-bold ${tab === 'report' ? 'text-imperial-900 gold-gradient' : 'bg-white border border-slate-300'}`}
-        >
-          Báo cáo
-        </button>
-      )}
-    </div>
-  )
+  const tabs = <ReportTabs tab={tab} today={today} canReport={canReport} canCounter={canCounter} />
 
   if (tab === 'report' && report) {
     const rows: [string, number, number, boolean][] = [
