@@ -9,7 +9,7 @@ import { useToast } from '@/shared/ui/toast'
 import { markNotificationsReadAction } from '../actions'
 import type { CtvNotification } from '../domain/lead'
 
-/** Chuông thông báo cho CTV: khách tới quầy, khách đã mua vé. Tự cập nhật 20 giây; có thông báo mới thì báo ngay. */
+/** Chuông thông báo cho CTV: khách đã mua vé. Tự cập nhật 20 giây; có thông báo mới thì báo ngay. */
 export function NotificationBell({ unread, rows }: { unread: number; rows: CtvNotification[] }) {
   useLiveRefresh(20000)
   const toast = useToast()

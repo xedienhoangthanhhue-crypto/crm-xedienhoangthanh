@@ -1,4 +1,4 @@
--- Khách CTV tới quầy → hiện tên CTV + báo CTV; mua vé → báo CTV; tự gắn CTV khi trùng SĐT.
+-- Quầy gõ số khách CTV → hiện tên CTV (không báo CTV); mua vé → báo CTV; tự gắn CTV khi trùng SĐT.
 begin;
 select no_plan();
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
@@ -31,7 +31,7 @@ select ok(public.lead_match_phone('0905123456')::text !~ '0905123456', 'Không l
 select is(public.lead_match_phone('0900000000') -> 'match', 'null'::jsonb, 'Số không phải khách CTV → không có');
 select is(public.lead_match_phone('09051')  -> 'match', 'null'::jsonb, 'Chưa gõ đủ số → không có');
 reset role;
-select is((select count(*)::int from public.ctv_notifications where kind = 'toi_quay' and ctv_code = 'NT-CTV'), 1, 'CTV nhận ĐÚNG MỘT thông báo "đã tới quầy" dù tra nhiều lần');
+select is((select count(*)::int from public.ctv_notifications where ctv_code = 'NT-CTV'), 0, 'Quầy gõ số chỉ hiện tên CTV, CTV CHƯA nhận thông báo nào');
 
 -- Bán vé cho khách trùng SĐT nhưng quầy không chọn CTV: máy chủ tự gắn
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000e23","role":"authenticated"}', true);
@@ -46,7 +46,7 @@ select is((select count(*)::int from public.ctv_notifications where kind = 'da_m
 -- CTV đọc thông báo của mình; CTV khác không thấy
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000e21","role":"authenticated"}', true);
 set local role authenticated;
-select is((public.my_notifications() ->> 'unread')::int, 2, 'CTV có 2 thông báo chưa đọc');
+select is((public.my_notifications() ->> 'unread')::int, 1, 'CTV có 1 thông báo chưa đọc (đã mua vé)');
 select lives_ok($$select public.notifications_mark_read()$$, 'CTV đánh dấu đã đọc');
 select is((public.my_notifications() ->> 'unread')::int, 0, 'Còn 0 chưa đọc');
 reset role;

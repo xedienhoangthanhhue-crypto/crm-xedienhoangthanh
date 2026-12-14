@@ -6,7 +6,7 @@ import { matchLeadPhoneAction } from '../actions'
 import type { LeadMatch } from '../domain/lead'
 
 /**
- * Quầy gõ ĐỦ SĐT khách: nếu là khách CTV giữ chỗ hôm nay thì hiện tên CTV ngay, máy chủ tự báo cho CTV.
+ * Quầy gõ ĐỦ SĐT khách: nếu là khách CTV giữ chỗ hôm nay thì hiện tên CTV ngay (CTV chỉ được báo khi khách đã mua vé).
  * `onMatch` cho màn Bán nhanh gắn CTV vào đơn; màn Hàng chờ chỉ hiện dòng báo.
  */
 export function LeadAutoMatch({
@@ -47,7 +47,6 @@ export function LeadAutoMatch({
     >
       🤝 <b>Khách của CTV {m.ctvName || m.ctvCode}</b>
       {m.customerName ? ` · ${m.customerName}` : ''}
-      <div className="text-xs font-semibold">Đã báo cho CTV biết khách tới quầy.</div>
     </div>
   )
 }

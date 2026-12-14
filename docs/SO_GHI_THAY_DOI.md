@@ -452,3 +452,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `0076`: bảng `ctv_notifications` (RLS: CTV chỉ đọc thông báo của mình, giám đốc đọc hết; ghi qua RPC / trigger). RPC `lead_match_phone(phone)`: quầy gõ ĐỦ SĐT (10 số) ở Bán nhanh hoặc Hàng chờ, trùng khách CTV giữ chỗ hôm nay thì trả tên CTV (SĐT che), báo CTV "khách đã tới quầy" (một lần / khách), ghi nhật ký `PHONE_LOOKUP`.
 - `sell_order` tự gắn CTV (nguồn `CTV`, hoa hồng) khi SĐT khách trùng khách CTV giữ chỗ hôm nay dù quầy không bấm chọn (kể cả bán từ Hàng chờ). Khách chuyển "Đã mua vé" thì trigger báo CTV "đã mua vé <mã đơn>".
 - CTV: chuông "🔔 Thông báo" ở đầu trang (số đỏ chưa đọc), tự cập nhật 20 giây, có thông báo mới thì hiện toast + rung. Chưa gửi Zalo / SMS (cách B làm sau khi có tài khoản dịch vụ).
+
+## CTV chỉ được báo khi khách đã mua vé (14/12/2026, chủ chốt)
+- `0077`: `lead_match_phone` không còn gửi thông báo "khách tới quầy" (quầy vẫn thấy tên CTV khi gõ đủ SĐT). CTV chỉ nhận thông báo "đã mua vé".
