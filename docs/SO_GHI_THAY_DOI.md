@@ -455,3 +455,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## CTV chỉ được báo khi khách đã mua vé (14/12/2026, chủ chốt)
 - `0077`: `lead_match_phone` không còn gửi thông báo "khách tới quầy" (quầy vẫn thấy tên CTV khi gõ đủ SĐT). CTV chỉ nhận thông báo "đã mua vé".
+
+## 14/12/2026 — Quầy xem khách CTV và đưa vào hàng chờ (0078)
+- Trang **Khách CTV** của quầy vé giờ hiện danh sách khách CTV gửi hôm nay: giờ gửi, số khách, gói, tên CTV, SĐT che (`090****456`), trạng thái (Chưa tới quầy / Đang trong hàng chờ / Đã mua vé).
+- Ô tra: 3 số cuối, số đủ (kể cả +84), tên khách hoặc tên CTV. Tự tải lại 20 giây.
+- Nút **⏳ Đưa vào hàng chờ** (quyền `waitlist.manage`): máy chủ lấy SĐT trong DB theo id, không đưa số đủ xuống trình duyệt; không đưa trùng, không đưa khách đã mua vé.
+- RPC mới `lead_board(q)`, `lead_to_waitlist(id)`. Test `47_quay_xem_khach_ctv.test.sql`.

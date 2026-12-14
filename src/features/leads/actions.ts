@@ -5,8 +5,10 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
-import type { LeadMatch } from './domain/lead'
+import type { BoardLead, LeadMatch } from './domain/lead'
 import {
+  boardPayload,
+  boardQuerySchema,
   createLeadSchema,
   last3Schema,
   leadIdSchema,
@@ -110,5 +112,48 @@ export async function markNotificationsReadAction(): Promise<ActionResult> {
   const supabase = await createClient()
   const { error } = await supabase.rpc('notifications_mark_read')
   if (error) return fail(mapError(error.code, error.message))
+  return ok(undefined)
+}
+
+/** Bảng khách CTV hôm nay cho quầy; q = 3 số cuối / số đủ / tên (gửi qua Server Action, AGENTS 9). */
+export async function leadBoardAction(q: unknown): Promise<ActionResult<BoardLead[]>> {
+  const parsed = boardQuerySchema.safeParse(q ?? '')
+  if (!parsed.success) return fail('Từ khóa tra quá dài')
+  const allowed = await requirePermission(['lead.lookup', 'ticket.sell', 'waitlist.manage'])
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('lead_board', { p_q: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  const p = boardPayload.safeParse(data)
+  if (!p.success) return fail('Dữ liệu trả về không đúng định dạng')
+  return ok(
+    p.data.rows.map((r) => ({
+      id: r.id,
+      createdAt: r.created_at,
+      customerName: r.customer_name ?? '',
+      phoneMasked: r.phone_masked,
+      guests: r.guests,
+      routeCode: r.route_code ?? '',
+      routeName: r.route_name ?? '',
+      ctvCode: r.ctv_code,
+      ctvName: r.ctv_name ?? '',
+      status: r.status,
+      orderCode: r.order_code ?? '',
+      note: r.note ?? '',
+      inWaitlist: r.in_waitlist,
+    })),
+  )
+}
+
+/** Đưa khách CTV (chưa mua vé) vào hàng chờ đăng ký. SĐT lấy trong DB theo id, không đi qua trình duyệt. */
+export async function leadToWaitlistAction(id: unknown): Promise<ActionResult> {
+  const parsed = leadIdSchema.safeParse(id)
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'Khách không hợp lệ')
+  const allowed = await requirePermission('waitlist.manage')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('lead_to_waitlist', { p_id: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  revalidatePath('/hang-cho')
   return ok(undefined)
 }

@@ -70,3 +70,11 @@ export type CtvNotification = {
   createdAt: string
   read: boolean
 }
+
+/** Một dòng trong bảng khách CTV hôm nay của quầy (SĐT đã che). */
+export type BoardLead = LeadMatch & {
+  status: 'moi' | 'da_mua'
+  orderCode: string
+  note: string
+  inWaitlist: boolean
+}

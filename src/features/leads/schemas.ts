@@ -58,3 +58,15 @@ export const notificationsPayload = z.object({
     }),
   ),
 })
+
+export const boardPayload = z.object({
+  rows: z.array(
+    matchRow.extend({
+      status: z.enum(['moi', 'da_mua']),
+      order_code: z.string().nullable(),
+      note: z.string().nullable(),
+      in_waitlist: z.boolean(),
+    }),
+  ),
+})
+export const boardQuerySchema = z.string().trim().max(60)
