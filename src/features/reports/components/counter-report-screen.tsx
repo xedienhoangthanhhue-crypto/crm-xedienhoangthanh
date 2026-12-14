@@ -12,6 +12,8 @@ import { type Preset, presetRange } from '../domain/reports'
 import { ReportTabs } from './report-tabs'
 
 const btn = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50'
+const btnOn =
+  'px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-500 text-imperial-900 gold-gradient shadow-xs'
 const dateIn = 'px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white'
 
 function Kpi({
@@ -96,6 +98,11 @@ export function CounterReportScreen({ today, report, canReport, canExport, from,
     startNav(() => router.push(`/tong-quan?tab=counter&from=${a}&to=${b}`))
   }
 
+  const isActive = (p: Preset) => {
+    const r = presetRange(p, today)
+    return r.from === from && r.to === to
+  }
+
   function download() {
     start(async () => {
       const res = await safeAction(exportCounterReportAction({ from: report.from, to: report.to }))
@@ -124,7 +131,8 @@ export function CounterReportScreen({ today, report, canReport, canExport, from,
           <button
             key={p}
             type="button"
-            className={btn}
+            aria-pressed={isActive(p)}
+            className={isActive(p) ? btnOn : btn}
             onClick={() => {
               const r = presetRange(p, today)
               go(r.from, r.to)
