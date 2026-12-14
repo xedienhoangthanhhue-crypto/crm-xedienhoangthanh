@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { LeadAutoMatch } from '@/features/leads'
+import { LeadAutoMatch, type LeadMatch } from '@/features/leads'
 import { safeAction } from '@/shared/errors'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { Modal } from '@/shared/ui/modal'
@@ -38,6 +38,12 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
   useLiveRefresh(20000, { pulse: false })
 
   const suggest = suggestCalls(data.freeCars, data.rows)
+  // Khách CTV đã đăng ký: điền sẵn số khách và tên (quầy vẫn sửa được)
+  const fillFromLead = (m: LeadMatch | null) => {
+    if (!m) return
+    setGuests(String(m.guests))
+    setName((n) => n || m.customerName)
+  }
   const groups = waitGroups(data.rows)
   const waiting = data.rows.filter((r) => r.status === 'cho')
 
@@ -135,7 +141,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
                   className={`${field} w-full mt-1 text-base`}
                 />
               </label>
-              <LeadAutoMatch phone={phone} />
+              <LeadAutoMatch phone={phone} onMatch={fillFromLead} />
             </>
           ) : (
             <>
@@ -149,7 +155,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
                   className={`${field} w-full mt-1 text-base`}
                 />
               </label>
-              <LeadAutoMatch phone={phone} />
+              <LeadAutoMatch phone={phone} onMatch={fillFromLead} />
               <label className="block text-xs font-bold text-slate-600">
                 Số khách
                 <input

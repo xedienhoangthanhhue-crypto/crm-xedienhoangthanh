@@ -46,7 +46,19 @@ export function LeadAutoMatch({
       className="mt-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 p-2.5 text-sm text-emerald-900"
     >
       🤝 <b>Khách của CTV {m.ctvName || m.ctvCode}</b>
-      {m.customerName ? ` · ${m.customerName}` : ''}
+      <div className="mt-1 space-y-0.5">
+        {m.customerName && (
+          <div>
+            👤 Tên khách: <b>{m.customerName}</b>
+          </div>
+        )}
+        {m.routeName && (
+          <div>
+            🎫 Dịch vụ đã đăng ký: <b>{m.routeName}</b>
+          </div>
+        )}
+        <div>👥 {m.guests} khách</div>
+      </div>
     </div>
   )
 }
