@@ -21,12 +21,12 @@ export type WaitRow = {
 
 /** Màu các đoàn nhiều xe (viết đủ tên lớp để Tailwind nhận ra). */
 export const WAIT_GROUP_COLORS = [
-  { card: 'bg-violet-100 border-violet-500', badge: 'bg-violet-600 text-white' },
-  { card: 'bg-sky-100 border-sky-500', badge: 'bg-sky-600 text-white' },
-  { card: 'bg-emerald-100 border-emerald-500', badge: 'bg-emerald-600 text-white' },
-  { card: 'bg-fuchsia-100 border-fuchsia-500', badge: 'bg-fuchsia-600 text-white' },
-  { card: 'bg-orange-100 border-orange-500', badge: 'bg-orange-600 text-white' },
-  { card: 'bg-cyan-100 border-cyan-500', badge: 'bg-cyan-600 text-white' },
+  { card: 'bg-violet-300 border-violet-600', badge: 'bg-violet-600 text-white' },
+  { card: 'bg-sky-300 border-sky-600', badge: 'bg-sky-600 text-white' },
+  { card: 'bg-emerald-300 border-emerald-600', badge: 'bg-emerald-600 text-white' },
+  { card: 'bg-fuchsia-300 border-fuchsia-600', badge: 'bg-fuchsia-600 text-white' },
+  { card: 'bg-orange-300 border-orange-600', badge: 'bg-orange-600 text-white' },
+  { card: 'bg-cyan-300 border-cyan-600', badge: 'bg-cyan-600 text-white' },
 ] as const
 
 export type WaitGroup = { letter: string; color: (typeof WAIT_GROUP_COLORS)[number] }
