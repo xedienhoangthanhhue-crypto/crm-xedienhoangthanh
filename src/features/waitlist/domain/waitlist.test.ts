@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { carsNeeded, holdSecondsLeft, suggestCalls, type WaitRow, waitedMinutes } from './waitlist'
+import {
+  carsNeeded,
+  findInQueue,
+  holdSecondsLeft,
+  suggestCalls,
+  type WaitRow,
+  waitedMinutes,
+} from './waitlist'
 
 const row = (seq: number, guests: number, status: WaitRow['status'] = 'cho'): WaitRow => ({
   id: `id${seq}`,
@@ -39,5 +46,34 @@ describe('hàng chờ đăng ký', () => {
     expect(holdSecondsLeft('2026-12-11T01:10:00Z', '2026-12-11T01:09:00Z')).toBe(60)
     expect(holdSecondsLeft('2026-12-11T01:00:00Z', '2026-12-11T01:09:00Z')).toBe(0)
     expect(holdSecondsLeft(null, '2026-12-11T01:09:00Z')).toBe(0)
+  })
+})
+
+describe('findInQueue', () => {
+  const mk = (seq: number, guests: number, phone: string, name = ''): WaitRow => ({
+    ...row(seq, guests),
+    phone,
+    name,
+  })
+  const rows = [mk(2, 3, '090****4555', 'Chị Mai'), mk(5, 8, '098****1234'), mk(7, 1, '', 'Khách Tây áo đỏ')]
+  it('tra theo 3-4 số cuối: đứng thứ mấy, trước còn bao nhiêu', () => {
+    const r = findInQueue(rows, '1234')
+    expect(r).toHaveLength(1)
+    expect(r[0]?.position).toBe(2)
+    expect(r[0]?.aheadGuests).toBe(3)
+    expect(r[0]?.aheadCars).toBe(1)
+  })
+  it('tra theo số đủ và +84', () => {
+    expect(findInQueue(rows, '0905444555')[0]?.row.seq).toBe(2)
+    expect(findInQueue(rows, '+84 905 444 555')[0]?.row.seq).toBe(2)
+  })
+  it('tra theo số thứ tự và tên không dấu', () => {
+    expect(findInQueue(rows, '5')[0]?.position).toBe(2)
+    expect(findInQueue(rows, 'tay ao do')[0]?.position).toBe(3)
+    expect(findInQueue(rows, 'mai')[0]?.position).toBe(1)
+  })
+  it('không khớp thì rỗng', () => {
+    expect(findInQueue(rows, '999')).toHaveLength(0)
+    expect(findInQueue(rows, '')).toHaveLength(0)
   })
 })

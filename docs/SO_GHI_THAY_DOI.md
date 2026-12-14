@@ -466,3 +466,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Khách CTV đưa vào hàng chờ mang theo **gói khách muốn đi** và **CTV giới thiệu** (cột mới `waitlist.route_code`, `ctv_code`).
 - Màn Hàng chờ hiện thêm dòng 🎫 gói và 🤝 CTV. Bấm "Bán vé" thì Bán nhanh điền sẵn gói, tên, số khách, SĐT (che, chỉ đọc), mở sẵn ô tên.
 - Bán xong, hệ thống tự gắn CTV (khớp SĐT với khách CTV) để tính hoa hồng và báo CTV. Test `48_hang_cho_giu_goi_ctv.test.sql`.
+
+## 14/12/2026 — Hàng chờ: ô tra "khách đứng thứ mấy" (không cần migration)
+- Đầu màn Hàng chờ có ô 🔎 tra theo số thứ tự, 3–4 số cuối SĐT, số đủ (kể cả +84) hoặc tên. Hiện: đứng thứ mấy, phía trước còn bao nhiêu đơn (khách, xe), đã chờ bao lâu, đã được gọi chưa.
+- Tra ngay trên danh sách đang hiển thị (SĐT đã che), không gọi máy chủ, không lộ số đủ.

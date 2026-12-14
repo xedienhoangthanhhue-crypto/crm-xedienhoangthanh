@@ -17,6 +17,7 @@ import {
   type WaitRow,
   waitedMinutes,
 } from '../domain/waitlist'
+import { QueueLookup } from './queue-lookup'
 
 const field = 'px-3 py-2 rounded-lg border border-slate-300'
 
@@ -179,6 +180,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
       )}
 
       <section className={canManage ? 'lg:col-span-2 space-y-3' : 'lg:col-span-3 space-y-3'}>
+        <QueueLookup data={data} />
         <div
           className={`rounded-xl border p-3 text-sm font-semibold ${
             suggest.length > 0

@@ -51,3 +51,61 @@ export function holdSecondsLeft(holdUntil: string | null, now: string): number {
   const ms = new Date(holdUntil).getTime() - new Date(now).getTime()
   return Number.isFinite(ms) ? Math.max(0, Math.ceil(ms / 1000)) : 0
 }
+
+export type QueuePosition = {
+  row: WaitRow
+  /** Đứng thứ mấy trong hàng chờ hiện tại (1 = đầu hàng). */
+  position: number
+  /** Số khách / số xe của những người đứng trước. */
+  aheadGuests: number
+  aheadCars: number
+}
+
+function plain(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+}
+
+/** SĐT đã che dạng `090****4555` → { head: '090', tail: '4555' }. */
+function maskParts(masked: string): { head: string; tail: string } | null {
+  const m = /^(\d*)\*+(\d+)$/.exec(masked.replace(/\s/g, ''))
+  return m ? { head: m[1] ?? '', tail: m[2] ?? '' } : null
+}
+
+/**
+ * Khách ra hỏi "tôi đứng thứ mấy?": tra theo số thứ tự (1–3 số), 3–4 số cuối SĐT, số đủ, hoặc tên.
+ * Chỉ so với SĐT đã che nên không cần số đủ từ máy chủ. Vị trí tính theo hàng chờ hiện tại (đã trừ người đã bán/hủy).
+ */
+export function findInQueue(rows: readonly WaitRow[], query: string): QueuePosition[] {
+  const q = query.trim()
+  if (q === '') return []
+  const hasLetters = /\p{L}/u.test(q)
+  let digits = q.replace(/\D/g, '')
+  if (digits.startsWith('84') && digits.length >= 11) digits = `0${digits.slice(2)}`
+  const text = plain(q)
+  const out: QueuePosition[] = []
+  let aheadGuests = 0
+  let aheadCars = 0
+  rows.forEach((row, i) => {
+    let hit = false
+    if (hasLetters) {
+      hit = plain(row.name).includes(text)
+    } else if (digits.length > 0) {
+      const parts = maskParts(row.phone)
+      if (digits.length <= 3 && String(row.seq) === String(Number(digits))) hit = true
+      if (!hit && parts && digits.length >= 3) {
+        hit =
+          digits.length <= parts.tail.length
+            ? parts.tail.endsWith(digits)
+            : digits.startsWith(parts.head) && digits.endsWith(parts.tail)
+      }
+    }
+    if (hit) out.push({ row, position: i + 1, aheadGuests, aheadCars })
+    aheadGuests += row.guests
+    aheadCars += carsNeeded(row.guests)
+  })
+  return out
+}
