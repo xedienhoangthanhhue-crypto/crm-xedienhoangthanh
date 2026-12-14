@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
-import { counterCsv } from './domain/counter'
+import { counterXlsx } from './domain/counter'
 import { reportCsv } from './domain/reports'
 import { mapCounterReport, mapReport, rangeSchema } from './schemas'
 
@@ -33,8 +33,10 @@ export async function exportReportAction(input: unknown): Promise<ActionResult<{
   return r ? ok({ csv: reportCsv(r) }) : fail('Không đọc được dữ liệu báo cáo')
 }
 
-/** Xuất báo cáo quầy vé (CSV mở bằng Excel): tối đa 3000 đơn, nhạy cảm → MFA (khi bật) + ghi nhật ký. SĐT chỉ dạng che. */
-export async function exportCounterReportAction(input: unknown): Promise<ActionResult<{ csv: string }>> {
+/** Xuất báo cáo quầy vé (file Excel .xlsx, trả dạng base64): tối đa 3000 đơn, nhạy cảm → MFA (khi bật) + ghi nhật ký. SĐT chỉ dạng che. */
+export async function exportCounterReportAction(
+  input: unknown,
+): Promise<ActionResult<{ file: string; name: string }>> {
   const parsed = rangeSchema.safeParse(input)
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'Kỳ báo cáo chưa đúng')
   const allowed = await requirePermission('report.counter_export')
@@ -55,5 +57,10 @@ export async function exportCounterReportAction(input: unknown): Promise<ActionR
     return fail(error.code === 'P0001' && error.message ? error.message : 'Không xuất được, thử lại sau')
   }
   const r = mapCounterReport(data)
-  return r ? ok({ csv: counterCsv(r) }) : fail('Không đọc được dữ liệu báo cáo')
+  return r
+    ? ok({
+        file: Buffer.from(counterXlsx(r)).toString('base64'),
+        name: `bao_cao_quay_ve_${r.from}_${r.to}.xlsx`,
+      })
+    : fail('Không đọc được dữ liệu báo cáo')
 }

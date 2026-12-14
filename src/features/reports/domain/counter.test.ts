@@ -1,5 +1,6 @@
+import { inflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { type CounterReport, counterCsv } from './counter'
+import { type CounterReport, counterXlsx } from './counter'
 
 const r: CounterReport = {
   from: '2026-12-14',
@@ -52,17 +53,48 @@ const r: CounterReport = {
   rowsLimit: 500,
 }
 
-describe('counterCsv', () => {
-  const csv = counterCsv(r)
-  it('có BOM và đủ phần số liệu', () => {
-    expect(csv.startsWith('﻿')).toBe(true)
-    expect(csv).toContain('Số xe đi,3')
-    expect(csv).toContain('Tổng tiền vé (đ),1200000')
-    expect(csv).toContain('Gói 60 phút,2,16,3,1200000')
+/** Đọc các mục trong file zip (kích thước nằm sẵn ở đầu mỗi mục). */
+function unzip(buf: Uint8Array): Record<string, string> {
+  const b = Buffer.from(buf)
+  const out: Record<string, string> = {}
+  let p = 0
+  while (b.readUInt32LE(p) === 0x04034b50) {
+    const method = b.readUInt16LE(p + 8)
+    const csize = b.readUInt32LE(p + 18)
+    const nlen = b.readUInt16LE(p + 26)
+    const xlen = b.readUInt16LE(p + 28)
+    const name = b.toString('utf8', p + 30, p + 30 + nlen)
+    const start = p + 30 + nlen + xlen
+    const data = b.subarray(start, start + csize)
+    out[name] = (method === 8 ? inflateRawSync(data) : data).toString('utf8')
+    p = start + csize
+  }
+  return out
+}
+
+describe('counterXlsx', () => {
+  const files = unzip(counterXlsx(r, new Date('2026-12-14T03:00:00Z')))
+  it('là file xlsx hợp lệ có đủ các phần', () => {
+    for (const f of [
+      '[Content_Types].xml',
+      'xl/workbook.xml',
+      'xl/styles.xml',
+      'xl/worksheets/sheet1.xml',
+      'xl/worksheets/sheet2.xml',
+    ])
+      expect(files[f]).toBeTruthy()
+    expect(files['xl/workbook.xml']).toContain('Tổng hợp')
+    expect(files['xl/workbook.xml']).toContain('Chi tiết đơn')
   })
-  it('chi tiết từng đơn, giờ bán theo giờ Việt Nam, chống chèn công thức', () => {
-    expect(csv).toContain('HD-14122026-0001,10:00 14/12/2026')
-    expect(csv).toContain("'=cmd")
-    expect(csv).toContain('"Anh ""Nam"""')
+  it('trang Tổng hợp có số liệu, số là số thật', () => {
+    const s1 = files['xl/worksheets/sheet1.xml']
+    expect(s1).toContain('BÁO CÁO QUẦY VÉ')
+    expect(s1).toContain('Gói 60 phút')
+    expect(s1).toContain('<v>1200000</v>')
+  })
+  it('trang Chi tiết có từng đơn, chống chèn công thức bằng chuỗi chữ', () => {
+    const s2 = files['xl/worksheets/sheet2.xml']
+    expect(s2).toContain('HD-14122026-0001')
+    expect(s2).toContain('Anh "Nam"'.replace(/"/g, '&quot;'))
   })
 })

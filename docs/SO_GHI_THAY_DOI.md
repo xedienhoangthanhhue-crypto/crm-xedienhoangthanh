@@ -483,3 +483,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Bảng **từng gói** (số đơn, khách, xe, tiền), theo cách thanh toán, theo quầy, theo nguồn khách; **chi tiết từng đơn** (mã, giờ bán, quầy, gói, khách, xe, tiền, thanh toán, nguồn / CTV, trạng thái, xe và lái xe). SĐT khách chỉ ở dạng che.
 - Nút **⬇ Xuất file Excel** (CSV có tiếng Việt) cho quầy vé, kế toán, giám đốc: quyền mới `report.counter_export` (nhạy cảm → MFA khi bật), tối đa 3000 đơn, ghi nhật ký `EXPORT_REPORT`.
 - RPC `counter_report(từ, đến, xuất?)`. Test `50_bao_cao_quay_ve.test.sql`, `counter.test.ts`.
+
+## Xuất báo cáo quầy vé ra Excel (.xlsx) có màu, kẻ bảng
+- Thay file CSV bằng file Excel thật: trang "Tổng hợp" (tiêu đề, chỉ số chính, từng gói / thanh toán / quầy / nguồn, có dòng Cộng) và trang "Chi tiết đơn" (tiêu đề cố định, bộ lọc, đơn hủy tô hồng, số và giờ là dữ liệu thật).
+- Không thêm thư viện: tự viết bộ ghi xlsx (`reports/domain/xlsx.ts`). Không đổi database; quyền và ghi nhật ký xuất giữ nguyên.

@@ -77,7 +77,7 @@ type Props = {
   to: string
 }
 
-/** Báo cáo quầy vé: tiền, số xe đi, số lượng từng gói, từng đơn; xuất file CSV (mở bằng Excel). Số liệu tính ở máy chủ. */
+/** Báo cáo quầy vé: tiền, số xe đi, số lượng từng gói, từng đơn; xuất file Excel (.xlsx). Số liệu tính ở máy chủ. */
 export function CounterReportScreen({ today, report, canReport, canExport, from, to }: Props) {
   const router = useRouter()
   const toast = useToast()
@@ -94,10 +94,13 @@ export function CounterReportScreen({ today, report, canReport, canExport, from,
         toast(res.error, 'error')
         return
       }
-      const url = URL.createObjectURL(new Blob([res.data.csv], { type: 'text/csv;charset=utf-8' }))
+      const bytes = Uint8Array.from(atob(res.data.file), (ch) => ch.charCodeAt(0))
+      const url = URL.createObjectURL(
+        new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+      )
       const a = document.createElement('a')
       a.href = url
-      a.download = `bao_cao_quay_ve_${report.from}_${report.to}.csv`
+      a.download = res.data.name
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       toast('Đã xuất file báo cáo', 'success')
@@ -148,7 +151,7 @@ export function CounterReportScreen({ today, report, canReport, canExport, from,
             onClick={download}
             className="px-3 py-1.5 rounded-lg text-xs font-bold text-imperial-900 gold-gradient disabled:opacity-60"
           >
-            {pending ? 'Đang xuất…' : '⬇ Xuất file Excel'}
+            {pending ? 'Đang xuất…' : '⬇ Xuất file Excel (.xlsx)'}
           </button>
         )}
         <span className="text-[11px] text-slate-500 ml-auto">Tối đa 3 tháng mỗi lần xem</span>
