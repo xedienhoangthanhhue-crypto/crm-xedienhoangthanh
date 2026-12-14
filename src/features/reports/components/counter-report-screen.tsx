@@ -100,6 +100,9 @@ export function CounterReportScreen({ today, report, canReport, canExport, from,
 
   const isActive = (p: Preset) => {
     const r = presetRange(p, today)
+    if (p !== 'today' && from === today && to === today) return false
+    if (p === 'month' && presetRange('week', today).from === r.from && presetRange('week', today).to === r.to)
+      return false
     return r.from === from && r.to === to
   }
 
