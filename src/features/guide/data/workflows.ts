@@ -181,13 +181,13 @@ export const workflows: WorkflowDiagram[] = [
         shots: [SHOTS.lxChoChuyen],
       },
       {
-        title: 'Nghỉ giữa ca / tan ca',
+        title: 'Nghỉ giữa ca / ra ca',
         role: 'Lái xe',
         action: 'Bấm đúng nút để quầy không gọi nhầm.',
         screen: '/lai-xe',
         details: [
           "'☕ TẠM NGHỈ' khi nghỉ giữa ca, quay lại bấm '↩️ QUAY LẠI LÀM'.",
-          "'🏁 TAN CA': xe chuyển 'Đang sạc'. Vào lại bấm '↩️ QUAY LẠI CA'.",
+          "Hết ca: bấm '📍 Điểm danh' trên đầu trang rồi chọn 'Ra ca'. Xe chuyển 'Đang sạc' và bạn thôi nhận khách. Vào lại bấm 'Vào ca' rồi nhận xe.",
           'Đang chở khách thì phải xong chuyến mới nghỉ được.',
         ],
         shots: [SHOTS.lxNghiTanCa],

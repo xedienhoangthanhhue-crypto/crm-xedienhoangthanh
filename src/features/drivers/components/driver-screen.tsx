@@ -5,7 +5,6 @@ import { OPEN_CHECKIN_EVENT } from '@/features/hr'
 import { createClient } from '@/lib/supabase/browser'
 import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
-import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
@@ -76,7 +75,6 @@ export function DriverScreen({
   const [place, setPlace] = useState('')
   useEffect(() => setNative(/iPhone|iPad|iPod|Zalo/i.test(navigator.userAgent)), [])
   const [busyMsg, setBusyMsg] = useState('')
-  const [confirmEnd, setConfirmEnd] = useState(false)
   const nowMs = useNow(home.serverNow)
   useDriverLive()
 
@@ -277,15 +275,10 @@ export function DriverScreen({
             ) : (
               <span />
             )}
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setConfirmEnd(true)}
-              className="py-4 rounded-2xl border-2 border-rose-300 bg-white text-rose-700 font-bold disabled:opacity-60"
-            >
-              🏁 TAN CA
-            </button>
           </div>
+          <p className="text-center text-xs text-slate-500">
+            Hết ca: bấm 📍 Điểm danh trên đầu trang rồi chọn Ra ca. Xe sẽ tự về bãi sạc.
+          </p>
           <RoadForm routes={routes} />
           <FaultForm roster={roster} />
           <details className="rounded-xl border border-slate-200 bg-white p-1">
@@ -365,35 +358,6 @@ export function DriverScreen({
           onSend={sendDropoff}
         />
       )}
-
-      <Modal open={confirmEnd} onClose={() => setConfirmEnd(false)} title="Tan ca?">
-        <div className="space-y-3 text-sm">
-          <p>
-            Tan ca là trả xe{me?.carCode ? ` ${me.carCode}` : ''} về bãi sạc và thôi nhận khách hôm nay. Muốn
-            chạy tiếp phải nhận xe lại.
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setConfirmEnd(false)}
-              className="py-4 rounded-2xl border-2 border-slate-300 bg-white font-bold"
-            >
-              Chưa, làm tiếp
-            </button>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => {
-                setConfirmEnd(false)
-                setState('tan_ca')
-              }}
-              className="py-4 rounded-2xl bg-rose-600 text-white font-bold disabled:opacity-60"
-            >
-              🏁 Tan ca
-            </button>
-          </div>
-        </div>
-      </Modal>
 
       <EventsPanel events={events} canConfirm={canConfirm} canFixCar={canFixCar} />
     </div>

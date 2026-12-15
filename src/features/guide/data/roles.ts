@@ -89,7 +89,7 @@ export const roles: RoleGuide[] = [
       "Mỗi chuyến: thống nhất thứ tự với anh em, rồi '📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN' (/lai-xe)",
       "Mỗi chuyến: '📷 ĐÃ TRẢ KHÁCH', thu bù giờ nếu có (/lai-xe)",
       'Cuối ca: nộp đủ tiền mặt dọc đường và bù giờ cho quầy (/lai-xe)',
-      "Cuối ca: '🏁 TAN CA', cắm sạc xe (/lai-xe)",
+      "Cuối ca: '📍 Điểm danh' → 'Ra ca', cắm sạc xe (/lai-xe)",
     ],
     securityNote:
       'Chỉ xem được SĐT của khách đang chở và trong 2 ngày sau chuyến. Không lưu, không liên hệ khách vì việc riêng.',

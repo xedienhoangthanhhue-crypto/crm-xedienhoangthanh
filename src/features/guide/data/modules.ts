@@ -158,8 +158,11 @@ export const modules: ModuleGuide[] = [
     features: [
       {
         name: 'Ca lái',
-        description: 'Vào ca và nhận xe (xem SOP-LX-01), nghỉ giữa ca, tan ca.',
-        howTo: ["'☕ TẠM NGHỈ' khi nghỉ giữa ca, quay lại bấm '↩️ QUAY LẠI LÀM'.", "'🏁 TAN CA' khi hết ca."],
+        description: 'Vào ca và nhận xe (xem SOP-LX-01), nghỉ giữa ca, ra ca.',
+        howTo: [
+          "'☕ TẠM NGHỈ' khi nghỉ giữa ca, quay lại bấm '↩️ QUAY LẠI LÀM'.",
+          "Hết ca: '📍 Điểm danh' → 'Ra ca' (xe tự về 'Đang sạc').",
+        ],
         shots: [SHOTS.lxNghiTanCa],
       },
       {
