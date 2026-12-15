@@ -9,6 +9,7 @@ import {
 } from '@/features/drivers/server'
 import { getMyAttendance } from '@/features/hr/server'
 import { requireView } from '@/features/shell'
+import { todayVn } from '@/shared/lib/today-vn'
 
 export default async function LaiXePage() {
   const access = await requireView('drivers')
@@ -42,6 +43,17 @@ export default async function LaiXePage() {
         checkedIn={mine?.lastKind === 'vao' || !needCheckin}
         lastCheckin={{ kind: mine?.lastKind ?? null, at: mine?.lastAt ?? null }}
         skipLocation={mine?.skipLocation ?? false}
+        greet={{
+          fullName: access.full_name,
+          today: todayVn(),
+          hour: Number(
+            new Intl.DateTimeFormat('en-GB', {
+              timeZone: 'Asia/Ho_Chi_Minh',
+              hour: '2-digit',
+              hour12: false,
+            }).format(new Date()),
+          ),
+        }}
         canSelf={has('queue.self')}
         canConfirm={has('queue.confirm_swap')}
         canFixCar={has('fleet.edit')}

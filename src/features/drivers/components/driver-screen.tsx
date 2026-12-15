@@ -44,6 +44,8 @@ type Props = {
   lastCheckin: { kind: 'vao' | 'ra' | null; at: string | null }
   /** Tài khoản thử được bỏ qua định vị. */
   skipLocation: boolean
+  /** Họ tên, ngày và giờ Việt Nam (máy chủ tính) để chào trên khối VÀO CA. */
+  greet: { fullName: string; today: string; hour: number }
   canSelf: boolean
   canConfirm: boolean
   canFixCar: boolean
@@ -62,6 +64,7 @@ export function DriverScreen({
   checkedIn,
   lastCheckin,
   skipLocation,
+  greet,
   canSelf,
   canConfirm,
   canFixCar,
@@ -221,7 +224,13 @@ export function DriverScreen({
           {checkedIn ? (
             <CarForm cars={home.cars} currentCar={me?.carCode ?? null} rejoin={state === 'tan_ca'} />
           ) : (
-            <CheckinInline last={lastCheckin} skipLocation={skipLocation} />
+            <CheckinInline
+              last={lastCheckin}
+              skipLocation={skipLocation}
+              fullName={greet.fullName}
+              today={greet.today}
+              hour={greet.hour}
+            />
           )}
         </>
       )}

@@ -1,13 +1,28 @@
 'use client'
 
 import { useEffect } from 'react'
+import { dailyJoke, greeting, shortName } from '../domain/friendly'
 import { type Last, useCheckin } from './use-checkin'
 
 /**
  * Khối "VÀO CA" ở màn Lái xe: một màn duy nhất, đủ thông tin (đang load định vị → khoảng cách tới bãi) và bấm là vào ca luôn.
  * Máy chủ vẫn là nơi quyết định có điểm danh được hay không.
  */
-export function CheckinInline({ last, skipLocation = false }: { last: Last; skipLocation?: boolean }) {
+export function CheckinInline({
+  last,
+  skipLocation = false,
+  fullName,
+  today,
+  hour,
+}: {
+  last: Last
+  skipLocation?: boolean
+  fullName: string
+  /** Hôm nay theo giờ Việt Nam (yyyy-mm-dd), máy chủ tính. */
+  today: string
+  /** Giờ hiện tại theo giờ Việt Nam (0–23), máy chủ tính. */
+  hour: number
+}) {
   const { dist, distMsg, measuring, locating, pending, busy, measure, go } = useCheckin(last, skipLocation)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: đo một lần khi mở màn
@@ -19,7 +34,12 @@ export function CheckinInline({ last, skipLocation = false }: { last: Last; skip
   const far = dist !== null && !dist.ok
   return (
     <div className="rounded-3xl border-4 border-emerald-500 bg-emerald-50 px-4 py-8 space-y-4 text-center min-h-[60vh] flex flex-col justify-center">
-      <div className="text-base font-bold text-emerald-900">Bạn chưa vào ca hôm nay</div>
+      <div className="space-y-1">
+        <div className="text-2xl font-black text-emerald-900">
+          {greeting(hour)} {shortName(fullName)} 👋
+        </div>
+        <div className="text-sm text-emerald-900">{dailyJoke(today)}</div>
+      </div>
 
       <div
         role="status"
@@ -32,11 +52,11 @@ export function CheckinInline({ last, skipLocation = false }: { last: Last; skip
         }`}
       >
         {skipLocation && (
-          <div className="font-bold text-emerald-700">✅ Tài khoản thử: không cần định vị</div>
+          <div className="font-bold text-emerald-700">✅ Tài khoản thử, khỏi cần định vị, cứ bấm VÀO CA</div>
         )}
         {!skipLocation && measuring && (
           <div className="animate-pulse text-base font-extrabold text-slate-700">
-            📡 Đang load định vị, chờ vài giây…
+            📡 Đang hỏi vệ tinh xem bạn đứng đâu, chờ chút nha…
           </div>
         )}
         {!skipLocation && !measuring && dist && (
@@ -46,13 +66,15 @@ export function CheckinInline({ last, skipLocation = false }: { last: Last; skip
             </div>
             <div className={ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
               {ok
-                ? `✅ Trong phạm vi ${dist.radiusM} m, vào ca được`
-                : `❌ Cần lại gần thêm khoảng ${dist.needM.toLocaleString('vi-VN')} m (phải trong ${dist.radiusM} m)`}
+                ? `✅ Tới bãi rồi, bấm VÀO CA thôi! (trong ${dist.radiusM} m)`
+                : `🐢 Còn xa bãi chút xíu, nhích lại gần thêm khoảng ${dist.needM.toLocaleString('vi-VN')} m nha (phải trong ${dist.radiusM} m). Xe điện không có tính năng tàng hình đâu!`}
             </div>
           </>
         )}
         {!skipLocation && !measuring && !dist && (
-          <div className="font-bold text-rose-700">{distMsg || 'Chưa đo được khoảng cách.'}</div>
+          <div className="font-bold text-rose-700">
+            {distMsg || 'Chưa đo được vị trí, bấm Đo lại giúp mình nha.'}
+          </div>
         )}
         {!skipLocation && !measuring && (
           <button
@@ -73,7 +95,7 @@ export function CheckinInline({ last, skipLocation = false }: { last: Last; skip
       >
         {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : '📍 VÀO CA'}
       </button>
-      <div className="text-sm text-emerald-900">Vào ca xong mới chọn được xe</div>
+      <div className="text-sm text-emerald-900">Vào ca xong là chọn xe liền, xe nào cũng đang chờ bạn 🚗</div>
     </div>
   )
 }
