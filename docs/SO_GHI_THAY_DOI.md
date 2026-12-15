@@ -509,3 +509,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Màn `/to-cua-toi` dùng lại bảng ca làm, bỏ phần xe. Lái xe không có sidebar nên nút "Tổ của tôi" nằm trên đầu trang.
 - Tổ trưởng có nền vàng nhạt, đầu trang viền vàng và nhãn "Tổ trưởng" để phân biệt với lái xe thường.
 - Giám đốc không có `team.view` (test 02 cập nhật). Test pgTAP 52 (cho phép + từ chối), vitest nav.
+
+## Tổ trưởng xem doanh thu và từng chuyến của tổ (0086) — 15/12/2026
+- Quyền mới `team.revenue` chỉ gán cho vai trò phụ `to_truong` (Giám đốc không cần). RPC `team_revenue(p_from, p_to)` chỉ trả chuyến do người CÙNG `staff.team` chạy: doanh thu (tiền + bù giờ, chỉ đơn Hoàn tất), số chuyến, số khách, từng người và từng chuyến. Tối đa 31 ngày và 400 dòng mỗi lần.
+- SĐT khách trong danh sách chuyến LUÔN che (090****111). Chưa có ngoại lệ số đủ cho tổ trưởng (AGENTS 13).
+- Hiện trên màn `/to-cua-toi`, dưới bảng ca làm; có nút Hôm nay / Tuần này / Tháng này và chọn khoảng ngày.
+- Test pgTAP 53 (cho phép + từ chối), 02 cập nhật, vitest `team.test.ts`.

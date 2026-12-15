@@ -1,10 +1,14 @@
 import { requireView } from '@/features/shell'
-import { ShiftScreen } from '@/features/shift'
-import { getTeamBoard } from '@/features/shift/server'
+import { ShiftScreen, TeamRevenueSection } from '@/features/shift'
+import { getTeamBoard, getTeamRevenue } from '@/features/shift/server'
 
-export default async function ToCuaToiPage({ searchParams }: { searchParams: Promise<{ ngay?: string }> }) {
-  await requireView('team')
-  const { ngay } = await searchParams
+export default async function ToCuaToiPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ngay?: string; tu?: string; den?: string }>
+}) {
+  const access = await requireView('team')
+  const { ngay, tu, den } = await searchParams
   const board = await getTeamBoard(ngay)
   if (!board) {
     return (
@@ -13,5 +17,11 @@ export default async function ToCuaToiPage({ searchParams }: { searchParams: Pro
       </p>
     )
   }
-  return <ShiftScreen board={board} basePath="/to-cua-toi" />
+  const revenue = access.permissions.includes('team.revenue') ? await getTeamRevenue(tu, den) : null
+  return (
+    <div className="space-y-8">
+      <ShiftScreen board={board} basePath="/to-cua-toi" />
+      {revenue && <TeamRevenueSection data={revenue} />}
+    </div>
+  )
 }

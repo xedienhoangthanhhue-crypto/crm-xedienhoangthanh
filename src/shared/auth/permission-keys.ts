@@ -23,6 +23,7 @@ export const PERMISSION_KEYS = [
   'dispatch.view',
   'shift.view',
   'team.view',
+  'team.revenue',
   'queue.view',
   'finance.einvoice_view',
   'finance.einvoice_issue',
