@@ -22,5 +22,14 @@ export function dailyJoke(day: string): string {
   return JOKES[n % JOKES.length] as string
 }
 
+export type Gender = 'nam' | 'nu' | null
+
+/** Xưng hô: "anh An", "chị Thư"; chưa biết giới tính thì chỉ gọi tên ("An"). */
+export function callName(gender: Gender, fullName: string | null | undefined): string {
+  const n = shortName(fullName)
+  if (n === 'bạn') return n
+  return gender === 'nam' ? `anh ${n}` : gender === 'nu' ? `chị ${n}` : n
+}
+
 /** Màn VÀO CA là màn đầu ca nên luôn chào buổi sáng (chủ chốt 15/12/2026). */
 export const GREETING = 'Chào buổi sáng'

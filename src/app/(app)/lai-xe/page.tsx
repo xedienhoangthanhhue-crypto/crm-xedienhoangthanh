@@ -45,6 +45,7 @@ export default async function LaiXePage() {
         skipLocation={mine?.skipLocation ?? false}
         greet={{
           fullName: access.full_name,
+          gender: mine?.gender ?? null,
           today: todayVn(),
         }}
         canSelf={has('queue.self')}

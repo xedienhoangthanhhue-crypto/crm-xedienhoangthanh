@@ -28,11 +28,18 @@ export async function getMyAttendance(): Promise<{
   lastAt: string | null
   /** Tài khoản thử được bỏ qua định vị (chủ chốt 15/12/2026). */
   skipLocation: boolean
+  /** Dùng để xưng hô trên màn VÀO CA; null = chưa biết. */
+  gender: 'nam' | 'nu' | null
 } | null> {
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('attendance_me')
   if (error) return null
   const p = myAttendance.safeParse(data)
   if (!p.success || !p.data.has_staff) return null
-  return { lastKind: p.data.last_kind, lastAt: p.data.last_at, skipLocation: p.data.skip_location ?? false }
+  return {
+    lastKind: p.data.last_kind,
+    lastAt: p.data.last_at,
+    skipLocation: p.data.skip_location ?? false,
+    gender: p.data.gender ?? null,
+  }
 }

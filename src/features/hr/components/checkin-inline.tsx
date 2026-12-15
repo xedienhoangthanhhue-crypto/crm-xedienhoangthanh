@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { dailyJoke, GREETING, shortName } from '../domain/friendly'
+import { callName, dailyJoke, type Gender, GREETING } from '../domain/friendly'
 import { type Last, useCheckin } from './use-checkin'
 
 /**
@@ -12,11 +12,13 @@ export function CheckinInline({
   last,
   skipLocation = false,
   fullName,
+  gender = null,
   today,
 }: {
   last: Last
   skipLocation?: boolean
   fullName: string
+  gender?: Gender
   /** Hôm nay theo giờ Việt Nam (yyyy-mm-dd), máy chủ tính. */
   today: string
 }) {
@@ -33,7 +35,7 @@ export function CheckinInline({
     <div className="rounded-3xl border-4 border-emerald-500 bg-emerald-50 px-4 py-8 space-y-4 text-center min-h-[60vh] flex flex-col justify-center">
       <div className="space-y-1">
         <div className="text-2xl font-black text-emerald-900">
-          {GREETING} {shortName(fullName)} 👋
+          {GREETING} {callName(gender, fullName)} 👋
         </div>
         <div className="text-sm text-emerald-900">{dailyJoke(today)}</div>
       </div>
@@ -92,7 +94,9 @@ export function CheckinInline({
       >
         {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : '📍 VÀO CA'}
       </button>
-      <div className="text-sm text-emerald-900">Vào ca xong là chọn xe liền, xe nào cũng đang chờ bạn 🚗</div>
+      <div className="text-sm text-emerald-900">
+        Vào ca xong là chọn xe liền {callName(gender, fullName)} nghen, xe nào cũng đang chờ 🚗
+      </div>
     </div>
   )
 }

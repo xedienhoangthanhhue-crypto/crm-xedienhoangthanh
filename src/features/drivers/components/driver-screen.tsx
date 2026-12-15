@@ -45,7 +45,7 @@ type Props = {
   /** Tài khoản thử được bỏ qua định vị. */
   skipLocation: boolean
   /** Họ tên và ngày Việt Nam (máy chủ tính) để chào trên khối VÀO CA. */
-  greet: { fullName: string; today: string }
+  greet: { fullName: string; gender: 'nam' | 'nu' | null; today: string }
   canSelf: boolean
   canConfirm: boolean
   canFixCar: boolean
@@ -228,6 +228,7 @@ export function DriverScreen({
               last={lastCheckin}
               skipLocation={skipLocation}
               fullName={greet.fullName}
+              gender={greet.gender}
               today={greet.today}
             />
           )}

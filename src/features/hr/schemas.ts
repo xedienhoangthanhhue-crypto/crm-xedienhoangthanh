@@ -118,6 +118,7 @@ export function mapAttendance(raw: unknown): AttReport | null {
 export const myAttendance = z.object({
   last_kind: z.enum(['vao', 'ra']).nullable(),
   skip_location: z.boolean().optional(),
+  gender: z.enum(['nam', 'nu']).nullable().optional(),
   last_at: z.string().nullable(),
   has_staff: z.boolean(),
 })
