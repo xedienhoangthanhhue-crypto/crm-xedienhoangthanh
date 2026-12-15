@@ -95,7 +95,7 @@ export function CheckinInline({
         {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : '📍 VÀO CA'}
       </button>
       <div className="text-sm text-emerald-900">
-        Vào ca xong là chọn xe được liền {callName(gender, fullName)} nghen
+        Bấm VÀO CA xong sẽ hiện danh sách xe để {callName(gender, fullName)} chọn
       </div>
     </div>
   )
