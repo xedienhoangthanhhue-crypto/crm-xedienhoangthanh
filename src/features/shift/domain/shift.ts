@@ -17,7 +17,15 @@ export type Person = {
 
 export type CarRow = { code: string; status: string; driver: string | null; state: string | null }
 
-export type Board = { day: string; now: string; start: string; people: Person[]; cars: CarRow[] }
+export type Board = {
+  day: string
+  now: string
+  start: string
+  /** Có khi là bảng của một tổ (màn Tổ của tôi). */
+  team?: string | undefined
+  people: Person[]
+  cars: CarRow[]
+}
 
 export type PersonStatus = 'vang' | 'chay' | 'cho' | 'nghi' | 'trong_ca' | 'da_ve'
 

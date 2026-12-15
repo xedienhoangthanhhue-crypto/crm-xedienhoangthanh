@@ -18,7 +18,8 @@ update public.staff set active = false where code = 'PQ-NGH';
 
 create temp table _expected (staff_code text, perms text[]);
 insert into _expected values
-  ('PQ-GD',  (select array_agg(key) from public.permissions)),
+  -- team.view chỉ dành cho tổ trưởng (màn xem tổ của chính mình), Giám đốc không cần
+  ('PQ-GD',  (select array_agg(key) from public.permissions where key <> 'team.view')),
   ('PQ-KT',  array['ticket.view','finance.mark_paid','finance.reconcile','finance.edit_money','finance.einvoice_view','finance.einvoice_issue','expense.create',
                     'expense.edit','expense.delete','report.view','report.export','report.counter_export','commission.view_all','audit.view',
                     'settings.bank_accounts']),
@@ -28,7 +29,7 @@ insert into _expected values
   ('PQ-BV',  array['ticket.sell','ticket.view','ticket.change','ticket.invoice','dispatch.assign','dispatch.complete',
                     'finance.mark_paid','finance.reconcile_own','report.counter_export','queue.reorder','queue.pass_other','lead.lookup','fleet.view','fleet.gps','quality.create','waitlist.manage']),
   ('PQ-LX',  array['queue.self']),
-  ('PQ-TT',  array['queue.self','queue.reorder','queue.pass_other','queue.confirm_swap']),
+  ('PQ-TT',  array['queue.self','queue.reorder','queue.pass_other','queue.confirm_swap','team.view']),
   ('PQ-KD',  array['lead.create','lead.report','commission.view_all','ticket.view']),
   ('PQ-CTV', array['lead.create','commission.view_own']),
   ('PQ-KY',  array['fleet.view','fleet.edit','expense.create']),

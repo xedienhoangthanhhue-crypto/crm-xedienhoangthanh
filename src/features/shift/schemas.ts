@@ -20,6 +20,7 @@ const board = z.object({
   day: z.string(),
   now: z.string(),
   start: z.string(),
+  team: z.string().optional(),
   people: z.array(person),
   cars: z.array(
     z.object({
@@ -41,6 +42,7 @@ export function mapBoard(raw: unknown): Board | null {
     day: d.day,
     now: d.now,
     start: d.start,
+    team: d.team,
     cars: d.cars,
     people: d.people.map((x) => ({
       code: x.code,

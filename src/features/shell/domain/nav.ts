@@ -9,6 +9,7 @@ export type ViewKey =
   | 'dispatch'
   | 'fleet'
   | 'shift'
+  | 'team'
   | 'finance'
   | 'einvoice'
   | 'marketing'
@@ -108,6 +109,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     anyOf: ['shift.view'],
   },
   {
+    key: 'team',
+    href: '/to-cua-toi',
+    label: 'Tổ của tôi',
+    emoji: '🧑‍🤝‍🧑',
+    group: 'top',
+    anyOf: ['team.view'],
+  },
+  {
     key: 'finance',
     href: '/doi-soat',
     label: '5. Đối soát tiền',
@@ -181,6 +190,11 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
     badge: 'Quản lý xe',
     title: 'Ca làm hôm nay',
     subtitle: 'Ai đi làm, giờ vào ra, ai chạy xe nào, bao nhiêu người trong ca',
+  },
+  team: {
+    badge: 'Tổ trưởng',
+    title: 'Tổ của tôi',
+    subtitle: 'Giờ vào ca, giờ ra ca và trạng thái của từng người trong tổ',
   },
   einvoice: {
     badge: 'Kế toán',

@@ -19,6 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       roleLabel={ROLE_LABEL[access.role] ?? access.role}
       userName={access.full_name}
       withSidebar={hasSidebar(access.role)}
+      leader={access.is_leader && access.role === 'lai_xe'}
       logout={logoutAction}
       headerSlot={
         <>

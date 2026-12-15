@@ -45,7 +45,7 @@ function Tile({ label, value, sub, tone }: { label: string; value: string; sub?:
   )
 }
 
-export function ShiftScreen({ board }: { board: Board }) {
+export function ShiftScreen({ board, basePath = '/ca-lam-viec' }: { board: Board; basePath?: string }) {
   const router = useRouter()
   useLiveRefresh(30000)
   const [filter, setFilter] = useState<Filter>('all')
@@ -57,12 +57,15 @@ export function ShiftScreen({ board }: { board: Board }) {
     return sorted.filter((p) => p.role === filter)
   }, [board.people, filter])
   const carTotal = board.cars.length
+  const isTeam = !!board.team
 
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Ca làm ngày {formatDate(board.day)}</h3>
+          <h3 className="text-sm font-bold text-slate-900">
+            {isTeam ? `${board.team} · ` : ''}Ca làm ngày {formatDate(board.day)}
+          </h3>
           <p className="text-xs text-slate-500">
             Giờ vào ca chuẩn {board.start}. Màn tự cập nhật, chỉ để xem.
           </p>
@@ -71,7 +74,7 @@ export function ShiftScreen({ board }: { board: Board }) {
           type="date"
           aria-label="Chọn ngày"
           value={board.day}
-          onChange={(e) => e.target.value && router.push(`/ca-lam-viec?ngay=${e.target.value}`)}
+          onChange={(e) => e.target.value && router.push(`${basePath}?ngay=${e.target.value}`)}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
         />
       </div>
@@ -95,12 +98,14 @@ export function ShiftScreen({ board }: { board: Board }) {
           sub={`Chờ lượt ${s.drivers.waiting} · Tạm nghỉ ${s.drivers.resting}`}
           tone="text-sky-700"
         />
-        <Tile
-          label="Xe có người nhận"
-          value={`${s.drivers.carsInUse}/${carTotal}`}
-          sub={`${s.trips} chuyến trong ngày`}
-          tone="text-slate-900"
-        />
+        {!isTeam && (
+          <Tile
+            label="Xe có người nhận"
+            value={`${s.drivers.carsInUse}/${carTotal}`}
+            sub={`${s.trips} chuyến trong ngày`}
+            tone="text-slate-900"
+          />
+        )}
         <Tile
           label="Chưa điểm danh"
           value={String(s.absent)}
@@ -119,7 +124,7 @@ export function ShiftScreen({ board }: { board: Board }) {
         <div className="p-4 flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-sm font-bold">Nhân viên trong ngày ({list.length})</h4>
           <div className="flex flex-wrap gap-2">
-            {FILTERS.map((f) => (
+            {FILTERS.filter((f) => !isTeam || f.key === 'all' || f.key === 'vang').map((f) => (
               <button
                 key={f.key}
                 type="button"
@@ -189,29 +194,31 @@ export function ShiftScreen({ board }: { board: Board }) {
         </div>
       </section>
 
-      <section className="bg-white rounded-xl border border-slate-200 shadow-xs p-4">
-        <h4 className="text-sm font-bold mb-3">Xe và người đang đi ({carTotal} xe)</h4>
-        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-2">
-          {board.cars.map((c) => (
-            <div
-              key={c.code}
-              className={`rounded-xl border p-3 ${
-                c.driver
-                  ? c.state === 'dang_chay'
-                    ? 'border-sky-300 bg-sky-50'
-                    : 'border-emerald-300 bg-emerald-50'
-                  : 'border-slate-200 bg-slate-50'
-              }`}
-            >
-              <div className="text-base font-extrabold text-slate-900">Xe {c.code}</div>
-              <div className="text-xs text-slate-600 truncate">{c.driver ?? 'Chưa có người nhận'}</div>
-              <div className="text-[11px] mt-1 font-semibold text-slate-500">
-                {c.state === 'dang_chay' ? 'Đang chạy' : c.driver ? 'Có người nhận' : c.status}
+      {!isTeam && (
+        <section className="bg-white rounded-xl border border-slate-200 shadow-xs p-4">
+          <h4 className="text-sm font-bold mb-3">Xe và người đang đi ({carTotal} xe)</h4>
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-2">
+            {board.cars.map((c) => (
+              <div
+                key={c.code}
+                className={`rounded-xl border p-3 ${
+                  c.driver
+                    ? c.state === 'dang_chay'
+                      ? 'border-sky-300 bg-sky-50'
+                      : 'border-emerald-300 bg-emerald-50'
+                    : 'border-slate-200 bg-slate-50'
+                }`}
+              >
+                <div className="text-base font-extrabold text-slate-900">Xe {c.code}</div>
+                <div className="text-xs text-slate-600 truncate">{c.driver ?? 'Chưa có người nhận'}</div>
+                <div className="text-[11px] mt-1 font-semibold text-slate-500">
+                  {c.state === 'dang_chay' ? 'Đang chạy' : c.driver ? 'Có người nhận' : c.status}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

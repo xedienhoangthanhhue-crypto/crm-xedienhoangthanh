@@ -55,6 +55,10 @@ describe('sidebar theo quyền', () => {
     expect(keys(KE_TOAN)).not.toContain('quick')
     expect(keys(KE_TOAN)).toContain('finance')
   })
+  it('tổ trưởng (lái xe + team.view) thấy Tổ của tôi, lái xe thường thì không', () => {
+    expect(keys([...LAI_XE, 'team.view'])).toContain('team')
+    expect(keys(LAI_XE)).not.toContain('team')
+  })
   it('không có quyền nào → không có mục nào', () => {
     expect(visibleNav([])).toEqual([])
   })
@@ -68,6 +72,7 @@ describe('sidebar theo quyền', () => {
       'dispatch',
       'fleet',
       'shift',
+      'team',
       'finance',
       'einvoice',
       'marketing',

@@ -503,3 +503,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Sửa: tắt điểm danh phải mở được chọn xe ở màn Lái xe (15/12/2026)
 - Màn Lái xe còn tự chặn chọn xe khi chưa điểm danh dù công tắc `driver_need_checkin` đã tắt. Nay màn đọc công tắc và cho chọn xe khi tắt. Không đổi database.
+
+## Tổ trưởng: màn "Tổ của tôi" và nền khác màu (0085) — 15/12/2026
+- Quyền mới `team.view` chỉ gán cho vai trò phụ `to_truong` (lái xe có dấu tổ trưởng). RPC `team_board(p_day)` chỉ trả người CÙNG `staff.team` với tổ trưởng gọi (giờ vào / ra, trễ, xe, chuyến; không SĐT, không toạ độ). Người không phải tổ trưởng hoặc chưa có tổ bị từ chối ở DB.
+- Màn `/to-cua-toi` dùng lại bảng ca làm, bỏ phần xe. Lái xe không có sidebar nên nút "Tổ của tôi" nằm trên đầu trang.
+- Tổ trưởng có nền vàng nhạt, đầu trang viền vàng và nhãn "Tổ trưởng" để phân biệt với lái xe thường.
+- Giám đốc không có `team.view` (test 02 cập nhật). Test pgTAP 52 (cho phép + từ chối), vitest nav.

@@ -22,6 +22,7 @@ export const PERMISSION_KEYS = [
   'waitlist.view',
   'dispatch.view',
   'shift.view',
+  'team.view',
   'queue.view',
   'finance.einvoice_view',
   'finance.einvoice_issue',
