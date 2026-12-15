@@ -545,3 +545,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 15/12/2026 — Nhân sự bắt buộc chọn giới tính (0093)
 - Form Thêm/Sửa nhân sự có ô "Giới tính (anh / chị)" bắt buộc; máy chủ từ chối nếu thiếu.
 - Tổ chọn được: "Tổ anh An", "Tổ anh Lâm" (sửa lỗi lái xe đã chia tổ mới không sửa được trong Nhân sự).
+
+## 15/12/2026 — Bù giờ: trừ 5 phút cho khách
+- Chủ chốt: thu = số phút quá trừ 5 (quá 20 phút thu 15, quá 30 phút thu 25); quá ≤ 5 phút không thu. Chỉ đổi cài đặt `overtime_allowance_min` 0 → 5, không đổi code. Quầy miễn ≤ 50.000đ kèm lý do, trên đó điều hành/giám đốc duyệt sau (trong ca).
