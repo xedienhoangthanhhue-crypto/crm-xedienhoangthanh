@@ -524,3 +524,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Ra ca không cần đã vào ca (0089) — 15/12/2026
 - Hôm nay điểm danh tắt nên sáng chưa ai vào ca; nay bật lại thì chị lái xe không ra ca được ("Bạn chưa điểm danh vào ca hôm nay"). `attendance_checkin('ra')` nay cho ra ca dù chưa vào ca; vẫn kiểm vị trí và chặn ra ca hai lần.
 - Nút "Ra ca" trên màn Điểm danh bật khi chưa ra ca. Màn Ca làm hôm nay hiện "Đã ra ca" cho người chỉ có giờ ra (trước đó hiện "Chưa điểm danh"). Test pgTAP 54, vitest `personStatus`.
+
+## Tài khoản thử bỏ qua định vị khi điểm danh (0090) — 15/12/2026
+- `app_settings.att_skip_location` liệt kê mã tài khoản thử (mặc định `TEST-LX01`) được vào ca / ra ca không cần định vị. Chỉ mã bắt đầu `TEST-` mới được bỏ qua; tài khoản thật KHÔNG bao giờ được bỏ qua, dù có ghi tên trong danh sách (kiểm ở DB, `private.att_skip`).
+- Màn Điểm danh của tài khoản thử không hỏi GPS, hiện dòng "Tài khoản thử: không cần định vị". Dòng điểm danh ghi chú "Tài khoản thử (bỏ qua vị trí)". Test pgTAP 55.
+- Hết thử: xoá giá trị `att_skip_location` (hoặc khoá tài khoản thử).

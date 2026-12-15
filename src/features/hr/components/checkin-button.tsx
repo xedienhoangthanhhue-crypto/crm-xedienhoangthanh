@@ -14,7 +14,7 @@ type Last = { kind: 'vao' | 'ra' | null; at: string | null }
 export const OPEN_CHECKIN_EVENT = 'open-checkin'
 
 /** Nút "📍 Điểm danh" trên header: lấy định vị trình duyệt, gửi lên; máy chủ tính khoảng cách và quyết định. */
-export function CheckinButton({ last }: { last: Last }) {
+export function CheckinButton({ last, skipLocation = false }: { last: Last; skipLocation?: boolean }) {
   const toast = useToast()
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -37,6 +37,7 @@ export function CheckinButton({ last }: { last: Last }) {
 
   /** Đo khoảng cách tới bãi điểm danh gần nhất (máy chủ tính). Chưa ghi điểm danh. */
   function measure() {
+    if (skipLocation) return
     if (!navigator.geolocation) {
       setDistMsg('Trình duyệt không hỗ trợ định vị')
       return
@@ -60,7 +61,30 @@ export function CheckinButton({ last }: { last: Last }) {
     )
   }
 
+  function submit(kind: 'vao' | 'ra', lat: number, lng: number, accuracy: number | null) {
+    start(async () => {
+      const res = await safeAction(checkinAction({ kind, lat, lng, accuracy }))
+      if (!res.ok) {
+        toast(res.error, 'error')
+        return
+      }
+      setState({ kind: res.data.kind, at: res.data.at })
+      const late = res.data.lateMin > 0 ? ` · trễ ${res.data.lateMin} phút` : ''
+      toast(
+        `${kind === 'vao' ? 'Đã vào ca' : 'Đã ra ca'} tại ${res.data.place}${late}`,
+        res.data.lateMin > 0 ? 'warning' : 'success',
+      )
+      setOpen(false)
+      router.refresh()
+    })
+  }
+
   function go(kind: 'vao' | 'ra') {
+    // Tài khoản thử: máy chủ bỏ qua định vị, không cần hỏi GPS
+    if (skipLocation) {
+      submit(kind, 0, 0, null)
+      return
+    }
     if (!navigator.geolocation) {
       toast('Trình duyệt không hỗ trợ định vị', 'error')
       return
@@ -69,28 +93,12 @@ export function CheckinButton({ last }: { last: Last }) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false)
-        start(async () => {
-          const res = await safeAction(
-            checkinAction({
-              kind,
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude,
-              accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
-            }),
-          )
-          if (!res.ok) {
-            toast(res.error, 'error')
-            return
-          }
-          setState({ kind: res.data.kind, at: res.data.at })
-          const late = res.data.lateMin > 0 ? ` · trễ ${res.data.lateMin} phút` : ''
-          toast(
-            `${kind === 'vao' ? 'Đã vào ca' : 'Đã ra ca'} tại ${res.data.place}${late}`,
-            res.data.lateMin > 0 ? 'warning' : 'success',
-          )
-          setOpen(false)
-          router.refresh()
-        })
+        submit(
+          kind,
+          pos.coords.latitude,
+          pos.coords.longitude,
+          Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
+        )
       },
       () => {
         setLocating(false)
@@ -135,8 +143,15 @@ export function CheckinButton({ last }: { last: Last }) {
                 : 'border-slate-200 bg-slate-50'
             }`}
           >
-            {measuring && <span className="text-slate-600">📡 Đang đo khoảng cách tới bãi điểm danh…</span>}
-            {!measuring && dist && (
+            {skipLocation && (
+              <span className="font-bold text-emerald-700">
+                ✅ Tài khoản thử: không cần định vị, bấm Vào ca / Ra ca là được
+              </span>
+            )}
+            {!skipLocation && measuring && (
+              <span className="text-slate-600">📡 Đang đo khoảng cách tới bãi điểm danh…</span>
+            )}
+            {!skipLocation && !measuring && dist && (
               <>
                 <div className="font-bold text-slate-900">
                   📏 Bạn đang cách {dist.place} khoảng {dist.distanceM.toLocaleString('vi-VN')} m
@@ -148,18 +163,20 @@ export function CheckinButton({ last }: { last: Last }) {
                 </div>
               </>
             )}
-            {!measuring && !dist && (
+            {!skipLocation && !measuring && !dist && (
               <span className="text-rose-700">{distMsg || 'Chưa đo được khoảng cách.'}</span>
             )}
-            {!measuring && dist && distMsg && <div className="text-rose-700">{distMsg}</div>}
-            <button
-              type="button"
-              disabled={measuring}
-              onClick={measure}
-              className="mt-2 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 disabled:opacity-50"
-            >
-              🔄 Đo lại
-            </button>
+            {!skipLocation && !measuring && dist && distMsg && <div className="text-rose-700">{distMsg}</div>}
+            {!skipLocation && (
+              <button
+                type="button"
+                disabled={measuring}
+                onClick={measure}
+                className="mt-2 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 disabled:opacity-50"
+              >
+                🔄 Đo lại
+              </button>
+            )}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <button

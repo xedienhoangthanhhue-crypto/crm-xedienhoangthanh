@@ -24,7 +24,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       headerSlot={
         <>
           {notes ? <NotificationBell unread={notes.unread} rows={notes.rows} /> : null}
-          {mine ? <CheckinButton last={{ kind: mine.lastKind, at: mine.lastAt }} /> : null}
+          {mine ? (
+            <CheckinButton last={{ kind: mine.lastKind, at: mine.lastAt }} skipLocation={mine.skipLocation} />
+          ) : null}
         </>
       }
     >
