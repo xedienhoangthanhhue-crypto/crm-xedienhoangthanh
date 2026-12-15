@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dailyJoke, greeting, shortName } from './friendly'
+import { dailyJoke, GREETING, shortName } from './friendly'
 
 describe('shortName', () => {
   it('lấy tên cuối', () => expect(shortName('Mai Xuân An')).toBe('An'))
@@ -15,11 +15,6 @@ describe('dailyJoke', () => {
   it('ngày khác thì câu khác', () => expect(dailyJoke('2026-12-15')).not.toBe(dailyJoke('2026-12-16')))
 })
 
-describe('greeting', () => {
-  it('theo giờ', () => {
-    expect(greeting(7)).toBe('Chào buổi sáng')
-    expect(greeting(12)).toBe('Chào buổi trưa')
-    expect(greeting(15)).toBe('Chào buổi chiều')
-    expect(greeting(20)).toBe('Chào buổi tối')
-  })
+describe('GREETING', () => {
+  it('luôn chào buổi sáng', () => expect(GREETING).toBe('Chào buổi sáng'))
 })

@@ -22,10 +22,5 @@ export function dailyJoke(day: string): string {
   return JOKES[n % JOKES.length] as string
 }
 
-/** Lời chào theo giờ Việt Nam (0–23). */
-export function greeting(hour: number): string {
-  if (hour < 11) return 'Chào buổi sáng'
-  if (hour < 14) return 'Chào buổi trưa'
-  if (hour < 18) return 'Chào buổi chiều'
-  return 'Chào buổi tối'
-}
+/** Màn VÀO CA là màn đầu ca nên luôn chào buổi sáng (chủ chốt 15/12/2026). */
+export const GREETING = 'Chào buổi sáng'

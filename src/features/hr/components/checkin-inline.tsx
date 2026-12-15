@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { dailyJoke, greeting, shortName } from '../domain/friendly'
+import { dailyJoke, GREETING, shortName } from '../domain/friendly'
 import { type Last, useCheckin } from './use-checkin'
 
 /**
@@ -13,15 +13,12 @@ export function CheckinInline({
   skipLocation = false,
   fullName,
   today,
-  hour,
 }: {
   last: Last
   skipLocation?: boolean
   fullName: string
   /** Hôm nay theo giờ Việt Nam (yyyy-mm-dd), máy chủ tính. */
   today: string
-  /** Giờ hiện tại theo giờ Việt Nam (0–23), máy chủ tính. */
-  hour: number
 }) {
   const { dist, distMsg, measuring, locating, pending, busy, measure, go } = useCheckin(last, skipLocation)
 
@@ -36,7 +33,7 @@ export function CheckinInline({
     <div className="rounded-3xl border-4 border-emerald-500 bg-emerald-50 px-4 py-8 space-y-4 text-center min-h-[60vh] flex flex-col justify-center">
       <div className="space-y-1">
         <div className="text-2xl font-black text-emerald-900">
-          {greeting(hour)} {shortName(fullName)} 👋
+          {GREETING} {shortName(fullName)} 👋
         </div>
         <div className="text-sm text-emerald-900">{dailyJoke(today)}</div>
       </div>

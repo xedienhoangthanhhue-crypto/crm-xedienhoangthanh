@@ -46,13 +46,6 @@ export default async function LaiXePage() {
         greet={{
           fullName: access.full_name,
           today: todayVn(),
-          hour: Number(
-            new Intl.DateTimeFormat('en-GB', {
-              timeZone: 'Asia/Ho_Chi_Minh',
-              hour: '2-digit',
-              hour12: false,
-            }).format(new Date()),
-          ),
         }}
         canSelf={has('queue.self')}
         canConfirm={has('queue.confirm_swap')}
