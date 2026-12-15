@@ -1,29 +1,20 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { useEffect, useState, useTransition } from 'react'
-import { safeAction } from '@/shared/errors'
+import { useEffect, useState } from 'react'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { Modal } from '@/shared/ui/modal'
-import { useToast } from '@/shared/ui/toast'
-import { checkinAction, checkinDistanceAction, type DistanceResult } from '../actions'
-
-type Last = { kind: 'vao' | 'ra' | null; at: string | null }
+import { type Last, useCheckin } from './use-checkin'
 
 /** Màn khác (VD Lái xe) gửi sự kiện này để mở hộp Điểm danh. */
 export const OPEN_CHECKIN_EVENT = 'open-checkin'
 
 /** Nút "📍 Điểm danh" trên header: lấy định vị trình duyệt, gửi lên; máy chủ tính khoảng cách và quyết định. */
 export function CheckinButton({ last, skipLocation = false }: { last: Last; skipLocation?: boolean }) {
-  const toast = useToast()
-  const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [pending, start] = useTransition()
-  const [state, setState] = useState<Last>(last)
-  const [locating, setLocating] = useState(false)
-  const [dist, setDist] = useState<DistanceResult | null>(null)
-  const [distMsg, setDistMsg] = useState('')
-  const [measuring, setMeasuring] = useState(false)
+  const { state, dist, distMsg, measuring, locating, pending, busy, measure, go } = useCheckin(
+    last,
+    skipLocation,
+  )
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: measure chỉ dùng setState ổn định
   useEffect(() => {
@@ -35,80 +26,6 @@ export function CheckinButton({ last, skipLocation = false }: { last: Last; skip
     return () => window.removeEventListener(OPEN_CHECKIN_EVENT, onOpen)
   }, [])
 
-  /** Đo khoảng cách tới bãi điểm danh gần nhất (máy chủ tính). Chưa ghi điểm danh. */
-  function measure() {
-    if (skipLocation) return
-    if (!navigator.geolocation) {
-      setDistMsg('Trình duyệt không hỗ trợ định vị')
-      return
-    }
-    setMeasuring(true)
-    setDistMsg('')
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const res = await safeAction(
-          checkinDistanceAction({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        )
-        setMeasuring(false)
-        if (res.ok) setDist(res.data)
-        else setDistMsg(res.error)
-      },
-      () => {
-        setMeasuring(false)
-        setDistMsg('Không lấy được vị trí. Hãy cho phép định vị cho trang này rồi bấm Đo lại')
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    )
-  }
-
-  function submit(kind: 'vao' | 'ra', lat: number, lng: number, accuracy: number | null) {
-    start(async () => {
-      const res = await safeAction(checkinAction({ kind, lat, lng, accuracy }))
-      if (!res.ok) {
-        toast(res.error, 'error')
-        return
-      }
-      setState({ kind: res.data.kind, at: res.data.at })
-      const late = res.data.lateMin > 0 ? ` · trễ ${res.data.lateMin} phút` : ''
-      toast(
-        `${kind === 'vao' ? 'Đã vào ca' : 'Đã ra ca'} tại ${res.data.place}${late}`,
-        res.data.lateMin > 0 ? 'warning' : 'success',
-      )
-      setOpen(false)
-      router.refresh()
-    })
-  }
-
-  function go(kind: 'vao' | 'ra') {
-    // Tài khoản thử: máy chủ bỏ qua định vị, không cần hỏi GPS
-    if (skipLocation) {
-      submit(kind, 0, 0, null)
-      return
-    }
-    if (!navigator.geolocation) {
-      toast('Trình duyệt không hỗ trợ định vị', 'error')
-      return
-    }
-    setLocating(true)
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false)
-        submit(
-          kind,
-          pos.coords.latitude,
-          pos.coords.longitude,
-          Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
-        )
-      },
-      () => {
-        setLocating(false)
-        toast('Không lấy được vị trí. Hãy cho phép định vị cho trang này rồi thử lại', 'error')
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    )
-  }
-
-  const busy = pending || locating
   return (
     <>
       <button
@@ -184,7 +101,7 @@ export function CheckinButton({ last, skipLocation = false }: { last: Last; skip
             <button
               type="button"
               disabled={busy || state.kind === 'vao'}
-              onClick={() => go('vao')}
+              onClick={() => go('vao', () => setOpen(false))}
               className="py-3 rounded-xl font-bold text-white bg-emerald-600 disabled:opacity-50"
             >
               {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : 'Vào ca'}
@@ -192,7 +109,7 @@ export function CheckinButton({ last, skipLocation = false }: { last: Last; skip
             <button
               type="button"
               disabled={busy || state.kind === 'ra'}
-              onClick={() => go('ra')}
+              onClick={() => go('ra', () => setOpen(false))}
               className="py-3 rounded-xl font-bold text-white bg-slate-700 disabled:opacity-50"
             >
               {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : 'Ra ca'}

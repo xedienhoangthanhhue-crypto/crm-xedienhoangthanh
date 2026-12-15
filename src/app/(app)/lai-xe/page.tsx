@@ -40,6 +40,8 @@ export default async function LaiXePage() {
       <DriverScreen
         home={home}
         checkedIn={mine?.lastKind === 'vao' || !needCheckin}
+        lastCheckin={{ kind: mine?.lastKind ?? null, at: mine?.lastAt ?? null }}
+        skipLocation={mine?.skipLocation ?? false}
         canSelf={has('queue.self')}
         canConfirm={has('queue.confirm_swap')}
         canFixCar={has('fleet.edit')}

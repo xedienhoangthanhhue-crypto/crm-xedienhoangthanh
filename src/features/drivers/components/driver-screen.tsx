@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { OPEN_CHECKIN_EVENT } from '@/features/hr'
+import { CheckinInline } from '@/features/hr'
 import { createClient } from '@/lib/supabase/browser'
 import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
@@ -40,6 +40,10 @@ type Props = {
   home: DriverHome
   /** Đã điểm danh vào ca hôm nay (lần điểm danh gần nhất là "vào ca"). */
   checkedIn: boolean
+  /** Lần điểm danh gần nhất hôm nay, dùng cho khối VÀO CA. */
+  lastCheckin: { kind: 'vao' | 'ra' | null; at: string | null }
+  /** Tài khoản thử được bỏ qua định vị. */
+  skipLocation: boolean
   canSelf: boolean
   canConfirm: boolean
   canFixCar: boolean
@@ -56,6 +60,8 @@ const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:o
 export function DriverScreen({
   home,
   checkedIn,
+  lastCheckin,
+  skipLocation,
   canSelf,
   canConfirm,
   canFixCar,
@@ -215,17 +221,7 @@ export function DriverScreen({
           {checkedIn ? (
             <CarForm cars={home.cars} currentCar={me?.carCode ?? null} rejoin={state === 'tan_ca'} />
           ) : (
-            <div className="rounded-3xl border-4 border-emerald-500 bg-emerald-50 px-4 py-10 space-y-5 text-center min-h-[60vh] flex flex-col justify-center">
-              <div className="text-base font-bold text-emerald-900">Bạn chưa vào ca hôm nay</div>
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new Event(OPEN_CHECKIN_EVENT))}
-                className="w-full rounded-3xl bg-emerald-600 py-14 text-5xl font-black tracking-wide text-white shadow-lg active:scale-95"
-              >
-                📍 VÀO CA
-              </button>
-              <div className="text-sm text-emerald-900">Vào ca xong mới chọn được xe</div>
-            </div>
+            <CheckinInline last={lastCheckin} skipLocation={skipLocation} />
           )}
         </>
       )}
