@@ -392,6 +392,7 @@ export const modules: ModuleGuide[] = [
           "'⬇ Xuất file Excel (.xlsx)': trang Tổng hợp và trang Chi tiết đơn, có màu và kẻ bảng.",
         ],
         tips: 'Xuất Excel cần quyền riêng; mỗi lần xuất được ghi lại, SĐT trong file là dạng che.',
+        shots: [SHOTS.tqBaoCaoQuay],
       },
     ],
     faq: [{ q: 'Không thấy phần Báo cáo?', a: 'Phần đó cần quyền xem báo cáo (kế toán, giám đốc).' }],

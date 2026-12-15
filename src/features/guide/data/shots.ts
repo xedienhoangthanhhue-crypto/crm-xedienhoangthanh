@@ -44,5 +44,13 @@ export const SHOTS = {
   ktGiaoDich: s('kt-giao-dich', 'Đối soát: chọn ngày, lọc giao dịch', 1002, 265),
   ktHoanTien: s('kt-hoan-tien', 'Hoàn tiền cho khách', 1002, 168),
   ktChotCa: s('kt-chot-ca', 'Chốt ca: nhập số đã đếm, máy báo khớp / lệch', 516, 645),
+  hcDangKy: s('hc-dang-ky', 'Hàng chờ: đăng ký, khách CTV tự hiện tên, dịch vụ, số khách', 356, 668),
+  kcBang: s('kc-bang', 'Khách CTV hôm nay: tra khách và nút Đưa vào hàng chờ', 948, 357),
+  hcDoan: s('hc-doan', 'Đoàn nhiều xe tách ô, cùng màu: Đoàn A · xe 1/4', 674, 247),
+  hcTraThuTu: s('hc-tra-thu-tu', 'Ô Khách hỏi đứng thứ mấy và kết quả', 674, 230),
+  hcGoi: s('hc-goi', 'Nút Gọi khách khi có xe', 676, 180),
+  hcBanVe: s('hc-ban-ve', 'Nút Bán vé ở dòng chờ', 676, 180),
+  hcBoQua: s('hc-bo-qua', 'Nút Bỏ qua và Hủy (có ô lý do)', 676, 180),
+  tqBaoCaoQuay: s('tq-bao-cao-quay', 'Tổng quan: tab Báo cáo quầy vé, chọn kỳ, xuất Excel', 992, 441),
   tqNgay: s('tq-ngay', 'Tổng quan ngày và cảnh báo', 1010, 470),
 } satisfies Record<string, GuideShot>

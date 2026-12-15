@@ -496,3 +496,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Viết lại Hướng dẫn & SOP (15/12/2026)
 - Thêm SOP-QV-03 "Hàng chờ đăng ký khi hết xe" (8 bước: đăng ký, khách CTV tới quầy, đoàn tách xe, tra thứ tự, gọi, bán vé, bỏ qua/hủy, tivi và trang xem lượt), mục hướng dẫn "Hàng chờ đăng ký", phần quầy xem khách CTV, báo cáo quầy vé + xuất Excel. Cập nhật SOP-CTV-01, vai trò Bán vé / Điều hành / Giám đốc (thêm màn Hàng chờ) và quy tắc SĐT che. Chưa có ảnh chụp cho các mục mới.
+- Thêm 8 ảnh minh hoạ cho SOP-QV-03 (hàng chờ, khách CTV ở quầy, đoàn tách xe, tra thứ tự, gọi / bán vé / bỏ qua) và báo cáo quầy vé (chụp bằng tài khoản TEST-BV2, dữ liệu thử đã dọn).

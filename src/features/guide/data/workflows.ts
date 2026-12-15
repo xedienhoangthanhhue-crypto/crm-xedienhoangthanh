@@ -512,6 +512,7 @@ export const workflows: WorkflowDiagram[] = [
           'Một SĐT chỉ đứng một chỗ trong hàng.',
         ],
         caution: 'Không hứa giờ với khách. Thứ tự gọi theo số thứ tự đăng ký.',
+        shots: [SHOTS.hcDangKy],
       },
       {
         title: 'Khách CTV tới quầy',
@@ -526,6 +527,7 @@ export const workflows: WorkflowDiagram[] = [
         ],
         caution:
           'Quầy thấy SĐT đủ ở bảng này (mỗi lần xem được ghi lại). Không chụp, không gửi cho người ngoài.',
+        shots: [SHOTS.kcBang],
       },
       {
         title: 'Đoàn nhiều xe tách thành từng ô',
@@ -536,6 +538,7 @@ export const workflows: WorkflowDiagram[] = [
           'VD đoàn 25 khách: 4 ô (7 + 7 + 7 + 4 khách), mỗi ô ghi Đoàn A · xe 1/4 … xe 4/4.',
           'Mỗi đoàn một màu để dễ nhận ra. Mỗi ô gọi, bán vé, bỏ qua hoặc hủy riêng.',
         ],
+        shots: [SHOTS.hcDoan],
       },
       {
         title: 'Khách hỏi đứng thứ mấy',
@@ -546,6 +549,7 @@ export const workflows: WorkflowDiagram[] = [
           'Gõ số thứ tự, 3 số cuối SĐT, số điện thoại hoặc tên khách.',
           'Máy báo đứng thứ mấy, có bao nhiêu khách và bao nhiêu xe đứng trước.',
         ],
+        shots: [SHOTS.hcTraThuTu],
       },
       {
         title: 'Gọi khách khi có xe',
@@ -558,6 +562,7 @@ export const workflows: WorkflowDiagram[] = [
           "Hết giờ giữ chỗ mà khách chưa tới: gọi lại hoặc bấm 'Bỏ qua'.",
         ],
         caution: 'Khách gọi không được thì bỏ qua, không bỏ khách đứng sau.',
+        shots: [SHOTS.hcGoi],
       },
       {
         title: 'Bán vé từ hàng chờ',
@@ -569,6 +574,7 @@ export const workflows: WorkflowDiagram[] = [
           'Bán xong dòng chờ tự đóng.',
           'Một dòng chỉ bán một lần.',
         ],
+        shots: [SHOTS.hcBanVe],
       },
       {
         title: 'Bỏ qua hoặc hủy',
@@ -576,6 +582,7 @@ export const workflows: WorkflowDiagram[] = [
         action: "Bấm 'Bỏ qua' hoặc 'Hủy', ghi lý do rồi xác nhận.",
         screen: '/hang-cho',
         details: ['Bắt buộc có lý do, lý do được lưu lại.', 'Hết ngày, dòng còn chờ tự hết hạn.'],
+        shots: [SHOTS.hcBoQua],
       },
       {
         title: 'Tivi và trang xem lượt của khách',
