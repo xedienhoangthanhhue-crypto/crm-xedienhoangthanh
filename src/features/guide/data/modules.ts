@@ -264,6 +264,58 @@ export const modules: ModuleGuide[] = [
     ],
   },
   {
+    id: 'hang-cho',
+    title: '7. Hàng chờ đăng ký',
+    route: '/hang-cho',
+    iconName: 'clock',
+    summary: 'Khách đăng ký chờ khi hết xe, quầy gọi khi xe về. Đoàn nhiều xe tách thành từng ô, cùng màu.',
+    rolesInvolved: ['Bán vé', 'Điều hành', 'Giám đốc'],
+    features: [
+      {
+        name: 'Đăng ký chờ',
+        description: 'Ghi SĐT, số khách, tên. Khách nước ngoài không cần SĐT.',
+        howTo: [
+          "Nhập số điện thoại (hoặc tick 'Khách nước ngoài').",
+          'Nhập số khách: máy báo cần mấy xe (7 khách một xe).',
+          "Bấm 'ĐĂNG KÝ CHỜ'.",
+        ],
+        tips: 'Khách CTV: gõ đủ SĐT, máy hiện CTV, tên, dịch vụ và điền sẵn số khách, tên.',
+      },
+      {
+        name: 'Tra khách đứng thứ mấy',
+        description: "Ô '🔎 Khách hỏi đứng thứ mấy?' ở đầu cột bên phải.",
+        howTo: [
+          'Gõ số thứ tự, 3 số cuối SĐT, số điện thoại hoặc tên.',
+          'Đọc kết quả: thứ mấy, bao nhiêu khách và xe đứng trước.',
+        ],
+      },
+      {
+        name: 'Gọi, bán vé, bỏ qua, hủy',
+        description: 'Mỗi ô một xe, thao tác riêng.',
+        howTo: [
+          "'📞 Gọi' khi xe về: giữ chỗ 10 phút, hiện SĐT đủ.",
+          "'🎫 Bán vé': mở Bán nhanh điền sẵn thông tin.",
+          "'Bỏ qua' / 'Hủy': ghi lý do.",
+        ],
+        tips: 'Đoàn nhiều xe cùng màu, ghi Đoàn A · xe 2/4.',
+      },
+    ],
+    faq: [
+      {
+        q: 'Khách đã đăng ký nhưng báo đã đăng ký rồi?',
+        a: 'Mỗi số điện thoại chỉ đứng một chỗ. Tìm dòng cũ ở danh sách rồi gọi hoặc hủy.',
+      },
+      {
+        q: 'Đoàn 25 khách thấy 4 ô?',
+        a: 'Đúng. Mỗi xe chở 7 khách nên đoàn tách thành từng xe, cùng màu để dễ nhận.',
+      },
+      {
+        q: 'Tivi xem ở đâu?',
+        a: 'Mở địa chỉ web thêm /tivi trên tivi. Khách quét QR vào /luot để xem lượt trên điện thoại.',
+      },
+    ],
+  },
+  {
     id: 'ctv',
     title: '6. CTV & Hoa hồng · Khách CTV',
     route: '/ctv',
@@ -279,6 +331,16 @@ export const modules: ModuleGuide[] = [
           "Nhập SĐT, số khách, gói → 'LƯU'.",
           "Ghi nhầm: 'Hủy' (khi khách chưa mua).",
         ],
+      },
+      {
+        name: 'Quầy xem khách CTV',
+        description: "Quầy vé mở 'Khách CTV' thấy khách CTV hôm nay, kể cả khách chưa tới quầy.",
+        howTo: [
+          'Tra bằng 3 số cuối, số điện thoại, tên khách hoặc tên CTV.',
+          "Khách chưa mua: bấm '⏳ Đưa vào hàng chờ' (giữ cả gói và CTV).",
+          'Khách đã mua vé hiện mã đơn.',
+        ],
+        tips: 'Quầy thấy SĐT đủ ở bảng này, mỗi lần xem được ghi lại.',
       },
       {
         name: 'Bảng hoa hồng',
@@ -319,6 +381,17 @@ export const modules: ModuleGuide[] = [
           "'⬇ Xuất Excel' nếu có quyền.",
         ],
         tips: 'Mỗi lần xem tối đa 1 năm.',
+      },
+      {
+        name: 'Báo cáo quầy vé',
+        description: "Tab 'Báo cáo quầy vé': tiền, số xe đi, số lượng từng gói và từng đơn.",
+        howTo: [
+          "Mở Tổng quan, bấm tab 'Báo cáo quầy vé'.",
+          "Chọn 'Hôm nay' / 'Tuần này' / 'Tháng này' hoặc khoảng ngày (tối đa 3 tháng).",
+          'Đọc tiền mặt, chuyển khoản, bù giờ, đơn hủy; bảng từng gói, quầy, nguồn khách.',
+          "'⬇ Xuất file Excel (.xlsx)': trang Tổng hợp và trang Chi tiết đơn, có màu và kẻ bảng.",
+        ],
+        tips: 'Xuất Excel cần quyền riêng; mỗi lần xuất được ghi lại, SĐT trong file là dạng che.',
       },
     ],
     faq: [{ q: 'Không thấy phần Báo cáo?', a: 'Phần đó cần quyền xem báo cáo (kế toán, giám đốc).' }],

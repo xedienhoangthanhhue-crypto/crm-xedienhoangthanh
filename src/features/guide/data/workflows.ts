@@ -493,10 +493,109 @@ export const workflows: WorkflowDiagram[] = [
     ]),
   },
   {
+    id: 'hang-cho',
+    code: 'SOP-QV-03',
+    title: 'Hàng chờ đăng ký khi hết xe',
+    description:
+      'Khi chưa có xe, khách đăng ký chờ. Xe về thì quầy gọi khách ra mua vé. Khách ngồi chờ xem lượt trên tivi hoặc điện thoại.',
+    primaryRole: 'Bán vé (quầy) · Điều hành',
+    nodes: steps('hc1', [
+      {
+        title: 'Đăng ký khách vào hàng chờ',
+        role: 'Bán vé',
+        action: "Nhập SĐT, số khách, tên (không bắt buộc) rồi bấm 'ĐĂNG KÝ CHỜ'.",
+        screen: '/hang-cho',
+        details: [
+          'Chỉ dùng khi hết xe. Khách đăng ký trước, xe về thì gọi khách mua vé.',
+          "Khách nước ngoài: tick 'Khách nước ngoài', không cần SĐT, ghi tên hoặc đặc điểm (VD: 2 khách áo đỏ).",
+          'Gõ đủ SĐT mà là khách CTV đã giữ chỗ hôm nay: khung xanh hiện tên CTV, tên khách, dịch vụ, số khách và máy điền sẵn số khách, tên.',
+          'Một SĐT chỉ đứng một chỗ trong hàng.',
+        ],
+        caution: 'Không hứa giờ với khách. Thứ tự gọi theo số thứ tự đăng ký.',
+      },
+      {
+        title: 'Khách CTV tới quầy',
+        role: 'Bán vé',
+        action: "Mở 'Khách CTV', tra khách rồi bấm '⏳ Đưa vào hàng chờ'.",
+        screen: '/khach-ctv',
+        details: [
+          'Bảng liệt kê khách CTV đã giữ chỗ hôm nay: tên, SĐT, giờ, số khách, gói, CTV.',
+          'Tra bằng 3 số cuối, số điện thoại đủ, tên khách hoặc tên CTV.',
+          "Khách chưa mua có nút '⏳ Đưa vào hàng chờ': hàng chờ giữ luôn gói và CTV của khách.",
+          "Khách đã mua vé hiện 'Đã mua vé' kèm mã đơn.",
+        ],
+        caution:
+          'Quầy thấy SĐT đủ ở bảng này (mỗi lần xem được ghi lại). Không chụp, không gửi cho người ngoài.',
+      },
+      {
+        title: 'Đoàn nhiều xe tách thành từng ô',
+        role: 'Hệ thống',
+        action: 'Đoàn trên 7 khách được tách thành mỗi xe một ô, cùng màu.',
+        screen: '/hang-cho',
+        details: [
+          'VD đoàn 25 khách: 4 ô (7 + 7 + 7 + 4 khách), mỗi ô ghi Đoàn A · xe 1/4 … xe 4/4.',
+          'Mỗi đoàn một màu để dễ nhận ra. Mỗi ô gọi, bán vé, bỏ qua hoặc hủy riêng.',
+        ],
+      },
+      {
+        title: 'Khách hỏi đứng thứ mấy',
+        role: 'Bán vé',
+        action: "Gõ vào ô '🔎 Khách hỏi đứng thứ mấy?' ở đầu cột bên phải.",
+        screen: '/hang-cho',
+        details: [
+          'Gõ số thứ tự, 3 số cuối SĐT, số điện thoại hoặc tên khách.',
+          'Máy báo đứng thứ mấy, có bao nhiêu khách và bao nhiêu xe đứng trước.',
+        ],
+      },
+      {
+        title: 'Gọi khách khi có xe',
+        role: 'Bán vé',
+        action: "Thấy dòng 'Tới lượt, gọi được rồi' thì bấm '📞 Gọi'.",
+        screen: '/hang-cho',
+        details: [
+          'Máy gợi ý gọi lần lượt theo đúng thứ tự, không nhảy cóc người đứng trước.',
+          'Bấm Gọi: hiện SĐT đủ để quầy gọi khách, giữ chỗ 10 phút.',
+          "Hết giờ giữ chỗ mà khách chưa tới: gọi lại hoặc bấm 'Bỏ qua'.",
+        ],
+        caution: 'Khách gọi không được thì bỏ qua, không bỏ khách đứng sau.',
+      },
+      {
+        title: 'Bán vé từ hàng chờ',
+        role: 'Bán vé',
+        action: "Khách ra quầy: bấm '🎫 Bán vé' ở đúng dòng của khách.",
+        screen: '/hang-cho',
+        details: [
+          'Bán nhanh mở ra với số khách, gói, CTV điền sẵn (SĐT hiện dạng che).',
+          'Bán xong dòng chờ tự đóng.',
+          'Một dòng chỉ bán một lần.',
+        ],
+      },
+      {
+        title: 'Bỏ qua hoặc hủy',
+        role: 'Bán vé',
+        action: "Bấm 'Bỏ qua' hoặc 'Hủy', ghi lý do rồi xác nhận.",
+        screen: '/hang-cho',
+        details: ['Bắt buộc có lý do, lý do được lưu lại.', 'Hết ngày, dòng còn chờ tự hết hạn.'],
+      },
+      {
+        title: 'Tivi và trang xem lượt của khách',
+        role: 'Bán vé / Điều hành',
+        action: 'Mở trang tivi trên màn hình lớn, khách quét QR xem lượt.',
+        screen: '/hang-cho',
+        details: [
+          'Trang tivi: địa chỉ của web, thêm /tivi. Không cần đăng nhập.',
+          'Trang khách: thêm /luot. Khách gõ số thứ tự hoặc số điện thoại để biết lượt.',
+          'Cả hai chỉ hiện SĐT che và tên khách, không hiện mã đơn hay SĐT đủ.',
+        ],
+      },
+    ]),
+  },
+  {
     id: 'ctv',
     code: 'SOP-CTV-01',
     title: 'Khách của cộng tác viên và hoa hồng',
-    description: 'CTV giữ chỗ bằng SĐT khách, quầy nhận ra bằng 3 số cuối, máy chủ tính hoa hồng.',
+    description:
+      'CTV giữ chỗ bằng SĐT khách, quầy nhận ra bằng 3 số cuối hoặc ở bảng Khách CTV, máy chủ tính hoa hồng.',
     primaryRole: 'Cộng tác viên · Kinh doanh',
     nodes: steps('ctv1', [
       {
@@ -516,7 +615,11 @@ export const workflows: WorkflowDiagram[] = [
         role: 'Bán vé',
         action: "Gõ 3 số cuối ở ô '🙋 Khách CTV' rồi bấm 'Dùng'.",
         screen: '/ban-nhanh',
-        details: ['Đơn tự gắn đúng CTV, không cần chọn tay.'],
+        details: [
+          'Đơn tự gắn đúng CTV, không cần chọn tay.',
+          'Gõ đủ SĐT ở ô SĐT khách cũng nhận ra khách CTV và hiện tên, gói, số khách.',
+          "Khách chưa có xe: vào 'Khách CTV' bấm '⏳ Đưa vào hàng chờ' (xem SOP-QV-03).",
+        ],
       },
       {
         title: 'Chốt hoa hồng',

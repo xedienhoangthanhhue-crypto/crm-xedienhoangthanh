@@ -113,7 +113,8 @@ export const rules: RuleGroup[] = [
       },
       {
         rule: 'SĐT khách bị che',
-        detail: 'Trên màn hình chỉ hiện dạng che. Vé in đủ số; quá 200 vé mỗi giờ một người thì in số che.',
+        detail:
+          'Trên màn hình chỉ hiện dạng che. Vé in đủ số; quá 200 vé mỗi giờ một người thì in số che. Ngoại lệ: bảng Khách CTV của quầy hiện số đủ (có ghi lại); tivi và trang xem lượt chỉ hiện số che.',
         where: '/ban-ve',
       },
       {

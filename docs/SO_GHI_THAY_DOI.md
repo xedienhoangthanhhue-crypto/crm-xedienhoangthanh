@@ -493,3 +493,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Quầy xem SĐT đủ khách CTV (0083) — chủ chốt 14/12/2026
 - Bảng "Khách CTV hôm nay" của quầy hiện SĐT ĐỦ (ngoại lệ AGENTS 13). Vẫn kiểm quyền, giới hạn 60 lần/phút/người, ghi `PHONE_VIEW` (không ghi số, tối đa 1 dòng/10 phút/người). Các màn khác vẫn che. Test pgTAP 47 cập nhật.
+
+## Viết lại Hướng dẫn & SOP (15/12/2026)
+- Thêm SOP-QV-03 "Hàng chờ đăng ký khi hết xe" (8 bước: đăng ký, khách CTV tới quầy, đoàn tách xe, tra thứ tự, gọi, bán vé, bỏ qua/hủy, tivi và trang xem lượt), mục hướng dẫn "Hàng chờ đăng ký", phần quầy xem khách CTV, báo cáo quầy vé + xuất Excel. Cập nhật SOP-CTV-01, vai trò Bán vé / Điều hành / Giám đốc (thêm màn Hàng chờ) và quy tắc SĐT che. Chưa có ảnh chụp cho các mục mới.
