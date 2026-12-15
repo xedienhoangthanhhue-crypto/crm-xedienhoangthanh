@@ -12,6 +12,8 @@ import {
   coverSchema,
   eventIdSchema,
   faultSchema,
+  groupAnswerSchema,
+  groupInviteSchema,
   lookupPayload,
   lookupQuery,
   photoSchema,
@@ -58,6 +60,42 @@ export async function startTripAction(token: unknown): Promise<ActionResult> {
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)
+}
+
+/** Lái xe quét đầu tiên của đoàn mời lái xe đi cùng. Máy chủ kiểm: xe rảnh, đủ số xe còn thiếu. */
+export async function groupInviteAction(drivers: unknown): Promise<ActionResult<{ invited: number }>> {
+  const parsed = groupInviteSchema.safeParse(drivers)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_group_invite', { p_drivers: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  const invited = (data as { invited?: number } | null)?.invited ?? parsed.data.length
+  return ok({ invited })
+}
+
+/** Lái xe được mời trả lời. Đồng ý thì máy chủ gắn vé còn chờ của đoàn vào xe của mình. */
+export async function groupAnswerAction(
+  input: unknown,
+): Promise<ActionResult<{ result: 'accepted' | 'declined' | 'expired' | 'full' }>> {
+  const parsed = groupAnswerSchema.safeParse(input)
+  if (!parsed.success) return fail('Lời mời không hợp lệ')
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_group_answer', {
+    p_invite: parsed.data.id,
+    p_accept: parsed.data.accept,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  const result = (data as { result?: string } | null)?.result
+  if (result === 'accepted' || result === 'declined' || result === 'expired' || result === 'full') {
+    return ok({ result })
+  }
+  return fail('Không đọc được kết quả, tải lại trang')
 }
 
 /** Lái xe ghi đã thu tiền bù giờ (số tiền do máy chủ giữ, client chỉ chọn cách khách trả). */

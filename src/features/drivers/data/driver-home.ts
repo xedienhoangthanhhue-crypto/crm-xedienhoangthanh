@@ -2,7 +2,16 @@ import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import type { DriverBoard } from '../domain/board'
 import type { DriverEvent, DriverHome, OvertimeDue, RoadRoute, WaitingTicket } from '../domain/driver'
-import { boardPayload, duePayload, eventRows, mapHome, rosterRows, waitingPayload } from '../schemas'
+import { EMPTY_GROUP_PANEL, type GroupPanel } from '../domain/group-panel'
+import {
+  boardPayload,
+  duePayload,
+  eventRows,
+  groupPanelPayload,
+  mapHome,
+  rosterRows,
+  waitingPayload,
+} from '../schemas'
 
 /** Một lần gọi RPC cho cả màn lái xe và bảng hàng lượt (4G). Không có SĐT khách. */
 export async function getDriverHome(): Promise<DriverHome | null> {
@@ -85,6 +94,34 @@ export async function getDriverExtras(canSelf: boolean): Promise<{
       : [],
     roster: roster.success ? roster.data.map((r) => ({ code: r.code, name: r.full_name })) : [],
     routes: ((rt.data ?? []) as RoadRoute[]).map((r) => ({ code: r.code, name: r.name, price: r.price })),
+  }
+}
+
+/** Đoàn nhiều xe: danh sách lái xe để mời, lời mời gửi tới tôi, trả lời của người được mời. Không SĐT. */
+export async function getGroupPanel(canSelf: boolean): Promise<GroupPanel> {
+  if (!canSelf) return EMPTY_GROUP_PANEL
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_group_panel')
+  const p = groupPanelPayload.safeParse(data)
+  if (error || !p.success) return EMPTY_GROUP_PANEL
+  const d = p.data
+  return {
+    pick: d.pick
+      ? {
+          orderCode: d.pick.order_code,
+          remaining: d.pick.remaining,
+          pending: d.pick.pending,
+          free: d.pick.free,
+          candidates: d.pick.candidates,
+        }
+      : null,
+    incoming: d.incoming.map((i) => ({
+      id: i.id,
+      fromName: i.from_name,
+      routeName: i.route_name ?? '',
+      expiresAt: i.expires_at,
+    })),
+    outgoing: d.outgoing.map((o) => ({ id: o.id, toName: o.to_name, status: o.status })),
   }
 }
 

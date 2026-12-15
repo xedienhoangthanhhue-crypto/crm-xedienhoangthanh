@@ -548,3 +548,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 15/12/2026 — Bù giờ: trừ 5 phút cho khách
 - Chủ chốt: thu = số phút quá trừ 5 (quá 20 phút thu 15, quá 30 phút thu 25); quá ≤ 5 phút không thu. Chỉ đổi cài đặt `overtime_allowance_min` 0 → 5, không đổi code. Quầy miễn ≤ 50.000đ kèm lý do, trên đó điều hành/giám đốc duyệt sau (trong ca).
+
+## 15/12/2026 — Đoàn nhiều xe: lái xe quét đầu tiên mời lái xe đi cùng (0094)
+- Chủ chốt: vẫn MỖI XE MỘT VÉ (đoàn N khách → ceil(N/7) vé). Lái xe quét vé đầu tiên của đoàn thì thấy danh sách lái xe đang rảnh (đã vào ca, có xe, chưa chở khách, xe sẵn sàng) và mời đủ số xe còn thiếu.
+- Lái xe được mời phải BẤM ĐỒNG Ý (hiện nút to ở đầu màn Lái xe, hạn 5 phút); đồng ý thì máy chủ gắn vé còn chờ của đoàn vào xe họ (`start_trip`, nhật ký `GROUP_ACCEPT`), từ chối thì không ảnh hưởng. Vé không ai nhận vẫn quét tay như cũ.
+- Bảng mới `group_invites` (RLS bật, không policy: chỉ qua RPC `driver_group_panel/invite/answer`). Nhật ký `GROUP_INVITE`, `GROUP_DECLINE`. Cùng quyền `queue.self`. Tiền, bù giờ, hoa hồng không đổi (tính từng vé). Ngoại lệ so với AGENTS 21 (lái xe tự quét từng vé) đã được chủ đồng ý.
+- Test pgTAP 58.

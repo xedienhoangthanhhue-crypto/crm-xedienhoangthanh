@@ -3,6 +3,7 @@ import { DriverScreen, SwRegister } from '@/features/drivers'
 import {
   getDriverExtras,
   getDriverHome,
+  getGroupPanel,
   getNeedCheckin,
   getOvertimeDue,
   getWaitingTickets,
@@ -22,12 +23,13 @@ export default async function LaiXePage() {
     )
   }
   const has = (k: string) => access.permissions.includes(k)
-  const [extras, overtime, waitingTickets, mine, needCheckin] = await Promise.all([
+  const [extras, overtime, waitingTickets, mine, needCheckin, groupPanel] = await Promise.all([
     getDriverExtras(has('queue.self')),
     getOvertimeDue(has('queue.self')),
     getWaitingTickets(has('queue.self')),
     getMyAttendance(),
     getNeedCheckin(),
+    getGroupPanel(has('queue.self')),
   ])
   return (
     <>
@@ -56,6 +58,7 @@ export default async function LaiXePage() {
         routes={extras.routes}
         overtime={overtime}
         waitingTickets={waitingTickets}
+        groupPanel={groupPanel}
       />
     </>
   )

@@ -24,11 +24,13 @@ import {
   STATE_LABEL,
   type WaitingTicket,
 } from '../domain/driver'
+import type { GroupPanel as GroupPanelData } from '../domain/group-panel'
 import { CameraCapture } from './camera-capture'
 import { CarForm } from './car-form'
 import { CustomerPhone } from './customer-phone'
 import { EventsPanel } from './events-panel'
 import { FaultForm } from './fault-form'
+import { GroupPanel } from './group-panel'
 import { OvertimeDuePanel } from './overtime-due'
 import { PlacePicker } from './place-picker'
 import { QrScanner } from './qr-scanner'
@@ -54,6 +56,7 @@ type Props = {
   routes: RoadRoute[]
   overtime: OvertimeDue
   waitingTickets: WaitingTicket[]
+  groupPanel: GroupPanelData
 }
 
 const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:opacity-60'
@@ -73,6 +76,7 @@ export function DriverScreen({
   routes,
   overtime,
   waitingTickets,
+  groupPanel,
 }: Props) {
   const toast = useToast()
   const [pending, start] = useTransition()
@@ -189,6 +193,7 @@ export function DriverScreen({
           </button>
         </div>
       ) : null}
+      {canSelf && <GroupPanel panel={groupPanel} />}
       {canSelf && <OvertimeDuePanel due={overtime} />}
       {canSelf && (
         <div className="rounded-2xl royal-gradient text-white p-4 flex items-center gap-3">

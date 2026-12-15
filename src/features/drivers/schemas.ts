@@ -150,6 +150,38 @@ export const placeSchema = z
   .min(2, 'Chọn hoặc gõ điểm trả khách')
   .max(60, 'Điểm trả tối đa 60 ký tự')
 
+export const groupPanelPayload = z.object({
+  pick: z
+    .object({
+      order_code: z.string(),
+      remaining: z.number(),
+      pending: z.number(),
+      free: z.number(),
+      candidates: z.array(z.object({ code: z.string(), name: z.string(), car: z.string() })),
+    })
+    .nullable(),
+  incoming: z.array(
+    z.object({
+      id: z.number(),
+      from_name: z.string(),
+      route_name: z.string().nullable(),
+      expires_at: z.string(),
+    }),
+  ),
+  outgoing: z.array(
+    z.object({
+      id: z.number(),
+      to_name: z.string(),
+      status: z.enum(['pending', 'accepted', 'declined', 'expired']),
+    }),
+  ),
+})
+export const groupInviteSchema = z
+  .array(z.string().trim().min(2).max(20))
+  .min(1, 'Chọn ít nhất một lái xe đi cùng')
+  .max(20)
+export const groupAnswerSchema = z.object({ id: z.number().int().positive(), accept: z.boolean() })
+
 export const waitingPayload = z.object({
   now: z.string(),
   rows: z.array(

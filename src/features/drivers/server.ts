@@ -2,6 +2,7 @@ export {
   getDriverBoard,
   getDriverExtras,
   getDriverHome,
+  getGroupPanel,
   getLocationCheck,
   getNeedCheckin,
   getOvertimeDue,
