@@ -41,18 +41,21 @@ describe('summarize', () => {
     p({ code: '4' }),
     p({ code: '5', role: 'ban_ve', vao: IN, lastKind: 'vao' }),
     p({ code: '6', role: 'ban_ve' }),
+    p({ code: '7', role: 'ky_thuat', vao: IN, lastKind: 'vao' }),
+    p({ code: '8', role: 'ky_thuat' }),
   ]
   it('đếm đúng', () => {
     const s = summarize(people)
-    expect(s.expected).toBe(6)
-    expect(s.present).toBe(4)
-    expect(s.inShift).toBe(3)
+    expect(s.expected).toBe(8)
+    expect(s.present).toBe(5)
+    expect(s.inShift).toBe(4)
     expect(s.left).toBe(1)
-    expect(s.absent).toBe(2)
+    expect(s.absent).toBe(3)
     expect(s.late).toBe(1)
     expect(s.trips).toBe(3)
     expect(s.drivers).toEqual({ present: 3, expected: 4, running: 1, waiting: 1, resting: 0, carsInUse: 2 })
     expect(s.counters).toEqual({ present: 1, expected: 2 })
+    expect(s.tech).toEqual({ present: 1, expected: 2 })
   })
   it('xe của người đã ra ca không tính là đang dùng', () =>
     expect(summarize([people[2] as Person]).drivers.carsInUse).toBe(0))

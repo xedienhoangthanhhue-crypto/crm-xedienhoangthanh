@@ -6,7 +6,8 @@ insert into public.staff (code, full_name, phone, dept, role, activation_code, i
   ('SH-DH', 'SH Quản lý xe', '0995000001', 'Điều hành', 'dieu_hanh', '1', false),
   ('SH-BV', 'SH Bán vé',     '0995000002', 'Bán vé',    'ban_ve',    '1', false),
   ('SH-LX1','SH Lái xe 1',   '0995000003', 'Lái xe',    'lai_xe',    '1', false),
-  ('SH-LX2','SH Lái xe 2',   '0995000004', 'Lái xe',    'lai_xe',    '1', false);
+  ('SH-LX2','SH Lái xe 2',   '0995000004', 'Lái xe',    'lai_xe',    '1', false),
+  ('SH-KT', 'SH Kỹ thuật',   '0995000005', 'Kỹ thuật',  'ky_thuat',  '1', false);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000c01', 'dh@sh.local', '{"phone":"0995000001","code":"1"}'),
   ('00000000-0000-0000-0000-000000000c02', 'bv@sh.local', '{"phone":"0995000002","code":"1"}');
@@ -38,6 +39,8 @@ select ok((select x ->> 'vao' from jsonb_array_elements(public.shift_board(null)
 select ok((select x ->> 'vao' from jsonb_array_elements(public.shift_board(null) -> 'people') x where x ->> 'code' = 'SH-LX2') is null, 'Người chưa điểm danh không có giờ vào');
 select is((select x ->> 'driver' from jsonb_array_elements(public.shift_board(null) -> 'cars') x where x ->> 'code' = 'SHX1'), 'SH Lái xe 1', 'Danh sách xe hiện người đang giữ');
 select ok(public.shift_board(null)::text !~ '0995000003', 'KHÔNG có SĐT nhân viên trong kết quả');
+select is((select x ->> 'role' from jsonb_array_elements(public.shift_board(null) -> 'people') x where x ->> 'code' = 'SH-KT'), 'ky_thuat', 'Nhân viên kỹ thuật được đếm vào ca làm');
+select ok(not exists (select 1 from jsonb_array_elements(public.shift_board(null) -> 'people') x where x ->> 'code' = 'SH-DH'), 'Điều hành không bị đếm');
 select throws_ok($$select public.shift_board('1999-01-01')$$, 'P0001', 'Ngày không hợp lệ', 'Ngày vô lý bị từ chối');
 reset role;
 

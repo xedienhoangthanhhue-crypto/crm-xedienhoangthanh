@@ -26,11 +26,12 @@ const BADGE: Record<PersonStatus, string> = {
   vang: 'bg-rose-100 text-rose-800 ring-rose-300',
 }
 
-type Filter = 'all' | 'lai_xe' | 'ban_ve' | 'vang'
+type Filter = 'all' | 'lai_xe' | 'ban_ve' | 'ky_thuat' | 'vang'
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: 'Tất cả' },
   { key: 'lai_xe', label: 'Lái xe' },
   { key: 'ban_ve', label: 'Bán vé' },
+  { key: 'ky_thuat', label: 'Kỹ thuật' },
   { key: 'vang', label: 'Chưa điểm danh' },
 ]
 
@@ -79,7 +80,7 @@ export function ShiftScreen({ board }: { board: Board }) {
         <Tile
           label="Đã điểm danh"
           value={`${s.present}/${s.expected}`}
-          sub={`Lái xe ${s.drivers.present}/${s.drivers.expected} · Bán vé ${s.counters.present}/${s.counters.expected}`}
+          sub={`Lái xe ${s.drivers.present}/${s.drivers.expected} · Bán vé ${s.counters.present}/${s.counters.expected} · Kỹ thuật ${s.tech.present}/${s.tech.expected}`}
           tone="text-emerald-700"
         />
         <Tile

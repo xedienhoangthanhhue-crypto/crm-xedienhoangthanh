@@ -70,6 +70,7 @@ export type Summary = {
     carsInUse: number
   }
   counters: { present: number; expected: number }
+  tech: { present: number; expected: number }
   trips: number
 }
 
@@ -98,6 +99,10 @@ export function summarize(people: Person[]): Summary {
     counters: {
       present: people.filter((p) => p.role === 'ban_ve' && p.vao).length,
       expected: people.filter((p) => p.role === 'ban_ve').length,
+    },
+    tech: {
+      present: people.filter((p) => p.role === 'ky_thuat' && p.vao).length,
+      expected: people.filter((p) => p.role === 'ky_thuat').length,
     },
     trips: people.reduce((s, p) => s + p.trips, 0),
   }
