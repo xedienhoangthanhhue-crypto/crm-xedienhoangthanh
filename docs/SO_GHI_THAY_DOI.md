@@ -515,3 +515,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - SĐT khách trong danh sách chuyến LUÔN che (090****111). Chưa có ngoại lệ số đủ cho tổ trưởng (AGENTS 13).
 - Hiện trên màn `/to-cua-toi`, dưới bảng ca làm; có nút Hôm nay / Tuần này / Tháng này và chọn khoảng ngày.
 - Test pgTAP 53 (cho phép + từ chối), 02 cập nhật, vitest `team.test.ts`.
+
+## Tổ trưởng xem SĐT đủ của chuyến trong tổ (0088) — chủ chốt 15/12/2026
+- Ngoại lệ AGENTS 13: trong danh sách "Từng chuyến" của màn Tổ của tôi, tổ trưởng thấy SĐT ĐỦ của khách. Chỉ chuyến do người CÙNG tổ chạy, tối đa 400 dòng / 31 ngày.
+- Giới hạn 30 lần xem / phút / người, ghi `PHONE_VIEW` (không ghi số) tối đa 1 dòng / 10 phút / người. `team_revenue` nay là hàm VOLATILE vì có ghi nhật ký.
+- Các màn khác của lái xe vẫn che; lái xe thường vẫn không xem số đủ.

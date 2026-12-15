@@ -1,4 +1,4 @@
--- Tổ trưởng chỉ xem doanh thu / chuyến của người CÙNG TỔ, SĐT khách luôn che; người khác bị từ chối.
+-- Tổ trưởng chỉ xem doanh thu / chuyến của người CÙNG TỔ, SĐT đủ có nhật ký; người khác bị từ chối.
 begin;
 select no_plan();
 
@@ -35,10 +35,12 @@ select is((select (x ->> 'trips')::int from jsonb_array_elements(public.team_rev
 select ok(not exists (select 1 from jsonb_array_elements(public.team_revenue(null, null) -> 'members') x where x ->> 'code' = 'TR-B1'), 'KHÔNG thấy người của tổ khác');
 select ok(not exists (select 1 from jsonb_array_elements(public.team_revenue(null, null) -> 'trips') x where x ->> 'code' = 'TR-ORD-3'), 'KHÔNG thấy chuyến của tổ khác');
 select ok(not exists (select 1 from jsonb_array_elements(public.team_revenue(null, null) -> 'trips') x where x ->> 'code' = 'TR-ORD-4'), 'Đơn hủy không nằm trong danh sách chuyến');
-select is((select x ->> 'phone' from jsonb_array_elements(public.team_revenue(null, null) -> 'trips') x where x ->> 'code' = 'TR-ORD-1'), '090****4567', 'SĐT khách được che');
-select ok(public.team_revenue(null, null)::text !~ '0901234567', 'KHÔNG có SĐT đủ trong kết quả');
+select is((select x ->> 'phone' from jsonb_array_elements(public.team_revenue(null, null) -> 'trips') x where x ->> 'code' = 'TR-ORD-1'), '0901234567', 'Tổ trưởng thấy SĐT đủ của chuyến trong tổ');
+select ok(public.team_revenue(null, null)::text !~ '0901234569', 'KHÔNG thấy SĐT khách của tổ khác');
 select throws_ok($$select public.team_revenue('2020-01-01', current_date)$$, 'P0001', null, 'Khoảng ngày quá dài bị từ chối');
 reset role;
+select is((select count(*)::int from public.change_log where actor = 'TR-TT' and op = 'PHONE_VIEW'), 1, 'Mỗi lần xem SĐT đủ ghi nhật ký PHONE_VIEW (gộp 10 phút)');
+select ok(not exists (select 1 from public.change_log where actor = 'TR-TT' and op = 'PHONE_VIEW' and new_data::text ~ '09012345'), 'Nhật ký KHÔNG chứa số điện thoại');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000e02","role":"authenticated"}', true);
 set local role authenticated;

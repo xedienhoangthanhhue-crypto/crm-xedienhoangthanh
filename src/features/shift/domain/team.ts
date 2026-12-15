@@ -21,7 +21,7 @@ export type TeamTrip = {
   amount: number
   overtime: number
   paid: boolean
-  /** Đã che (090****111), không bao giờ có số đủ. */
+  /** SĐT đủ (chủ chốt 15/12/2026); máy chủ giới hạn tần suất và ghi nhật ký mỗi lần xem. */
   phone: string
   at: string
 }

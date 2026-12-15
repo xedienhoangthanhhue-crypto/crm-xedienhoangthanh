@@ -48,7 +48,7 @@ export function TeamRevenueSection({ data }: { data: TeamRevenue }) {
             {same ? formatDate(data.from) : `${formatDate(data.from)} → ${formatDate(data.to)}`}
           </h3>
           <p className="text-xs text-slate-500">
-            Tính các chuyến đã hoàn tất của người trong tổ. SĐT khách được che, không xem được số đủ.
+            Tính các chuyến đã hoàn tất của người trong tổ. Mỗi lần xem SĐT khách đều được ghi nhật ký.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
