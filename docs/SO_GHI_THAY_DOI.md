@@ -534,3 +534,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Xoá nút "🏁 TAN CA" và hộp xác nhận trên màn Lái xe. Lái xe hết ca chỉ bấm "📍 Điểm danh" → "Ra ca".
 - `attendance_checkin('ra')` của lái xe nay cũng làm việc của tan ca: trạng thái `tan_ca`, xe về "Đang sạc" ở "Bãi sạc (tan ca)", thôi nhận khách. Đang có khách (`toi_luot`, `dang_chay`) thì báo "Bạn đang có khách, xong chuyến mới ra ca". Chưa vào ca mà ra ca vẫn được (0089). Test pgTAP 56.
 - Cập nhật chữ trong Hướng dẫn & SOP. Ảnh `lx-nghi-tan-ca` còn cũ (còn nút Tan ca), cần chụp lại bằng tài khoản thử.
+
+## Màn Lái xe: chữ "VÀO CA" to tràn màn hình trước khi vào ca (15/12/2026)
+- Lái xe chưa vào ca (hoặc đã ra ca) thấy một khối xanh cao gần hết màn hình với nút chữ rất to "📍 VÀO CA" (bấm mở hộp Điểm danh). Vào ca xong mới hiện danh sách chọn xe. Không đổi database.

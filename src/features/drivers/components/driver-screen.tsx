@@ -215,15 +215,16 @@ export function DriverScreen({
           {checkedIn ? (
             <CarForm cars={home.cars} currentCar={me?.carCode ?? null} rejoin={state === 'tan_ca'} />
           ) : (
-            <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 space-y-3 text-center">
-              <div className="text-lg font-extrabold text-emerald-900">Điểm danh xong mới chọn được xe</div>
+            <div className="rounded-3xl border-4 border-emerald-500 bg-emerald-50 px-4 py-10 space-y-5 text-center min-h-[60vh] flex flex-col justify-center">
+              <div className="text-base font-bold text-emerald-900">Bạn chưa vào ca hôm nay</div>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event(OPEN_CHECKIN_EVENT))}
-                className={`${big} bg-emerald-600 text-white`}
+                className="w-full rounded-3xl bg-emerald-600 py-14 text-5xl font-black tracking-wide text-white shadow-lg active:scale-95"
               >
-                📍 ĐIỂM DANH
+                📍 VÀO CA
               </button>
+              <div className="text-sm text-emerald-900">Vào ca xong mới chọn được xe</div>
             </div>
           )}
         </>
