@@ -149,7 +149,9 @@ export function CheckinButton({ last, skipLocation = false }: { last: Last; skip
               </span>
             )}
             {!skipLocation && measuring && (
-              <span className="text-slate-600">📡 Đang đo khoảng cách tới bãi điểm danh…</span>
+              <span className="block animate-pulse text-base font-extrabold text-slate-700">
+                📡 Đang load định vị, chờ vài giây…
+              </span>
             )}
             {!skipLocation && !measuring && dist && (
               <>
@@ -185,7 +187,7 @@ export function CheckinButton({ last, skipLocation = false }: { last: Last; skip
               onClick={() => go('vao')}
               className="py-3 rounded-xl font-bold text-white bg-emerald-600 disabled:opacity-50"
             >
-              {busy ? 'Đang xử lý…' : 'Vào ca'}
+              {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : 'Vào ca'}
             </button>
             <button
               type="button"
@@ -193,7 +195,7 @@ export function CheckinButton({ last, skipLocation = false }: { last: Last; skip
               onClick={() => go('ra')}
               className="py-3 rounded-xl font-bold text-white bg-slate-700 disabled:opacity-50"
             >
-              {busy ? 'Đang xử lý…' : 'Ra ca'}
+              {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : 'Ra ca'}
             </button>
           </div>
         </div>

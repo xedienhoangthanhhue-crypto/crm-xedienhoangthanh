@@ -537,3 +537,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Màn Lái xe: chữ "VÀO CA" to tràn màn hình trước khi vào ca (15/12/2026)
 - Lái xe chưa vào ca (hoặc đã ra ca) thấy một khối xanh cao gần hết màn hình với nút chữ rất to "📍 VÀO CA" (bấm mở hộp Điểm danh). Vào ca xong mới hiện danh sách chọn xe. Không đổi database.
+- Hộp Điểm danh: lúc đo vị trí hiện chữ nhấp nháy "📡 Đang load định vị, chờ vài giây…"; bấm Vào ca / Ra ca thì nút hiện "📡 Đang lấy định vị…" rồi "Đang ghi…". Không đổi database.
