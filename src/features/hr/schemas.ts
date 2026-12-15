@@ -9,6 +9,7 @@ const staffRow = z.object({
   title: z.string().nullable(),
   role: z.string(),
   team: z.string().nullable(),
+  gender: z.enum(['nam', 'nu']).nullable().optional(),
   leader: z.boolean().nullable(),
   active: z.boolean(),
   activated: z.boolean(),
@@ -26,6 +27,7 @@ export function mapStaff(raw: unknown): StaffRow[] | null {
     title: s.title ?? '',
     role: s.role,
     team: s.team ?? '',
+    gender: s.gender ?? null,
     leader: s.leader ?? false,
     active: s.active,
     activated: s.activated,
@@ -141,6 +143,7 @@ export const staffSchema = z.object({
   title: z.string().trim().max(80),
   role: z.enum(roleKeys, { message: 'Chọn vai trò' }),
   team: z.enum(['', ...TEAMS]),
+  gender: z.enum(['nam', 'nu'], { message: 'Chọn giới tính (anh hoặc chị)' }),
   leader: z.boolean(),
   rate: z.number().int().min(0, 'Hoa hồng không âm').max(100000, 'Hoa hồng tối đa 100.000đ/xe'),
 })

@@ -52,6 +52,7 @@ type StaffForm = {
   title: string
   role: string
   team: string
+  gender: '' | 'nam' | 'nu'
   leader: boolean
   rate: string
 }
@@ -64,6 +65,7 @@ const blankStaff: StaffForm = {
   title: '',
   role: 'lai_xe',
   team: '',
+  gender: '',
   leader: false,
   rate: '5000',
 }
@@ -143,6 +145,7 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
         title: f.title,
         role: f.role,
         team: f.role === 'lai_xe' ? f.team : '',
+        gender: f.gender,
         leader: f.role === 'lai_xe' && f.leader,
         rate: num(f.rate) || 0,
       }),
@@ -268,6 +271,7 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
                               title: s.title,
                               role: s.role,
                               team: s.team,
+                              gender: s.gender ?? '',
                               leader: s.leader,
                               rate: String(s.rate),
                             })
@@ -540,6 +544,16 @@ export function HrScreen({ staff, pricing, attendance, canEdit, canCode, canPric
                   {r.label}
                 </option>
               ))}
+            </select>
+            <select
+              aria-label="Giới tính"
+              className={field}
+              value={sf.gender}
+              onChange={(e) => setSf({ ...sf, gender: e.target.value as StaffForm['gender'] })}
+            >
+              <option value="">Chọn giới tính (anh / chị)…</option>
+              <option value="nam">Anh (nam)</option>
+              <option value="nu">Chị (nữ)</option>
             </select>
             {sf.role === 'lai_xe' && (
               <div className="grid grid-cols-2 gap-2">

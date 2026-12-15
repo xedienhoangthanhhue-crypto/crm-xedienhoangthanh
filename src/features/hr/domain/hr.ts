@@ -10,7 +10,7 @@ export const ROLES = [
   { key: 'ctv', label: 'Cộng tác viên' },
   { key: 'ky_thuat', label: 'Kỹ thuật' },
 ] as const
-export const TEAMS = ['Tổ Thế Miếu', 'Tổ Thái Hòa'] as const
+export const TEAMS = ['Tổ anh An', 'Tổ anh Lâm'] as const
 export const roleLabel = (key: string): string => ROLES.find((r) => r.key === key)?.label ?? key
 
 export type StaffRow = {
@@ -21,6 +21,7 @@ export type StaffRow = {
   title: string
   role: string
   team: string
+  gender: 'nam' | 'nu' | null
   leader: boolean
   active: boolean
   activated: boolean

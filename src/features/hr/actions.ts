@@ -48,6 +48,7 @@ export async function saveStaffAction(input: unknown): Promise<ActionResult<{ co
     p_leader: v.leader,
     p_rate: v.rate,
     p_is_new: v.isNew,
+    p_gender: v.gender,
   })
   if (error) return fail(mapError(error.code, error.message))
   done()

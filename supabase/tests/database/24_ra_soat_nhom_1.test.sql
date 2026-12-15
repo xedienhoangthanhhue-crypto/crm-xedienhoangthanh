@@ -47,7 +47,7 @@ select throws_ok($$select public.staff_override_set('RS-GD', 'report.view', 'den
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000b02","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
-select throws_ok($$select public.hr_staff_save('RS-LX', 'RS Lái', '0997000004', 'x', null, 'lai_xe', 'Tổ Thái Hòa', true, 5000, false)$$, '42501', null, 'Phong tổ trưởng không MFA bị từ chối');
+select throws_ok($$select public.hr_staff_save('RS-LX', 'RS Lái', '0997000004', 'x', null, 'lai_xe', 'Tổ Thái Hòa', true, 5000, false, 'nam')$$, '42501', null, 'Phong tổ trưởng không MFA bị từ chối');
 reset role;
 
 select * from finish();

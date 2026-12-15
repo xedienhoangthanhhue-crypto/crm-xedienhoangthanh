@@ -541,3 +541,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Gộp thành MỘT màn: khối "VÀO CA" ở màn Lái xe có luôn dòng đang load định vị / khoảng cách tới bãi và nút VÀO CA to, bấm là vào ca ngay, không mở hộp thứ hai. Nút "📍 Điểm danh" trên đầu trang vẫn dùng cho Ra ca. Logic điểm danh dùng chung (`use-checkin`). Không đổi database.
 - Khối VÀO CA thân thiện hơn: chào "Chào buổi sáng" cố định kèm tên ("Chào buổi sáng An 👋"), một câu vui đổi theo ngày, các dòng định vị viết lại gần gũi (đang hỏi vệ tinh, tới bãi rồi, còn xa bãi chút xíu). Câu chữ ở `features/hr/domain/friendly.ts` có test. Không đổi database.
 - Vào ca trễ: ngoài dòng "trễ N phút", hiện thêm lời nhắn nhẹ "Hôm nay chị Thư đi trễ N phút nè, nhưng không sao đâu nha, lần sau chị đi sớm hơn nhé 😊" (anh / chị theo giới tính; chưa biết thì không xưng). Chữ ở `friendly.ts` có test. Không đổi database.
+
+## 15/12/2026 — Nhân sự bắt buộc chọn giới tính (0093)
+- Form Thêm/Sửa nhân sự có ô "Giới tính (anh / chị)" bắt buộc; máy chủ từ chối nếu thiếu.
+- Tổ chọn được: "Tổ anh An", "Tổ anh Lâm" (sửa lỗi lái xe đã chia tổ mới không sửa được trong Nhân sự).

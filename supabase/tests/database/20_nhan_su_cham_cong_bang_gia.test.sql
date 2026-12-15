@@ -14,12 +14,17 @@ insert into auth.users (id, email, raw_user_meta_data) values
 -- ===== Nhân sự: giám đốc có MFA =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000801","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
-create temp table _new as select public.hr_staff_save(null, 'Nguyễn Văn Thử', '+84 912 000 111', 'Lái xe điện', 'Lái xe', 'lai_xe', 'Tổ Thái Hòa', true, 5000, true) as r;
+create temp table _new as select public.hr_staff_save(null, 'Nguyễn Văn Thử', '+84 912 000 111', 'Lái xe điện', 'Lái xe', 'lai_xe', 'Tổ Thái Hòa', true, 5000, true, 'nam') as r;
 select is((select r ->> 'code' ~ '^NS-[0-9]{2,}$' from _new), true, 'Thêm nhân sự: mã NS-xx do máy chủ cấp');
 select is((select phone from public.staff where code = (select r ->> 'code' from _new)), '0912000111', 'SĐT chuẩn hoá 84… → 0…');
-select throws_ok($$select public.hr_staff_save(null, 'Trùng SĐT', '0912000111', 'Lái xe điện', null, 'lai_xe', null, false, 5000, true)$$, 'P0001', null, 'SĐT trùng bị từ chối');
-select throws_ok($$select public.hr_staff_save(null, 'SĐT sai', '123', 'Lái xe điện', null, 'lai_xe', null, false, 5000, true)$$, 'P0001', null, 'SĐT sai định dạng bị từ chối');
-select throws_ok($$select public.hr_staff_save('HR-L1', 'HR Lái', '0994000003', 'Lái xe', null, 'lai_xe', 'Tổ lạ', false, 5000, false)$$, 'P0001', null, 'Tổ không hợp lệ bị từ chối');
+select throws_ok($$select public.hr_staff_save(null, 'Trùng SĐT', '0912000111', 'Lái xe điện', null, 'lai_xe', null, false, 5000, true, 'nam')$$, 'P0001', null, 'SĐT trùng bị từ chối');
+select throws_ok($$select public.hr_staff_save(null, 'Thiếu giới tính', '0912000222', 'Lái xe điện', null, 'lai_xe', null, false, 5000, true)$$, 'P0001', 'Chọn giới tính (anh hoặc chị)', 'Thêm nhân sự không chọn giới tính bị từ chối');
+select lives_ok($$select public.hr_staff_save('HR-L1', 'HR Lái', '0994000003', 'Lái xe', null, 'lai_xe', 'Tổ anh An', false, 5000, false, 'nu')$$, 'Sửa nhân sự sang Tổ anh An, giới tính chị được');
+reset role;
+select is((select gender from public.staff where code = 'HR-L1'), 'nu', 'Giới tính được lưu');
+set local role authenticated;
+select throws_ok($$select public.hr_staff_save(null, 'SĐT sai', '123', 'Lái xe điện', null, 'lai_xe', null, false, 5000, true, 'nam')$$, 'P0001', null, 'SĐT sai định dạng bị từ chối');
+select throws_ok($$select public.hr_staff_save('HR-L1', 'HR Lái', '0994000003', 'Lái xe', null, 'lai_xe', 'Tổ lạ', false, 5000, false, 'nam')$$, 'P0001', null, 'Tổ không hợp lệ bị từ chối');
 -- mã kích hoạt: xem 1 lần
 create temp table _code as select public.hr_activation_code((select r ->> 'code' from _new)) as c;
 select is((select length(c) from _code), 6, 'Mã kích hoạt 6 số');
@@ -38,7 +43,7 @@ select is((select count(*)::int from public.staff where code = 'HR-L1'), 1, 'Nh�
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000801","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
 select throws_ok(format($$select public.hr_activation_code(%L)$$, (select r ->> 'code' from _new)), '42501', null, 'Xem mã kích hoạt không MFA bị từ chối');
-select throws_ok($$select public.hr_staff_save('HR-BV', 'HR Quầy', '0994000002', 'Bán vé', null, 'giam_doc', null, false, 5000, false)$$, '42501', null, 'Đổi vai trò không MFA bị từ chối');
+select throws_ok($$select public.hr_staff_save('HR-BV', 'HR Quầy', '0994000002', 'Bán vé', null, 'giam_doc', null, false, 5000, false, 'nam')$$, '42501', null, 'Đổi vai trò không MFA bị từ chối');
 select throws_ok($$select public.pricing_save('T01', 'Gói', 'Nhóm 1', 60, 300000, 7, true, 'thử', false)$$, '42501', null, 'Sửa giá không MFA bị từ chối');
 reset role;
 
