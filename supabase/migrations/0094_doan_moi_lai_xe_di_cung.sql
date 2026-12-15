@@ -4,6 +4,7 @@
 --  * driver_group_panel(): dữ liệu cho màn lái xe (danh sách chọn, lời mời gửi tới tôi, trả lời của người được mời)
 --  * driver_group_invite(drivers[]): người đang chạy vé của đoàn mời tối đa số vé còn thiếu xe
 --  * driver_group_answer(id, đồng ý?): người được mời trả lời; đồng ý thì nhận vé còn chờ của đoàn (không cần quét)
+--  * giờ bắt đầu của người đồng ý = giờ người mời quét vé (cả đoàn cùng một giờ)
 --  * private.start_trip thêm tham số p_op để ghi nhật ký GROUP_ACCEPT thay vì PICKUP_NO_SCAN
 
 drop function if exists private.start_trip(text, text, boolean);
@@ -245,6 +246,14 @@ begin
     return jsonb_build_object('result', 'full');
   end if;
   r := private.start_trip(v_code, me, false, 'GROUP_ACCEPT');
+  -- cả đoàn cùng một giờ bắt đầu: lấy giờ máy chủ ghi lúc người mời quét vé (chủ chốt 15/12/2026), người đồng ý chậm không được lợi
+  perform set_config('app.queue_sys', '1', true);
+  update public.orders o
+     set started_at = least(o.started_at, coalesce((
+           select min(l.started_at) from public.orders l
+            where l.group_id = i.group_id and l.driver_codes = i.from_code and l.started_at is not null), o.started_at))
+   where o.code = v_code;
+  perform set_config('app.queue_sys', '0', true);
   update public.group_invites set status = 'accepted', answered_at = now(), order_code = v_code where id = i.id;
   perform private.group_pulse();
   return jsonb_build_object('result', 'accepted', 'order_code', v_code, 'car', r ->> 'car');

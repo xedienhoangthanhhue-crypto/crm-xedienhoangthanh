@@ -81,6 +81,7 @@ select is(public.driver_group_answer((select (p -> 'incoming' -> 0 ->> 'id')::bi
 reset role;
 select is((select driver_codes from public.orders where code = (select r -> 'codes' ->> 1 from _s)), 'GM-L2', 'Vé thứ 2 gắn lái xe 2');
 select is((select status from public.orders where code = (select r -> 'codes' ->> 1 from _s)), 'Đang chạy', 'Vé thứ 2 đang chạy');
+select is((select started_at from public.orders where code = (select r -> 'codes' ->> 1 from _s)), (select started_at from public.orders where code = (select r -> 'codes' ->> 0 from _s)), 'Giờ bắt đầu của người đồng ý = giờ người mời quét');
 select is((select count(*)::int from public.change_log where op = 'GROUP_ACCEPT' and actor = 'GM-L2'), 1, 'Nhật ký ghi GROUP_ACCEPT');
 
 -- Lái 3 từ chối

@@ -554,3 +554,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Lái xe được mời phải BẤM ĐỒNG Ý (hiện nút to ở đầu màn Lái xe, hạn 5 phút); đồng ý thì máy chủ gắn vé còn chờ của đoàn vào xe họ (`start_trip`, nhật ký `GROUP_ACCEPT`), từ chối thì không ảnh hưởng. Vé không ai nhận vẫn quét tay như cũ.
 - Bảng mới `group_invites` (RLS bật, không policy: chỉ qua RPC `driver_group_panel/invite/answer`). Nhật ký `GROUP_INVITE`, `GROUP_DECLINE`. Cùng quyền `queue.self`. Tiền, bù giờ, hoa hồng không đổi (tính từng vé). Ngoại lệ so với AGENTS 21 (lái xe tự quét từng vé) đã được chủ đồng ý.
 - Test pgTAP 58.
+- Giờ bắt đầu: cả đoàn cùng một giờ = giờ máy chủ ghi lúc lái xe đầu quét vé; người đồng ý chậm vẫn tính từ giờ đó (không kéo giờ được, bù giờ đủ cho mọi xe).
