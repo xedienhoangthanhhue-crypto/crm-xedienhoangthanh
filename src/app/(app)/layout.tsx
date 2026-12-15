@@ -25,7 +25,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <>
           {notes ? <NotificationBell unread={notes.unread} rows={notes.rows} /> : null}
           {mine ? (
-            <CheckinButton last={{ kind: mine.lastKind, at: mine.lastAt }} skipLocation={mine.skipLocation} />
+            <CheckinButton
+              last={{ kind: mine.lastKind, at: mine.lastAt }}
+              skipLocation={mine.skipLocation}
+              who={{ fullName: access.full_name, gender: mine.gender }}
+            />
           ) : null}
         </>
       }

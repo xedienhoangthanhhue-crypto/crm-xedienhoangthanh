@@ -22,7 +22,10 @@ export function CheckinInline({
   /** Hôm nay theo giờ Việt Nam (yyyy-mm-dd), máy chủ tính. */
   today: string
 }) {
-  const { dist, distMsg, measuring, locating, pending, busy, measure, go } = useCheckin(last, skipLocation)
+  const { dist, distMsg, measuring, locating, pending, busy, measure, go } = useCheckin(last, skipLocation, {
+    fullName,
+    gender,
+  })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: đo một lần khi mở màn
   useEffect(() => {

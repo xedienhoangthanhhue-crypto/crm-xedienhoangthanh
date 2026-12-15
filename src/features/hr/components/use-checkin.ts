@@ -5,11 +5,14 @@ import { useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import { checkinAction, checkinDistanceAction, type DistanceResult } from '../actions'
+import { type Gender, lateMessage } from '../domain/friendly'
 
 export type Last = { kind: 'vao' | 'ra' | null; at: string | null }
 
 /** Điểm danh dùng chung cho nút trên header và khối "VÀO CA" ở màn Lái xe: đo khoảng cách, gửi điểm danh. */
-export function useCheckin(last: Last, skipLocation: boolean) {
+export type Who = { fullName: string; gender: Gender }
+
+export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
   const toast = useToast()
   const router = useRouter()
   const [pending, start] = useTransition()
@@ -64,6 +67,9 @@ export function useCheckin(last: Last, skipLocation: boolean) {
         `${kind === 'vao' ? 'Đã vào ca' : 'Đã ra ca'} tại ${res.data.place}${late}`,
         res.data.lateMin > 0 ? 'warning' : 'success',
       )
+      if (kind === 'vao' && res.data.lateMin > 0 && who) {
+        toast(lateMessage(who.gender, who.fullName, res.data.lateMin), 'warning')
+      }
       onDone?.()
       router.refresh()
     })

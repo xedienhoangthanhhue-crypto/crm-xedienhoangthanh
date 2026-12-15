@@ -33,3 +33,11 @@ export function callName(gender: Gender, fullName: string | null | undefined): s
 
 /** Màn VÀO CA là màn đầu ca nên luôn chào buổi sáng (chủ chốt 15/12/2026). */
 export const GREETING = 'Chào buổi sáng'
+
+/** Lời nhắn nhẹ nhàng khi vào ca trễ (chủ chốt 15/12/2026). Chưa biết giới tính thì không xưng anh / chị. */
+export function lateMessage(gender: Gender, fullName: string | null | undefined, lateMin: number): string {
+  const call = callName(gender, fullName)
+  const self = gender === 'nam' ? 'anh' : gender === 'nu' ? 'chị' : ''
+  const next = self ? `lần sau ${self} đi sớm hơn nhé` : 'lần sau đi sớm hơn nhé'
+  return `Hôm nay ${call} đi trễ ${lateMin} phút nè, nhưng không sao đâu nha, ${next} 😊`
+}

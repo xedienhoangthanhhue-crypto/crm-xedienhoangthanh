@@ -3,17 +3,26 @@
 import { useEffect, useState } from 'react'
 import { formatDateTime } from '@/shared/lib/format-datetime'
 import { Modal } from '@/shared/ui/modal'
-import { type Last, useCheckin } from './use-checkin'
+import { type Last, useCheckin, type Who } from './use-checkin'
 
 /** Màn khác (VD Lái xe) gửi sự kiện này để mở hộp Điểm danh. */
 export const OPEN_CHECKIN_EVENT = 'open-checkin'
 
 /** Nút "📍 Điểm danh" trên header: lấy định vị trình duyệt, gửi lên; máy chủ tính khoảng cách và quyết định. */
-export function CheckinButton({ last, skipLocation = false }: { last: Last; skipLocation?: boolean }) {
+export function CheckinButton({
+  last,
+  skipLocation = false,
+  who,
+}: {
+  last: Last
+  skipLocation?: boolean
+  who?: Who
+}) {
   const [open, setOpen] = useState(false)
   const { state, dist, distMsg, measuring, locating, pending, busy, measure, go } = useCheckin(
     last,
     skipLocation,
+    who,
   )
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: measure chỉ dùng setState ổn định

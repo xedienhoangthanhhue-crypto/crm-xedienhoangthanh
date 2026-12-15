@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { callName, dailyJoke, GREETING, shortName } from './friendly'
+import { callName, dailyJoke, GREETING, lateMessage, shortName } from './friendly'
 
 describe('shortName', () => {
   it('lấy tên cuối', () => expect(shortName('Mai Xuân An')).toBe('An'))
@@ -26,4 +26,16 @@ describe('callName', () => {
   })
   it('chưa biết thì chỉ gọi tên', () => expect(callName(null, 'Hồ Hữu Lâm')).toBe('Lâm'))
   it('không có tên thì gọi bạn', () => expect(callName('nam', '')).toBe('bạn'))
+})
+
+describe('lateMessage', () => {
+  it('chị', () =>
+    expect(lateMessage('nu', 'Nguyễn Thị Thiên Thư', 12)).toBe(
+      'Hôm nay chị Thư đi trễ 12 phút nè, nhưng không sao đâu nha, lần sau chị đi sớm hơn nhé 😊',
+    ))
+  it('anh', () => expect(lateMessage('nam', 'Mai Xuân An', 7)).toContain('lần sau anh đi sớm hơn nhé'))
+  it('chưa biết giới tính thì không xưng', () =>
+    expect(lateMessage(null, 'Hồ Hữu Lâm', 9)).toBe(
+      'Hôm nay Lâm đi trễ 9 phút nè, nhưng không sao đâu nha, lần sau đi sớm hơn nhé 😊',
+    ))
 })
