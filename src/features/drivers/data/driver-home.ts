@@ -41,6 +41,17 @@ export async function getLocationCheck(): Promise<boolean> {
   return (data?.value ?? 'on') !== 'off'
 }
 
+/** Công tắc bắt điểm danh trước khi nhận xe (app_settings.driver_need_checkin). Mặc định bật; '0' là tắt (để test). */
+export async function getNeedCheckin(): Promise<boolean> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('app_settings')
+    .select('value')
+    .eq('key', 'driver_need_checkin')
+    .maybeSingle()
+  return (data?.value ?? '1') !== '0'
+}
+
 export async function getDriverExtras(canSelf: boolean): Promise<{
   events: DriverEvent[]
   roster: { code: string; name: string }[]

@@ -500,3 +500,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Ca làm hôm nay đếm thêm Kỹ thuật (0084) — 15/12/2026
 - Màn Ca làm hôm nay đếm thêm nhân viên Kỹ thuật (Tý, Lâm): tổng 36 = 31 lái xe + 3 bán vé + 2 kỹ thuật; có thêm ô lọc Kỹ thuật. Điều hành, kế toán, kinh doanh, giám đốc vẫn không đếm. Đã khoá NS-99 và 27 tài khoản TEST-LX / TEST-BV (chỉ tắt, không xoá).
+
+## Sửa: tắt điểm danh phải mở được chọn xe ở màn Lái xe (15/12/2026)
+- Màn Lái xe còn tự chặn chọn xe khi chưa điểm danh dù công tắc `driver_need_checkin` đã tắt. Nay màn đọc công tắc và cho chọn xe khi tắt. Không đổi database.
