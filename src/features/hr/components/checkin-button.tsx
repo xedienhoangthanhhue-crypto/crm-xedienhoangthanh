@@ -172,7 +172,7 @@ export function CheckinButton({ last }: { last: Last }) {
             </button>
             <button
               type="button"
-              disabled={busy || state.kind !== 'vao'}
+              disabled={busy || state.kind === 'ra'}
               onClick={() => go('ra')}
               className="py-3 rounded-xl font-bold text-white bg-slate-700 disabled:opacity-50"
             >

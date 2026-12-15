@@ -520,3 +520,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Ngoại lệ AGENTS 13: trong danh sách "Từng chuyến" của màn Tổ của tôi, tổ trưởng thấy SĐT ĐỦ của khách. Chỉ chuyến do người CÙNG tổ chạy, tối đa 400 dòng / 31 ngày.
 - Giới hạn 30 lần xem / phút / người, ghi `PHONE_VIEW` (không ghi số) tối đa 1 dòng / 10 phút / người. `team_revenue` nay là hàm VOLATILE vì có ghi nhật ký.
 - Các màn khác của lái xe vẫn che; lái xe thường vẫn không xem số đủ.
+
+## Ra ca không cần đã vào ca (0089) — 15/12/2026
+- Hôm nay điểm danh tắt nên sáng chưa ai vào ca; nay bật lại thì chị lái xe không ra ca được ("Bạn chưa điểm danh vào ca hôm nay"). `attendance_checkin('ra')` nay cho ra ca dù chưa vào ca; vẫn kiểm vị trí và chặn ra ca hai lần.
+- Nút "Ra ca" trên màn Điểm danh bật khi chưa ra ca. Màn Ca làm hôm nay hiện "Đã ra ca" cho người chỉ có giờ ra (trước đó hiện "Chưa điểm danh"). Test pgTAP 54, vitest `personStatus`.

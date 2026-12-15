@@ -51,7 +51,7 @@ export const ROLE_LABEL: Record<string, string> = {
 
 /** Trạng thái hiển thị của một người, suy từ điểm danh + trạng thái hàng lượt. */
 export function personStatus(p: Person): PersonStatus {
-  if (!p.vao) return 'vang'
+  if (!p.vao) return p.ra ? 'da_ve' : 'vang'
   if (p.lastKind === 'ra') return 'da_ve'
   if (p.role === 'lai_xe') {
     if (p.state === 'dang_chay') return 'chay'

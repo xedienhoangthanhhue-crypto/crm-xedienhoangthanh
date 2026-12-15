@@ -20,6 +20,8 @@ const IN = '2026-12-13T01:00:00Z'
 
 describe('personStatus', () => {
   it('chưa điểm danh', () => expect(personStatus(p({}))).toBe('vang'))
+  it('chưa vào ca nhưng đã ra ca thì hiện đã ra ca', () =>
+    expect(personStatus(p({ ra: '2026-12-15T10:00:00Z', lastKind: 'ra' }))).toBe('da_ve'))
   it('đang chạy / chờ / nghỉ', () => {
     expect(personStatus(p({ vao: IN, lastKind: 'vao', state: 'dang_chay' }))).toBe('chay')
     expect(personStatus(p({ vao: IN, lastKind: 'vao', state: 'cho' }))).toBe('cho')
