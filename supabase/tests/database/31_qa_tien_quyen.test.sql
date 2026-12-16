@@ -1,6 +1,8 @@
 -- QA 10/12/2026 (kiểm thử độc lập). Mỗi dòng "ok" mô tả hành vi ĐÚNG mong muốn.
 -- Dòng "not ok" = LỖI ĐÃ XÁC NHẬN, mã QA-xxx ghi trong mô tả, chi tiết ở qa/bugs.md. KHÔNG sửa test cho xanh.
 begin;
+-- 0102: quầy phải vào ca mới bán vé; test này không kiểm điều đó (xem test 65)
+insert into public.app_settings (key, value) values ('counter_need_checkin', '0') on conflict (key) do update set value = '0';
 select no_plan();
 insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 create function pg_temp.tok(p_code text) returns uuid language sql security definer as $$

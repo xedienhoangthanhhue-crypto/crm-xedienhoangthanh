@@ -1,5 +1,7 @@
 -- M04 Khách CTV giữ chỗ: tạo, cô lập giữa CTV, tra 3 số cuối (SĐT che), bán gắn lead, hoa hồng.
 begin;
+-- 0102: quầy phải vào ca mới bán vé; test này không kiểm điều đó (xem test 65)
+insert into public.app_settings (key, value) values ('counter_need_checkin', '0') on conflict (key) do update set value = '0';
 select no_plan();
 -- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
 grant insert, update, delete on public.orders, public.driver_status to authenticated;

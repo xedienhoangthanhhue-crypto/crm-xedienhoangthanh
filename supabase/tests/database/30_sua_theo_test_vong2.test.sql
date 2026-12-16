@@ -1,5 +1,7 @@
 -- 0051: sửa theo báo cáo test vòng 2 (1000 vé) — tín hiệu hàng chờ, tan ca rồi quay lại, xe đang sạc, chốt ca, số chuyến.
 begin;
+-- 0102: quầy phải vào ca mới bán vé; test này không kiểm điều đó (xem test 65)
+insert into public.app_settings (key, value) values ('counter_need_checkin', '0') on conflict (key) do update set value = '0';
 select no_plan();
 insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 

@@ -1,5 +1,7 @@
 -- 10/12/2026: mỗi xe một vé, lái xe tự quét QR nhận chuyến; quyền + từ chối của các hàm mới.
 begin;
+-- 0102: quầy phải vào ca mới bán vé; test này không kiểm điều đó (xem test 65)
+insert into public.app_settings (key, value) values ('counter_need_checkin', '0') on conflict (key) do update set value = '0';
 select no_plan();
 insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 grant insert, update, delete on public.orders, public.driver_status to authenticated;

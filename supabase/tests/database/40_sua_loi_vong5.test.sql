@@ -1,5 +1,7 @@
 -- Sửa lỗi vòng test 5: SĐT/MST kiểm chặt, hóa đơn kiểm quyền trước, app_settings ẩn toạ độ bãi + cấu hình hóa đơn.
 begin;
+-- 0102: quầy phải vào ca mới bán vé; test này không kiểm điều đó (xem test 65)
+insert into public.app_settings (key, value) values ('counter_need_checkin', '0') on conflict (key) do update set value = '0';
 select no_plan();
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values

@@ -1,5 +1,7 @@
 -- Quầy gõ số khách CTV → hiện tên CTV (không báo CTV); mua vé → báo CTV; tự gắn CTV khi trùng SĐT.
 begin;
+-- 0102: quầy phải vào ca mới bán vé; test này không kiểm điều đó (xem test 65)
+insert into public.app_settings (key, value) values ('counter_need_checkin', '0') on conflict (key) do update set value = '0';
 select no_plan();
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('NT-CTV', 'NT CTV An', '0999100001', 'CTV', 'ctv', '1', false),

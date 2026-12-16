@@ -592,3 +592,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Điều xe: xe của lái xe đang tạm nghỉ hiện "☕ Tạm nghỉ" (0101)
 - Khung "Đội xe sẵn sàng tại bến" trước đây vẫn ghi "Sẵn sàng" cho xe mà lái xe đang Tạm nghỉ. `dispatch_board` thêm khóa `driver_state` cho từng xe; màn Điều xe hiện nhãn xám "☕ Tạm nghỉ". Test 64.
+
+## 16/12/2026 — Quầy phải vào ca mới bán vé; tivi che SĐT giống các màn khác (0102)
+- Báo cáo test vòng 6 (BUG-01, Q8): quầy chưa vào ca / đã ra ca vẫn bán được vé. `sell_order` nay chặn vai Bán vé khi lần điểm danh gần nhất hôm nay không phải "vào" ("Bạn cần điểm danh vào ca trước khi bán vé…"). Cài đặt `counter_need_checkin` = '0' để tắt. Điều hành / giám đốc không bị ràng buộc. Test 65; các test cũ có bán vé tắt cài đặt này.
+- Báo cáo test vòng 6 (BUG-07): tivi che `0352***727` còn màn khác `035****4727`, ghép được 8/10 số. `private.tv_mask` dùng chung `private.mask_phone` (3 đầu + **** + 4 cuối, che đúng 3 số giữa). Test 34 chỉnh theo.

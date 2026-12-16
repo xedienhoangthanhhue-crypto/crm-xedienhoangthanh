@@ -1,6 +1,8 @@
 -- M05 Lái xe & Hàng lượt: nhận xe, điểm danh (máy chủ kiểm khoảng cách), tới lượt, đón/trả khách (bắt buộc ảnh),
 -- đoàn nhiều xe, tạm nghỉ/tan ca, sắp xếp hàng, chống sửa trực tiếp.
 begin;
+-- 0102: quầy phải vào ca mới bán vé; test này không kiểm điều đó (xem test 65)
+insert into public.app_settings (key, value) values ('counter_need_checkin', '0') on conflict (key) do update set value = '0';
 select no_plan();
 insert into public.app_settings (key, value) values ('driver_need_checkin', '0') on conflict (key) do update set value = '0';
 -- mã QR trên vé của một đơn
