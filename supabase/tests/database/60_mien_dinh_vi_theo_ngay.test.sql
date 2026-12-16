@@ -1,0 +1,11 @@
+begin;
+select plan(4);
+update public.app_settings set value = 'NS-127:' || ((now() at time zone 'Asia/Ho_Chi_Minh')::date)::text where key = 'att_skip_today';
+select ok(private.att_skip('NS-127'), 'NS-127 được miễn định vị hôm nay');
+select ok(not private.att_skip('NS-128'), 'người khác vẫn phải định vị');
+update public.app_settings set value = 'NS-127:2020-01-01' where key = 'att_skip_today';
+select ok(not private.att_skip('NS-127'), 'sang ngày khác thì hết miễn');
+update public.app_settings set value = '' where key = 'att_skip_today';
+select ok(not private.att_skip('NS-127'), 'để trống thì không ai được miễn');
+select * from finish();
+rollback;

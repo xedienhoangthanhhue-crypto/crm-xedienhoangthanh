@@ -577,3 +577,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Danh sách đơn Bán vé: nút "Đã nhận tiền từ lái xe" cho khách dọc đường
 - Đơn khách dọc đường lái xe thu tiền mặt hiện "CHƯA THU TIỀN" nhưng nút nhận tiền chỉ có ở màn Điều xe. Thêm nút ngay trong Danh sách đơn (quyền `finance.mark_paid`: Giám đốc, Kế toán, Bán vé), gọi cùng RPC `road_cash_received` (máy chủ kiểm đúng loại đơn, chưa thu, chưa hủy). Không đổi cơ sở dữ liệu.
+
+## 16/12/2026 — Miễn định vị vào ca cho một người trong một ngày (0097)
+- Chủ cho NS-127 vào ca hôm nay không cần định vị. Thêm `app_settings.att_skip_today` (dạng `NS-127:2026-12-16`, ngày giờ Việt Nam, qua ngày tự hết); `private.att_skip` đọc thêm cài đặt này. Ghi chú điểm danh: "Chủ cho miễn định vị hôm nay". Người khác vẫn phải định vị. Test 60.
