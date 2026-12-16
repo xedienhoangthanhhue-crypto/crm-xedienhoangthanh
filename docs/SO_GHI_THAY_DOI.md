@@ -561,3 +561,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Sửa lỗi danh sách hóa đơn điện tử (0095)
 - `einvoice_list` báo "subquery uses ungrouped column o.group_id" trên Postgres thật (PGlite bỏ qua nên test nội bộ vẫn xanh): màn Hóa đơn điện tử của Giám đốc/Kế toán không tải được danh sách chờ xuất. Sửa bằng cách gom nhóm trước rồi lọc ở lớp ngoài; kết quả giữ nguyên. CI GitHub (supabase test db) đỏ vì lỗi này từ 12/12.
+
+## 16/12/2026 — Bác Sử, anh Thạnh chỉ điểm danh, không tính đi trễ (0096)
+- Chủ chốt: NS-100 (Bác Sử) và NS-101 (anh Thạnh) vẫn điểm danh nhưng số phút trễ luôn là 0 ở mọi nơi (lời nhắn khi vào ca, Ca làm hôm nay, Tổ của tôi, báo cáo điểm danh ngày và tháng).
+- Danh sách nằm ở `app_settings.att_no_late` (mã cách nhau dấu phẩy), thêm / bớt người chỉ cần sửa cài đặt. Test pgTAP 59.
