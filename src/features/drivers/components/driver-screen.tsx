@@ -29,7 +29,7 @@ import { CameraCapture } from './camera-capture'
 import { CarForm } from './car-form'
 import { CustomerPhone } from './customer-phone'
 import { EventsPanel } from './events-panel'
-import { FaultForm } from './fault-form'
+import { CoverForm, FaultForm } from './fault-form'
 import { GroupPanel } from './group-panel'
 import { OvertimeDuePanel } from './overtime-due'
 import { PlacePicker } from './place-picker'
@@ -227,7 +227,10 @@ export function DriverScreen({
             </button>
           )}
           {checkedIn ? (
-            <CarForm cars={home.cars} currentCar={me?.carCode ?? null} rejoin={state === 'tan_ca'} />
+            <>
+              <CarForm cars={home.cars} currentCar={me?.carCode ?? null} rejoin={state === 'tan_ca'} />
+              {state !== 'tan_ca' && <CoverForm roster={roster} />}
+            </>
           ) : (
             <CheckinInline
               last={lastCheckin}
@@ -291,7 +294,8 @@ export function DriverScreen({
             Hết ca: bấm 📍 Điểm danh trên đầu trang rồi chọn Ra ca. Xe sẽ tự về bãi sạc.
           </p>
           <RoadForm routes={routes} />
-          <FaultForm roster={roster} />
+          <FaultForm />
+          <CoverForm roster={roster} />
           <details className="rounded-xl border border-slate-200 bg-white p-1">
             <summary className="cursor-pointer p-2 text-sm font-semibold text-slate-700">🔁 Đổi xe</summary>
             <CarForm cars={home.cars} currentCar={me.carCode} rejoin={false} />

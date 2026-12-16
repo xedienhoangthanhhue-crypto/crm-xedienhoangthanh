@@ -583,3 +583,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Màn lái xe: "Làm thay ca" tách thành ô riêng
 - Trước đây "Làm thay ca" nằm trong ô "Báo hỏng xe". Nay là ô riêng 🤝 Làm thay ca, đặt ngay dưới "Báo hỏng xe". Chức năng không đổi.
+
+## 16/12/2026 — Làm thay ca ghi được ngay ở bước chọn xe (0098)
+- Ô "🤝 Làm thay ca" hiện luôn dưới nút NHẬN XE (ngay sau khi điểm danh). `driver_cover` không còn bắt phải nhận xe trước: chưa có xe thì `car_code` của dòng nhật ký để trống. Tổ trưởng/vận hành vẫn xác nhận. Test 61.
