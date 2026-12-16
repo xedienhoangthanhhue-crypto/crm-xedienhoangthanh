@@ -24,7 +24,11 @@ describe('personStatus', () => {
     expect(personStatus(p({ ra: '2026-12-15T10:00:00Z', lastKind: 'ra' }))).toBe('da_ve'))
   it('đang chạy / chờ / nghỉ', () => {
     expect(personStatus(p({ vao: IN, lastKind: 'vao', state: 'dang_chay' }))).toBe('chay')
-    expect(personStatus(p({ vao: IN, lastKind: 'vao', state: 'cho' }))).toBe('cho')
+    expect(personStatus(p({ vao: IN, lastKind: 'vao', state: 'cho', car: '05' }))).toBe('cho')
+    // đã nhận xe, chưa chở khách (state nghi) = sẵn sàng, không phải tạm nghỉ
+    expect(personStatus(p({ vao: IN, lastKind: 'vao', state: 'nghi', car: '05' }))).toBe('cho')
+    // chưa nhận xe thì chỉ là đang trong ca
+    expect(personStatus(p({ vao: IN, lastKind: 'vao', state: 'nghi', car: null }))).toBe('trong_ca')
     expect(personStatus(p({ vao: IN, lastKind: 'vao', state: 'tam_nghi' }))).toBe('nghi')
   })
   it('ra ca hoặc tan ca', () => {

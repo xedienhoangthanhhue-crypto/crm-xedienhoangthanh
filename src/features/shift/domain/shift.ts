@@ -32,7 +32,7 @@ export type PersonStatus = 'vang' | 'chay' | 'cho' | 'nghi' | 'trong_ca' | 'da_v
 export const STATUS_LABEL: Record<PersonStatus, string> = {
   vang: 'Chưa điểm danh',
   chay: 'Đang chạy',
-  cho: 'Chờ lượt',
+  cho: 'Sẵn sàng',
   nghi: 'Tạm nghỉ',
   trong_ca: 'Đang trong ca',
   da_ve: 'Đã ra ca',
@@ -56,8 +56,9 @@ export function personStatus(p: Person): PersonStatus {
   if (p.role === 'lai_xe') {
     if (p.state === 'dang_chay') return 'chay'
     if (p.state === 'tan_ca') return 'da_ve'
-    if (p.state === 'tam_nghi' || p.state === 'nghi') return 'nghi'
-    if (p.state === 'cho' || p.state === 'toi_luot') return 'cho'
+    if (p.state === 'tam_nghi') return 'nghi'
+    // Đã nhận xe, chưa chở khách = sẵn sàng (hàng lượt đã bỏ, lái xe tự quét QR nhận chuyến)
+    if ((p.state === 'nghi' || p.state === 'cho' || p.state === 'toi_luot') && p.car) return 'cho'
   }
   return 'trong_ca'
 }

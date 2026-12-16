@@ -95,7 +95,7 @@ export function ShiftScreen({ board, basePath = '/ca-lam-viec' }: { board: Board
         <Tile
           label="Lái xe đang chạy"
           value={String(s.drivers.running)}
-          sub={`Chờ lượt ${s.drivers.waiting} · Tạm nghỉ ${s.drivers.resting}`}
+          sub={`Sẵn sàng ${s.drivers.waiting} · Tạm nghỉ ${s.drivers.resting}`}
           tone="text-sky-700"
         />
         {!isTeam && (

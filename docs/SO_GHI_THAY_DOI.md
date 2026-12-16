@@ -568,3 +568,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Đầu trang của tổ trưởng không còn tràn màn hình điện thoại
 - Các nút Tổ trưởng / Trang chủ / Tổ của tôi / Điểm danh xuống dòng thay vì tràn ngang (kiểm ở 360 và 390 px: không có thanh cuộn ngang).
+
+## 16/12/2026 — Ca làm hôm nay: lái xe đã nhận xe hiện "Sẵn sàng", không phải "Tạm nghỉ"
+- Từ khi bỏ hàng lượt, lái xe nhận xe xong ở trạng thái `nghi` (sẵn sàng, chưa chở khách) nhưng màn Ca làm / Tổ của tôi gọi nó là "Tạm nghỉ". Sửa: có xe → "Sẵn sàng", chưa nhận xe → "Đang trong ca", chỉ ai bấm TẠM NGHỈ mới hiện "Tạm nghỉ". Chỉ đổi cách hiển thị, không đổi dữ liệu.
