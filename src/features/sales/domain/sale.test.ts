@@ -81,12 +81,12 @@ describe('vé / phiếu thu', () => {
     expect(v.qr).toBe('')
     expect(v.needBankSetup).toBe(false)
   })
-  it('phiếu bù giờ: thu thêm đúng số bù giờ máy chủ chốt, QR nội dung <mã> BUGIO', () => {
+  it('phiếu bù giờ: thu thêm đúng số bù giờ máy chủ chốt, QR nội dung <mã> tien bu gio', () => {
     const v = receiptView({ ...order, amount: 450000, overtimeAmount: 50000, overtimeMin: 7 }, 'bugio', bank)
     expect(v.no).toBe('HD-261202-0001')
     expect(v.total).toBe(50000)
     expect(v.base).toBe(400000)
-    expect(v.qr).toContain('addInfo=HD-261202-0001+BUGIO')
+    expect(v.qr).toContain('addInfo=HD-261202-0001+tien+bu+gio')
     expect(v.qr).toContain('amount=50000')
   })
   it('bù giờ chuyển khoản mà chưa có tài khoản → cảnh báo', () => {
