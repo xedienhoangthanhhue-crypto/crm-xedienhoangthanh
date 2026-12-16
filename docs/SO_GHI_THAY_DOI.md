@@ -589,3 +589,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Quét QR vé khi chuyến đang chạy hiện bù giờ tạm tính (0099)
 - `public_trip_status` thêm `live_overtime_min` / `live_overtime_est` cho đơn Đang chạy: phút quá giờ và bù giờ tạm tính do máy chủ tính (cùng công thức `complete_trip`, qua `private.ot_max`). Trang `/ve/<mã>` hiện khung vàng "Đang đi quá giờ N phút, tạm tính X đồng, số cuối chốt khi trả xe". Đúng giờ thì giữ dòng cũ. Test 62.
+
+## 16/12/2026 — Điều xe: xe của lái xe đang tạm nghỉ hiện "☕ Tạm nghỉ" (0101)
+- Khung "Đội xe sẵn sàng tại bến" trước đây vẫn ghi "Sẵn sàng" cho xe mà lái xe đang Tạm nghỉ. `dispatch_board` thêm khóa `driver_state` cho từng xe; màn Điều xe hiện nhãn xám "☕ Tạm nghỉ". Test 64.

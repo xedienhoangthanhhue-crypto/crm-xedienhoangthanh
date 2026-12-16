@@ -276,8 +276,10 @@ export function DispatchScreen({
                       </div>
                     )
                   }
-                  const badge =
-                    c.status === 'Sẵn sàng'
+                  const onBreak = c.status === 'Sẵn sàng' && c.driverState === 'tam_nghi'
+                  const badge = onBreak
+                    ? 'bg-slate-200 text-slate-700'
+                    : c.status === 'Sẵn sàng'
                       ? 'bg-emerald-100 text-emerald-800'
                       : c.status === 'Đang chạy'
                         ? 'bg-blue-100 text-blue-800'
@@ -298,7 +300,7 @@ export function DispatchScreen({
                         </div>
                       </div>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${badge}`}>
-                        {c.status}
+                        {onBreak ? '☕ Tạm nghỉ' : c.status}
                       </span>
                     </div>
                   )

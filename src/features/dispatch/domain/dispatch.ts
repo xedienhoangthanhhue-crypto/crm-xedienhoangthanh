@@ -53,6 +53,8 @@ export type FleetCar = {
   battery: number | null
   location: string
   driver: string
+  /** Trạng thái lái xe đang giữ xe hôm nay (driver_status.state), null nếu chưa ai nhận */
+  driverState: string | null
 }
 
 export type DispatchBoard = {
