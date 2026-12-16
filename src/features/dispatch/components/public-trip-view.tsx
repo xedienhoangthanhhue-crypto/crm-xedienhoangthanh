@@ -68,6 +68,22 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
             Chuyến chưa kết thúc. Quét lại mã sau khi trả xe để xem tiền bù giờ (nếu có).
           </div>
         )}
+        {trip.payAmount > 0 && trip.payBank ? (
+          <div className="rounded-xl border-2 border-imperial-800 p-3 text-center space-y-2">
+            <div className="font-extrabold">Quét mã để chuyển khoản bù giờ</div>
+            <div className="text-2xl font-extrabold text-imperial-800">{formatVnd(trip.payAmount)}</div>
+            {/* biome-ignore lint/performance/noImgElement: ảnh QR chuyển khoản của VietQR */}
+            <img
+              alt="Mã QR chuyển khoản bù giờ"
+              className="mx-auto w-56 h-auto"
+              src={`https://img.vietqr.io/image/${encodeURIComponent(trip.payBank.bankCode)}-${encodeURIComponent(trip.payBank.bankAcc)}-compact2.png?${new URLSearchParams({ amount: String(trip.payAmount), addInfo: `BG ${trip.code}`, accountName: trip.payBank.bankName })}`}
+            />
+            <div className="text-xs text-slate-600">
+              Số tiền và nội dung đã điền sẵn, anh/chị chỉ cần xác nhận chuyển. Có thể trả tiền mặt cho lái xe
+              nếu thích.
+            </div>
+          </div>
+        ) : null}
         <p className="text-xs text-slate-600">
           Chỉ thu thêm đúng số tiền bù giờ hiện trên trang này. Nếu bị thu khác, vui lòng báo ngay
           {trip.complaintPhone ? (

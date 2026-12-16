@@ -321,6 +321,9 @@ export type PublicTrip = {
   liveOvertimeEst: number
   waiveStatus: 'cho_duyet' | 'da_duyet' | 'tu_choi' | null
   ticketAmount: number
+  /** Bù giờ khách còn phải trả (máy chủ tính; 0 nếu đã thu / không có) và tài khoản công ty để tạo QR */
+  payAmount: number
+  payBank: { bankCode: string; bankAcc: string; bankName: string } | null
   complaintPhone: string
 }
 
