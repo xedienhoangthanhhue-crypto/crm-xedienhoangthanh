@@ -27,6 +27,20 @@ export async function searchOrdersAction(input: unknown): Promise<ActionResult<O
   return rows ? ok(rows) : fail('Tra quá nhanh hoặc mất mạng, chờ một chút rồi tra lại')
 }
 
+/** Khách dọc đường lái xe thu tiền mặt: người có quyền thu tiền bấm đã nhận tiền (máy chủ kiểm đúng loại đơn, chưa thu, chưa hủy). */
+export async function roadCashReceivedAction(code: unknown): Promise<ActionResult> {
+  const parsed = orderCode.safeParse(code)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('finance.mark_paid')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('road_cash_received', { p_code: parsed.data })
+  if (error) return fail(mapError(error.code, error.message))
+  revalidatePath('/ban-ve')
+  revalidatePath('/dieu-xe')
+  return ok(undefined)
+}
+
 /** Hủy đơn: quyền ticket.cancel, bắt buộc lý do; không hủy đơn Hoàn tất (máy chủ kiểm). */
 export async function cancelOrderAction(
   input: unknown,

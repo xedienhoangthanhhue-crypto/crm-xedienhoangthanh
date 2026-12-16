@@ -574,3 +574,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Menu Tài khoản của tổ trưởng không còn bị cắt trên điện thoại
 - Sau khi đầu trang xuống dòng, nút Tài khoản nằm ở mép trái nên menu (Tên, Về màn làm việc, Đăng xuất) mở ra bị cắt khỏi màn hình. Nút Tài khoản được đẩy về mép phải; kiểm ở 390 px menu nằm trọn trong màn hình ở cả màn Hướng dẫn và Tổ của tôi.
+
+## 16/12/2026 — Danh sách đơn Bán vé: nút "Đã nhận tiền từ lái xe" cho khách dọc đường
+- Đơn khách dọc đường lái xe thu tiền mặt hiện "CHƯA THU TIỀN" nhưng nút nhận tiền chỉ có ở màn Điều xe. Thêm nút ngay trong Danh sách đơn (quyền `finance.mark_paid`: Giám đốc, Kế toán, Bán vé), gọi cùng RPC `road_cash_received` (máy chủ kiểm đúng loại đơn, chưa thu, chưa hủy). Không đổi cơ sở dữ liệu.

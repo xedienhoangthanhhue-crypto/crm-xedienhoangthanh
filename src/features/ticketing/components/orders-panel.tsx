@@ -9,7 +9,13 @@ import { useShowMore } from '@/shared/lib/use-show-more'
 import { Modal } from '@/shared/ui/modal'
 import { ShowMore } from '@/shared/ui/show-more'
 import { useToast } from '@/shared/ui/toast'
-import { cancelOrderAction, changeOrderAction, orderPhotosAction, searchOrdersAction } from '../actions'
+import {
+  cancelOrderAction,
+  changeOrderAction,
+  orderPhotosAction,
+  roadCashReceivedAction,
+  searchOrdersAction,
+} from '../actions'
 import {
   canCancelStatus,
   canChangeStatus,
@@ -31,6 +37,8 @@ type Props = {
   ctvs: { code: string; name: string }[]
   canCancel: boolean
   canChange: boolean
+  /** Quyền đánh dấu đã thu (finance.mark_paid): nhận tiền mặt khách dọc đường từ lái xe. */
+  canReceiveCash: boolean
   routes: RouteChoice[]
   canSell: boolean
   /** Biểu mẫu bán vé (dùng chung với Bán nhanh) hiện trong hộp "Tạo khách hàng & xuất vé". */
@@ -50,6 +58,7 @@ export function OrdersPanel({
   ctvs,
   canCancel,
   canChange,
+  canReceiveCash,
   routes,
   canSell,
   sellForm,
@@ -161,6 +170,20 @@ export function OrdersPanel({
             : `Đã đổi ${o.code}. Tiền không đổi (${formatVnd(res.data.newAmount)}).`,
         d < 0 ? 'warning' : 'success',
       )
+      router.refresh()
+    })
+  }
+
+  /** Nhận tiền mặt khách dọc đường từ lái xe: máy chủ đánh dấu đã thu (không quay lại chưa thu được). */
+  function receiveCash(code: string) {
+    start(async () => {
+      const res = await safeAction(roadCashReceivedAction(code))
+      if (!res.ok) {
+        toast(res.error, 'error')
+        return
+      }
+      toast(`Đã nhận tiền đơn ${code}`)
+      setFound((list) => list?.map((x) => (x.code === code ? { ...x, paid: true } : x)) ?? null)
       router.refresh()
     })
   }
@@ -348,6 +371,19 @@ export function OrdersPanel({
                 >
                   🖨️ In vé
                 </button>
+                {canReceiveCash &&
+                  !o.paid &&
+                  o.status !== 'Hủy' &&
+                  o.paymentMethod === 'Tiền mặt (lái xe thu)' && (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => receiveCash(o.code)}
+                      className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold disabled:opacity-60"
+                    >
+                      ✓ Đã nhận tiền {formatVnd(o.amount)} từ lái xe
+                    </button>
+                  )}
                 {o.hasPhoto && (
                   <button
                     type="button"
