@@ -580,3 +580,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Miễn định vị vào ca cho một người trong một ngày (0097)
 - Chủ cho NS-127 vào ca hôm nay không cần định vị. Thêm `app_settings.att_skip_today` (dạng `NS-127:2026-12-16`, ngày giờ Việt Nam, qua ngày tự hết); `private.att_skip` đọc thêm cài đặt này. Ghi chú điểm danh: "Chủ cho miễn định vị hôm nay". Người khác vẫn phải định vị. Test 60.
+
+## 16/12/2026 — Màn lái xe: "Làm thay ca" tách thành ô riêng
+- Trước đây "Làm thay ca" nằm trong ô "Báo hỏng xe". Nay là ô riêng 🤝 Làm thay ca, đặt ngay dưới "Báo hỏng xe". Chức năng không đổi.
