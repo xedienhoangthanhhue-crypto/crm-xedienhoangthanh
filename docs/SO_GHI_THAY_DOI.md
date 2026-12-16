@@ -558,3 +558,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Nút "🏠 Trang chủ" cho lái xe / CTV
 - Tổ trưởng báo màn "Tổ của tôi" không có chỗ quay về. Người dùng không có menu bên (lái xe, CTV) thấy nút Trang chủ trên đầu mọi màn phụ (trừ màn chính và Hướng dẫn, vốn đã có nút riêng).
+
+## 16/12/2026 — Sửa lỗi danh sách hóa đơn điện tử (0095)
+- `einvoice_list` báo "subquery uses ungrouped column o.group_id" trên Postgres thật (PGlite bỏ qua nên test nội bộ vẫn xanh): màn Hóa đơn điện tử của Giám đốc/Kế toán không tải được danh sách chờ xuất. Sửa bằng cách gom nhóm trước rồi lọc ở lớp ngoài; kết quả giữ nguyên. CI GitHub (supabase test db) đỏ vì lỗi này từ 12/12.
