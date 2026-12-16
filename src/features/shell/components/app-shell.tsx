@@ -281,7 +281,7 @@ export function AppShell({
             </form>
 
             {/* Điện thoại: tên, hướng dẫn, đăng xuất gom vào một nút để thanh đầu trang chỉ một hàng */}
-            <div className="relative sm:hidden">
+            <div className={`relative sm:hidden ${leader && !withSidebar ? 'ml-auto' : ''}`}>
               <button
                 type="button"
                 onClick={() => setUserOpen((v) => !v)}

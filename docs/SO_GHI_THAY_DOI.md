@@ -571,3 +571,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Ca làm hôm nay: lái xe đã nhận xe hiện "Sẵn sàng", không phải "Tạm nghỉ"
 - Từ khi bỏ hàng lượt, lái xe nhận xe xong ở trạng thái `nghi` (sẵn sàng, chưa chở khách) nhưng màn Ca làm / Tổ của tôi gọi nó là "Tạm nghỉ". Sửa: có xe → "Sẵn sàng", chưa nhận xe → "Đang trong ca", chỉ ai bấm TẠM NGHỈ mới hiện "Tạm nghỉ". Chỉ đổi cách hiển thị, không đổi dữ liệu.
+
+## 16/12/2026 — Menu Tài khoản của tổ trưởng không còn bị cắt trên điện thoại
+- Sau khi đầu trang xuống dòng, nút Tài khoản nằm ở mép trái nên menu (Tên, Về màn làm việc, Đăng xuất) mở ra bị cắt khỏi màn hình. Nút Tài khoản được đẩy về mép phải; kiểm ở 390 px menu nằm trọn trong màn hình ở cả màn Hướng dẫn và Tổ của tôi.
