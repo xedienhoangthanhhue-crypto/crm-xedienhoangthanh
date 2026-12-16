@@ -586,3 +586,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Làm thay ca ghi được ngay ở bước chọn xe (0098)
 - Ô "🤝 Làm thay ca" hiện luôn dưới nút NHẬN XE (ngay sau khi điểm danh). `driver_cover` không còn bắt phải nhận xe trước: chưa có xe thì `car_code` của dòng nhật ký để trống. Tổ trưởng/vận hành vẫn xác nhận. Test 61.
+
+## 16/12/2026 — Quét QR vé khi chuyến đang chạy hiện bù giờ tạm tính (0099)
+- `public_trip_status` thêm `live_overtime_min` / `live_overtime_est` cho đơn Đang chạy: phút quá giờ và bù giờ tạm tính do máy chủ tính (cùng công thức `complete_trip`, qua `private.ot_max`). Trang `/ve/<mã>` hiện khung vàng "Đang đi quá giờ N phút, tạm tính X đồng, số cuối chốt khi trả xe". Đúng giờ thì giữ dòng cũ. Test 62.

@@ -54,6 +54,15 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
               Đúng giờ — không phát sinh bù giờ.
             </div>
           )
+        ) : trip.liveOvertimeMin > 0 ? (
+          <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900">
+            <div className="font-extrabold">Đang đi quá giờ {trip.liveOvertimeMin} phút</div>
+            <div className="mt-1">
+              {trip.liveOvertimeEst > 0
+                ? `Bù giờ tạm tính tới lúc này: ${formatVnd(trip.liveOvertimeEst)}. Số này tăng theo từng phút, số cuối cùng chốt khi trả xe.`
+                : 'Chưa phát sinh tiền bù giờ (còn trong mức được miễn).'}
+            </div>
+          </div>
         ) : (
           <div className="rounded-xl p-3 bg-blue-50 border border-blue-200 text-blue-900 font-semibold">
             Chuyến chưa kết thúc. Quét lại mã sau khi trả xe để xem tiền bù giờ (nếu có).

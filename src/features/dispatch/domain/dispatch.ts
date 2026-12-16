@@ -314,6 +314,9 @@ export type PublicTrip = {
   overtimeMin: number
   overtimeCharged: number
   overtimeMax: number
+  /** Đang chạy: phút quá giờ và bù giờ tạm tính tới thời điểm xem (máy chủ tính) */
+  liveOvertimeMin: number
+  liveOvertimeEst: number
   waiveStatus: 'cho_duyet' | 'da_duyet' | 'tu_choi' | null
   ticketAmount: number
   complaintPhone: string
