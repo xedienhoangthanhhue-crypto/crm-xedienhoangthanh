@@ -232,6 +232,15 @@ export function AppShell({
                 ⭐ Tổ trưởng
               </span>
             )}
+            {!withSidebar && pathname !== '/' && pathname !== '/lai-xe' && !onGuide && (
+              <Link
+                href="/"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-700"
+              >
+                <span aria-hidden="true">🏠</span>
+                <span>Trang chủ</span>
+              </Link>
+            )}
             {!withSidebar && teamLink && (
               <Link
                 href={teamLink.href}

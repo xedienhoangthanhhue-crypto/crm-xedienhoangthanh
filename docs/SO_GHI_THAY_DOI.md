@@ -555,3 +555,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Bảng mới `group_invites` (RLS bật, không policy: chỉ qua RPC `driver_group_panel/invite/answer`). Nhật ký `GROUP_INVITE`, `GROUP_DECLINE`. Cùng quyền `queue.self`. Tiền, bù giờ, hoa hồng không đổi (tính từng vé). Ngoại lệ so với AGENTS 21 (lái xe tự quét từng vé) đã được chủ đồng ý.
 - Test pgTAP 58.
 - Giờ bắt đầu: cả đoàn cùng một giờ = giờ máy chủ ghi lúc lái xe đầu quét vé; người đồng ý chậm vẫn tính từ giờ đó (không kéo giờ được, bù giờ đủ cho mọi xe).
+
+## 16/12/2026 — Nút "🏠 Trang chủ" cho lái xe / CTV
+- Tổ trưởng báo màn "Tổ của tôi" không có chỗ quay về. Người dùng không có menu bên (lái xe, CTV) thấy nút Trang chủ trên đầu mọi màn phụ (trừ màn chính và Hướng dẫn, vốn đã có nút riêng).
