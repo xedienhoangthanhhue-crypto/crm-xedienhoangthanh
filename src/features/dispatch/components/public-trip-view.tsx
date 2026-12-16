@@ -45,7 +45,7 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
                 {trip.waiveStatus === 'cho_duyet'
                   ? `Đang tạm thu ${formatVnd(trip.overtimeCharged)}, chờ quản lý xác nhận việc miễn.`
                   : trip.overtimeCharged > 0
-                    ? `Tiền bù giờ: ${formatVnd(trip.overtimeCharged)}. Khoản này phải có phiếu in từ hệ thống.`
+                    ? `${trip.allowanceMin > 0 ? `Đã trừ ${trip.allowanceMin} phút miễn phí cho khách. ` : ''}Tiền bù giờ: ${formatVnd(trip.overtimeCharged)}. Khoản này phải có phiếu in từ hệ thống.`
                     : 'Không thu tiền bù giờ.'}
               </div>
             </div>
@@ -59,7 +59,7 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
             <div className="font-extrabold">Đang đi quá giờ {trip.liveOvertimeMin} phút</div>
             <div className="mt-1">
               {trip.liveOvertimeEst > 0
-                ? `Bù giờ tạm tính tới lúc này: ${formatVnd(trip.liveOvertimeEst)}. Số này tăng theo từng phút, số cuối cùng chốt khi trả xe.`
+                ? `${trip.allowanceMin > 0 ? `Đã trừ ${trip.allowanceMin} phút miễn phí cho khách. ` : ''}Bù giờ tạm tính tới lúc này: ${formatVnd(trip.liveOvertimeEst)}. Số này tăng theo từng phút, số cuối cùng chốt khi trả xe.`
                 : 'Chưa phát sinh tiền bù giờ (còn trong mức được miễn).'}
             </div>
           </div>

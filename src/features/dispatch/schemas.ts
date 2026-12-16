@@ -329,6 +329,7 @@ const publicTrip = z.object({
   live_overtime_est: z.number().default(0),
   waive_status: waiveStatus,
   ticket_amount: z.number(),
+  allowance_min: z.number().default(0),
   pay_amount: z.number().default(0),
   pay_bank: z.object({ code: z.string(), acc: z.string(), name: z.string() }).nullable().default(null),
   complaint_phone: z.string(),
@@ -355,6 +356,7 @@ export function mapPublicTrip(raw: unknown): PublicTrip | null {
     liveOvertimeEst: v.live_overtime_est,
     waiveStatus: v.waive_status,
     ticketAmount: v.ticket_amount,
+    allowanceMin: v.allowance_min,
     payAmount: v.pay_amount,
     payBank: v.pay_bank
       ? { bankCode: v.pay_bank.code, bankAcc: v.pay_bank.acc, bankName: v.pay_bank.name }

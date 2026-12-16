@@ -1,6 +1,6 @@
 -- 0103: vé công khai chỉ đưa QR + số tiền khi chuyến xong, còn bù giờ chưa thu.
 begin;
-select plan(6);
+select plan(7);
 insert into public.routes (code, name, route_group, duration_min, price) values ('TT1', 'Gói thử 30 phút', 'Nhóm 1', 30, 250000);
 insert into public.app_settings (key, value) values ('bank_code', 'MB'), ('bank_acc', '0123456789'), ('bank_name', 'CONG TY THU')
   on conflict (key) do update set value = excluded.value;
@@ -15,5 +15,6 @@ select ok(public.public_trip_status((select public_token from public.orders wher
 select is((public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'pay_amount')::int, 0, 'Đang chạy: chưa có số cuối nên không QR');
 update public.orders set ot_collected_at = now() where code = 'HD-990301-0001';
 select is((public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0001')) ->> 'pay_amount')::int, 0, 'Lái xe đã thu: hết QR');
+select is((public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0001')) ->> 'allowance_min')::int, private.ot_allowance(), 'Có số phút miễn để hiện "đã trừ"');
 select * from finish();
 rollback;

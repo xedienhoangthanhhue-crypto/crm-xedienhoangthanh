@@ -1,6 +1,6 @@
 -- 0103: trang vé công khai hiện mã QR chuyển khoản của công ty kèm đúng số tiền bù giờ khách còn phải trả (chủ chốt 16/12/2026).
 -- Chỉ khi chuyến đã Hoàn tất, có bù giờ > 0, lái xe chưa thu và quầy chưa nhận, và không đang chờ duyệt miễn.
--- Số tiền do máy chủ tính (orders.overtime_amount). Chỉ THÊM khóa 'pay_bank' / 'pay_amount'; bản app cũ bỏ qua khóa lạ.
+-- Số tiền do máy chủ tính (orders.overtime_amount). Chỉ THÊM khóa 'pay_bank' / 'pay_amount' / 'allowance_min' (số phút được miễn, để trang ghi "đã trừ N phút"); bản app cũ bỏ qua khóa lạ.
 create or replace function public.public_trip_status(p_token uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -29,6 +29,6 @@ begin
     'overtime_max', private.ot_max(r.price, r.duration_min, o.overtime_min, o.vehicles_needed),
     'live_overtime_min', v_live_min, 'live_overtime_est', v_live_est,
     'waive_status', o.ot_waive_status, 'ticket_amount', o.amount - o.overtime_amount,
-    'pay_amount', v_pay, 'pay_bank', v_bank,
+    'pay_amount', v_pay, 'pay_bank', v_bank, 'allowance_min', private.ot_allowance(),
     'complaint_phone', coalesce((select value from public.app_settings where key = 'complaint_phone'), ''));
 end $$;

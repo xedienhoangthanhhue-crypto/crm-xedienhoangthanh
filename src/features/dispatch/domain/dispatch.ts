@@ -323,6 +323,8 @@ export type PublicTrip = {
   ticketAmount: number
   /** Bù giờ khách còn phải trả (máy chủ tính; 0 nếu đã thu / không có) và tài khoản công ty để tạo QR */
   payAmount: number
+  /** Số phút quá giờ đầu được miễn (đã trừ trước khi tính tiền) */
+  allowanceMin: number
   payBank: { bankCode: string; bankAcc: string; bankName: string } | null
   complaintPhone: string
 }
