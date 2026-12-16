@@ -100,7 +100,7 @@ export function receiptView(o: ReceiptOrder, mode: ReceiptMode, bank: Bank | nul
   const ot = o.overtimeAmount
   const base = o.amount - ot
   const total = mode === 'bugio' ? ot : base
-  const ref = mode === 'bugio' ? `${o.code}-BG` : o.code
+  const ref = mode === 'bugio' ? `${o.code} BUGIO` : o.code
   const isTransfer = /chuyển|ví/i.test(o.paymentMethod)
   const isRoad = isRoadPay(o.paymentMethod)
   // Vé chuyển khoản chỉ in SAU khi đã nhận tiền → không cần QR; QR chỉ còn cho bù giờ hoặc đơn chưa thu.

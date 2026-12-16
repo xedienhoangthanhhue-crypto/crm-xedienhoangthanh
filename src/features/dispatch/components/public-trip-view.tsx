@@ -76,7 +76,7 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
             <img
               alt="Mã QR chuyển khoản bù giờ"
               className="mx-auto w-56 h-auto"
-              src={`https://img.vietqr.io/image/${encodeURIComponent(trip.payBank.bankCode)}-${encodeURIComponent(trip.payBank.bankAcc)}-compact2.png?${new URLSearchParams({ amount: String(trip.payAmount), addInfo: `BG ${trip.code}`, accountName: trip.payBank.bankName })}`}
+              src={`https://img.vietqr.io/image/${encodeURIComponent(trip.payBank.bankCode)}-${encodeURIComponent(trip.payBank.bankAcc)}-compact2.png?${new URLSearchParams({ amount: String(trip.payAmount), addInfo: `${trip.code} BUGIO`, accountName: trip.payBank.bankName })}`}
             />
             <div className="text-xs text-slate-600">
               Số tiền và nội dung đã điền sẵn, anh/chị chỉ cần xác nhận chuyển. Có thể trả tiền mặt cho lái xe

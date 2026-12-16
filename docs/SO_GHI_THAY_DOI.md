@@ -601,3 +601,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `0103`: `public_trip_status` thêm `pay_amount` và `pay_bank`. Chỉ khi chuyến Hoàn tất, bù giờ > 0, lái xe chưa thu, quầy chưa nhận và không chờ duyệt miễn.
 - Trang `/ve/<mã>` hiện số tiền cần trả và mã QR VietQR của công ty (nội dung `BG <mã vé>`). Chuyến đang chạy chỉ hiện số tạm tính, chưa có QR vì số còn tăng.
 - pgTAP `66`.
+
+## 16/12/2026 — Nội dung chuyển khoản bù giờ thống nhất "<mã vé> BUGIO"
+- Trang vé công khai, màn lái xe và phiếu bù giờ cùng dùng nội dung `<mã vé> BUGIO` (trước đây 3 kiểu: `BG <mã>`, `BG <mã>`, `<mã>-BG`). Chỉ đổi giao diện, không có migration.

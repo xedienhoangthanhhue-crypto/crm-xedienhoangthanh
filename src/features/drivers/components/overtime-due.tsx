@@ -45,7 +45,7 @@ export function OvertimeDuePanel({ due }: { due: OvertimeDue }) {
                 <img
                   alt="Mã QR chuyển khoản cho công ty"
                   className="mx-auto w-64 bg-white rounded-xl"
-                  src={`https://img.vietqr.io/image/${encodeURIComponent(due.bank.code)}-${encodeURIComponent(due.bank.account)}-compact2.png?amount=${r.amount}&addInfo=${encodeURIComponent(`BG ${r.code}`)}&accountName=${encodeURIComponent(due.bank.name)}`}
+                  src={`https://img.vietqr.io/image/${encodeURIComponent(due.bank.code)}-${encodeURIComponent(due.bank.account)}-compact2.png?amount=${r.amount}&addInfo=${encodeURIComponent(`${r.code} BUGIO`)}&accountName=${encodeURIComponent(due.bank.name)}`}
                 />
               )}
               <div className="grid grid-cols-2 gap-2">
