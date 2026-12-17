@@ -171,6 +171,22 @@ export function ReceiptView({
       <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 6 }}>
         Cảm ơn Quý khách! Hẹn gặp lại 🌸
       </div>
+      {order.ticketInvoice && mode !== 'bugio' && (
+        <div style={{ fontSize: 10, marginTop: 8, textAlign: 'center' }}>
+          <div>******************************</div>
+          <div style={{ textAlign: 'left', marginTop: 4 }}>
+            Đơn vị cung cấp: Tập đoàn Công nghiệp - Viễn thông Quân đội (Viettel), MST: 0100109106
+            <br />
+            Link tra cứu: https://vinvoice.viettel.vn/utilities/invoice-search
+            {order.ticketInvoice.lookupCode && (
+              <>
+                <br />
+                Mã số bí mật: <b>{order.ticketInvoice.lookupCode}</b>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

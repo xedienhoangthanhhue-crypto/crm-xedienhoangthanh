@@ -28,7 +28,7 @@ export type ReceiptOrder = {
     lookupCode?: string
   } | null
   /** Số hóa đơn Viettel của vé (mọi vé, kể cả khách lẻ). Không có = vé in không số, kế toán gửi lại sau. */
-  ticketInvoice?: { template: string; series: string; no: string } | undefined
+  ticketInvoice?: { template: string; series: string; no: string; lookupCode: string } | undefined
   /** Mã QR dẫn tới trang công khai xem giờ đón/trả và bù giờ (không có tên, SĐT). */
   track?: { size: number; d: string } | undefined
   /** Số khiếu nại in ở chân vé, đọc từ cài đặt — không viết cứng trong code. */
@@ -152,6 +152,9 @@ export function receiptText(
       ? `Chuyển khoản: ${bank.bankCode} ${bank.bankAcc} – ${bank.bankName} – ND: ${v.ref}`
       : '',
     `Cảm ơn Quý khách! Hotline ${COMPANY.phone}`,
+    o.ticketInvoice && mode !== 'bugio'
+      ? `Tra cứu hóa đơn: https://vinvoice.viettel.vn/utilities/invoice-search${o.ticketInvoice.lookupCode ? ` · Mã số bí mật: ${o.ticketInvoice.lookupCode}` : ''}`
+      : '',
   ]
     .filter(Boolean)
     .join('\n')

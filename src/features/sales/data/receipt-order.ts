@@ -94,6 +94,7 @@ export async function getReceiptOrder(
             template: (einvoice.template ?? '').split('/')[0] ?? '',
             series: einvoice.series,
             no: einvoice.invoiceNo,
+            lookupCode: einvoice.lookupCode,
           }
         : undefined,
       invoice: o.invoice_company
