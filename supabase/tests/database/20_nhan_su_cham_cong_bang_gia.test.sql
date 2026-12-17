@@ -85,7 +85,7 @@ reset role;
 update public.staff set active = true where code = 'HR-L1';
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000803","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.attendance_checkin('vao', 16.46877, 107.57833, 20)$$, 'P0001', null, 'Lái xe không điểm danh trong Đại Nội');
+select throws_ok($$select public.attendance_checkin('vao', 16.4710, 107.5760, 20)$$, 'P0001', null, 'Lái xe không điểm danh trong Đại Nội (xa điểm Trường Thêm)');
 reset role;
 
 -- Báo cáo (giám đốc)
