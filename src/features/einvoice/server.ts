@@ -61,6 +61,7 @@ export type TicketInvoice = {
   invoiceNo: string
   series: string
   template: string
+  vat: number | null
   lookupCode: string
 }
 
@@ -75,6 +76,7 @@ export async function getTicketInvoice(orderCode: string): Promise<TicketInvoice
     invoiceNo: p.data.invoice_no,
     series: p.data.series ?? '',
     template: p.data.template ?? '',
+    vat: p.data.vat ?? null,
     lookupCode: p.data.reservation_code ?? '',
   }
 }

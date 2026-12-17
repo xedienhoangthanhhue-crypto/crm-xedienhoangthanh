@@ -1,4 +1,4 @@
-import { formatTimeDate } from '@/shared/lib/format-datetime'
+import { formatLongDateTime, formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import {
   type Bank,
@@ -32,63 +32,128 @@ export function ReceiptView({
   bank: Bank | null
 }) {
   const x = receiptView(order, mode, bank)
+  const longDate = formatLongDateTime(x.when)
   return (
     <div style={wrap}>
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontWeight: 700, fontSize: 13 }}>{COMPANY.brand}</div>
-        <div style={{ fontSize: 11 }}>{COMPANY.name}</div>
-        <div style={{ fontSize: 11 }}>
-          MST: {COMPANY.mst} · ĐT: {COMPANY.phone}
-        </div>
-        <div style={{ fontSize: 11 }}>{COMPANY.addr}</div>
-        <div style={{ fontWeight: 800, fontSize: 16, marginTop: 8, letterSpacing: 1 }}>{x.title}</div>
-        {x.sub && <div style={{ fontSize: 10, color: '#555' }}>{x.sub}</div>}
-        <div style={{ fontSize: 11 }}>{formatTimeDate(x.when)}</div>
-        {order.ticketInvoice && mode !== 'bugio' && (
-          <div style={{ fontSize: 11, fontWeight: 700 }}>
-            Loại mẫu: {order.ticketInvoice.template} · Ký hiệu: {order.ticketInvoice.series} · Số:{' '}
-            {order.ticketInvoice.no}
+      {mode === 'bugio' ? (
+        <>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>{COMPANY.brand}</div>
+            <div style={{ fontSize: 11 }}>{COMPANY.name}</div>
+            <div style={{ fontSize: 11 }}>
+              MST: {COMPANY.mst} · ĐT: {COMPANY.phone}
+            </div>
+            <div style={{ fontSize: 11 }}>{COMPANY.addr}</div>
+            <div style={{ fontWeight: 800, fontSize: 16, marginTop: 8, letterSpacing: 1 }}>{x.title}</div>
+            {x.sub && <div style={{ fontSize: 10, color: '#555' }}>{x.sub}</div>}
+            <div style={{ fontSize: 11 }}>{formatTimeDate(x.when)}</div>
+            {order.ticketInvoice && mode !== 'bugio' && (
+              <div style={{ fontSize: 11, fontWeight: 700 }}>
+                Loại mẫu: {order.ticketInvoice.template} · Ký hiệu: {order.ticketInvoice.series} · Số:{' '}
+                {order.ticketInvoice.no}
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      <div style={dash} />
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-        <tbody>
-          <Row a="Khách hàng" b={order.customerName || 'Khách lẻ'} />
-          {order.phone && <Row a="Điện thoại" b={order.phone} />}
-          <Row a="Mã đơn" b={order.code} />
-          <Row a="Tuyến" b={order.routeName} />
-          <Row a="Số khách" b={`${order.guests} khách`} />
-          <Row a="Xe" b={`${x.cars} xe${order.vehicleCodes ? ` (${order.vehicleCodes})` : ''}`} />
-        </tbody>
-      </table>
-      <div style={dash} />
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-        <tbody>
-          {mode === 'bugio' ? (
-            <Row a={`Đi quá ${order.overtimeMin || ''} phút so với gói (${x.cars} xe)`} b={formatVnd(x.ot)} />
-          ) : (
-            <Row a={`Tiền xe: ${x.cars} × ${formatVnd(x.unit)}`} b={formatVnd(x.base)} />
+          <div style={dash} />
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <tbody>
+              <Row a="Khách hàng" b={order.customerName || 'Khách lẻ'} />
+              {order.phone && <Row a="Điện thoại" b={order.phone} />}
+              <Row a="Mã đơn" b={order.code} />
+              <Row a="Tuyến" b={order.routeName} />
+              <Row a="Số khách" b={`${order.guests} khách`} />
+              <Row a="Xe" b={`${x.cars} xe${order.vehicleCodes ? ` (${order.vehicleCodes})` : ''}`} />
+            </tbody>
+          </table>
+          <div style={dash} />
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <tbody>
+              {mode === 'bugio' ? (
+                <Row
+                  a={`Đi quá ${order.overtimeMin || ''} phút so với gói (${x.cars} xe)`}
+                  b={formatVnd(x.ot)}
+                />
+              ) : (
+                <Row a={`Tiền xe: ${x.cars} × ${formatVnd(x.unit)}`} b={formatVnd(x.base)} />
+              )}
+              <tr>
+                <td style={{ padding: '6px 0 2px', fontWeight: 800, fontSize: 14 }}>
+                  {mode === 'bugio' ? 'THU THÊM' : 'TỔNG CỘNG'}
+                </td>
+                <td style={{ padding: '6px 0 2px', textAlign: 'right', fontWeight: 800, fontSize: 15 }}>
+                  {formatVnd(x.total)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div style={{ fontSize: 11, fontStyle: 'italic', color: '#444' }}>
+            Bằng chữ: {vndInWords(x.total)}
+          </div>
+          <div style={{ fontSize: 11, marginTop: 4 }}>
+            Hình thức: <b>{order.paymentMethod || '—'}</b>
+            {!order.paid && mode !== 'bugio' && !x.isRoad && (
+              <b style={{ color: '#b91c1c' }}> · CHƯA THU TIỀN</b>
+            )}
+          </div>
+          {x.isRoad && mode !== 'bugio' && (
+            <div style={{ fontSize: 10, color: '#555' }}>
+              Khách dọc đường · lái xe {order.driverCodes} thu tiền mặt, nộp lại quầy
+            </div>
           )}
-          <tr>
-            <td style={{ padding: '6px 0 2px', fontWeight: 800, fontSize: 14 }}>
-              {mode === 'bugio' ? 'THU THÊM' : 'TỔNG CỘNG'}
-            </td>
-            <td style={{ padding: '6px 0 2px', textAlign: 'right', fontWeight: 800, fontSize: 15 }}>
-              {formatVnd(x.total)}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div style={{ fontSize: 11, fontStyle: 'italic', color: '#444' }}>Bằng chữ: {vndInWords(x.total)}</div>
-      <div style={{ fontSize: 11, marginTop: 4 }}>
-        Hình thức: <b>{order.paymentMethod || '—'}</b>
-        {!order.paid && mode !== 'bugio' && !x.isRoad && <b style={{ color: '#b91c1c' }}> · CHƯA THU TIỀN</b>}
-      </div>
-      {x.isRoad && mode !== 'bugio' && (
-        <div style={{ fontSize: 10, color: '#555' }}>
-          Khách dọc đường · lái xe {order.driverCodes} thu tiền mặt, nộp lại quầy
-        </div>
+        </>
+      ) : (
+        <>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontWeight: 700, fontSize: 14 }}>{COMPANY.name}</div>
+            <div style={{ fontSize: 11 }}>Địa chỉ: {COMPANY.addr}</div>
+            <div style={{ fontSize: 12 }}>
+              <b>MST: {COMPANY.mst}</b>
+            </div>
+            <div style={{ fontSize: 12 }}>
+              <b>SĐT: {COMPANY.phone}</b>
+            </div>
+            {order.ticketInvoice && (
+              <div style={{ fontSize: 11 }}>
+                Loại mẫu: {order.ticketInvoice.template} Ký hiệu: {order.ticketInvoice.series} Số:{' '}
+                {order.ticketInvoice.no}
+              </div>
+            )}
+            <div style={{ fontSize: 11 }}>******************************</div>
+            <div style={{ fontWeight: 800, fontSize: 17, marginTop: 4 }}>VÉ DỊCH VỤ XE ĐIỆN</div>
+            <div style={{ fontSize: 15, marginTop: 2 }}>{order.routeName}</div>
+            <div style={{ fontSize: 13, marginTop: 2 }}>
+              Giá: <b>{formatVnd(x.unit).replace('đ', '')} VND/Lượt</b>
+            </div>
+            {order.ticketInvoice?.vat != null && (
+              <div style={{ fontSize: 11, fontStyle: 'italic' }}>
+                (Giá trên đã bao gồm {order.ticketInvoice.vat}% thuế GTGT)
+              </div>
+            )}
+            <div style={{ fontSize: 11, fontStyle: 'italic' }}>({vndInWords(x.unit)})</div>
+            <div style={{ fontSize: 11, marginTop: 2 }}>{longDate.date}</div>
+            <div style={{ fontSize: 11 }}>{longDate.time}</div>
+            <div style={{ fontSize: 11 }}>******************************</div>
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, marginTop: 6 }}>
+            <tbody>
+              <Row a="Mã đơn" b={order.code} bold />
+              <Row a="Khách hàng" b={order.customerName || 'Khách lẻ'} />
+              {order.phone && <Row a="Điện thoại" b={order.phone} />}
+              <Row a="Số khách" b={`${order.guests} khách`} />
+              <Row a="Xe" b={`${x.cars} xe${order.vehicleCodes ? ` (${order.vehicleCodes})` : ''}`} />
+              <Row a="Thành tiền" b={formatVnd(x.total)} bold />
+            </tbody>
+          </table>
+          <div style={{ fontSize: 11, marginTop: 2 }}>
+            Hình thức: <b>{order.paymentMethod || '—'}</b>
+            {!order.paid && !x.isRoad && <b style={{ color: '#b91c1c' }}> · CHƯA THU TIỀN</b>}
+          </div>
+          {x.isRoad && (
+            <div style={{ fontSize: 10, color: '#555' }}>
+              Khách dọc đường · lái xe {order.driverCodes} thu tiền mặt, nộp lại quầy
+            </div>
+          )}
+        </>
       )}
       {order.invoice && mode !== 'bugio' && (
         <div style={{ fontSize: 11, marginTop: 4, padding: 4, border: '1px solid #999' }}>

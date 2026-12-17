@@ -28,7 +28,9 @@ export type ReceiptOrder = {
     lookupCode?: string
   } | null
   /** Số hóa đơn Viettel của vé (mọi vé, kể cả khách lẻ). Không có = vé in không số, kế toán gửi lại sau. */
-  ticketInvoice?: { template: string; series: string; no: string; lookupCode: string } | undefined
+  ticketInvoice?:
+    | { template: string; series: string; no: string; lookupCode: string; vat: number | null }
+    | undefined
   /** Mã QR dẫn tới trang công khai xem giờ đón/trả và bù giờ (không có tên, SĐT). */
   track?: { size: number; d: string } | undefined
   /** Số khiếu nại in ở chân vé, đọc từ cài đặt — không viết cứng trong code. */

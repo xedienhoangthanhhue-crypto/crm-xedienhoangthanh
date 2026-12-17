@@ -41,3 +41,28 @@ export function formatTimeDate(value: string | Date | null | undefined): string 
   )
   return `${parts.hour}:${parts.minute} ${parts.day}/${parts.month}/${parts.year}`
 }
+
+/** Dạng trên vé hóa đơn Viettel: "Ngày 17 tháng 12 năm 2026" + "12:17:25", giờ Việt Nam. */
+export function formatLongDateTime(value: string | Date | null | undefined): { date: string; time: string } {
+  if (!value) return { date: '', time: '' }
+  const d = typeof value === 'string' ? new Date(value) : value
+  if (Number.isNaN(d.getTime())) return { date: '', time: '' }
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('vi-VN', {
+      timeZone: TZ,
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  )
+  return {
+    date: `Ngày ${p.day} tháng ${p.month} năm ${p.year}`,
+    time: `${p.hour}:${p.minute}:${p.second}`,
+  }
+}

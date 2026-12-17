@@ -635,3 +635,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chủ sợ lái xe đang chạy mà quầy bấm trả khách nhầm. Bỏ quyền `dispatch.complete` khỏi vai Bán vé; chỉ lái xe (Đã trả khách, có ảnh), điều hành và giám đốc hoàn tất. Nút "Hoàn tất chuyến & Trả xe" tự ẩn với quầy.
 - Quyền mới `dispatch.overtime_request` (Bán vé, Giám đốc). RPC `ot_waive_candidates()` (danh sách bù giờ hôm nay chưa thu) và `overtime_waive_request(code, số tiền miễn, lý do)`: chỉ khi lái xe chưa thu tiền khách, trong ngày, ca chưa chốt, mỗi đơn một lần (ghi `da_duyet`, chống chia nhỏ để vượt mức). ≤ 50.000đ áp luôn; trên mức chờ `overtime_waive_decide`. Khung "Bù giờ chưa thu" ở màn Điều xe.
 - Test 63; test 02/08/09 chỉnh theo bảng quyền mới.
+
+## 17/12/2026 — Vé theo mẫu vé Viettel (0108)
+- Vé bán in theo bố cục vé Viettel: tên công ty, địa chỉ, MST, SĐT, "Loại mẫu · Ký hiệu · Số", "VÉ DỊCH VỤ XE ĐIỆN", tên gói đúng như trong hệ thống, giá VND/Lượt, "Giá trên đã bao gồm N% thuế GTGT", ngày giờ có giây, tra cứu Viettel ở cuối.
+- Giữ thêm thông tin của mình: mã đơn, khách, số khách, xe, hình thức, nhân viên thu, mã QR xem giờ / bù giờ, số khiếu nại.
+- Phiếu bù giờ giữ bố cục cũ. `einvoice_for_order` trả thêm thuế suất (0108).

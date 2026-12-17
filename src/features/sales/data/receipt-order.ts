@@ -95,6 +95,7 @@ export async function getReceiptOrder(
             series: einvoice.series,
             no: stripSeries(einvoice.invoiceNo, einvoice.series),
             lookupCode: einvoice.lookupCode,
+            vat: einvoice.vat,
           }
         : undefined,
       invoice: o.invoice_company

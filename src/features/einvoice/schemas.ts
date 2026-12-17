@@ -117,6 +117,7 @@ export const forOrderSchema = z
     invoice_no: z.string().nullable(),
     series: z.string().nullable(),
     template: z.string().nullable().optional(),
+    vat: z.number().nullable().optional(),
     reservation_code: z.string().nullable(),
   })
   .nullable()
