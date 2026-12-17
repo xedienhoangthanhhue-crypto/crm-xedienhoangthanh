@@ -646,3 +646,5 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Lý do xin miễn phải từ 8 ký tự, ít nhất 2 từ, không phải chữ cho có ("xác nhận", "ok", "đồng ý"...). Kiểm cả ở form và ở máy chủ. Nút đổi tên "Gửi đề nghị miễn" để khỏi nhầm.
 
 - Bảng tin chuyến: dòng "CHỜ DUYỆT" có nút "Duyệt / từ chối ở khung trên" (nhảy tới khung chờ duyệt) cho người có quyền; tài khoản không có quyền thấy dòng giải thích rõ. Không đổi database.
+
+- Chân vé có số hóa đơn: câu mới "Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link tra cứu và mã số bí mật ở bên dưới."
