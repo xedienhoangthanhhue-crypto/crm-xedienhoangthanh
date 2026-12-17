@@ -13,7 +13,8 @@ export const sinvoiceConfigured = (): boolean => Boolean(BASE && USER && PASS &&
 let token: string | null = null
 
 async function login(): Promise<string> {
-  const r = await fetch(`${BASE}/auth/login`, {
+  // Theo tài liệu Viettel: đăng nhập ở GỐC máy chủ (/auth/login), còn các hàm nghiệp vụ nằm dưới /services/einvoiceapplication/api/.
+  const r = await fetch(`${new URL(BASE).origin}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ username: USER, password: PASS }),

@@ -604,3 +604,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 16/12/2026 — Nội dung chuyển khoản bù giờ thống nhất "<mã vé> tien bu gio"
 - Trang vé công khai, màn lái xe và phiếu bù giờ cùng dùng nội dung `<mã vé> tien bu gio` (trước đây 3 kiểu: `BG <mã>`, `BG <mã>`, `<mã>-BG`). Chỉ đổi giao diện, không có migration.
+
+## Hóa đơn điện tử: sửa địa chỉ đăng nhập Viettel (17/12/2026)
+- `sinvoice.ts`: đăng nhập gọi `<gốc máy chủ>/auth/login` (đúng tài liệu Viettel), không còn ghép từ `SINVOICE_BASE_URL`. Các hàm nghiệp vụ vẫn dưới `SINVOICE_BASE_URL`.
+- Cài đặt hóa đơn (app_settings, không phải migration): loại 5, mẫu 5/001, ký hiệu C26GPA, thuế 8 phần trăm.
