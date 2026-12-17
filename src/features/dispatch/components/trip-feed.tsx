@@ -17,7 +17,15 @@ const TONE: Record<string, string> = {
  * Bảng tin chuyến (thay nhóm Zalo): ai có quyền cũng thấy xe nào đón lúc mấy giờ, trả lúc mấy giờ,
  * quá bao nhiêu phút và kết quả bù giờ — để kiểm tra chéo, không riêng quầy bán vé biết.
  */
-export function TripFeed({ nowMs, rows }: { nowMs: number; rows: TripFeedRow[] }) {
+export function TripFeed({
+  nowMs,
+  rows,
+  canDecide = false,
+}: {
+  nowMs: number
+  rows: TripFeedRow[]
+  canDecide?: boolean
+}) {
   const now = useNow(nowMs)
   return (
     <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
@@ -93,6 +101,20 @@ export function TripFeed({ nowMs, rows }: { nowMs: number; rows: TripFeedRow[] }
                   ) : null}
                   {r.status === 'Hoàn tất' && r.by ? (
                     <span className="text-slate-500">Quầy bấm XE VỀ: {r.by}</span>
+                  ) : null}
+                  {o.tone === 'pending' ? (
+                    canDecide ? (
+                      <a
+                        href="#cho-duyet"
+                        className="px-3 py-1 rounded-lg bg-amber-500 text-white font-bold no-underline"
+                      >
+                        ⬆ Duyệt / từ chối ở khung trên
+                      </a>
+                    ) : (
+                      <span className="text-amber-800 font-semibold">
+                        Chờ điều hành / giám đốc duyệt (tài khoản này không có quyền duyệt)
+                      </span>
+                    )
                   ) : null}
                   {o.tone === 'waived' || o.tone === 'pending' || o.tone === 'rejected' ? (
                     <span className="font-semibold text-rose-700">

@@ -45,7 +45,9 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
         canComplete={has('dispatch.complete')}
         canReceiveCash={has('finance.mark_paid')}
       />
-      {feed ? <TripFeed nowMs={feed.nowMs} rows={feed.rows} /> : null}
+      {feed ? (
+        <TripFeed nowMs={feed.nowMs} rows={feed.rows} canDecide={has('dispatch.overtime_waive')} />
+      ) : null}
       {overtime ? <OvertimeReport day={overtime.day} rows={overtime.rows} /> : null}
       {stats ? <WaiveStats {...stats} /> : null}
     </div>

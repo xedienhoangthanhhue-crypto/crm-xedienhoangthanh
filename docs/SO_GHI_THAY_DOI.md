@@ -644,3 +644,5 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 17/12/2026 — Duyệt miễn bù giờ: tự hiện đề nghị mới, lý do phải rõ ràng (0109)
 - Người duyệt (điều hành, giám đốc) ở màn Điều xe tự tải lại mỗi 20 giây khi đang xem; có đề nghị mới thì báo ngay, không phải bấm tải lại.
 - Lý do xin miễn phải từ 8 ký tự, ít nhất 2 từ, không phải chữ cho có ("xác nhận", "ok", "đồng ý"...). Kiểm cả ở form và ở máy chủ. Nút đổi tên "Gửi đề nghị miễn" để khỏi nhầm.
+
+- Bảng tin chuyến: dòng "CHỜ DUYỆT" có nút "Duyệt / từ chối ở khung trên" (nhảy tới khung chờ duyệt) cho người có quyền; tài khoản không có quyền thấy dòng giải thích rõ. Không đổi database.

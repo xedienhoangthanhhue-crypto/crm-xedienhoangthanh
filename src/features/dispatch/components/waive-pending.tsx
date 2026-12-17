@@ -51,7 +51,10 @@ export function WaivePendingPanel({ rows, watch = false }: { rows: WaivePending[
 
   if (rows.length === 0) return null
   return (
-    <div className="bg-amber-50 rounded-xl p-4 border-2 border-amber-400 shadow-xs">
+    <div
+      id="cho-duyet"
+      className="bg-amber-50 rounded-xl p-4 border-2 border-amber-400 shadow-xs scroll-mt-4"
+    >
       <h3 className="text-sm font-bold text-amber-900">⚖️ Chờ duyệt miễn bù giờ ({rows.length})</h3>
       <p className="text-xs text-amber-800 mb-3">
         Quầy xin miễn quá mức tự miễn. Trong lúc chờ, khách vẫn bị thu đủ. Chưa duyệt xong thì không chốt ca.
