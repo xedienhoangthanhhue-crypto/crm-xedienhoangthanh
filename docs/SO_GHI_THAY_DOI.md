@@ -608,3 +608,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Hóa đơn điện tử: sửa địa chỉ đăng nhập Viettel (17/12/2026)
 - `sinvoice.ts`: đăng nhập gọi `<gốc máy chủ>/auth/login` (đúng tài liệu Viettel), không còn ghép từ `SINVOICE_BASE_URL`. Các hàm nghiệp vụ vẫn dưới `SINVOICE_BASE_URL`.
 - Cài đặt hóa đơn (app_settings, không phải migration): loại 5, mẫu 5/001, ký hiệu C26GPA, thuế 8 phần trăm.
+
+## Vé: thông tin công ty khớp với hóa đơn Viettel (17/12/2026)
+- `COMPANY` trong `receipt.ts`: tên đầy đủ (CÔNG TY CỔ PHẦN ĐẦU TƯ THƯƠNG MẠI HOÀNG THÀNH), địa chỉ 19/14 Trần Văn Ký, Phường Phú Xuân, Thành phố Huế, Việt Nam, điện thoại 02343686868 (trước đây tên viết tắt, "Kỳ", 090 581 1101). Chỉ đổi giao diện, không có migration.

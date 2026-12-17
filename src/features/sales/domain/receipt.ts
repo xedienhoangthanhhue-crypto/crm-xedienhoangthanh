@@ -36,11 +36,11 @@ export type ReceiptOrder = {
 export type ReceiptMode = 've' | 'bugio'
 
 export const COMPANY = {
-  name: 'CÔNG TY CP ĐTTM HOÀNG THÀNH',
+  name: 'CÔNG TY CỔ PHẦN ĐẦU TƯ THƯƠNG MẠI HOÀNG THÀNH',
   brand: 'XE ĐIỆN HOÀNG THÀNH HUẾ',
   mst: '3301463399',
-  addr: '19/14 Trần Văn Kỳ, TP. Huế',
-  phone: '090 581 1101',
+  addr: '19/14 Trần Văn Ký, Phường Phú Xuân, Thành phố Huế, Việt Nam',
+  phone: '02343686868',
 }
 
 /** Cách trả của đơn khách dọc đường — đúng chữ máy chủ ghi (`driver_road_order`). */
