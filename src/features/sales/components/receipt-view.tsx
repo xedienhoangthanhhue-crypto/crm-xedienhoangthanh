@@ -146,7 +146,9 @@ export function ReceiptView({
       <div style={dash} />
       <div style={{ fontSize: 11 }}>Nhân viên thu: {order.cashier}</div>
       <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
-        Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.
+        {order.ticketInvoice && mode !== 'bugio'
+          ? 'Vé đã xuất hóa đơn điện tử. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.'
+          : 'Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.'}
       </div>
       {order.track && (
         <div style={{ textAlign: 'center', marginTop: 8 }}>

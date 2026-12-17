@@ -620,3 +620,5 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 17/12/2026 — Chân vé: thông tin tra cứu hóa đơn Viettel
 - Vé có số hóa đơn in thêm: đơn vị cung cấp (Viettel, MST 0100109106), link tra cứu và mã số bí mật.
+
+- Chân vé có số hóa đơn đổi câu thành "Vé đã xuất hóa đơn điện tử...". Vé không có số giữ câu cũ.
