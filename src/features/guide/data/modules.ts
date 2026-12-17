@@ -125,7 +125,8 @@ export const modules: ModuleGuide[] = [
       },
       {
         name: 'Hoàn tất chuyến',
-        description: 'Khi xe đã trả khách mà đơn chưa tự đóng.',
+        description:
+          'Khi xe đã trả khách mà lái xe quên bấm (chỉ điều hành / giám đốc; quầy vé không bấm được).',
         howTo: [
           "Bấm '✓ Hoàn tất chuyến & Trả xe'.",
           'Kiểm số phút quá và tiền bù giờ máy tính.',

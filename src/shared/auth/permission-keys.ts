@@ -8,6 +8,7 @@ export const PERMISSION_KEYS = [
   'dispatch.assign',
   'dispatch.complete',
   'dispatch.overtime_waive',
+  'dispatch.overtime_request',
   'queue.self',
   'queue.reorder',
   'queue.pass_other',

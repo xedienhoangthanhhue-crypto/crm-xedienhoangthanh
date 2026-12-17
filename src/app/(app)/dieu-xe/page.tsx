@@ -4,6 +4,7 @@ import {
   getOvertimeReport,
   getRoadCash,
   getTripFeed,
+  getWaiveCandidates,
   getWaivePending,
   getWaiveStats,
 } from '@/features/dispatch/server'
@@ -13,13 +14,15 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
   const { ngay } = await searchParams
   const access = await requireView('dispatch')
   const has = (k: string) => access.permissions.includes(k)
-  const [board, roadCash, overtime, feed, stats, waivePending] = await Promise.all([
+  const canRequestWaive = has('dispatch.overtime_request') || has('dispatch.overtime_waive')
+  const [board, roadCash, overtime, feed, stats, waivePending, waiveCandidates] = await Promise.all([
     getDispatchBoard(),
     has('finance.mark_paid') ? getRoadCash() : Promise.resolve([]),
     getOvertimeReport(ngay),
     getTripFeed(ngay),
     has('report.view') ? getWaiveStats() : Promise.resolve(null),
     has('dispatch.overtime_waive') ? getWaivePending() : Promise.resolve([]),
+    canRequestWaive ? getWaiveCandidates() : Promise.resolve([]),
   ])
   if (!board) {
     return (
@@ -34,6 +37,8 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
       <DispatchScreen
         board={board}
         roadCash={roadCash}
+        waiveCandidates={waiveCandidates}
+        waiveLimit={50000}
         canAssign={has('dispatch.assign')}
         canCancel={has('ticket.cancel')}
         canSell={has('ticket.sell')}

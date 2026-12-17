@@ -26,7 +26,7 @@ insert into _expected values
   ('PQ-DH',  array['ticket.sell','ticket.view','ticket.change','dispatch.assign','dispatch.complete','dispatch.overtime_waive',
                     'queue.self','queue.reorder','queue.pass_other','queue.confirm_swap','fleet.view','fleet.edit',
                     'fleet.gps','expense.create','lead.lookup','quality.create','quality.manage','waitlist.manage']),
-  ('PQ-BV',  array['ticket.sell','ticket.view','ticket.change','ticket.invoice','dispatch.assign','dispatch.complete',
+  ('PQ-BV',  array['ticket.sell','ticket.view','ticket.change','ticket.invoice','dispatch.assign','dispatch.overtime_request',
                     'finance.mark_paid','finance.reconcile_own','report.counter_export','queue.reorder','queue.pass_other','lead.lookup','fleet.view','fleet.gps','quality.create','waitlist.manage']),
   ('PQ-LX',  array['queue.self']),
   ('PQ-TT',  array['queue.self','queue.reorder','queue.pass_other','queue.confirm_swap','team.view','team.revenue']),

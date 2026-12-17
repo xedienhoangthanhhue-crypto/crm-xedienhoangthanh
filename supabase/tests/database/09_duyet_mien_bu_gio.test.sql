@@ -27,6 +27,10 @@ insert into public.orders (code, route_code, guests, vehicles_needed, amount, st
   ('HD-990102-0004', 'WT1', 2, 1, 300000, 'Đang chạy', 'Điều hành miễn', true, now() - interval '120 minutes');
 
 -- ===== quầy miễn nhỏ (≤ 50.000đ): xong ngay =====
+-- 0100: quầy không còn quyền dispatch.complete mặc định; test này kiểm hàm hoàn tất chuyến nên cấp riêng cho nhân viên quầy
+insert into public.user_permission_overrides (staff_id, perm_key, effect, reason, created_by)
+  select id, 'dispatch.complete', 'allow', 'test hàm complete_trip', 'ADMIN' from public.staff where code = 'WV-BV';
+
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 set local role authenticated;
 select is((select (public.trip_preview('HD-990102-0001') ->> 'waive_limit')::int), 50000, 'Xem trước báo mức quầy tự miễn');

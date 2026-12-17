@@ -619,7 +619,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Đơn chưa thu hoặc 0 đồng: bỏ qua. Đơn đã có hóa đơn không hủy / đổi tiền vé được (cần hóa đơn điều chỉnh).
 
 ## 17/12/2026 — Chân vé: thông tin tra cứu hóa đơn Viettel
-- Vé có số hóa đơn in thêm: đơn vị cung cấp (Viettel, MST 0100109106), link tra cứu và mã số bí mật.
+- Vé có số hóa đơn in thêm: đơn vị cung cấp (Viettel, MST 0107109106), link tra cứu và mã số bí mật.
 
 - Chân vé có số hóa đơn đổi câu thành "Vé đã xuất hóa đơn điện tử...". Vé không có số giữ câu cũ.
 
@@ -630,3 +630,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 17/12/2026 — Điểm danh: thêm điểm thứ 3 cho lái xe (0106)
 - Lái xe điểm danh được thêm ở 46 Đinh Công Tráng (Trường Thêm), bán kính chung 150 m, dành cho lái xe quên điểm danh ở bãi. Vai khác không dùng điểm này.
+
+## 16/12/2026 — Quầy vé không hoàn tất chuyến; quầy xin miễn bù giờ sau chuyến (0107)
+- Chủ sợ lái xe đang chạy mà quầy bấm trả khách nhầm. Bỏ quyền `dispatch.complete` khỏi vai Bán vé; chỉ lái xe (Đã trả khách, có ảnh), điều hành và giám đốc hoàn tất. Nút "Hoàn tất chuyến & Trả xe" tự ẩn với quầy.
+- Quyền mới `dispatch.overtime_request` (Bán vé, Giám đốc). RPC `ot_waive_candidates()` (danh sách bù giờ hôm nay chưa thu) và `overtime_waive_request(code, số tiền miễn, lý do)`: chỉ khi lái xe chưa thu tiền khách, trong ngày, ca chưa chốt, mỗi đơn một lần (ghi `da_duyet`, chống chia nhỏ để vượt mức). ≤ 50.000đ áp luôn; trên mức chờ `overtime_waive_decide`. Khung "Bù giờ chưa thu" ở màn Điều xe.
+- Test 63; test 02/08/09 chỉnh theo bảng quyền mới.

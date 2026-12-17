@@ -6,7 +6,14 @@ import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import type { TripPreview } from './domain/dispatch'
-import { completeSchema, decideSchema, mapPreview, orderCodeSchema, startManualSchema } from './schemas'
+import {
+  completeSchema,
+  decideSchema,
+  mapPreview,
+  orderCodeSchema,
+  startManualSchema,
+  waiveRequestSchema,
+} from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
@@ -119,4 +126,28 @@ export async function decideWaiveAction(input: unknown): Promise<ActionResult<{ 
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok({ approved: parsed.data.approve })
+}
+
+/** Quầy xin miễn / giảm bù giờ SAU chuyến (trước khi lái xe thu tiền khách): trong mức quầy thì áp luôn, trên mức thì chờ duyệt. */
+export async function requestWaiveAction(
+  input: unknown,
+): Promise<ActionResult<{ applied: boolean; pendingApproval: boolean; remaining: number }>> {
+  const parsed = waiveRequestSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('dispatch.overtime_request')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('overtime_waive_request', {
+    p_code: parsed.data.code,
+    p_amount: parsed.data.amount,
+    p_reason: parsed.data.reason,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  const r = (data ?? {}) as { applied?: boolean; pending_approval?: boolean; remaining?: number }
+  return ok({
+    applied: r.applied ?? false,
+    pendingApproval: r.pending_approval ?? false,
+    remaining: r.remaining ?? 0,
+  })
 }

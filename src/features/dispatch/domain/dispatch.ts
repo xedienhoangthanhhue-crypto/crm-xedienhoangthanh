@@ -181,6 +181,16 @@ export const hhmmVn = (ms: number): string => {
   return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
 }
 
+/** Bù giờ hôm nay còn miễn / giảm được (lái xe chưa thu tiền khách) */
+export type WaiveCandidate = {
+  code: string
+  endedAt: string | null
+  minutes: number
+  amount: number
+  routeName: string
+  drivers: string
+}
+
 export type RoadCash = {
   code: string
   amount: number

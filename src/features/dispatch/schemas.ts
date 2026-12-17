@@ -179,6 +179,24 @@ export const completeSchema = z.object({
   reason: z.string().trim().max(300).optional(),
 })
 
+export const waiveRequestSchema = z.object({
+  code: orderCodeSchema,
+  /** Số tiền MIỄN (không phải số còn thu). Máy chủ kiểm trần và quyền. */
+  amount: z.number().int().min(1000, 'Số tiền miễn tối thiểu 1.000đ').max(100_000_000),
+  reason: z.string().trim().min(3, 'Miễn hoặc giảm bù giờ phải ghi lý do').max(300),
+})
+
+export const waiveCandidateRows = z.array(
+  z.object({
+    code: z.string(),
+    ended_at: z.string().nullable(),
+    minutes: z.number(),
+    amount: z.number(),
+    route_name: z.string().nullable(),
+    drivers: z.string().nullable(),
+  }),
+)
+
 export const roadCashRow = z.object({
   code: z.string(),
   amount: z.number(),

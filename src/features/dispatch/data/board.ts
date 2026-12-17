@@ -6,6 +6,7 @@ import type {
   PublicTrip,
   RoadCash,
   TripFeedRow,
+  WaiveCandidate,
   WaivePending,
   WaiveStat,
 } from '../domain/dispatch'
@@ -18,6 +19,7 @@ import {
   roadCashRows,
   tokenSchema,
   tripFeed,
+  waiveCandidateRows,
   waiveStats,
 } from '../schemas'
 
@@ -44,6 +46,23 @@ export async function getRoadCash(): Promise<RoadCash[]> {
     status: r.status,
     createdAt: r.created_at,
     driver: r.driver ?? '',
+  }))
+}
+
+/** Bù giờ hôm nay quầy còn xin miễn / giảm được (lái xe chưa thu tiền khách). */
+export async function getWaiveCandidates(): Promise<WaiveCandidate[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('ot_waive_candidates')
+  if (error) return []
+  const p = waiveCandidateRows.safeParse(data ?? [])
+  if (!p.success) return []
+  return p.data.map((r) => ({
+    code: r.code,
+    endedAt: r.ended_at,
+    minutes: r.minutes,
+    amount: r.amount,
+    routeName: r.route_name ?? '',
+    drivers: r.drivers ?? '',
   }))
 }
 

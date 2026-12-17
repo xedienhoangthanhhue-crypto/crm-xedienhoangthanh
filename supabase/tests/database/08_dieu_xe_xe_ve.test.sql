@@ -34,6 +34,10 @@ insert into public.orders (code, route_code, guests, vehicles_needed, amount, st
   ('HD-990101-0002', 'ZT1', 3, 1, 300000, 'Chờ điều xe', 'Khách thử', true);
 
 -- lái xe không xem được bảng điều xe
+-- 0100: quầy không còn quyền dispatch.complete mặc định; test này kiểm hàm hoàn tất chuyến nên cấp riêng cho nhân viên quầy
+insert into public.user_permission_overrides (staff_id, perm_key, effect, reason, created_by)
+  select id, 'dispatch.complete', 'allow', 'test hàm complete_trip', 'ADMIN' from public.staff where code = 'DX-BV';
+
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
 set local role authenticated;
 select throws_ok($$select public.dispatch_board()$$, '42501', null, 'Lái xe không xem bảng điều xe');

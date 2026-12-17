@@ -273,17 +273,17 @@ export const workflows: WorkflowDiagram[] = [
         ],
       },
       {
-        title: 'Miễn / giảm khi quầy bấm Hoàn tất',
+        title: 'Quầy xin miễn / giảm bù giờ (sau khi xe đã về)',
         role: 'Bán vé',
-        action: "Muốn giảm phải ghi 'Lý do giảm / miễn'.",
+        action: "Bấm 'Xin miễn / giảm' ở khung 'Bù giờ chưa thu', ghi số tiền miễn và lý do.",
         screen: '/dieu-xe',
         details: [
-          "Bấm '✓ Hoàn tất chuyến & Trả xe', chọn 'Thu đủ' hoặc 'Không thu (0đ)' hoặc gõ số.",
-          'Quầy tự miễn tối đa 50.000đ mỗi chuyến.',
-          "Miễn nhiều hơn: bấm '✓ Hoàn tất & gửi xin duyệt miễn'. Trong lúc chờ vẫn thu đủ.",
+          'Quầy KHÔNG bấm hoàn tất chuyến (tránh bấm nhầm khi xe còn đang chạy). Chỉ lái xe bấm Đã trả khách.',
+          'Chỉ miễn được khi lái xe chưa thu tiền khách, và mỗi đơn chỉ xin miễn một lần.',
+          'Quầy tự miễn tối đa 50.000đ mỗi chuyến. Miễn nhiều hơn: gửi xin duyệt, trong lúc chờ vẫn thu đủ.',
         ],
         caution:
-          'Chuyến lái xe đã gửi ảnh trả khách thì tự Hoàn tất với đủ tiền bù giờ, không còn hộp miễn giảm này. Chuyến không quá giờ thì bấm là xong ngay, không hiện hộp.',
+          'Lái xe chụp ảnh và bấm Đã trả khách thì đơn tự Hoàn tất với đủ tiền bù giờ. Điều hành / giám đốc vẫn hoàn tất thay được khi lái xe quên.',
         shots: [SHOTS.dxDangChay],
       },
       {

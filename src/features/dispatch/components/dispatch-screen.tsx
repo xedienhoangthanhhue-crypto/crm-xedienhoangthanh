@@ -21,14 +21,18 @@ import {
   tripLeft,
   WAIT_ALERT_MIN,
   type WaitingOrder,
+  type WaiveCandidate,
 } from '../domain/dispatch'
 import { CompleteTripDialog } from './complete-trip-dialog'
 import { RoadCashPanel } from './road-cash-panel'
 import { useAutoRefresh, useNow } from './use-board-live'
+import { WaiveRequestPanel } from './waive-request-panel'
 
 type Props = {
   board: DispatchBoard
   roadCash: RoadCash[]
+  waiveCandidates: WaiveCandidate[]
+  waiveLimit: number
   canAssign: boolean
   canComplete: boolean
   canReceiveCash: boolean
@@ -42,6 +46,8 @@ const card = 'bg-white rounded-xl p-4 border border-slate-200 shadow-xs'
 export function DispatchScreen({
   board,
   roadCash,
+  waiveCandidates,
+  waiveLimit,
   canAssign,
   canComplete,
   canReceiveCash,
@@ -228,6 +234,7 @@ export function DispatchScreen({
             </div>
           </div>
 
+          <WaiveRequestPanel items={waiveCandidates} limit={waiveLimit} />
           <RoadCashPanel items={roadCash} canReceive={canReceiveCash} />
         </div>
 

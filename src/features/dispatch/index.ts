@@ -2,6 +2,7 @@ export {
   completeTripAction,
   decideWaiveAction,
   previewTripAction,
+  requestWaiveAction,
   roadCashReceivedAction,
   startManualAction,
 } from './actions'
