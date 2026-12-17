@@ -1,6 +1,6 @@
 'use server'
 
-import { issueInvoiceForSale } from '@/features/einvoice/server'
+import { issueInvoiceForSale, type SaleInvoice } from '@/features/einvoice/server'
 import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
@@ -59,7 +59,20 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
   if (!res.success) return fail(mapError(undefined, ''))
   const r = res.data
   // Xuất hóa đơn ngay sau khi đơn đã lưu (khách lẻ chỉ khi công tắc bật). Bán trùng (bấm đúp) không xuất lần hai.
-  const invoice = !r.duplicate ? await issueInvoiceForSale(r.code) : undefined
+  // Khách công ty: một hóa đơn cho cả đoàn (gọi 1 lần). Khách lẻ: MỖI VÉ MỘT HÓA ĐƠN.
+  let invoice: SaleInvoice | undefined
+  if (!r.duplicate) {
+    const codes = v.invoice ? [r.code] : r.codes.length ? r.codes : [r.code]
+    const outs: SaleInvoice[] = []
+    for (const c of codes) outs.push(await issueInvoiceForSale(c))
+    const bad = outs.find((o) => o.status === 'loi' || o.status === 'cho')
+    const done = outs.filter((o) => o.status === 'da_phat_hanh')
+    invoice = bad
+      ? bad
+      : done.length
+        ? { status: 'da_phat_hanh', invoiceNo: done.map((o) => o.invoiceNo).join(', ') }
+        : (outs[0] ?? { status: 'bo_qua' })
+  }
   return ok({
     code: r.code,
     amount: r.amount,

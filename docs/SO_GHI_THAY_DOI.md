@@ -622,3 +622,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Vé có số hóa đơn in thêm: đơn vị cung cấp (Viettel, MST 0100109106), link tra cứu và mã số bí mật.
 
 - Chân vé có số hóa đơn đổi câu thành "Vé đã xuất hóa đơn điện tử...". Vé không có số giữ câu cũ.
+
+## 17/12/2026 — Khách lẻ: mỗi vé một hóa đơn riêng (0105)
+- Đoàn khách lẻ nhiều xe: mỗi vé một hóa đơn, một số riêng. Khách công ty vẫn một hóa đơn cho cả đoàn.
+- Số trên vé chỉ in phần số (32132), bỏ tiền tố ký hiệu Viettel trả kèm.
+- Hóa đơn đã phát hành trước đó (HD-17122026-0005..0007 gộp một hóa đơn 1.200.000) không đổi.

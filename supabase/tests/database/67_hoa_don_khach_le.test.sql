@@ -43,5 +43,15 @@ select is(public.einvoice_for_order('KL-0001') ->> 'invoice_no', '32126', 'Vé i
 select is(public.einvoice_for_order('KL-0001') ->> 'template', '5/001', 'Có mẫu số để in');
 reset role;
 
+-- 0105: đoàn khách lẻ 2 vé → mỗi vé một hóa đơn riêng
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, paid, payment_method, counter, group_id) values
+  ('KL-0010', 'KL1', 7, 1, 300000, 'Chờ điều xe', true, 'Tiền mặt', 'Cửa Hiển Nhơn', '00000000-0000-0000-0000-00000000bbbb'),
+  ('KL-0011', 'KL1', 7, 1, 300000, 'Chờ điều xe', true, 'Tiền mặt', 'Cửa Hiển Nhơn', '00000000-0000-0000-0000-00000000bbbb');
+set local role authenticated;
+select is(jsonb_array_length(public.einvoice_prepare_sale('KL-0010') -> 'lines'), 1, 'Vé 1 của đoàn: hóa đơn chỉ 1 dòng');
+select is(jsonb_array_length(public.einvoice_prepare_sale('KL-0011') -> 'lines'), 1, 'Vé 2 của đoàn: hóa đơn riêng, 1 dòng');
+reset role;
+select is((select count(*)::int from public.einvoices where order_codes && array['KL-0010','KL-0011']), 2, 'Hai vé = hai hóa đơn');
+
 select * from finish();
 rollback;

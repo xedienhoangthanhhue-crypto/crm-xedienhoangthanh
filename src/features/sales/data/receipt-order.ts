@@ -93,7 +93,7 @@ export async function getReceiptOrder(
         ? {
             template: (einvoice.template ?? '').split('/')[0] ?? '',
             series: einvoice.series,
-            no: einvoice.invoiceNo,
+            no: stripSeries(einvoice.invoiceNo, einvoice.series),
             lookupCode: einvoice.lookupCode,
           }
         : undefined,
@@ -103,13 +103,18 @@ export async function getReceiptOrder(
             tax: o.invoice_tax_code ?? '',
             address: o.invoice_address ?? '',
             phone: contact.invoice_phone ?? '',
-            no: einvoice?.invoiceNo ?? '',
+            no: einvoice ? stripSeries(einvoice.invoiceNo, einvoice.series) : '',
             series: einvoice?.series ?? '',
             lookupCode: einvoice?.lookupCode ?? '',
           }
         : null,
     },
   }
+}
+
+/** Viettel trả số kèm ký hiệu (C26GPA32132); trên vé chỉ in phần số (32132). */
+function stripSeries(no: string, series: string): string {
+  return series && no.startsWith(series) ? no.slice(series.length) : no
 }
 
 // Tên miền in trên QR vé lấy từ cấu hình, KHÔNG tin header do người gọi gửi (chống giả tên miền).
