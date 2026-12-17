@@ -627,3 +627,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Đoàn khách lẻ nhiều xe: mỗi vé một hóa đơn, một số riêng. Khách công ty vẫn một hóa đơn cho cả đoàn.
 - Số trên vé chỉ in phần số (32132), bỏ tiền tố ký hiệu Viettel trả kèm.
 - Hóa đơn đã phát hành trước đó (HD-17122026-0005..0007 gộp một hóa đơn 1.200.000) không đổi.
+
+## 17/12/2026 — Điểm danh: thêm điểm thứ 3 cho lái xe (0106)
+- Lái xe điểm danh được thêm ở 46 Đinh Công Tráng (Trường Thêm), bán kính chung 150 m, dành cho lái xe quên điểm danh ở bãi. Vai khác không dùng điểm này.
