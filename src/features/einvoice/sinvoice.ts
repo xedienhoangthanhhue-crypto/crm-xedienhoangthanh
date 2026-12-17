@@ -29,7 +29,12 @@ async function login(): Promise<string> {
 
 type Body = { json: unknown } | { form: Record<string, string> }
 
-async function post(path: string, body: Body, again = true): Promise<{ status: number; data: unknown }> {
+async function post(
+  path: string,
+  body: Body,
+  again = true,
+  timeoutMs = TIMEOUT_MS,
+): Promise<{ status: number; data: unknown }> {
   const t = token ?? (await login())
   const isForm = 'form' in body
   const r = await fetch(`${BASE}/${path}`, {
@@ -40,14 +45,14 @@ async function post(path: string, body: Body, again = true): Promise<{ status: n
       'Content-Type': isForm ? 'application/x-www-form-urlencoded' : 'application/json',
     },
     body: isForm ? new URLSearchParams(body.form).toString() : JSON.stringify(body.json),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
     cache: 'no-store',
   })
   const data: unknown = await r.json().catch(() => null)
   // Token hết hạn: Viettel trả 500 + message "GENERAL" → đăng nhập lại, gọi lại đúng 1 lần
   if (r.status === 500 && (data as { message?: string } | null)?.message === 'GENERAL' && again) {
     token = null
-    return post(path, body, false)
+    return post(path, body, false, timeoutMs)
   }
   return { status: r.status, data }
 }
@@ -69,10 +74,10 @@ export type IssueOutcome =
   | { kind: 'unknown'; error: string }
   | { kind: 'rejected'; code: string; text: string }
 
-export async function createInvoice(payload: unknown): Promise<IssueOutcome> {
+export async function createInvoice(payload: unknown, timeoutMs = TIMEOUT_MS): Promise<IssueOutcome> {
   let res: { status: number; data: unknown }
   try {
-    res = await post(`InvoiceAPI/InvoiceWS/createInvoice/${SELLER_TAX}`, { json: payload })
+    res = await post(`InvoiceAPI/InvoiceWS/createInvoice/${SELLER_TAX}`, { json: payload }, true, timeoutMs)
   } catch (e) {
     // Timeout / mất mạng: KHÔNG biết đã tạo chưa. Lỗi đăng nhập thì chắc chắn chưa tạo.
     if (e instanceof Error && e.message === 'SINVOICE_LOGIN')

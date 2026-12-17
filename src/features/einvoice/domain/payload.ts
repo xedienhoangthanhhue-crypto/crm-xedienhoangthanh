@@ -13,7 +13,7 @@ export type InvoiceInput = {
   series: string
   invoiceType: string
   seller: { taxCode: string; name: string; address: string }
-  buyer: { company: string; taxCode: string; address: string; email: string | null }
+  buyer: { retail?: boolean; company: string; taxCode: string; address: string; email: string | null }
   lines: InvoiceLine[]
 }
 
@@ -72,12 +72,13 @@ export function buildInvoice(i: InvoiceInput) {
       sellerAddressLine: i.seller.address,
     },
     buyerInfo: {
-      buyerName: '',
-      buyerLegalName: i.buyer.company,
-      buyerTaxCode: i.buyer.taxCode,
+      // Khách lẻ: tên "Khách lẻ", không mã số thuế, đánh dấu "người mua không lấy hóa đơn" (vé bán lẻ)
+      buyerName: i.buyer.retail ? 'Khách lẻ' : '',
+      buyerLegalName: i.buyer.retail ? '' : i.buyer.company,
+      buyerTaxCode: i.buyer.retail ? '' : i.buyer.taxCode,
       buyerAddressLine: i.buyer.address,
       buyerEmail: i.buyer.email ?? '',
-      buyerNotGetInvoice: 0,
+      buyerNotGetInvoice: i.buyer.retail ? 1 : 0,
     },
     payments: [paymentOf(i.lines.map((l) => l.method))],
     itemInfo: items,

@@ -53,7 +53,7 @@ export const listSchema = z.object({
       order_codes: z.array(z.string()),
       status: z.enum(['dang_gui', 'da_phat_hanh', 'chua_co_so', 'khong_ro', 'loi_du_lieu']),
       buyer_company: z.string(),
-      buyer_tax_code: z.string(),
+      buyer_tax_code: z.string().nullable(),
       buyer_address: z.string(),
       buyer_email: z.string().nullable(),
       total_with_tax: z.number(),
@@ -79,8 +79,9 @@ export const prepareSchema = z.object({
   seller_name: z.string(),
   seller_address: z.string(),
   buyer: z.object({
+    retail: z.boolean().optional(),
     company: z.string(),
-    tax_code: z.string(),
+    tax_code: z.string().nullable(),
     address: z.string(),
     email: z.string().nullable(),
   }),
@@ -115,6 +116,7 @@ export const forOrderSchema = z
     status: z.string(),
     invoice_no: z.string().nullable(),
     series: z.string().nullable(),
+    template: z.string().nullable().optional(),
     reservation_code: z.string().nullable(),
   })
   .nullable()

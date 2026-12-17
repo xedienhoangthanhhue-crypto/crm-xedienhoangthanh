@@ -36,7 +36,11 @@ export async function recordOutcome(supabase: Supabase, id: number, out: IssueOu
 }
 
 /** Từ dữ liệu `einvoice_prepare*`: dựng nội dung (thuần) → DB kiểm tổng → gửi Viettel → ghi kết quả. */
-export async function runIssue(supabase: Supabase, prepared: unknown): Promise<IssueResult> {
+export async function runIssue(
+  supabase: Supabase,
+  prepared: unknown,
+  timeoutMs?: number,
+): Promise<IssueResult> {
   const p = prepareSchema.safeParse(prepared)
   if (!p.success) return fail('Dữ liệu hóa đơn từ máy chủ không đọc được')
   const d = p.data
@@ -48,8 +52,9 @@ export async function runIssue(supabase: Supabase, prepared: unknown): Promise<I
     invoiceType: d.invoice_type,
     seller: { taxCode: SELLER_TAX, name: d.seller_name, address: d.seller_address },
     buyer: {
+      retail: d.buyer.retail === true,
       company: d.buyer.company,
-      taxCode: d.buyer.tax_code,
+      taxCode: d.buyer.tax_code ?? '',
       address: d.buyer.address,
       email: d.buyer.email,
     },
@@ -75,6 +80,6 @@ export async function runIssue(supabase: Supabase, prepared: unknown): Promise<I
     })
     return fail(mapError(saved.error.code, saved.error.message))
   }
-  const out = await createInvoice(built.payload)
+  const out = await createInvoice(built.payload, timeoutMs)
   return recordOutcome(supabase, d.id, out)
 }

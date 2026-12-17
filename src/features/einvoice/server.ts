@@ -46,14 +46,23 @@ export async function issueInvoiceForSale(orderCode: string): Promise<SaleInvoic
   const supabase = await createClient()
   const prep = await supabase.rpc('einvoice_prepare_sale', { p_order_code: orderCode })
   if (prep.error) return { status: 'loi', message: mapError(prep.error.code, prep.error.message) }
-  const r = await runIssue(supabase, prep.data)
+  // Khách lẻ mà công tắc tự xuất đang TẮT: bỏ qua êm
+  if ((prep.data as { skip?: boolean } | null)?.skip === true) return { status: 'bo_qua' }
+  // Quầy đang chờ in vé: chỉ đợi Viettel tối đa 15 giây, quá thì vé in không số, kế toán Kiểm tra lại sau
+  const r = await runIssue(supabase, prep.data, 15_000)
   if (!r.ok) return { status: 'loi', message: r.error }
   return r.data.status === 'da_phat_hanh'
     ? { status: 'da_phat_hanh', invoiceNo: r.data.invoiceNo ?? '' }
     : { status: 'cho', message: 'Viettel chưa trả số hóa đơn, kế toán bấm Kiểm tra lại' }
 }
 
-export type TicketInvoice = { status: string; invoiceNo: string; series: string; lookupCode: string }
+export type TicketInvoice = {
+  status: string
+  invoiceNo: string
+  series: string
+  template: string
+  lookupCode: string
+}
 
 /** Số hóa đơn in lên vé (mọi vé của đoàn cùng số). Không có hóa đơn / chưa có số → null. */
 export async function getTicketInvoice(orderCode: string): Promise<TicketInvoice | null> {
@@ -65,6 +74,7 @@ export async function getTicketInvoice(orderCode: string): Promise<TicketInvoice
     status: p.data.status,
     invoiceNo: p.data.invoice_no,
     series: p.data.series ?? '',
+    template: p.data.template ?? '',
     lookupCode: p.data.reservation_code ?? '',
   }
 }

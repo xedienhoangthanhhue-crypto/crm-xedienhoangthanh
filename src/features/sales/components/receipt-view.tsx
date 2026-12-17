@@ -44,6 +44,12 @@ export function ReceiptView({
         <div style={{ fontWeight: 800, fontSize: 16, marginTop: 8, letterSpacing: 1 }}>{x.title}</div>
         {x.sub && <div style={{ fontSize: 10, color: '#555' }}>{x.sub}</div>}
         <div style={{ fontSize: 11 }}>{formatTimeDate(x.when)}</div>
+        {order.ticketInvoice && mode !== 'bugio' && (
+          <div style={{ fontSize: 11, fontWeight: 700 }}>
+            Loại mẫu: {order.ticketInvoice.template} · Ký hiệu: {order.ticketInvoice.series} · Số:{' '}
+            {order.ticketInvoice.no}
+          </div>
+        )}
       </div>
       <div style={dash} />
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>

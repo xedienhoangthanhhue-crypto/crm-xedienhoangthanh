@@ -32,7 +32,7 @@ reset role;
 -- Quầy 1
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000f01","role":"authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.einvoice_prepare_sale('EL-0003')$$, 'P0001', 'Đơn này không có thông tin công ty để xuất hóa đơn', 'Khách không đề nghị thì không xuất');
+select is(public.einvoice_prepare_sale('EL-0003') ->> 'skip', 'true', 'Khách lẻ khi công tắc tự xuất TẮT thì bỏ qua, không xuất (0104)');
 select throws_ok($$select public.einvoice_prepare('EL-0001', 'X Y Z', '0100109106', 'A B C', null)$$, '42501', null, 'Quầy KHÔNG dùng hàm của kế toán');
 select is(jsonb_array_length(public.einvoice_prepare_sale('EL-0001') -> 'lines'), 2, 'Hóa đơn một đoàn gồm cả 2 vé');
 select throws_ok($$select public.einvoice_prepare_sale('EL-0002')$$, 'P0001', null, 'Vé thứ 2 của đoàn không xuất thêm hóa đơn thứ hai');

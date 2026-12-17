@@ -27,6 +27,8 @@ export type ReceiptOrder = {
     series?: string
     lookupCode?: string
   } | null
+  /** Số hóa đơn Viettel của vé (mọi vé, kể cả khách lẻ). Không có = vé in không số, kế toán gửi lại sau. */
+  ticketInvoice?: { template: string; series: string; no: string } | undefined
   /** Mã QR dẫn tới trang công khai xem giờ đón/trả và bù giờ (không có tên, SĐT). */
   track?: { size: number; d: string } | undefined
   /** Số khiếu nại in ở chân vé, đọc từ cài đặt — không viết cứng trong code. */
@@ -138,6 +140,9 @@ export function receiptText(
     `Thời gian: ${when}`,
     `Khách: ${o.customerName || 'Khách lẻ'}`,
     `Tuyến: ${o.routeName}`,
+    o.ticketInvoice && mode !== 'bugio'
+      ? `Hóa đơn: mẫu ${o.ticketInvoice.template}, ký hiệu ${o.ticketInvoice.series}, số ${o.ticketInvoice.no}`
+      : '',
     mode === 'bugio'
       ? `Đi quá ${o.overtimeMin} phút: ${fmt(v.ot)}`
       : `Tiền xe: ${v.cars} xe × ${fmt(v.unit)} = ${fmt(v.base)}`,

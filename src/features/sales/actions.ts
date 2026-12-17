@@ -58,8 +58,8 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
   const res = sellResultSchema.safeParse(data)
   if (!res.success) return fail(mapError(undefined, ''))
   const r = res.data
-  // Khách đề nghị hóa đơn: xuất ngay sau khi đơn đã lưu. Bán trùng (bấm đúp) không xuất lần hai.
-  const invoice = v.invoice && !r.duplicate ? await issueInvoiceForSale(r.code) : undefined
+  // Xuất hóa đơn ngay sau khi đơn đã lưu (khách lẻ chỉ khi công tắc bật). Bán trùng (bấm đúp) không xuất lần hai.
+  const invoice = !r.duplicate ? await issueInvoiceForSale(r.code) : undefined
   return ok({
     code: r.code,
     amount: r.amount,

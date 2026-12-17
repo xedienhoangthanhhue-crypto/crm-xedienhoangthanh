@@ -53,7 +53,7 @@ export async function getReceiptOrder(
       .in('key', ['bank_code', 'bank_acc', 'bank_name', 'complaint_phone']),
     // Vé in đủ số (chủ chốt 09/12/2026); cột gốc không đọc thẳng được, RPC kiểm quyền + ghi nhật ký (AGENTS 13)
     supabase.rpc('order_receipt_phones', { p_code: o.code }),
-    o.invoice_company ? getTicketInvoice(o.code) : Promise.resolve(null),
+    getTicketInvoice(o.code),
   ])
   const set = new Map(
     ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
@@ -89,6 +89,13 @@ export async function getReceiptOrder(
       paid: o.paid,
       driverCodes: o.driver_codes ?? '',
       cashier: (cashier.data as { full_name: string } | null)?.full_name ?? '',
+      ticketInvoice: einvoice?.invoiceNo
+        ? {
+            template: (einvoice.template ?? '').split('/')[0] ?? '',
+            series: einvoice.series,
+            no: einvoice.invoiceNo,
+          }
+        : undefined,
       invoice: o.invoice_company
         ? {
             company: o.invoice_company,

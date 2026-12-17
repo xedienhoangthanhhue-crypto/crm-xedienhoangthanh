@@ -281,7 +281,7 @@ export function EinvoiceScreen({
                   setDraft({
                     groupKey: i.group_key,
                     company: i.buyer_company,
-                    taxCode: i.buyer_tax_code,
+                    taxCode: i.buyer_tax_code ?? '',
                     address: i.buyer_address,
                     email: i.buyer_email ?? '',
                     total: i.total_with_tax,

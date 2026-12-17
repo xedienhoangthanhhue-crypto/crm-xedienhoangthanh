@@ -213,7 +213,7 @@ export function QuickSell({
         )
         if (r.invoice?.status === 'da_phat_hanh')
           toast(`Đã xuất hóa đơn số ${r.invoice.invoiceNo}, in trên vé`, 'success')
-        else if (r.invoice)
+        else if (r.invoice && (r.invoice.status !== 'bo_qua' || r.invoice.message))
           toast(
             `Hóa đơn chưa xuất được: ${r.invoice.message ?? 'kế toán xuất sau'}. Vé vẫn bán bình thường`,
             'warning',

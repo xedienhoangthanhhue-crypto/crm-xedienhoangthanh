@@ -611,3 +611,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Vé: thông tin công ty khớp với hóa đơn Viettel (17/12/2026)
 - `COMPANY` trong `receipt.ts`: tên đầy đủ (CÔNG TY CỔ PHẦN ĐẦU TƯ THƯƠNG MẠI HOÀNG THÀNH), địa chỉ 19/14 Trần Văn Ký, Phường Phú Xuân, Thành phố Huế, Việt Nam, điện thoại 02343686868 (trước đây tên viết tắt, "Kỳ", 090 581 1101). Chỉ đổi giao diện, không có migration.
+
+## 17/12/2026 — Hóa đơn vé cho khách lẻ, in số hóa đơn lên vé (0104)
+- Khách lẻ (không tên công ty, không MST) cũng xuất được hóa đơn: người mua ghi "Khách lẻ".
+- Công tắc `einvoice_retail_auto` (mặc định TẮT '0'). Bật '1' thì bán xong CRM tự gọi Viettel; tắt thì không làm gì.
+- Vé in dòng "Loại mẫu · Ký hiệu · Số" khi đã có số. Viettel chậm quá 15 giây hoặc lỗi thì vẫn in vé không số; kế toán bấm Kiểm tra lại ở màn Hóa đơn điện tử.
+- Đơn chưa thu hoặc 0 đồng: bỏ qua. Đơn đã có hóa đơn không hủy / đổi tiền vé được (cần hóa đơn điều chỉnh).
