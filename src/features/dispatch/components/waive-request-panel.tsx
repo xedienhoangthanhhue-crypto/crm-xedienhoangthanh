@@ -8,6 +8,7 @@ import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import { requestWaiveAction } from '../actions'
 import type { WaiveCandidate } from '../domain/dispatch'
+import { checkWaiveReason } from '../domain/waive-reason'
 
 /** Quầy miễn / giảm bù giờ SAU khi lái xe đã trả khách, TRƯỚC khi lái xe thu tiền khách. Số tiền do máy chủ kiểm. */
 export function WaiveRequestPanel({ items, limit }: { items: WaiveCandidate[]; limit: number }) {
@@ -113,6 +114,9 @@ export function WaiveRequestPanel({ items, limit }: { items: WaiveCandidate[]; l
             placeholder="VD: khách kẹt đường, xe chờ khách chụp ảnh"
             className="w-full px-3 py-2 rounded-lg border border-slate-300"
           />
+          {reason.trim() !== '' && checkWaiveReason(reason) && (
+            <p className="text-xs text-rose-700">{checkWaiveReason(reason)}</p>
+          )}
           <div className="flex gap-2">
             <button
               type="button"
@@ -123,11 +127,11 @@ export function WaiveRequestPanel({ items, limit }: { items: WaiveCandidate[]; l
             </button>
             <button
               type="button"
-              disabled={pending || reason.trim().length < 3 || !amount}
+              disabled={pending || checkWaiveReason(reason) !== null || !amount}
               onClick={submit}
               className="flex-1 py-3 rounded-xl bg-amber-500 text-white font-bold disabled:opacity-50"
             >
-              Xác nhận miễn
+              Gửi đề nghị miễn
             </button>
           </div>
         </div>

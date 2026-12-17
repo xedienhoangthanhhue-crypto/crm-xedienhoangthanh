@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
@@ -13,8 +14,22 @@ import type { WaivePending } from '../domain/dispatch'
  * Đề nghị miễn bù giờ vượt mức quầy tự miễn. Người thứ hai (điều hành / giám đốc) duyệt hoặc từ chối;
  * người đề nghị không tự duyệt — máy chủ chặn, nút chỉ là gợi ý.
  */
-export function WaivePendingPanel({ rows }: { rows: WaivePending[] }) {
+export function WaivePendingPanel({ rows, watch = false }: { rows: WaivePending[]; watch?: boolean }) {
   const toast = useToast()
+  const router = useRouter()
+  const seen = useRef(rows.length)
+  // Người duyệt: tự tải lại mỗi 20 giây khi đang xem trang, có đề nghị mới thì báo ngay (không phải bấm tải lại).
+  useEffect(() => {
+    if (!watch) return
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') router.refresh()
+    }, 20_000)
+    return () => clearInterval(id)
+  }, [watch, router])
+  useEffect(() => {
+    if (watch && rows.length > seen.current) toast('Có đề nghị miễn bù giờ mới chờ duyệt', 'warning')
+    seen.current = rows.length
+  }, [rows.length, watch, toast])
   const [pending, start] = useTransition()
   const [reject, setReject] = useState<WaivePending | null>(null)
   const [note, setNote] = useState('')

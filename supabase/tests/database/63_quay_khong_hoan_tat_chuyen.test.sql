@@ -24,6 +24,8 @@ set local role authenticated;
 select throws_ok($$select public.complete_trip('HD-990301-0004')$$, '42501', null, 'Quầy KHÔNG hoàn tất được chuyến đang chạy');
 select is((select count(*)::int from jsonb_array_elements(public.ot_waive_candidates())), 2, 'Quầy thấy 2 đơn còn miễn được (đơn đã thu thì không)');
 select throws_ok($$select public.overtime_waive_request('HD-990301-0001', 30000, 'x')$$, 'P0001', null, 'Miễn phải có lý do');
+select throws_ok($$select public.overtime_waive_request('HD-990301-0001', 30000, 'xác nhận')$$, 'P0001', null, 'Lý do "xác nhận" không hợp lệ (0109)');
+select throws_ok($$select public.overtime_waive_request('HD-990301-0001', 30000, 'ok ok')$$, 'P0001', null, 'Lý do quá ngắn không hợp lệ (0109)');
 select throws_ok($$select public.overtime_waive_request('HD-990301-0001', 90000, 'Khách kẹt đường')$$, 'P0001', null, 'Không miễn quá số bù giờ');
 select throws_ok($$select public.overtime_waive_request('HD-990301-0003', 30000, 'Khách kẹt đường')$$, 'P0001', null, 'Lái xe đã thu thì không miễn được');
 select lives_ok($$select public.overtime_waive_request('HD-990301-0001', 30000, 'Khách kẹt đường')$$, 'Miễn 30.000đ trong mức quầy: áp luôn');

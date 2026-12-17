@@ -33,7 +33,7 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
   }
   return (
     <div className="space-y-6">
-      <WaivePendingPanel rows={waivePending} />
+      <WaivePendingPanel rows={waivePending} watch={has('dispatch.overtime_waive')} />
       <DispatchScreen
         board={board}
         roadCash={roadCash}

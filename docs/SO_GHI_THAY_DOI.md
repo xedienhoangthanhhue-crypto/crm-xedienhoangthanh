@@ -640,3 +640,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Vé bán in theo bố cục vé Viettel: tên công ty, địa chỉ, MST, SĐT, "Loại mẫu · Ký hiệu · Số", "VÉ DỊCH VỤ XE ĐIỆN", tên gói đúng như trong hệ thống, giá VND/Lượt, "Giá trên đã bao gồm N% thuế GTGT", ngày giờ có giây, tra cứu Viettel ở cuối.
 - Giữ thêm thông tin của mình: mã đơn, khách, số khách, xe, hình thức, nhân viên thu, mã QR xem giờ / bù giờ, số khiếu nại.
 - Phiếu bù giờ giữ bố cục cũ. `einvoice_for_order` trả thêm thuế suất (0108).
+
+## 17/12/2026 — Duyệt miễn bù giờ: tự hiện đề nghị mới, lý do phải rõ ràng (0109)
+- Người duyệt (điều hành, giám đốc) ở màn Điều xe tự tải lại mỗi 20 giây khi đang xem; có đề nghị mới thì báo ngay, không phải bấm tải lại.
+- Lý do xin miễn phải từ 8 ký tự, ít nhất 2 từ, không phải chữ cho có ("xác nhận", "ok", "đồng ý"...). Kiểm cả ở form và ở máy chủ. Nút đổi tên "Gửi đề nghị miễn" để khỏi nhầm.

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { DispatchBoard, PublicTrip, TripPreview, WaivePending } from './domain/dispatch'
+import { checkWaiveReason } from './domain/waive-reason'
 
 const waitingRow = z.object({
   code: z.string(),
@@ -183,7 +184,11 @@ export const waiveRequestSchema = z.object({
   code: orderCodeSchema,
   /** Số tiền MIỄN (không phải số còn thu). Máy chủ kiểm trần và quyền. */
   amount: z.number().int().min(1000, 'Số tiền miễn tối thiểu 1.000đ').max(100_000_000),
-  reason: z.string().trim().min(3, 'Miễn hoặc giảm bù giờ phải ghi lý do').max(300),
+  reason: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((v) => checkWaiveReason(v) === null, 'Ghi rõ lý do miễn (ít nhất 2 từ), ví dụ: khách kẹt đường'),
 })
 
 export const waiveCandidateRows = z.array(
