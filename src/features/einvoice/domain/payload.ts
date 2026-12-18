@@ -72,8 +72,8 @@ export function buildInvoice(i: InvoiceInput) {
       sellerAddressLine: i.seller.address,
     },
     buyerInfo: {
-      // Khách lẻ: tên "Bán hàng cho người tiêu dùng", không mã số thuế, đánh dấu "người mua không lấy hóa đơn" (vé bán lẻ)
-      buyerName: i.buyer.retail ? 'Bán hàng cho người tiêu dùng' : '',
+      // Khách lẻ: tên "Bán cho người tiêu dùng", không mã số thuế, đánh dấu "người mua không lấy hóa đơn" (vé bán lẻ)
+      buyerName: i.buyer.retail ? 'Bán cho người tiêu dùng' : '',
       buyerLegalName: i.buyer.retail ? '' : i.buyer.company,
       buyerTaxCode: i.buyer.retail ? '' : i.buyer.taxCode,
       buyerAddressLine: i.buyer.address,
