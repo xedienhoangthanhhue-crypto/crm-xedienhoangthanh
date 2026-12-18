@@ -19,6 +19,7 @@ import {
 import {
   canCancelStatus,
   canChangeStatus,
+  elapsedMin,
   FILTERS,
   type OrderFilter,
   type OrderItem,
@@ -43,6 +44,46 @@ type Props = {
   canSell: boolean
   /** Biểu mẫu bán vé (dùng chung với Bán nhanh) hiện trong hộp "Tạo khách hàng & xuất vé". */
   sellForm: ReactNode
+}
+
+/** Khung "đang chạy": gói nào, đã chạy mấy phút (tự cập nhật mỗi 30 giây). Chỉ để xem — bù giờ do máy chủ tính. */
+function RunningClock({
+  routeName,
+  durationMin,
+  startedAt,
+}: {
+  routeName: string
+  durationMin: number | null
+  startedAt: string
+}) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  const ran = elapsedMin(startedAt, now)
+  const over = durationMin ? ran - durationMin : 0
+  return (
+    <div
+      className={`mt-1 rounded-lg border p-2 font-semibold ${
+        over > 0
+          ? 'border-rose-300 bg-rose-50 text-rose-900'
+          : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+      }`}
+    >
+      ⏱ Đang chạy gói <b>{routeName.replace(/\s*\(.*\)\s*$/, '')}</b> · đã chạy <b>{ran} phút</b>
+      {durationMin ? (
+        over > 0 ? (
+          <b> · quá {over} phút</b>
+        ) : (
+          <span>
+            {' '}
+            / {durationMin} phút · còn {Math.max(0, durationMin - ran)} phút
+          </span>
+        )
+      ) : null}
+    </div>
+  )
 }
 
 const field = 'px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white'
@@ -350,6 +391,13 @@ export function OrdersPanel({
                 {o.phoneMasked ? ` · ${o.phoneMasked}` : ''} · {o.routeName.replace(/\s*\(.*\)\s*$/, '')} ·{' '}
                 {o.guests} khách · {o.vehicles} xe{o.cars ? ` (${o.cars})` : ''}
               </div>
+              {o.status === 'Đang chạy' && o.startedAt && (
+                <RunningClock
+                  routeName={o.routeName}
+                  durationMin={routes.find((r) => r.name === o.routeName)?.durationMin ?? null}
+                  startedAt={o.startedAt}
+                />
+              )}
               {o.drivers && (
                 <div className="mt-1 rounded-lg border border-blue-300 bg-blue-50 p-2 text-slate-900">
                   🚗 Xe <b>{o.cars || '—'}</b> · 🧑‍✈️ Lái xe: <b>{o.drivers}</b>

@@ -59,7 +59,7 @@ export const splitPhotos = (s: string | null | undefined): string[] =>
 export const canCancelStatus = (status: string): boolean => status === 'Chờ điều xe'
 
 /** Gói để chọn khi đổi đơn (giá chỉ để xem trước; tiền thật do máy chủ tính lại). */
-export type RouteChoice = { code: string; name: string; price: number }
+export type RouteChoice = { code: string; name: string; price: number; durationMin: number | null }
 
 /** Xem trước tiền sau khi đổi: giá gói × ceil(số khách / 7). Máy chủ tính lại khi lưu (AGENTS 16). */
 export function previewChange(price: number, guests: number): { vehicles: number; amount: number } {
@@ -75,4 +75,9 @@ export const STATUS_TONE: Record<string, string> = {
   'Đang chạy': 'bg-blue-100 text-blue-800',
   'Hoàn tất': 'bg-emerald-100 text-emerald-800',
   Hủy: 'bg-slate-200 text-slate-600',
+}
+
+/** Số phút xe đã chạy kể từ lúc đón (làm tròn lên như cách máy chủ tính bù giờ). Chỉ để xem; tiền do máy chủ tính. */
+export function elapsedMin(startedAt: string, now: number): number {
+  return Math.max(0, Math.ceil((now - new Date(startedAt).getTime()) / 60000))
 }

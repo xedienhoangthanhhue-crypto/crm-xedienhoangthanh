@@ -37,7 +37,12 @@ export default async function BanVePage({ searchParams }: { searchParams: Promis
         canCancel={has('ticket.cancel')}
         canChange={has('ticket.change')}
         canReceiveCash={has('finance.mark_paid')}
-        routes={(sale?.routes ?? []).map((r) => ({ code: r.code, name: r.name, price: r.price }))}
+        routes={(sale?.routes ?? []).map((r) => ({
+          code: r.code,
+          name: r.name,
+          price: r.price,
+          durationMin: r.durationMin,
+        }))}
         canSell={canSell}
         sellForm={
           sale ? (
