@@ -119,18 +119,18 @@ export function ReceiptView({
             </div>
           )}
           <div style={stars}>{'*'.repeat(48)}</div>
-          <div style={{ fontWeight: 800, fontSize: 17, marginTop: 4 }}>VÉ DỊCH VỤ XE ĐIỆN</div>
-          <div style={{ fontSize: 15, marginTop: 2 }}>{order.routeName}</div>
-          <div style={{ fontSize: 13, marginTop: 2 }}>
+          <div style={{ fontWeight: 800, fontSize: 19, marginTop: 4 }}>VÉ DỊCH VỤ XE ĐIỆN</div>
+          <div style={{ fontSize: 17, marginTop: 2 }}>{order.routeName}</div>
+          <div style={{ fontSize: 15, marginTop: 2 }}>
             Giá: <b>{formatVnd(x.unit).replace('đ', '')} VND/Lượt</b>
           </div>
           {order.ticketInvoice?.vat != null && (
-            <div style={{ fontSize: 11, fontStyle: 'italic' }}>
+            <div style={{ fontSize: 12, fontStyle: 'italic' }}>
               (Giá trên đã bao gồm {order.ticketInvoice.vat}% thuế GTGT)
             </div>
           )}
-          <div style={{ fontSize: 11, marginTop: 2 }}>{longDate.date}</div>
-          <div style={{ fontSize: 11 }}>{longDate.time}</div>
+          <div style={{ fontSize: 13, marginTop: 2 }}>{longDate.date}</div>
+          <div style={{ fontSize: 13 }}>{longDate.time}</div>
           <div style={stars}>{'*'.repeat(48)}</div>
         </div>
       )}
