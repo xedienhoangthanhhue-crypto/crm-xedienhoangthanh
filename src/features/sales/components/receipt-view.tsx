@@ -186,13 +186,11 @@ export function ReceiptView({
           </div>
         )
       )}
-      <div style={{ fontSize: 10, color: '#555', marginTop: 6 }}>
-        {order.ticketInvoice && mode !== 'bugio'
-          ? 'Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link tra cứu và mã số bí mật ở bên dưới.'
-          : mode === 'bugio'
-            ? 'Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.'
-            : null}
-      </div>
+      {mode === 'bugio' && (
+        <div style={{ fontSize: 10, color: '#555', marginTop: 6 }}>
+          Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.
+        </div>
+      )}
       {mode === 'bugio' && (
         <>
           <div style={{ fontSize: 11, marginTop: 4 }}>Nhân viên thu: {order.cashier}</div>
@@ -208,6 +206,10 @@ export function ReceiptView({
       {order.ticketInvoice && mode !== 'bugio' && (
         <div style={{ fontSize: 10, marginTop: 8, textAlign: 'center' }}>
           <div>******************************</div>
+          <div style={{ textAlign: 'left', marginTop: 4, color: '#555' }}>
+            Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link tra
+            cứu và mã số bí mật ở bên dưới.
+          </div>
           <div style={{ textAlign: 'left', marginTop: 4 }}>
             Đơn vị cung cấp: Viettel (MST: 0100109106)
             <br />
