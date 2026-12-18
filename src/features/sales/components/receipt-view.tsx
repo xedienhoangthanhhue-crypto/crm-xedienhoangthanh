@@ -225,7 +225,7 @@ export function ReceiptView({
         <div style={{ fontSize: 10, marginTop: 8, textAlign: 'center' }}>
           <div>******************************</div>
           <div style={{ textAlign: 'left', marginTop: 4 }}>
-            Đơn vị cung cấp: Tập đoàn Công nghiệp - Viễn thông Quân đội (Viettel), MST: 0100109106
+            Đơn vị cung cấp: Viettel (MST: 0100109106)
             <br />
             Link tra cứu: https://vinvoice.viettel.vn/utilities/invoice-search
             {order.ticketInvoice.lookupCode && (
