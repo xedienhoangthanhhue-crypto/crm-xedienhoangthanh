@@ -663,3 +663,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 18/12/2026 — Vé in gọn giống vé Viettel
 - Vé (chế độ "vé") bỏ dòng đọc số tiền bằng chữ, bảng thông tin (mã đơn, khách, SĐT, xe, thành tiền, hình thức), nhân viên thu, số khiếu nại. Giữ: câu hướng dẫn tra cứu hoá đơn, mã QR xem giờ đón/trả, câu cảm ơn, khối Viettel ở cuối. Phiếu bù giờ giữ bố cục cũ.
 - SĐT công ty in trên vé đổi thành 0905811101.
+
+## 18/12/2026 — Vé in thử nghiệm
+- Chủ yêu cầu: vé (chế độ "vé") chỉ còn dòng chữ to "ĐÂY LÀ MẪU ĐANG THỬ NGHIỆM, CHỈ LƯU HÀNH NỘI BỘ VÀ KHÔNG CÓ GIÁ TRỊ", số phút của gói và mã QR. Công tắc `TICKET_TEST_MODE` trong `src/features/sales/domain/receipt.ts` (đổi `false` để trả vé về bình thường).

@@ -5,6 +5,8 @@ export type ReceiptOrder = {
   createdAt: string
   endedAt: string | null
   routeName: string
+  /** Số phút của gói (rỗng với gói không tính theo phút). */
+  durationMin?: number | null | undefined
   customerName: string
   phone: string
   guests: number
@@ -38,6 +40,12 @@ export type ReceiptOrder = {
 }
 
 export type ReceiptMode = 've' | 'bugio'
+
+/**
+ * Chủ chốt 18/12/2026: vé đang IN THỬ — bỏ hết thông tin, chỉ còn số phút của gói, mã QR và dòng
+ * "mẫu thử nghiệm, không có giá trị". Muốn trả vé về bình thường: đổi thành `false`.
+ */
+export const TICKET_TEST_MODE = true
 
 export const COMPANY = {
   name: 'CÔNG TY CỔ PHẦN ĐẦU TƯ THƯƠNG MẠI HOÀNG THÀNH',

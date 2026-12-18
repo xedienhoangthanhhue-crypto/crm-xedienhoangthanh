@@ -6,6 +6,7 @@ import {
   type ReceiptMode,
   type ReceiptOrder,
   receiptView,
+  TICKET_TEST_MODE,
   vndInWords,
 } from '../domain/receipt'
 
@@ -34,6 +35,42 @@ export function ReceiptView({
 }) {
   const x = receiptView(order, mode, bank)
   const longDate = formatLongDateTime(x.when)
+  if (TICKET_TEST_MODE && mode === 've') {
+    return (
+      <div style={wrap}>
+        <div
+          style={{
+            border: '3px solid #111',
+            padding: '10px 8px',
+            textAlign: 'center',
+            fontWeight: 800,
+            fontSize: 20,
+            lineHeight: 1.25,
+          }}
+        >
+          ĐÂY LÀ MẪU ĐANG THỬ NGHIỆM, CHỈ LƯU HÀNH NỘI BỘ VÀ KHÔNG CÓ GIÁ TRỊ
+        </div>
+        <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 26, marginTop: 12 }}>
+          {order.durationMin ? `${order.durationMin} phút` : order.routeName}
+        </div>
+        {order.track && (
+          <div style={{ textAlign: 'center', marginTop: 10 }}>
+            <svg
+              viewBox={`-2 -2 ${order.track.size + 4} ${order.track.size + 4}`}
+              width={140}
+              height={140}
+              role="img"
+              aria-label="Mã QR của vé"
+              shapeRendering="crispEdges"
+            >
+              <rect x={-2} y={-2} width={order.track.size + 4} height={order.track.size + 4} fill="#fff" />
+              <path d={order.track.d} fill="#000" />
+            </svg>
+          </div>
+        )}
+      </div>
+    )
+  }
   return (
     <div style={wrap}>
       {mode === 'bugio' ? (

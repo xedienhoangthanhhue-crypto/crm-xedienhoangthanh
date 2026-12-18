@@ -43,7 +43,7 @@ export async function getReceiptOrder(
   if (!o) return null
 
   const [route, cashier, settings, phones, einvoice] = await Promise.all([
-    supabase.from('routes').select('name').eq('code', o.route_code).maybeSingle(),
+    supabase.from('routes').select('name,duration_min').eq('code', o.route_code).maybeSingle(),
     o.created_by == null
       ? Promise.resolve({ data: null })
       : supabase.from('staff').select('full_name').eq('id', o.created_by).maybeSingle(),
@@ -77,6 +77,7 @@ export async function getReceiptOrder(
       createdAt: o.created_at,
       endedAt: o.ended_at,
       routeName: (route.data as { name: string } | null)?.name ?? o.route_code,
+      durationMin: (route.data as { duration_min: number | null } | null)?.duration_min ?? null,
       customerName: o.customer_name ?? 'Khách lẻ',
       phone: contact.phone ?? '',
       guests: o.guests,
