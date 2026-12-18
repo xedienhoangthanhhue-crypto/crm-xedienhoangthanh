@@ -215,7 +215,7 @@ export function ReceiptView({
             {order.ticketInvoice.lookupCode && (
               <>
                 <br />
-                Mã số bí mật: <b>{order.ticketInvoice.lookupCode}</b>
+                Mã bí mật: <b>{order.ticketInvoice.lookupCode}</b>
               </>
             )}
           </div>
