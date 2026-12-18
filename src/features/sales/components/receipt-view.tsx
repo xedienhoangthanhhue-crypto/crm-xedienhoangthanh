@@ -200,9 +200,11 @@ export function ReceiptView({
           </div>
         </>
       )}
-      <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 6 }}>
-        Cảm ơn Quý khách! Hẹn gặp lại 🌸
-      </div>
+      {mode === 'bugio' && (
+        <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 6 }}>
+          Cảm ơn Quý khách! Hẹn gặp lại 🌸
+        </div>
+      )}
       {order.ticketInvoice && mode !== 'bugio' && (
         <div style={{ fontSize: 10, marginTop: 8, textAlign: 'center' }}>
           <div>******************************</div>
@@ -221,6 +223,11 @@ export function ReceiptView({
               </>
             )}
           </div>
+        </div>
+      )}
+      {mode !== 'bugio' && (
+        <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 8 }}>
+          Cảm ơn Quý khách! Hẹn gặp lại 🌸
         </div>
       )}
       {order.track && (
