@@ -10,6 +10,7 @@ import {
 } from '../domain/receipt'
 
 const wrap = { fontFamily: 'Arial,sans-serif', color: '#111', fontSize: 12, lineHeight: 1.4 } as const
+const stars = { fontSize: 11, overflow: 'hidden', whiteSpace: 'nowrap' } as const
 const dash = { borderTop: '1px dashed #999', margin: '8px 0' } as const
 
 function Row({ a, b, bold }: { a: string; b: string; bold?: boolean }) {
@@ -117,7 +118,7 @@ export function ReceiptView({
               {order.ticketInvoice.no}
             </div>
           )}
-          <div style={{ fontSize: 11 }}>******************************</div>
+          <div style={stars}>{'*'.repeat(48)}</div>
           <div style={{ fontWeight: 800, fontSize: 17, marginTop: 4 }}>VÉ DỊCH VỤ XE ĐIỆN</div>
           <div style={{ fontSize: 15, marginTop: 2 }}>{order.routeName}</div>
           <div style={{ fontSize: 13, marginTop: 2 }}>
@@ -130,7 +131,7 @@ export function ReceiptView({
           )}
           <div style={{ fontSize: 11, marginTop: 2 }}>{longDate.date}</div>
           <div style={{ fontSize: 11 }}>{longDate.time}</div>
-          <div style={{ fontSize: 11 }}>******************************</div>
+          <div style={stars}>{'*'.repeat(48)}</div>
         </div>
       )}
       {order.invoice && mode !== 'bugio' && (
