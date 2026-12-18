@@ -207,8 +207,7 @@ export function ReceiptView({
       )}
       {order.ticketInvoice && mode !== 'bugio' && (
         <div style={{ fontSize: 10, marginTop: 8, textAlign: 'center' }}>
-          <div>******************************</div>
-          <div style={{ textAlign: 'left', marginTop: 4, color: '#555' }}>
+          <div style={{ textAlign: 'left', color: '#555' }}>
             Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link tra
             cứu và mã số bí mật ở bên dưới.
           </div>
