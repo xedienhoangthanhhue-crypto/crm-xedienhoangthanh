@@ -102,58 +102,36 @@ export function ReceiptView({
           )}
         </>
       ) : (
-        <>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>{COMPANY.name}</div>
-            <div style={{ fontSize: 11 }}>Địa chỉ: {COMPANY.addr}</div>
-            <div style={{ fontSize: 12 }}>
-              <b>MST: {COMPANY.mst}</b>
-            </div>
-            <div style={{ fontSize: 12 }}>
-              <b>SĐT: {COMPANY.phone}</b>
-            </div>
-            {order.ticketInvoice && (
-              <div style={{ fontSize: 11 }}>
-                Loại mẫu: {order.ticketInvoice.template} Ký hiệu: {order.ticketInvoice.series} Số:{' '}
-                {order.ticketInvoice.no}
-              </div>
-            )}
-            <div style={{ fontSize: 11 }}>******************************</div>
-            <div style={{ fontWeight: 800, fontSize: 17, marginTop: 4 }}>VÉ DỊCH VỤ XE ĐIỆN</div>
-            <div style={{ fontSize: 15, marginTop: 2 }}>{order.routeName}</div>
-            <div style={{ fontSize: 13, marginTop: 2 }}>
-              Giá: <b>{formatVnd(x.unit).replace('đ', '')} VND/Lượt</b>
-            </div>
-            {order.ticketInvoice?.vat != null && (
-              <div style={{ fontSize: 11, fontStyle: 'italic' }}>
-                (Giá trên đã bao gồm {order.ticketInvoice.vat}% thuế GTGT)
-              </div>
-            )}
-            <div style={{ fontSize: 11, fontStyle: 'italic' }}>({vndInWords(x.unit)})</div>
-            <div style={{ fontSize: 11, marginTop: 2 }}>{longDate.date}</div>
-            <div style={{ fontSize: 11 }}>{longDate.time}</div>
-            <div style={{ fontSize: 11 }}>******************************</div>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>{COMPANY.name}</div>
+          <div style={{ fontSize: 11 }}>Địa chỉ: {COMPANY.addr}</div>
+          <div style={{ fontSize: 12 }}>
+            <b>MST: {COMPANY.mst}</b>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, marginTop: 6 }}>
-            <tbody>
-              <Row a="Mã đơn" b={order.code} bold />
-              <Row a="Khách hàng" b={order.customerName || 'Khách lẻ'} />
-              {order.phone && <Row a="Điện thoại" b={order.phone} />}
-              <Row a="Số khách" b={`${order.guests} khách`} />
-              <Row a="Xe" b={`${x.cars} xe${order.vehicleCodes ? ` (${order.vehicleCodes})` : ''}`} />
-              <Row a="Thành tiền" b={formatVnd(x.total)} bold />
-            </tbody>
-          </table>
-          <div style={{ fontSize: 11, marginTop: 2 }}>
-            Hình thức: <b>{order.paymentMethod || '—'}</b>
-            {!order.paid && !x.isRoad && <b style={{ color: '#b91c1c' }}> · CHƯA THU TIỀN</b>}
+          <div style={{ fontSize: 12 }}>
+            <b>SĐT: {COMPANY.phone}</b>
           </div>
-          {x.isRoad && (
-            <div style={{ fontSize: 10, color: '#555' }}>
-              Khách dọc đường · lái xe {order.driverCodes} thu tiền mặt, nộp lại quầy
+          {order.ticketInvoice && (
+            <div style={{ fontSize: 11 }}>
+              Loại mẫu: {order.ticketInvoice.template} Ký hiệu: {order.ticketInvoice.series} Số:{' '}
+              {order.ticketInvoice.no}
             </div>
           )}
-        </>
+          <div style={{ fontSize: 11 }}>******************************</div>
+          <div style={{ fontWeight: 800, fontSize: 17, marginTop: 4 }}>VÉ DỊCH VỤ XE ĐIỆN</div>
+          <div style={{ fontSize: 15, marginTop: 2 }}>{order.routeName}</div>
+          <div style={{ fontSize: 13, marginTop: 2 }}>
+            Giá: <b>{formatVnd(x.unit).replace('đ', '')} VND/Lượt</b>
+          </div>
+          {order.ticketInvoice?.vat != null && (
+            <div style={{ fontSize: 11, fontStyle: 'italic' }}>
+              (Giá trên đã bao gồm {order.ticketInvoice.vat}% thuế GTGT)
+            </div>
+          )}
+          <div style={{ fontSize: 11, marginTop: 2 }}>{longDate.date}</div>
+          <div style={{ fontSize: 11 }}>{longDate.time}</div>
+          <div style={{ fontSize: 11 }}>******************************</div>
+        </div>
       )}
       {order.invoice && mode !== 'bugio' && (
         <div style={{ fontSize: 11, marginTop: 4, padding: 4, border: '1px solid #999' }}>
@@ -208,12 +186,12 @@ export function ReceiptView({
           </div>
         )
       )}
-      <div style={dash} />
-      <div style={{ fontSize: 11 }}>Nhân viên thu: {order.cashier}</div>
-      <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
+      <div style={{ fontSize: 10, color: '#555', marginTop: 6 }}>
         {order.ticketInvoice && mode !== 'bugio'
           ? 'Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link tra cứu và mã số bí mật ở bên dưới.'
-          : 'Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.'}
+          : mode === 'bugio'
+            ? 'Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.'
+            : null}
       </div>
       {order.track && (
         <div style={{ textAlign: 'center', marginTop: 8 }}>
@@ -231,10 +209,15 @@ export function ReceiptView({
           <div style={{ fontSize: 10, color: '#555' }}>Quét mã xem giờ đón, giờ trả và tiền bù giờ</div>
         </div>
       )}
-      <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
-        Chỉ thu thêm đúng số tiền bù giờ hiện ra khi quét mã trên vé.
-        {order.complaintPhone ? ` Khiếu nại: ${order.complaintPhone}` : ''}
-      </div>
+      {mode === 'bugio' && (
+        <>
+          <div style={{ fontSize: 11, marginTop: 4 }}>Nhân viên thu: {order.cashier}</div>
+          <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
+            Chỉ thu thêm đúng số tiền bù giờ hiện ra khi quét mã trên vé.
+            {order.complaintPhone ? ` Khiếu nại: ${order.complaintPhone}` : ''}
+          </div>
+        </>
+      )}
       <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 6 }}>
         Cảm ơn Quý khách! Hẹn gặp lại 🌸
       </div>

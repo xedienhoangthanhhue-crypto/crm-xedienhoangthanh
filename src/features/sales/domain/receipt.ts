@@ -44,7 +44,7 @@ export const COMPANY = {
   brand: 'XE ĐIỆN HOÀNG THÀNH HUẾ',
   mst: '3301463399',
   addr: '19/14 Trần Văn Ký, Phường Phú Xuân, Thành phố Huế, Việt Nam',
-  phone: '02343686868',
+  phone: '0905811101',
 }
 
 /** Cách trả của đơn khách dọc đường — đúng chữ máy chủ ghi (`driver_road_order`). */

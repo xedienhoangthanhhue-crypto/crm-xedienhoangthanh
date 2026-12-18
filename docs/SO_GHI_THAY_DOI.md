@@ -659,3 +659,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `app_settings.einvoice_locked` mặc định '1' (KHÓA). Khóa thì máy chủ chặn mọi đường tạo / gửi lại hóa đơn: khách lẻ, khách công ty, quầy bán vé, kế toán bấm Xuất, Kiểm tra lại.
 - Bán vé và in vé bình thường (vé không có số hóa đơn). Quầy tích ô hóa đơn công ty thì báo "đang bị khóa, chưa gửi Viettel".
 - Không có màn hình nào đổi công tắc; chỉ mở khóa bằng lệnh có xác nhận của chủ. Màn Hóa đơn điện tử hiện thanh đỏ khi đang khóa.
+
+## 18/12/2026 — Vé in gọn giống vé Viettel
+- Vé (chế độ "vé") bỏ dòng đọc số tiền bằng chữ, bảng thông tin (mã đơn, khách, SĐT, xe, thành tiền, hình thức), nhân viên thu, số khiếu nại. Giữ: câu hướng dẫn tra cứu hoá đơn, mã QR xem giờ đón/trả, câu cảm ơn, khối Viettel ở cuối. Phiếu bù giờ giữ bố cục cũ.
+- SĐT công ty in trên vé đổi thành 0905811101.
