@@ -13,6 +13,7 @@ const trip = (over: Partial<RunningTrip> = {}): RunningTrip => ({
   startedAt: '2026-12-14T02:40:00Z',
   dropoffPlace: null,
   returnMin: null,
+  viaGallery: false,
   ...over,
 })
 

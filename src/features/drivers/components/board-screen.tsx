@@ -50,7 +50,7 @@ export function BoardScreen({ board }: { board: DriverBoard }) {
           return (
             <div
               key={t.staffCode}
-              className={`rounded-2xl border-2 p-4 space-y-1 ${over ? 'bg-rose-50 border-rose-400' : 'bg-blue-50 border-blue-300'} ${mine ? 'ring-2 ring-slate-900' : ''}`}
+              className={`rounded-2xl border-2 p-4 space-y-1 ${t.viaGallery ? 'bg-violet-50 border-violet-500 border-dashed' : over ? 'bg-rose-50 border-rose-400' : 'bg-blue-50 border-blue-300'} ${mine ? 'ring-2 ring-slate-900' : ''}`}
             >
               <div className="flex items-baseline justify-between gap-2">
                 <div className="text-lg font-extrabold text-slate-900">
@@ -59,6 +59,11 @@ export function BoardScreen({ board }: { board: DriverBoard }) {
                 </div>
                 <div className="text-sm text-slate-600">👥 {t.guests} khách</div>
               </div>
+              {t.viaGallery && (
+                <div className="inline-block rounded-lg bg-violet-600 px-2 py-0.5 text-xs font-bold text-white">
+                  📷 Nhận chuyến bằng ảnh thư viện
+                </div>
+              )}
               <div className="text-sm text-slate-700">
                 {t.routeName} · đi lúc <b>{hm(t.startedAt)}</b> · đã chạy {ran} phút
               </div>
@@ -108,10 +113,15 @@ export function BoardScreen({ board }: { board: DriverBoard }) {
                 return (
                   <li
                     key={`${t.staffCode}-${t.startedAt}`}
-                    className="p-3 flex flex-wrap items-center justify-between gap-1"
+                    className={`p-3 flex flex-wrap items-center justify-between gap-1 ${t.viaGallery ? 'bg-violet-50' : ''}`}
                   >
                     <span>
                       <b>{hm(t.startedAt)}</b> · Xe {t.carCode} · {t.routeName} · {t.guests} khách
+                      {t.viaGallery ? (
+                        <b className="ml-1 rounded bg-violet-600 px-1.5 py-0.5 text-xs text-white">
+                          📷 ảnh thư viện
+                        </b>
+                      ) : null}
                     </span>
                     <span className="text-slate-700">
                       {t.status === 'Đang chạy'

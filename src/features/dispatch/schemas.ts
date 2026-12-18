@@ -268,6 +268,7 @@ export const tripFeed = z.object({
       dropoff_place: z.string().nullable(),
       pickup_skip_reason: z.string().nullable(),
       pickup_scanned_at: z.string().nullable(),
+      pickup_via_gallery: z.boolean().optional(),
     }),
   ),
 })

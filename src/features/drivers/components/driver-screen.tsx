@@ -97,10 +97,10 @@ export function DriverScreen({
   useWakeLock(canSelf && ready)
 
   /** Quét QR trên vé nào thì NHẬN chuyến đó: máy chủ ghi tên lái xe + số xe, bắt đầu tính giờ. */
-  function startTrip(token: string) {
+  function startTrip(token: string, viaGallery = false) {
     setScanning(false)
     start(async () => {
-      const res = await safeAction(startTripAction(token))
+      const res = await safeAction(startTripAction(token, viaGallery))
       toast(
         res.ok ? 'Đã nhận chuyến — bắt đầu tính giờ, chúc chạy an toàn!' : res.error,
         res.ok ? 'success' : 'error',

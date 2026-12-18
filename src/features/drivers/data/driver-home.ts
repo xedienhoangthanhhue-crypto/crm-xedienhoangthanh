@@ -167,6 +167,7 @@ export async function getDriverBoard(): Promise<DriverBoard | null> {
       startedAt: r.started_at,
       dropoffPlace: r.dropoff_place,
       returnMin: r.return_min,
+      viaGallery: r.via_gallery === true,
     })),
     trips: d.trips.map((t) => ({
       staffCode: t.staff_code,
@@ -178,6 +179,7 @@ export async function getDriverBoard(): Promise<DriverBoard | null> {
       dropoffAt: t.dropoff_at,
       dropoffPlace: t.dropoff_place,
       status: t.status,
+      viaGallery: t.via_gallery === true,
     })),
   }
 }

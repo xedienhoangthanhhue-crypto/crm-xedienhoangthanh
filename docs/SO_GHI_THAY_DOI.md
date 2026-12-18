@@ -648,3 +648,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Bảng tin chuyến: dòng "CHỜ DUYỆT" có nút "Duyệt / từ chối ở khung trên" (nhảy tới khung chờ duyệt) cho người có quyền; tài khoản không có quyền thấy dòng giải thích rõ. Không đổi database.
 
 - Chân vé có số hóa đơn: câu mới "Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link tra cứu và mã số bí mật ở bên dưới."
+
+## 18/12/2026 — Quét vé bằng ảnh thư viện, tô màu để mọi người cùng biết (0110)
+- Màn quét QR của lái xe: sau 8 giây chưa nhận được mã (hoặc camera không mở được) hiện nút "📷 Chọn ảnh mã QR từ thư viện". Chỉ nhận ảnh chụp trong 3 phút gần nhất; ảnh cũ bị từ chối.
+- Chuyến nhận bằng ảnh thư viện: `orders.pickup_via_gallery`, nhật ký `PICKUP_SCAN_GALLERY`. `driver_start(token, gallery)` (mặc định false, app cũ vẫn chạy).
+- Bảng tin chuyến (quầy, điều hành) và bảng giám sát chéo của lái xe tô màu tím viền nét đứt kèm nhãn "📷 Nhận chuyến bằng ảnh thư viện".
+- Giới hạn: máy chủ không phân biệt được ảnh thật hay ảnh cũ; cờ do app gửi, dùng để đối soát.

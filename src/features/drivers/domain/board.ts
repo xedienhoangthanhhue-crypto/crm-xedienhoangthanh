@@ -10,6 +10,8 @@ export type RunningTrip = {
   startedAt: string | null
   dropoffPlace: string | null
   returnMin: number | null
+  /** Nhận chuyến bằng ảnh thư viện (không phải camera trực tiếp): tô màu khác để mọi người cùng biết. */
+  viaGallery: boolean
 }
 
 export type DayTrip = {
@@ -22,6 +24,7 @@ export type DayTrip = {
   dropoffAt: string | null
   dropoffPlace: string | null
   status: string
+  viaGallery: boolean
 }
 
 export type DriverBoard = { now: string; me: string; running: RunningTrip[]; trips: DayTrip[] }

@@ -50,13 +50,16 @@ export async function takeCarAction(input: unknown): Promise<ActionResult> {
 }
 
 /** Nhận chuyến: lái xe quét mã QR trên vé. Máy chủ kiểm xe đã nhận, vé còn chờ, chưa xe nào nhận (AGENTS 21). */
-export async function startTripAction(token: unknown): Promise<ActionResult> {
+export async function startTripAction(token: unknown, viaGallery = false): Promise<ActionResult> {
   const parsed = tokenSchema.safeParse(token)
   if (!parsed.success) return fail('Mã này không phải vé của công ty')
   const allowed = await requirePermission('queue.self')
   if (!allowed.ok) return allowed
   const supabase = await createClient()
-  const { error } = await supabase.rpc('driver_start', { p_token: parsed.data })
+  const { error } = await supabase.rpc('driver_start', {
+    p_token: parsed.data,
+    p_gallery: viaGallery === true,
+  })
   if (error) return fail(mapError(error.code, error.message))
   done()
   return ok(undefined)

@@ -211,6 +211,7 @@ const runningRow = z.object({
   started_at: z.string().nullable(),
   dropoff_place: z.string().nullable(),
   return_min: z.number().nullable(),
+  via_gallery: z.boolean().optional(),
 })
 const tripRow = z.object({
   staff_code: z.string(),
@@ -222,6 +223,7 @@ const tripRow = z.object({
   dropoff_at: z.string().nullable(),
   dropoff_place: z.string().nullable(),
   status: z.string(),
+  via_gallery: z.boolean().optional(),
 })
 export const boardPayload = z.object({
   now: z.string(),

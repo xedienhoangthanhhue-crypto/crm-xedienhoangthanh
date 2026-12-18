@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Portal } from '@/shared/ui/portal'
 import { ticketToken } from '../domain/ticket-qr'
 
+/** Ảnh thư viện cũ hơn mức này bị từ chối. */
+const GALLERY_MAX_AGE_MS = 3 * 60_000
+
 function decode(source: CanvasImageSource, width: number, height: number): string | null {
   if (!width || !height) return null
   const scale = Math.min(1, 900 / Math.max(width, height))
@@ -22,13 +25,26 @@ function decode(source: CanvasImageSource, width: number, height: number): strin
  * Quét mã QR trên vé: mở camera là tự nhận, không phải bấm chụp. Chỉ khi máy không cho mở camera trong trang
  * (từ chối quyền, trình duyệt trong Zalo) mới hiện cách chụp ảnh mã. Máy chủ mới quyết định vé có đúng chuyến.
  */
-export function QrScanner({ onToken, onCancel }: { onToken: (token: string) => void; onCancel: () => void }) {
+export function QrScanner({
+  onToken,
+  onCancel,
+}: {
+  onToken: (token: string, viaGallery: boolean) => void
+  onCancel: () => void
+}) {
   // Portal vẽ trễ một nhịp nên giữ thẻ video bằng state: có thẻ rồi mới mở camera
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const [failed, setFailed] = useState(false)
+  // Camera mở nhưng 8 giây chưa nhận được mã (nắng chói, vé mờ): hiện thêm nút chọn ảnh từ thư viện
+  const [slow, setSlow] = useState(false)
   const [message, setMessage] = useState('')
   const done = useRef(onToken)
   done.current = onToken
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setSlow(true), 8000)
+    return () => window.clearTimeout(t)
+  }, [])
 
   useEffect(() => {
     if (!video) return
@@ -47,7 +63,7 @@ export function QrScanner({ onToken, onCancel }: { onToken: (token: string) => v
       if (token) {
         stopped = true
         navigator.vibrate?.(150)
-        done.current(token)
+        done.current(token, false)
         return
       }
       if (text) setMessage('Mã này không phải vé. Quét mã ở cuối vé xe điện.')
@@ -77,13 +93,18 @@ export function QrScanner({ onToken, onCancel }: { onToken: (token: string) => v
     }
   }, [video])
 
-  async function readPhoto(file: File) {
+  /** Ảnh thư viện chỉ nhận khi vừa chụp trong 3 phút: ảnh cũ / ảnh người khác gửi bị từ chối. */
+  async function readPhoto(file: File, viaGallery: boolean) {
+    if (viaGallery && Date.now() - file.lastModified > GALLERY_MAX_AGE_MS) {
+      setMessage('Ảnh quá cũ (chỉ nhận ảnh chụp trong 3 phút gần nhất). Hãy chụp lại mã QR trên vé.')
+      return
+    }
     setMessage('Đang đọc mã…')
     try {
       const bmp = await createImageBitmap(file)
       const text = decode(bmp, bmp.width, bmp.height)
       const token = text ? ticketToken(text) : null
-      if (token) done.current(token)
+      if (token) done.current(token, viaGallery)
       else setMessage('Chưa đọc được mã. Chụp lại gần hơn, rõ nét, đủ cả ô vuông.')
     } catch {
       setMessage('Không đọc được ảnh, thử chụp lại.')
@@ -124,7 +145,22 @@ export function QrScanner({ onToken, onCancel }: { onToken: (token: string) => v
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 e.target.value = ''
-                if (f) void readPhoto(f)
+                if (f) void readPhoto(f, false)
+              }}
+            />
+          </label>
+        )}
+        {(failed || slow) && (
+          <label className="block w-full py-3 rounded-2xl font-bold text-center bg-violet-600">
+            📷 Chọn ảnh mã QR từ thư viện
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (f) void readPhoto(f, true)
               }}
             />
           </label>

@@ -48,7 +48,7 @@ export function TripFeed({
             return (
               <div
                 key={r.code}
-                className={`p-3 rounded-lg border text-xs ${o.tone === 'waived' || o.tone === 'rejected' ? 'border-rose-300 bg-rose-50/60' : o.tone === 'pending' ? 'border-amber-400 bg-amber-50' : 'border-slate-200'}`}
+                className={`p-3 rounded-lg border text-xs ${o.tone === 'waived' || o.tone === 'rejected' ? 'border-rose-300 bg-rose-50/60' : o.tone === 'pending' ? 'border-amber-400 bg-amber-50' : r.pickupViaGallery ? 'border-violet-500 border-dashed bg-violet-50' : 'border-slate-200'}`}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">
@@ -82,7 +82,12 @@ export function TripFeed({
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <span className={`px-2 py-0.5 rounded font-bold ${TONE[o.tone]}`}>{o.text}</span>
-                  {r.pickupScannedAt ? (
+                  {r.pickupViaGallery ? (
+                    <span className="px-2 py-0.5 rounded bg-violet-600 text-white font-bold">
+                      📷 Nhận chuyến bằng ảnh thư viện
+                      {r.pickupScannedAt ? ` lúc ${hhmmVn(Date.parse(r.pickupScannedAt))}` : ''}
+                    </span>
+                  ) : r.pickupScannedAt ? (
                     <span className="text-emerald-700 font-semibold">
                       ✅ Đã quét vé lúc {hhmmVn(Date.parse(r.pickupScannedAt))}
                     </span>
