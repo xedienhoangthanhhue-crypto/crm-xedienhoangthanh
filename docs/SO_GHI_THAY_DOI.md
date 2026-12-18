@@ -666,3 +666,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 18/12/2026 — Vé in thử nghiệm
 - Chủ yêu cầu: vé (chế độ "vé") chỉ còn dòng chữ to "ĐÂY LÀ MẪU ĐANG THỬ NGHIỆM, CHỈ LƯU HÀNH NỘI BỘ VÀ KHÔNG CÓ GIÁ TRỊ", số phút của gói và mã QR. Công tắc `TICKET_TEST_MODE` trong `src/features/sales/domain/receipt.ts` (đổi `false` để trả vé về bình thường).
+
+## 18/12/2026 — Đơn "Đang chạy" hiện gói và số phút đã chạy
+- Màn Bán vé, danh sách đơn: đơn đang chạy có khung "Đang chạy gói …, đã chạy N phút / M phút, còn K phút" (xanh); quá giờ thì đỏ "quá X phút". Tự cập nhật mỗi 30 giây. Chỉ để xem, bù giờ vẫn do máy chủ tính.
+
+## 18/12/2026 — Điểm danh: báo lỗi định vị rõ nguyên nhân
+- Lấy vị trí thử GPS chính xác 10 giây, chậm thì tự thử lại bằng định vị thường (20 giây). Bị chặn / ở trong Zalo-Facebook / hết giờ / không có tín hiệu: mỗi trường hợp một câu báo riêng kèm cách xử lý. Máy chủ vẫn kiểm khoảng cách như cũ.

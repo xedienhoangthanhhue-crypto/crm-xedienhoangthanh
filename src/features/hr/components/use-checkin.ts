@@ -6,11 +6,32 @@ import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import { checkinAction, checkinDistanceAction, type DistanceResult } from '../actions'
 import { type Gender, lateMessage } from '../domain/friendly'
+import { GEO_DENIED, geoErrorMessage, isInAppBrowser } from '../domain/geo'
 
 export type Last = { kind: 'vao' | 'ra' | null; at: string | null }
 
 /** Điểm danh dùng chung cho nút trên header và khối "VÀO CA" ở màn Lái xe: đo khoảng cách, gửi điểm danh. */
 export type Who = { fullName: string; gender: Gender }
+
+/** Lấy vị trí: thử GPS chính xác 10 giây; nếu chậm/không có tín hiệu thì thử lại bằng định vị thường (nhanh hơn). Bị chặn thì báo ngay. */
+function locate(onOk: (pos: GeolocationPosition) => void, onFail: (message: string) => void) {
+  const inApp = isInAppBrowser(navigator.userAgent)
+  const attempt = (precise: boolean) =>
+    navigator.geolocation.getCurrentPosition(
+      onOk,
+      (err) => {
+        if (precise && err.code !== GEO_DENIED && !inApp) {
+          attempt(false)
+          return
+        }
+        onFail(geoErrorMessage(err.code, inApp))
+      },
+      precise
+        ? { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        : { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 },
+    )
+  attempt(true)
+}
 
 export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
   const toast = useToast()
@@ -31,7 +52,7 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
     }
     setMeasuring(true)
     setDistMsg('')
-    navigator.geolocation.getCurrentPosition(
+    locate(
       async (pos) => {
         const res = await safeAction(
           checkinDistanceAction({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
@@ -40,11 +61,10 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
         if (res.ok) setDist(res.data)
         else setDistMsg(res.error)
       },
-      () => {
+      (message) => {
         setMeasuring(false)
-        setDistMsg('Không lấy được vị trí. Hãy cho phép định vị cho trang này rồi bấm Đo lại')
+        setDistMsg(message)
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     )
   }
 
@@ -86,7 +106,7 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
       return
     }
     setLocating(true)
-    navigator.geolocation.getCurrentPosition(
+    locate(
       (pos) => {
         setLocating(false)
         submit(
@@ -97,11 +117,10 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
           onDone,
         )
       },
-      () => {
+      (message) => {
         setLocating(false)
-        toast('Không lấy được vị trí. Hãy cho phép định vị cho trang này rồi thử lại', 'error')
+        toast(message, 'error')
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     )
   }
 
