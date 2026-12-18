@@ -84,16 +84,11 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
             </div>
           </div>
         ) : null}
-        <p className="text-xs text-slate-600">
-          Chỉ thu thêm đúng số tiền bù giờ hiện trên trang này. Nếu bị thu khác, vui lòng báo ngay
-          {trip.complaintPhone ? (
-            <>
-              : <b>{trip.complaintPhone}</b>
-            </>
-          ) : (
-            ' cho quản lý.'
-          )}
-        </p>
+        {trip.complaintPhone ? (
+          <p className="text-sm text-slate-700">
+            Hotline: <b>{trip.complaintPhone}</b>
+          </p>
+        ) : null}
       </div>
     </main>
   )
