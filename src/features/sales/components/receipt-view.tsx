@@ -193,22 +193,6 @@ export function ReceiptView({
             ? 'Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.'
             : null}
       </div>
-      {order.track && (
-        <div style={{ textAlign: 'center', marginTop: 8 }}>
-          <svg
-            viewBox={`-2 -2 ${order.track.size + 4} ${order.track.size + 4}`}
-            width={96}
-            height={96}
-            role="img"
-            aria-label="Mã QR xem giờ đón, giờ trả và tiền bù giờ"
-            shapeRendering="crispEdges"
-          >
-            <rect x={-2} y={-2} width={order.track.size + 4} height={order.track.size + 4} fill="#fff" />
-            <path d={order.track.d} fill="#000" />
-          </svg>
-          <div style={{ fontSize: 10, color: '#555' }}>Quét mã xem giờ đón, giờ trả và tiền bù giờ</div>
-        </div>
-      )}
       {mode === 'bugio' && (
         <>
           <div style={{ fontSize: 11, marginTop: 4 }}>Nhân viên thu: {order.cashier}</div>
@@ -235,6 +219,22 @@ export function ReceiptView({
               </>
             )}
           </div>
+        </div>
+      )}
+      {order.track && (
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          <svg
+            viewBox={`-2 -2 ${order.track.size + 4} ${order.track.size + 4}`}
+            width={96}
+            height={96}
+            role="img"
+            aria-label="Mã QR xem giờ đón, giờ trả và tiền bù giờ"
+            shapeRendering="crispEdges"
+          >
+            <rect x={-2} y={-2} width={order.track.size + 4} height={order.track.size + 4} fill="#fff" />
+            <path d={order.track.d} fill="#000" />
+          </svg>
+          <div style={{ fontSize: 10, color: '#555' }}>Quét mã xem giờ đón, giờ trả và tiền bù giờ</div>
         </div>
       )}
     </div>
