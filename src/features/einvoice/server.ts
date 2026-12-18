@@ -40,14 +40,20 @@ export type SaleInvoice = {
 }
 
 /** Khách đề nghị hóa đơn: xuất NGAY sau khi đơn đã lưu. Lỗi không làm hỏng việc bán; kế toán xử lý tiếp ở màn Hóa đơn điện tử. */
-export async function issueInvoiceForSale(orderCode: string): Promise<SaleInvoice> {
+export async function issueInvoiceForSale(orderCode: string, asked = false): Promise<SaleInvoice> {
   if (!sinvoiceConfigured())
     return { status: 'bo_qua', message: 'Chưa nối Viettel, kế toán xuất hóa đơn sau' }
   const supabase = await createClient()
   const prep = await supabase.rpc('einvoice_prepare_sale', { p_order_code: orderCode })
   if (prep.error) return { status: 'loi', message: mapError(prep.error.code, prep.error.message) }
   // Khách lẻ mà công tắc tự xuất đang TẮT: bỏ qua êm
-  if ((prep.data as { skip?: boolean } | null)?.skip === true) return { status: 'bo_qua' }
+  const skipped = prep.data as { skip?: boolean; locked?: boolean } | null
+  if (skipped?.skip === true) {
+    // Khóa tổng đang bật: chỉ báo khi khách ĐÒI hóa đơn công ty; khách lẻ thì im lặng
+    return skipped.locked === true && asked
+      ? { status: 'bo_qua', message: 'Hóa đơn điện tử đang bị khóa, chưa gửi Viettel' }
+      : { status: 'bo_qua' }
+  }
   // Quầy đang chờ in vé: chỉ đợi Viettel tối đa 15 giây, quá thì vé in không số, kế toán Kiểm tra lại sau
   const r = await runIssue(supabase, prep.data, 15_000)
   if (!r.ok) return { status: 'loi', message: r.error }

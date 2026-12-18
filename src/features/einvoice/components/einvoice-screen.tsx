@@ -106,6 +106,15 @@ export function EinvoiceScreen({
 
   return (
     <div className="space-y-4 max-w-5xl">
+      {s.einvoice_locked !== '0' && (
+        <p
+          role="alert"
+          className="rounded-xl bg-rose-50 border-2 border-rose-400 p-3 text-sm font-bold text-rose-800"
+        >
+          🔒 Hóa đơn điện tử đang bị KHÓA (đang test). Bán vé và in vé bình thường, nhưng không có hóa đơn nào
+          được gửi lên Viettel, kể cả bấm Xuất. Chỉ chủ mới mở khóa được.
+        </p>
+      )}
       {!configured && (
         <p
           role="alert"

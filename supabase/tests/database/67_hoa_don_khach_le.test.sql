@@ -1,6 +1,7 @@
 -- Hóa đơn vé khách lẻ: công tắc tắt thì bỏ qua; bật thì xuất "Khách lẻ" không MST; số in lên vé có mẫu số.
 begin;
 select no_plan();
+update public.app_settings set value = '0' where key = 'einvoice_locked';
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('KL-BV1', 'KL Quầy 1', '0993000001', 'Bán vé', 'ban_ve', '1', false),

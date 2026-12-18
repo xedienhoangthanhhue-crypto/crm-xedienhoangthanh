@@ -1,6 +1,7 @@
 -- Hóa đơn điện tử: chỉ kế toán / giám đốc xuất; chặn trùng; tổng khớp tiền thu; khóa đơn đã xuất hóa đơn.
 begin;
 select no_plan();
+update public.app_settings set value = '0' where key = 'einvoice_locked';
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('EI-KT', 'EI Kế toán', '0993000001', 'Kế toán', 'ke_toan', '1', false),

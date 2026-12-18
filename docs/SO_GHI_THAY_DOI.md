@@ -654,3 +654,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chuyến nhận bằng ảnh thư viện: `orders.pickup_via_gallery`, nhật ký `PICKUP_SCAN_GALLERY`. `driver_start(token, gallery)` (mặc định false, app cũ vẫn chạy).
 - Bảng tin chuyến (quầy, điều hành) và bảng giám sát chéo của lái xe tô màu tím viền nét đứt kèm nhãn "📷 Nhận chuyến bằng ảnh thư viện".
 - Giới hạn: máy chủ không phân biệt được ảnh thật hay ảnh cũ; cờ do app gửi, dùng để đối soát.
+
+## 18/12/2026 — Công tắc tổng KHÓA hóa đơn điện tử (0111)
+- `app_settings.einvoice_locked` mặc định '1' (KHÓA). Khóa thì máy chủ chặn mọi đường tạo / gửi lại hóa đơn: khách lẻ, khách công ty, quầy bán vé, kế toán bấm Xuất, Kiểm tra lại.
+- Bán vé và in vé bình thường (vé không có số hóa đơn). Quầy tích ô hóa đơn công ty thì báo "đang bị khóa, chưa gửi Viettel".
+- Không có màn hình nào đổi công tắc; chỉ mở khóa bằng lệnh có xác nhận của chủ. Màn Hóa đơn điện tử hiện thanh đỏ khi đang khóa.

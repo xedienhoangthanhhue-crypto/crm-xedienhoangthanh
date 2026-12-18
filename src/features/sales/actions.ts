@@ -64,7 +64,7 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
   if (!r.duplicate) {
     const codes = v.invoice ? [r.code] : r.codes.length ? r.codes : [r.code]
     const outs: SaleInvoice[] = []
-    for (const c of codes) outs.push(await issueInvoiceForSale(c))
+    for (const c of codes) outs.push(await issueInvoiceForSale(c, Boolean(v.invoice)))
     const bad = outs.find((o) => o.status === 'loi' || o.status === 'cho')
     const done = outs.filter((o) => o.status === 'da_phat_hanh')
     invoice = bad

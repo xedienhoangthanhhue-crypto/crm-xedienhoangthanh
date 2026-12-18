@@ -1,6 +1,7 @@
 -- Hóa đơn xuất ngay lúc bán: quầy chỉ xuất cho đơn có thông tin công ty, ghi hóa đơn của chính mình; số in lên mọi vé của đoàn.
 begin;
 select no_plan();
+update public.app_settings set value = '0' where key = 'einvoice_locked';
 
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('EL-BV1', 'EL Quầy 1', '0992000001', 'Bán vé', 'ban_ve', '1', false),
