@@ -693,3 +693,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Vé: xuống dòng tên công ty và địa chỉ
 - Tên công ty: dòng 1 "CÔNG TY CỔ PHẦN ĐẦU TƯ", dòng 2 "THƯƠNG MẠI HOÀNG THÀNH". Địa chỉ: dòng 2 bắt đầu từ "Thành phố Huế, Việt Nam". (Thầy Toán góp ý.)
+
+## 19/12/2026 — Hóa đơn: bỏ mã đơn khỏi tên hàng hóa
+- Tên hàng trên hóa đơn Viettel: "Vé xe điện <tên gói>" (trước có thêm "– mã HD-…"); dòng bù giờ: "Phí bù giờ". Chỉ áp dụng hóa đơn phát hành từ giờ, hóa đơn đã phát hành giữ nguyên.

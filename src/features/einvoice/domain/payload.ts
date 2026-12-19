@@ -33,8 +33,8 @@ function paymentOf(methods: string[]) {
 
 export function buildInvoice(i: InvoiceInput) {
   const rows = i.lines.flatMap((l) => [
-    { name: `Vé xe điện ${l.routeName} – mã ${l.orderCode}`, gross: l.ticket },
-    ...(l.overtime > 0 ? [{ name: `Phí bù giờ – mã ${l.orderCode}`, gross: l.overtime }] : []),
+    { name: `Vé xe điện ${l.routeName}`, gross: l.ticket },
+    ...(l.overtime > 0 ? [{ name: 'Phí bù giờ', gross: l.overtime }] : []),
   ])
   const items = rows.map((r, k) => {
     const { net, tax } = splitGross(r.gross, i.vat)
