@@ -681,3 +681,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Quét QR bằng ảnh đọc được nhiều hơn
 - Ảnh chụp/ảnh thư viện: đọc bằng bộ đọc có sẵn của điện thoại (nếu có), rồi ảnh nguyên ở 3 cỡ, rồi cắt 9 vùng chồng nhau để mã QR nhỏ ở góc được phóng to. Tối đa 10 giây rồi báo chụp lại. Thử với ảnh mô phỏng 12 triệu điểm ảnh, mã QR chỉ 6–7% bề ngang, nghiêng, mờ: cũ đọc 2/5, mới 4/5. Camera quét trực tiếp giữ nguyên.
+
+## 19/12/2026 — Trả vé về bản thật
+- Tắt chế độ vé thử nghiệm (`TICKET_TEST_MODE = false`): vé in lại đủ tên công ty, MST, SĐT, tên gói, giá, ngày giờ, lời cảm ơn và mã QR. Không đụng hóa đơn điện tử (vẫn khóa).
