@@ -23,12 +23,9 @@ export function splitGross(gross: number, vat: number): { net: number; tax: numb
   return { net, tax: gross - net }
 }
 
-function paymentOf(methods: string[]) {
-  const cash = methods.some((m) => m.startsWith('Tiền mặt'))
-  const transfer = methods.some((m) => m.startsWith('Chuyển khoản'))
-  if (cash && transfer) return { paymentMethod: '3', paymentMethodName: 'TM/CK' }
-  if (transfer) return { paymentMethod: '2', paymentMethodName: 'CK' }
-  return { paymentMethod: '1', paymentMethodName: 'TM' }
+/** Luôn ghi TM/CK cho giống hóa đơn kế toán xuất tay trên Viettel (chủ chốt 19/12/2026). */
+function paymentOf(_methods: string[]) {
+  return { paymentMethod: '3', paymentMethodName: 'TM/CK' }
 }
 
 export function buildInvoice(i: InvoiceInput) {

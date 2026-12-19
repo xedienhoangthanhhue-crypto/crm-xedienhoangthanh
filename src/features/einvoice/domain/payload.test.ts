@@ -59,18 +59,10 @@ describe('buildInvoice', () => {
     expect(r.payload.itemInfo[1]?.itemName).toContain('Phí bù giờ')
     expect(r.total).toBe(350000)
   })
-  it('thanh toán: tiền mặt → TM, chuyển khoản → CK, trộn → TM/CK', () => {
-    expect(
-      buildInvoice(base([line('A', 1000, 0, 'Tiền mặt (lái xe thu)')])).payload.payments[0]
-        ?.paymentMethodName,
-    ).toBe('TM')
-    expect(
-      buildInvoice(base([line('A', 1000, 0, 'Chuyển khoản')])).payload.payments[0]?.paymentMethodName,
-    ).toBe('CK')
-    expect(
-      buildInvoice(base([line('A', 1000, 0, 'Tiền mặt'), line('B', 1000, 0, 'Chuyển khoản')])).payload
-        .payments[0]?.paymentMethodName,
-    ).toBe('TM/CK')
+  it('thanh toán: luôn ghi TM/CK dù tiền mặt hay chuyển khoản', () => {
+    for (const m of ['Tiền mặt (lái xe thu)', 'Chuyển khoản', 'Tiền mặt']) {
+      expect(buildInvoice(base([line('A', 1000, 0, m)])).payload.payments[0]?.paymentMethodName).toBe('TM/CK')
+    }
   })
   it('không bao giờ có SĐT người mua và không gửi ngày lập', () => {
     const s = JSON.stringify(buildInvoice(base([line('A', 300000)])).payload)

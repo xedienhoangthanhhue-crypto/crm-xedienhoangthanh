@@ -699,3 +699,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Hóa đơn: tên hàng giống kế toán xuất tay
 - Tên hàng trên hóa đơn Viettel chỉ còn tên gói (vd "Tham quan Đại Nội 60 phút"), không còn chữ "Vé xe điện" và mã đơn, giống các hóa đơn 32243–32262 do kế toán xuất tay.
+
+## 19/12/2026 — Hóa đơn: cách thanh toán luôn ghi TM/CK
+- Hóa đơn Viettel luôn ghi "TM/CK" (mã 3), giống hóa đơn kế toán xuất tay, dù khách trả tiền mặt hay chuyển khoản.
