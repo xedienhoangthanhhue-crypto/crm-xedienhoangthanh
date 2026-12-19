@@ -672,3 +672,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 18/12/2026 — Điểm danh: báo lỗi định vị rõ nguyên nhân
 - Lấy vị trí thử GPS chính xác 10 giây, chậm thì tự thử lại bằng định vị thường (20 giây). Bị chặn / ở trong Zalo-Facebook / hết giờ / không có tín hiệu: mỗi trường hợp một câu báo riêng kèm cách xử lý. Máy chủ vẫn kiểm khoảng cách như cũ.
+
+## 19/12/2026 — Qua ngày là dọn hàng chờ (migration 0112)
+- Đơn "Chờ điều xe" của ngày TRƯỚC không còn hiện ở: hàng chờ Điều xe, hàng lượt lái xe, tivi, số đơn chờ, ô "Đang xử lý" của Bán vé, khung chờ ở Bán nhanh. Đơn không bị hủy, không đụng tiền, vẫn tìm được ở "Tất cả" hoặc lọc theo ngày. Đơn đang chạy và đơn chưa thu tiền vẫn hiện như cũ. "Hôm nay" tính theo giờ Việt Nam.

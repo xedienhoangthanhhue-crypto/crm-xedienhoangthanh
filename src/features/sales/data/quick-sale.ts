@@ -36,6 +36,8 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       .from('orders')
       .select('code,customer_name,vehicles_needed,created_at,driver_codes')
       .eq('status', 'Chờ điều xe')
+      // qua ngày là dọn: đơn chờ của ngày trước không hiện (0112)
+      .gte('created_at', `${day}T00:00:00+07:00`)
       .order('created_at'),
     supabase.from('vehicles').select('code', { count: 'exact', head: true }).eq('status', 'Sẵn sàng'),
     supabase.from('driver_status').select('staff_code,state,car_code').eq('day', day),
