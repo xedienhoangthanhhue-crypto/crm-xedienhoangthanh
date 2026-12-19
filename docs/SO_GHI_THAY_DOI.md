@@ -687,3 +687,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Vé: mã QR căn giữa
 - Mã QR xem giờ đón/trả và dòng "Quét mã xem giờ đón, giờ trả và tiền bù giờ" nằm cuối vé (chỉ hiện khi vé có mã QR); mã QR căn giữa cho thẳng với dòng chữ.
+
+## 19/12/2026 — Vé: thêm "(nếu có)" sau dòng quét mã
+- Cuối vé: "Quét mã xem giờ đón, giờ trả và tiền bù giờ (nếu có)".
