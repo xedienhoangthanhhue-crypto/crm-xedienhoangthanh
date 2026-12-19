@@ -705,3 +705,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Địa chỉ "Trần Văn Kỷ"
 - Theo chủ: địa chỉ người bán ghi "Trần Văn Kỷ" cho khớp hồ sơ Viettel. Hóa đơn: sửa cài đặt `einvoice_seller_address` trên database thật. Vé in: sửa trong code.
+
+## 19/12/2026 — Đổi mọi chỗ "Trần Văn Kỳ" thành "Trần Văn Kỷ" (0113)
+- Chủ chốt: "Kỷ" là tên đúng. Đổi tên bãi điểm danh (hàm `private.att_nearest`, migration 0113), nhãn bản đồ xe, hướng dẫn, nút điểm danh, địa chỉ ở i18n. Ghi chú điểm danh cũ trong database giữ nguyên chữ "Kỳ". Tài liệu `docs/legacy` giữ nguyên vì là bản lưu.

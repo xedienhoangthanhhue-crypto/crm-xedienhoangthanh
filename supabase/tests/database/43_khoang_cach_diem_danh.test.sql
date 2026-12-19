@@ -10,7 +10,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000c01","role":"authenticated"}', true);
 set local role authenticated;
-select is(public.attendance_distance(16.475690, 107.571145) ->> 'place', 'Bãi xe Trần Văn Kỳ', 'Đứng tại bãi Trần Văn Kỳ → đúng bãi');
+select is(public.attendance_distance(16.475690, 107.571145) ->> 'place', 'Bãi xe Trần Văn Kỷ', 'Đứng tại bãi Trần Văn Kỷ → đúng bãi');
 select is((public.attendance_distance(16.475690, 107.571145) ->> 'ok')::boolean, true, 'Trong bán kính → ok');
 select is((public.attendance_distance(16.475690, 107.571145) ->> 'distance_m')::int, 0, 'Cách 0 m');
 select is((public.attendance_distance(16.4800, 107.5711) ->> 'ok')::boolean, false, 'Xa bãi → không ok');

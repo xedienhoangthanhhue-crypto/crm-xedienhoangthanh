@@ -22,7 +22,7 @@ const POLL_MS = 15_000
 const PLACES = [
   { id: 'th', name: '🅿️ BÃI XE ĐIỆN THÁI HÒA', lat: 16.4693, lng: 107.5777, dir: 'left' },
   { id: 'dv', name: '📍 BÃI XE DỊCH VỤ · điểm danh', lat: 16.471338, lng: 107.581577, dir: 'right' },
-  { id: 'tvk', name: '📍 BÃI XE TRẦN VĂN KỲ · điểm danh', lat: 16.47569, lng: 107.571145, dir: 'top' },
+  { id: 'tvk', name: '📍 BÃI XE TRẦN VĂN KỶ · điểm danh', lat: 16.47569, lng: 107.571145, dir: 'top' },
   { id: 'bx', name: '🚏 BẾN XE NGUYỄN HOÀNG', lat: 16.466844, lng: 107.582626, dir: 'right' },
 ] as const
 const TONE_COLOR: Record<MapTone, string> = {
@@ -83,7 +83,7 @@ export function GpsMap({ cars, className = 'h-[420px]' }: Props) {
       if (cancelled || !box.current || mapRef.current) return
       leaflet.current = L
       const map = L.map(box.current, { zoomControl: true, minZoom: 13 })
-      // mở ra thấy đủ 4 bãi, chừa chỗ cho ô danh sách xe (trên: Trần Văn Kỳ, trái: Thái Hòa, phải: Dịch vụ / Bến xe)
+      // mở ra thấy đủ 4 bãi, chừa chỗ cho ô danh sách xe (trên: Trần Văn Kỷ, trái: Thái Hòa, phải: Dịch vụ / Bến xe)
       map.fitBounds(L.latLngBounds(PLACES.map((p) => [p.lat, p.lng])), {
         paddingTopLeft: [150, 130],
         paddingBottomRight: [220, 40],

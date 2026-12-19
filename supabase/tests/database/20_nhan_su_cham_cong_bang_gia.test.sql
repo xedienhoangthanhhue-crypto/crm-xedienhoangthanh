@@ -66,7 +66,7 @@ select is((select price from public.routes where code = 'T01'), 320000, 'Giá đ
 select is((select count(*)::int from public.change_log where op = 'PRICING_EDIT' and row_key = 'T01' and old_data is not null), 1, 'Ghi trước/sau và lý do');
 
 -- ===== Chấm công =====
--- Quầy vé tại Trần Văn Kỳ: được; xa: từ chối; giả distance_m: máy chủ ghi đè
+-- Quầy vé tại Trần Văn Kỷ: được; xa: từ chối; giả distance_m: máy chủ ghi đè
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000802","role":"authenticated"}', true);
 set local role authenticated;
 select lives_ok($$select public.attendance_checkin('vao', 16.475690, 107.571145, 20)$$, 'Điểm danh vào ca đúng bãi xe');
@@ -75,7 +75,7 @@ select throws_ok($$select public.attendance_checkin('ra', 16.0, 108.0, 20)$$, 'P
 select lives_ok($$select public.attendance_checkin('ra', 16.46877, 107.57833, 20)$$, 'Quầy vé ra ca trong Đại Nội được');
 reset role;
 select is((select distance_m from public.attendance where staff_code = 'HR-BV' and kind = 'vao'), 0, 'Khoảng cách do máy chủ tính');
-select is((select note from public.attendance where staff_code = 'HR-BV' and kind = 'vao'), 'Bãi xe Trần Văn Kỳ', 'Nơi điểm danh do máy chủ ghi');
+select is((select note from public.attendance where staff_code = 'HR-BV' and kind = 'vao'), 'Bãi xe Trần Văn Kỷ', 'Nơi điểm danh do máy chủ ghi');
 -- giả khoảng cách qua ghi thẳng bảng (bản legacy): trigger vẫn tính lại / từ chối
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000802","role":"authenticated"}', true);
 set local role authenticated;

@@ -6,7 +6,7 @@ export const vi = {
     brandSub: 'Xe Điện Đại Nội Huế',
     roleLabel: 'Vai trò:',
     companyName: 'CTCP ĐT TM Hoàng Thành',
-    address: '19/14 Trần Văn Kỳ, TP. Huế',
+    address: '19/14 Trần Văn Kỷ, TP. Huế',
     hotlineLabel: 'Hotline:',
     hotline: '090 581 1101',
     taxLabel: 'MST:',

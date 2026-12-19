@@ -151,7 +151,7 @@ export const workflows: WorkflowDiagram[] = [
         screen: '/lai-xe',
         details: [
           "Bấm '📍 Điểm danh' rồi 'Vào ca'. Máy hỏi vị trí thì chọn Cho phép.",
-          'Lái xe điểm danh ở Bãi xe Trần Văn Kỳ, Bãi xe Dịch vụ hoặc 46 Đinh Công Tráng (Trường Thêm). Đứng quá xa máy sẽ từ chối.',
+          'Lái xe điểm danh ở Bãi xe Trần Văn Kỷ, Bãi xe Dịch vụ hoặc 46 Đinh Công Tráng (Trường Thêm). Đứng quá xa máy sẽ từ chối.',
           "Cuối ca bấm lại, chọn 'Ra ca'.",
         ],
         shots: [SHOTS.lxDiemDanhNut, SHOTS.lxDiemDanh],

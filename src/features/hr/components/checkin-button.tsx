@@ -51,7 +51,7 @@ export function CheckinButton({
         open={open}
         onClose={() => setOpen(false)}
         title="📍 ĐIỂM DANH"
-        subtitle="Bãi xe Trần Văn Kỳ · Bãi xe Dịch vụ · Lái xe thêm: 46 Đinh Công Tráng · Quầy vé: trong Đại Nội"
+        subtitle="Bãi xe Trần Văn Kỷ · Bãi xe Dịch vụ · Lái xe thêm: 46 Đinh Công Tráng · Quầy vé: trong Đại Nội"
       >
         <div className="space-y-3">
           <p className="text-xs text-slate-600">
