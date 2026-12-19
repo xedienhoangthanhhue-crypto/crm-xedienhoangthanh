@@ -141,8 +141,16 @@ export function ReceiptView({
         </>
       ) : (
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontWeight: 700, fontSize: 14 }}>{COMPANY.name}</div>
-          <div style={{ fontSize: 11 }}>Địa chỉ: {COMPANY.addr}</div>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>
+            CÔNG TY CỔ PHẦN ĐẦU TƯ
+            <br />
+            THƯƠNG MẠI HOÀNG THÀNH
+          </div>
+          <div style={{ fontSize: 11 }}>
+            Địa chỉ: 19/14 Trần Văn Ký, Phường Phú Xuân,
+            <br />
+            Thành phố Huế, Việt Nam
+          </div>
           <div style={{ fontSize: 12 }}>
             <b>MST: {COMPANY.mst}</b>
           </div>

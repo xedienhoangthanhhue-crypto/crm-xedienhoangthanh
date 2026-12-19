@@ -690,3 +690,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Vé: thêm "(nếu có)" sau dòng quét mã
 - Cuối vé: "Quét mã xem giờ đón, giờ trả và tiền bù giờ (nếu có)".
+
+## 19/12/2026 — Vé: xuống dòng tên công ty và địa chỉ
+- Tên công ty: dòng 1 "CÔNG TY CỔ PHẦN ĐẦU TƯ", dòng 2 "THƯƠNG MẠI HOÀNG THÀNH". Địa chỉ: dòng 2 bắt đầu từ "Thành phố Huế, Việt Nam". (Thầy Toán góp ý.)
