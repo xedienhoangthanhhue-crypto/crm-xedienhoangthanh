@@ -678,3 +678,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Bán nhanh nhập SỐ XE thay cho số khách
 - Ô "① SỐ KHÁCH" đổi thành "① SỐ XE" (1–14 xe, nút nhanh 1/2/3/4). Số khách của đơn = số xe × 7; máy chủ vẫn tính số xe và tiền như cũ (AGENTS 16). Không đổi database.
+
+## 19/12/2026 — Quét QR bằng ảnh đọc được nhiều hơn
+- Ảnh chụp/ảnh thư viện: đọc bằng bộ đọc có sẵn của điện thoại (nếu có), rồi ảnh nguyên ở 3 cỡ, rồi cắt 9 vùng chồng nhau để mã QR nhỏ ở góc được phóng to. Tối đa 10 giây rồi báo chụp lại. Thử với ảnh mô phỏng 12 triệu điểm ảnh, mã QR chỉ 6–7% bề ngang, nghiêng, mờ: cũ đọc 2/5, mới 4/5. Camera quét trực tiếp giữ nguyên.

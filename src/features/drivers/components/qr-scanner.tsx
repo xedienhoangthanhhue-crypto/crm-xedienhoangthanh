@@ -1,25 +1,12 @@
 'use client'
 
-import jsQR from 'jsqr'
 import { useEffect, useRef, useState } from 'react'
 import { Portal } from '@/shared/ui/portal'
 import { ticketToken } from '../domain/ticket-qr'
+import { decodeFrame, decodePhoto } from './qr-decode'
 
 /** Ảnh thư viện cũ hơn mức này bị từ chối. */
 const GALLERY_MAX_AGE_MS = 3 * 60_000
-
-function decode(source: CanvasImageSource, width: number, height: number): string | null {
-  if (!width || !height) return null
-  const scale = Math.min(1, 900 / Math.max(width, height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(width * scale)
-  canvas.height = Math.round(height * scale)
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) return null
-  ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
-  const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
-  return jsQR(img.data, img.width, img.height)?.data ?? null
-}
 
 /**
  * Quét mã QR trên vé: mở camera là tự nhận, không phải bấm chụp. Chỉ khi máy không cho mở camera trong trang
@@ -58,7 +45,7 @@ export function QrScanner({
     }
     const tick = () => {
       if (stopped) return
-      const text = decode(video, video.videoWidth, video.videoHeight)
+      const text = decodeFrame(video, video.videoWidth, video.videoHeight)
       const token = text ? ticketToken(text) : null
       if (token) {
         stopped = true
@@ -101,11 +88,15 @@ export function QrScanner({
     }
     setMessage('Đang đọc mã…')
     try {
-      const bmp = await createImageBitmap(file)
-      const text = decode(bmp, bmp.width, bmp.height)
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
+      const text = await decodePhoto(bmp, (t) => ticketToken(t) !== null)
+      bmp.close()
       const token = text ? ticketToken(text) : null
       if (token) done.current(token, viaGallery)
-      else setMessage('Chưa đọc được mã. Chụp lại gần hơn, rõ nét, đủ cả ô vuông.')
+      else
+        setMessage(
+          'Chưa đọc được mã. Chụp lại gần hơn một chút, rõ nét, thấy đủ cả ô vuông QR, tránh bóng chói.',
+        )
     } catch {
       setMessage('Không đọc được ảnh, thử chụp lại.')
     }
