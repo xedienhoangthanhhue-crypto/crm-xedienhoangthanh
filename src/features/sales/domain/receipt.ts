@@ -51,7 +51,7 @@ export const COMPANY = {
   name: 'CÔNG TY CỔ PHẦN ĐẦU TƯ THƯƠNG MẠI HOÀNG THÀNH',
   brand: 'XE ĐIỆN HOÀNG THÀNH HUẾ',
   mst: '3301463399',
-  addr: '19/14 Trần Văn Ký, Phường Phú Xuân, Thành phố Huế, Việt Nam',
+  addr: '19/14 Trần Văn Kỷ, Phường Phú Xuân, Thành phố Huế, Việt Nam',
   phone: '0905811101',
 }
 

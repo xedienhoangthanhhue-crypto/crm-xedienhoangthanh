@@ -702,3 +702,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Hóa đơn: cách thanh toán luôn ghi TM/CK
 - Hóa đơn Viettel luôn ghi "TM/CK" (mã 3), giống hóa đơn kế toán xuất tay, dù khách trả tiền mặt hay chuyển khoản.
+
+## 19/12/2026 — Địa chỉ "Trần Văn Kỷ"
+- Theo chủ: địa chỉ người bán ghi "Trần Văn Kỷ" cho khớp hồ sơ Viettel. Hóa đơn: sửa cài đặt `einvoice_seller_address` trên database thật. Vé in: sửa trong code.

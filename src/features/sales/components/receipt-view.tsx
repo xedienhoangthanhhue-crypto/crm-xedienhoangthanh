@@ -147,7 +147,7 @@ export function ReceiptView({
             THƯƠNG MẠI HOÀNG THÀNH
           </div>
           <div style={{ fontSize: 11 }}>
-            Địa chỉ: 19/14 Trần Văn Ký, Phường Phú Xuân,
+            Địa chỉ: 19/14 Trần Văn Kỷ, Phường Phú Xuân,
             <br />
             Thành phố Huế, Việt Nam
           </div>
