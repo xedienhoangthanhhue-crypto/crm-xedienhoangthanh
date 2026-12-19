@@ -276,6 +276,7 @@ export function ReceiptView({
             role="img"
             aria-label="Mã QR xem giờ đón, giờ trả và tiền bù giờ"
             shapeRendering="crispEdges"
+            style={{ display: 'block', margin: '0 auto' }}
           >
             <rect x={-2} y={-2} width={order.track.size + 4} height={order.track.size + 4} fill="#fff" />
             <path d={order.track.d} fill="#000" />
