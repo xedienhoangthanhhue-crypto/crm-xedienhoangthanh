@@ -201,7 +201,7 @@ export function FinanceScreen({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className={`grid grid-cols-2 gap-3 ${canReconcileAll ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         <Card
           label="Tổng thu"
           value={formatVnd(t.revenue)}
@@ -209,12 +209,15 @@ export function FinanceScreen({
           tone="text-emerald-700"
         />
         <Card label="Chờ đối soát" value={formatVnd(t.pending)} tone="text-amber-700" />
-        <Card
-          label="Chi phí vận hành & hoa hồng CTV"
-          value={formatVnd(t.expenses + t.commission)}
-          sub={`Chi ${formatVnd(t.expenses)} · Hoa hồng ${formatVnd(t.commission)}`}
-          tone="text-rose-700"
-        />
+        {/* Quầy vé (chỉ đối soát đơn của mình) không thấy chi phí và hoa hồng — chủ chốt 19/12/2026 */}
+        {canReconcileAll && (
+          <Card
+            label="Chi phí vận hành & hoa hồng CTV"
+            value={formatVnd(t.expenses + t.commission)}
+            sub={`Chi ${formatVnd(t.expenses)} · Hoa hồng ${formatVnd(t.commission)}`}
+            tone="text-rose-700"
+          />
+        )}
         <Card
           label="Lợi nhuận gộp"
           value={formatVnd(t.gross)}
