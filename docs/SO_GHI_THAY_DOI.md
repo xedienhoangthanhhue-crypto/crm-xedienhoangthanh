@@ -696,3 +696,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Hóa đơn: bỏ mã đơn khỏi tên hàng hóa
 - Tên hàng trên hóa đơn Viettel: "Vé xe điện <tên gói>" (trước có thêm "– mã HD-…"); dòng bù giờ: "Phí bù giờ". Chỉ áp dụng hóa đơn phát hành từ giờ, hóa đơn đã phát hành giữ nguyên.
+
+## 19/12/2026 — Hóa đơn: tên hàng giống kế toán xuất tay
+- Tên hàng trên hóa đơn Viettel chỉ còn tên gói (vd "Tham quan Đại Nội 60 phút"), không còn chữ "Vé xe điện" và mã đơn, giống các hóa đơn 32243–32262 do kế toán xuất tay.

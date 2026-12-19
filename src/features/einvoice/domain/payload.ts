@@ -33,7 +33,7 @@ function paymentOf(methods: string[]) {
 
 export function buildInvoice(i: InvoiceInput) {
   const rows = i.lines.flatMap((l) => [
-    { name: `Vé xe điện ${l.routeName}`, gross: l.ticket },
+    { name: l.routeName, gross: l.ticket },
     ...(l.overtime > 0 ? [{ name: 'Phí bù giờ', gross: l.overtime }] : []),
   ])
   const items = rows.map((r, k) => {
