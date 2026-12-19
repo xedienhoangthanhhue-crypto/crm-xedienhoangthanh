@@ -708,3 +708,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Đổi mọi chỗ "Trần Văn Kỳ" thành "Trần Văn Kỷ" (0113)
 - Chủ chốt: "Kỷ" là tên đúng. Đổi tên bãi điểm danh (hàm `private.att_nearest`, migration 0113), nhãn bản đồ xe, hướng dẫn, nút điểm danh, địa chỉ ở i18n. Ghi chú điểm danh cũ trong database giữ nguyên chữ "Kỳ". Tài liệu `docs/legacy` giữ nguyên vì là bản lưu.
+
+## 19/12/2026 — Hóa đơn: dòng bù giờ giống kế toán (0114)
+- Dòng bù giờ trên hóa đơn Viettel: "Phí phụ trội thời gian sử dụng xe điện (N phút)" (trước là "Phí bù giờ"). Migration 0114 thêm số phút bù giờ vào dữ liệu hóa đơn; mọi kiểm tra khác giữ nguyên như 0111 (khóa tổng vẫn còn).

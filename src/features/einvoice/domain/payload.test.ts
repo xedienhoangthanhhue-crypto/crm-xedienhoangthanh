@@ -56,8 +56,13 @@ describe('buildInvoice', () => {
   it('có bù giờ thì thêm dòng riêng, tổng vẫn khớp', () => {
     const r = buildInvoice(base([line('A', 300000, 50000)]))
     expect(r.payload.itemInfo).toHaveLength(2)
-    expect(r.payload.itemInfo[1]?.itemName).toContain('Phí bù giờ')
+    expect(r.payload.itemInfo[1]?.itemName).toBe('Phí phụ trội thời gian sử dụng xe điện')
     expect(r.total).toBe(350000)
+  })
+  it('dòng bù giờ ghi số phút giống hóa đơn kế toán', () => {
+    const l = { ...line('A', 300000, 120000), overtimeMin: 15 }
+    const r = buildInvoice(base([l]))
+    expect(r.payload.itemInfo[1]?.itemName).toBe('Phí phụ trội thời gian sử dụng xe điện (15 phút)')
   })
   it('thanh toán: luôn ghi TM/CK dù tiền mặt hay chuyển khoản', () => {
     for (const m of ['Tiền mặt (lái xe thu)', 'Chuyển khoản', 'Tiền mặt']) {

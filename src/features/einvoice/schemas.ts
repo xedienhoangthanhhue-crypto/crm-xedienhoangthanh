@@ -91,6 +91,7 @@ export const prepareSchema = z.object({
       route_name: z.string(),
       ticket: z.number(),
       overtime: z.number(),
+      overtime_min: z.number().optional(),
       method: z.string(),
     }),
   ),

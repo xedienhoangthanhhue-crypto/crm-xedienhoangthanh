@@ -63,6 +63,7 @@ export async function runIssue(
       routeName: l.route_name,
       ticket: l.ticket,
       overtime: l.overtime,
+      overtimeMin: l.overtime_min,
       method: l.method,
     })),
   })
