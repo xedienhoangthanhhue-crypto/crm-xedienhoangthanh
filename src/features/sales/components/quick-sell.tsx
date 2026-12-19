@@ -14,11 +14,14 @@ import { vietQrUrl } from '../domain/receipt'
 import {
   COUNTERS,
   carsFor,
+  clampCars,
   clampGuests,
   cleanTax,
   displayTotal,
   isValidTax,
+  MAX_CARS,
   type Payment,
+  SEATS_PER_CAR,
   SOURCES,
   shortRouteName,
 } from '../domain/sale'
@@ -49,8 +52,11 @@ export function QuickSell({
   const router = useRouter()
   const toast = useToast()
   const [pending, start] = useTransition()
-  const [guests, setGuests] = useState(waitEntry?.guests ?? 1)
-  const [guestText, setGuestText] = useState(String(waitEntry?.guests ?? 1))
+  // Quầy nhập SỐ XE (chủ chốt 19/12/2026); số khách của đơn = số xe × 7 (máy chủ vẫn tính số xe và tiền)
+  const initialCars = carsFor(waitEntry?.guests ?? 1)
+  const [carCount, setCarCount] = useState(initialCars)
+  const [carText, setCarText] = useState(String(initialCars))
+  const guests = clampGuests(carCount * SEATS_PER_CAR)
   const [routeCode, setRouteCode] = useState(
     data.routes.find((r) => r.code === waitEntry?.routeCode)?.code ??
       data.routes.find((r) => r.code === 'T02')?.code ??
@@ -106,10 +112,10 @@ export function QuickSell({
   const total = route ? displayTotal(route.price, guests) : 0
   const qrRef = `HT-${requestId.current.slice(0, 6).toUpperCase()}`
 
-  const setGuestsTo = useCallback((v: number) => {
-    const g = clampGuests(v)
-    setGuests(g)
-    setGuestText(String(g))
+  const setCarsTo = useCallback((v: number) => {
+    const n = clampCars(v)
+    setCarCount(n)
+    setCarText(String(n))
   }, [])
 
   /** Gõ đủ SĐT trùng khách CTV: gắn CTV vào đơn (giữ nguyên gói / số khách quầy đã chọn). Bỏ số thì bỏ gắn. */
@@ -131,7 +137,7 @@ export function QuickSell({
 
   function pickLead(m: LeadMatch) {
     setLead(m)
-    setGuestsTo(m.guests)
+    setCarsTo(carsFor(m.guests))
     if (data.routes.some((r) => r.code === m.routeCode)) setRouteCode(m.routeCode)
     setSource('CTV')
     setCtvCode(m.ctvCode)
@@ -227,7 +233,7 @@ export function QuickSell({
         if (!w) toast('Trình duyệt chặn cửa sổ in — cho phép pop-up rồi mở lại vé ở danh sách đơn', 'warning')
         // Về mặc định cho khách tiếp theo
         requestId.current = crypto.randomUUID()
-        setGuestsTo(1)
+        setCarsTo(1)
         setName('')
         setPhone('')
         setInvOn(false)
@@ -266,12 +272,12 @@ export function QuickSell({
       const idx = /^[1-8]$/.test(e.key) ? Number(e.key) - 1 : -1
       const pick = data.routes[idx]
       if (pick) setRouteCode(pick.code)
-      else if (e.key === '+' || e.key === '=') setGuestsTo(guests + 1)
-      else if (e.key === '-') setGuestsTo(guests - 1)
+      else if (e.key === '+' || e.key === '=') setCarsTo(carCount + 1)
+      else if (e.key === '-') setCarsTo(carCount - 1)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [qrOpen, guests, data.routes, setGuestsTo])
+  }, [qrOpen, carCount, data.routes, setCarsTo])
 
   const hint =
     data.queueSize >= cars
@@ -347,12 +353,12 @@ export function QuickSell({
       )}
 
       <div className="bg-white rounded-xl p-4 border border-slate-200">
-        <div className="text-xs font-bold text-slate-500 mb-2">① SỐ KHÁCH</div>
+        <div className="text-xs font-bold text-slate-500 mb-2">① SỐ XE</div>
         <div className="flex items-center gap-3 flex-wrap">
           <button
             type="button"
-            aria-label="Giảm số khách"
-            onClick={() => setGuestsTo(guests - 1)}
+            aria-label="Giảm số xe"
+            onClick={() => setCarsTo(carCount - 1)}
             className="w-14 h-14 rounded-xl bg-slate-100 hover:bg-slate-200 text-3xl font-bold"
           >
             −
@@ -361,33 +367,33 @@ export function QuickSell({
             id="qs-guests"
             type="number"
             min={1}
-            max={99}
-            value={guestText}
-            aria-label="Số khách"
+            max={MAX_CARS}
+            value={carText}
+            aria-label="Số xe"
             onChange={(e) => {
-              setGuestText(e.target.value)
-              setGuests(clampGuests(Number(e.target.value)))
+              setCarText(e.target.value)
+              setCarCount(clampCars(Number(e.target.value)))
             }}
-            onBlur={() => setGuestText(String(guests))}
+            onBlur={() => setCarText(String(carCount))}
             className="w-20 h-14 text-center text-3xl font-extrabold rounded-xl border-2 border-imperial-600"
           />
           <button
             type="button"
-            aria-label="Tăng số khách"
-            onClick={() => setGuestsTo(guests + 1)}
+            aria-label="Tăng số xe"
+            onClick={() => setCarsTo(carCount + 1)}
             className="w-14 h-14 rounded-xl bg-slate-100 hover:bg-slate-200 text-3xl font-bold"
           >
             +
           </button>
           <div className="text-sm">
-            → <b className="text-imperial-700 text-lg">{cars} xe</b>
+            → <b className="text-imperial-700 text-lg">{cars} xe</b> · {guests} khách
           </div>
           <div className="flex gap-1.5 ml-auto">
-            {[2, 4, 7, 14].map((n) => (
+            {[1, 2, 3, 4].map((n) => (
               <button
                 key={n}
                 type="button"
-                onClick={() => setGuestsTo(n)}
+                onClick={() => setCarsTo(n)}
                 className="px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold"
               >
                 {n}
@@ -395,7 +401,7 @@ export function QuickSell({
             ))}
           </div>
         </div>
-        <p className="text-[11px] text-slate-500 mt-2">👶 Trẻ dưới 6 tuổi ngồi chân người lớn không tính.</p>
+        <p className="text-[11px] text-slate-500 mt-2">Mỗi xe tính 7 khách.</p>
       </div>
 
       <div className="bg-white rounded-xl p-4 border border-slate-200">

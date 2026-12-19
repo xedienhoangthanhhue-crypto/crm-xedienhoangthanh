@@ -3,6 +3,14 @@ export const SEATS_PER_CAR = 7
 
 export const MAX_GUESTS = 99
 
+/** Số xe tối đa một đơn (99 khách ÷ 7). */
+export const MAX_CARS = Math.floor(MAX_GUESTS / SEATS_PER_CAR)
+
+export function clampCars(value: number): number {
+  if (!Number.isFinite(value)) return 1
+  return Math.min(MAX_CARS, Math.max(1, Math.trunc(value)))
+}
+
 export function clampGuests(value: number): number {
   if (!Number.isFinite(value)) return 1
   return Math.min(MAX_GUESTS, Math.max(1, Math.trunc(value)))

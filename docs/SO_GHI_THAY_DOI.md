@@ -675,3 +675,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Qua ngày là dọn hàng chờ (migration 0112)
 - Đơn "Chờ điều xe" của ngày TRƯỚC không còn hiện ở: hàng chờ Điều xe, hàng lượt lái xe, tivi, số đơn chờ, ô "Đang xử lý" của Bán vé, khung chờ ở Bán nhanh. Đơn không bị hủy, không đụng tiền, vẫn tìm được ở "Tất cả" hoặc lọc theo ngày. Đơn đang chạy và đơn chưa thu tiền vẫn hiện như cũ. "Hôm nay" tính theo giờ Việt Nam.
+
+## 19/12/2026 — Bán nhanh nhập SỐ XE thay cho số khách
+- Ô "① SỐ KHÁCH" đổi thành "① SỐ XE" (1–14 xe, nút nhanh 1/2/3/4). Số khách của đơn = số xe × 7; máy chủ vẫn tính số xe và tiền như cũ (AGENTS 16). Không đổi database.

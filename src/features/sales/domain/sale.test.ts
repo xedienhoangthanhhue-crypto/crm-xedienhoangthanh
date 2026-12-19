@@ -102,3 +102,13 @@ describe('vé / phiếu thu', () => {
     expect(COMPANY.mst).toBe('3301463399')
   })
 })
+
+describe('nhập số xe', () => {
+  it('số xe nằm trong 1..14, số khách của đơn = số xe × 7 vẫn ra đúng số xe', async () => {
+    const { clampCars, SEATS_PER_CAR, MAX_CARS } = await import('./sale')
+    expect(clampCars(0)).toBe(1)
+    expect(clampCars(99)).toBe(MAX_CARS)
+    expect(MAX_CARS * SEATS_PER_CAR).toBeLessThanOrEqual(99)
+    for (const n of [1, 2, 3, 14]) expect(carsFor(n * SEATS_PER_CAR)).toBe(n)
+  })
+})
