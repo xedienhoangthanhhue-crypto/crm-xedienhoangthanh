@@ -40,11 +40,18 @@ export type SaleInvoice = {
 }
 
 /** Khách đề nghị hóa đơn: xuất NGAY sau khi đơn đã lưu. Lỗi không làm hỏng việc bán; kế toán xử lý tiếp ở màn Hóa đơn điện tử. */
-export async function issueInvoiceForSale(orderCode: string, asked = false): Promise<SaleInvoice> {
+export async function issueInvoiceForSale(
+  orderCode: string,
+  asked = false,
+  email?: string,
+): Promise<SaleInvoice> {
   if (!sinvoiceConfigured())
     return { status: 'bo_qua', message: 'Chưa nối Viettel, kế toán xuất hóa đơn sau' }
   const supabase = await createClient()
-  const prep = await supabase.rpc('einvoice_prepare_sale', { p_order_code: orderCode })
+  const prep = await supabase.rpc('einvoice_prepare_sale', {
+    p_order_code: orderCode,
+    p_email: email ?? null,
+  })
   if (prep.error) return { status: 'loi', message: mapError(prep.error.code, prep.error.message) }
   // Khách lẻ mà công tắc tự xuất đang TẮT: bỏ qua êm
   const skipped = prep.data as { skip?: boolean; locked?: boolean } | null

@@ -723,3 +723,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 20/12/2026 — Chữ trên vé thử nghiệm
 - Khung cảnh báo: "Đây là mẫu thử nghiệm, không có giá trị về vé cũng như hóa đơn". Dưới mã QR thêm dòng "Lái xe quét khi khách vừa lên xe".
+
+## 20/12/2026 — Ô email nhận hóa đơn ở màn bán vé (0115)
+- Màn bán vé, phần hóa đơn công ty: thêm ô "Email nhận hóa đơn" (không bắt buộc). Email chỉ chuyển qua Viettel, không lưu vào đơn.
+- Migration 0115: `einvoice_prepare_sale(p_order_code, p_email default null)`; app cũ gọi 1 tham số vẫn chạy. Kiểm định dạng email ở cả app và database.

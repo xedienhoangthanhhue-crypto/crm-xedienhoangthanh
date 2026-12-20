@@ -35,10 +35,12 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select is(public.einvoice_prepare_sale('EL-0003') ->> 'skip', 'true', 'Khách lẻ khi công tắc tự xuất TẮT thì bỏ qua, không xuất (0104)');
 select throws_ok($$select public.einvoice_prepare('EL-0001', 'X Y Z', '0100109106', 'A B C', null)$$, '42501', null, 'Quầy KHÔNG dùng hàm của kế toán');
-select is(jsonb_array_length(public.einvoice_prepare_sale('EL-0001') -> 'lines'), 2, 'Hóa đơn một đoàn gồm cả 2 vé');
+select throws_ok($$select public.einvoice_prepare_sale('EL-0001', 'khong-phai-email')$$, 'P0001', null, 'Email nhận hóa đơn sai định dạng bị từ chối (0115)');
+select is(jsonb_array_length(public.einvoice_prepare_sale('EL-0001', 'ketoan@thu.vn') -> 'lines'), 2, 'Hóa đơn một đoàn gồm cả 2 vé');
 select throws_ok($$select public.einvoice_prepare_sale('EL-0002')$$, 'P0001', null, 'Vé thứ 2 của đoàn không xuất thêm hóa đơn thứ hai');
 reset role;
 select set_config('el.id', (select id::text from public.einvoices where group_key = '00000000-0000-0000-0000-00000000aaaa'), false);
+select is((select buyer_email from public.einvoices where id = current_setting('el.id')::bigint), 'ketoan@thu.vn', 'Email quầy nhập lúc bán được chuyển vào hóa đơn (0115)');
 
 set local role authenticated;
 select lives_ok($$select public.einvoice_set_payload(current_setting('el.id')::bigint,

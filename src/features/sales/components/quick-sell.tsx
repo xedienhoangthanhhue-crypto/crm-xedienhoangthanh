@@ -72,7 +72,7 @@ export function QuickSell({
   const [phone, setPhone] = useState('')
   const [dups, setDups] = useState<DuplicateOrder[]>([])
   const [invOn, setInvOn] = useState(false)
-  const [inv, setInv] = useState({ company: '', tax: '', address: '', phone: '' })
+  const [inv, setInv] = useState({ company: '', tax: '', address: '', phone: '', email: '' })
   const [moreOpen, setMoreOpen] = useState(!!waitEntry?.name)
   const [error, setError] = useState('')
   const [lead, setLead] = useState<LeadMatch | null>(null)
@@ -202,6 +202,7 @@ export function QuickSell({
                 tax: cleanTax(inv.tax),
                 address: inv.address,
                 phone: inv.phone || undefined,
+                email: inv.email.trim() || undefined,
               }
             : undefined,
         })
@@ -237,7 +238,7 @@ export function QuickSell({
         setName('')
         setPhone('')
         setInvOn(false)
-        setInv({ company: '', tax: '', address: '', phone: '' })
+        setInv({ company: '', tax: '', address: '', phone: '', email: '' })
         setSource('Khách tự đến')
         setCtvCode('')
         setLead(null)
@@ -568,6 +569,15 @@ export function QuickSell({
                 type="tel"
                 placeholder="SĐT liên hệ"
                 className={field}
+              />
+              <input
+                aria-label="Email nhận hóa đơn"
+                value={inv.email}
+                onChange={(e) => setInv({ ...inv, email: e.target.value })}
+                type="email"
+                inputMode="email"
+                placeholder="Email nhận hóa đơn"
+                className={`${field} sm:col-span-2`}
               />
               <input
                 aria-label="Địa chỉ công ty"

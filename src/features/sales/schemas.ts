@@ -9,6 +9,12 @@ export const invoiceSchema = z.object({
   tax: z.string().refine(isValidTax, 'Mã số thuế phải đủ 10 số (hoặc 13 số cho chi nhánh), không có chữ'),
   address: z.string().trim().min(1, 'Nhập địa chỉ công ty'),
   phone: z.string().optional(),
+  email: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .refine((v) => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Email nhận hóa đơn sai định dạng'),
 })
 
 /** Client chỉ gửi LỰA CHỌN (gói, số khách, cách trả). Không có trường tiền (AGENTS 16). */
