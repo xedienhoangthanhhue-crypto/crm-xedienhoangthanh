@@ -48,7 +48,7 @@ export function ReceiptView({
             lineHeight: 1.25,
           }}
         >
-          ĐÂY LÀ MẪU ĐANG THỬ NGHIỆM, CHỈ LƯU HÀNH NỘI BỘ VÀ KHÔNG CÓ GIÁ TRỊ
+          ĐÂY LÀ MẪU THỬ NGHIỆM, KHÔNG CÓ GIÁ TRỊ VỀ VÉ CŨNG NHƯ HÓA ĐƠN
         </div>
         <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 26, marginTop: 12 }}>
           {order.durationMin ? `${order.durationMin} phút` : order.routeName}
@@ -66,6 +66,9 @@ export function ReceiptView({
               <rect x={-2} y={-2} width={order.track.size + 4} height={order.track.size + 4} fill="#fff" />
               <path d={order.track.d} fill="#000" />
             </svg>
+            <div style={{ fontWeight: 700, fontSize: 14, marginTop: 6 }}>
+              Lái xe quét khi khách vừa lên xe
+            </div>
           </div>
         )}
       </div>

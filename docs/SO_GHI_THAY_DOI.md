@@ -720,3 +720,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 20/12/2026 — Bật lại vé in thử nghiệm
 - `TICKET_TEST_MODE = true`: vé in chỉ còn khung cảnh báo "mẫu đang thử nghiệm, chỉ lưu hành nội bộ, không có giá trị", số phút của gói và mã QR (theo yêu cầu chủ). Tắt lại bằng cách đặt `false`.
+
+## 20/12/2026 — Chữ trên vé thử nghiệm
+- Khung cảnh báo: "Đây là mẫu thử nghiệm, không có giá trị về vé cũng như hóa đơn". Dưới mã QR thêm dòng "Lái xe quét khi khách vừa lên xe".
