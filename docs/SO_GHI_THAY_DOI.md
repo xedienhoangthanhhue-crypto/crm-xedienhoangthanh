@@ -714,3 +714,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 19/12/2026 — Đối soát: quầy vé không thấy ô "Chi phí vận hành & hoa hồng CTV"
 - Ô này chỉ hiện với người có quyền đối soát toàn bộ (`finance.reconcile`: Giám đốc, Kế toán…). Quầy vé (chỉ có `finance.reconcile_own`) không thấy ô, màn còn 3 ô: Tổng thu, Chờ đối soát, Lợi nhuận gộp. Đây mới là ẩn trên màn hình; dữ liệu vẫn nằm trong gói trang gửi về máy.
+
+## 20/12/2026 — Tổ trưởng không thấy chữ "Trễ N phút"
+- Màn Ca của tổ (/to-cua-toi) không hiện "Trễ N phút" ở cột Giờ vào. Màn Ca làm việc của quầy/Giám đốc vẫn hiện.

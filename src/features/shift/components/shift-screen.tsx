@@ -172,7 +172,7 @@ export function ShiftScreen({ board, basePath = '/ca-lam-viec' }: { board: Board
                     <td className="p-2">{ROLE_LABEL[p.role] ?? p.role}</td>
                     <td className="p-2 whitespace-nowrap">
                       {hm(p.vao)}
-                      {p.lateMin > 0 && (
+                      {p.lateMin > 0 && !isTeam && (
                         <span className="ml-2 text-amber-700 font-bold">{lateText(p.lateMin)}</span>
                       )}
                     </td>
