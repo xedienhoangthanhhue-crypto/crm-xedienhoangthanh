@@ -717,3 +717,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 20/12/2026 — Tổ trưởng không thấy chữ "Trễ N phút"
 - Màn Ca của tổ (/to-cua-toi) không hiện "Trễ N phút" ở cột Giờ vào. Màn Ca làm việc của quầy/Giám đốc vẫn hiện.
+
+## 20/12/2026 — Bật lại vé in thử nghiệm
+- `TICKET_TEST_MODE = true`: vé in chỉ còn khung cảnh báo "mẫu đang thử nghiệm, chỉ lưu hành nội bộ, không có giá trị", số phút của gói và mã QR (theo yêu cầu chủ). Tắt lại bằng cách đặt `false`.
