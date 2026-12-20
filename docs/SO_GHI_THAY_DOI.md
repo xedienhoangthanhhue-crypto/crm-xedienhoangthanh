@@ -727,3 +727,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 20/12/2026 — Ô email nhận hóa đơn ở màn bán vé (0115)
 - Màn bán vé, phần hóa đơn công ty: thêm ô "Email nhận hóa đơn" (không bắt buộc). Email chỉ chuyển qua Viettel, không lưu vào đơn.
 - Migration 0115: `einvoice_prepare_sale(p_order_code, p_email default null)`; app cũ gọi 1 tham số vẫn chạy. Kiểm định dạng email ở cả app và database.
+
+## 20/12/2026 — Trả vé về kiểu thật
+- `TICKET_TEST_MODE = false`: vé in lại đầy đủ thông tin như vé thật (theo yêu cầu chủ). Vé thử nghiệm vẫn còn trong code, bật lại bằng `true`.
