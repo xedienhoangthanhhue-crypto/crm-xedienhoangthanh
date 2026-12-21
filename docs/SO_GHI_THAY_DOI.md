@@ -749,3 +749,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 21/12/2026 — Trang khách quét QR: tạm gác bù giờ
 - Chuyến quá giờ chỉ ghi "Chuyến đi quá giờ." (đang chạy: "Chuyến đang đi quá giờ."). Bỏ số phút quá, số tiền, câu "phiếu in từ hệ thống" và mã QR chuyển khoản bù giờ. Chủ chốt 21/12/2026 (tạm gác bù giờ). Dữ liệu bù giờ vẫn tính ở máy chủ, chỉ không hiện ra trang khách.
+
+## 21/12/2026 — Chuyển về vé thật
+- `TICKET_TEST_MODE = false` theo yêu cầu chủ: vé in lại đầy đủ thông tin như vé thật. Vé thử (kiểu mới) vẫn còn trong code, bật lại bằng `true`.
