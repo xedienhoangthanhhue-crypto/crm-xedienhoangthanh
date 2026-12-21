@@ -38,15 +38,12 @@ export function ReceiptView({
   if (TICKET_TEST_MODE && mode === 've') {
     return (
       <div style={wrap}>
-        <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 13, letterSpacing: 1 }}>
-          XE ĐIỆN HOÀNG THÀNH · HUẾ
-        </div>
         <div
           style={{
             border: '2px dashed #111',
             borderRadius: 8,
             padding: '8px 10px',
-            margin: '8px 0 0',
+            margin: 0,
             textAlign: 'center',
             fontWeight: 700,
             fontSize: 15,
