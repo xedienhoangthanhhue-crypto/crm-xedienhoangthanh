@@ -341,6 +341,8 @@ export type PublicTrip = {
   /** Số xe và tên lái xe đang chạy vé (rỗng khi xe chưa nhận chuyến) */
   vehicleCodes: string
   driverNames: string
+  /** SĐT lái xe (nhân viên) để khách gọi; rỗng khi xe chưa nhận chuyến */
+  driverPhones: string
   /** Số phút đã chạy tới lúc xem (giờ máy chủ; 0 khi chưa chạy / đã xong) */
   elapsedMin: number
   complaintPhone: string

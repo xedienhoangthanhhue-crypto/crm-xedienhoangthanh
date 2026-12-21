@@ -743,3 +743,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Cùng 0116: trang khách quét QR khi chuyến đang chạy hiện "Đã chạy N phút (gói M phút)" (giờ máy chủ, khóa `elapsed_min`).
 
 ## 21/12/2026 — Vé thử: bỏ dòng "XE ĐIỆN HOÀNG THÀNH · HUẾ" ở đầu vé (chủ yêu cầu).
+
+## 21/12/2026 — Trang khách quét QR hiện SĐT lái xe (0117)
+- Thêm dòng "SĐT lái xe" (số của nhân viên, không phải khách) khi xe đã nhận chuyến. Migration 0117 chỉ thêm khóa `driver_phones` vào `public_trip_status`. Chủ chốt 21/12/2026.

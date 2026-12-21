@@ -1,6 +1,6 @@
 -- 0103: vé công khai chỉ đưa QR + số tiền khi chuyến xong, còn bù giờ chưa thu.
 begin;
-select plan(13);
+select plan(14);
 insert into public.routes (code, name, route_group, duration_min, price) values ('TT1', 'Gói thử 30 phút', 'Nhóm 1', 30, 250000);
 insert into public.app_settings (key, value) values ('bank_code', 'MB'), ('bank_acc', '0123456789'), ('bank_name', 'CONG TY THU')
   on conflict (key) do update set value = excluded.value;
@@ -22,7 +22,8 @@ update public.orders set vehicle_codes = '88', driver_codes = 'TT-LX1' where cod
 select is(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'vehicle_codes', '88', 'Đang chạy: hiện số xe (0116)');
 select is(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'driver_names', 'Lái Xe Thử', 'Đang chạy: hiện tên lái xe (0116)');
 select is(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0002')) ->> 'driver_names', '', 'Chưa gán xe: tên lái xe rỗng (0116)');
-select ok(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'driver_names' not like '%0992%', 'Không lộ SĐT lái xe (0116)');
+select is(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'driver_phones', '0992000099', 'Đang chạy: hiện SĐT lái xe (0117)');
+select is(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0002')) ->> 'driver_phones', '', 'Chưa gán xe: SĐT lái xe rỗng (0117)');
 select ok((public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'elapsed_min')::int between 49 and 51, 'Đang chạy 50 phút: hiện đã chạy ~50 phút (0116)');
 select is((public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0002')) ->> 'elapsed_min')::int, 0, 'Đã xong: không đếm phút đã chạy (0116)');
 select * from finish();
