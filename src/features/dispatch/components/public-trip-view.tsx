@@ -67,7 +67,11 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
           </div>
         ) : (
           <div className="rounded-xl p-3 bg-blue-50 border border-blue-200 text-blue-900 font-semibold">
-            Chuyến chưa kết thúc. Quét lại mã sau khi trả xe để xem tiền bù giờ (nếu có).
+            Chuyến chưa kết thúc.{' '}
+            {trip.startedAt
+              ? `Đã chạy ${trip.elapsedMin} phút${trip.planned ? ` (gói ${trip.planned} phút)` : ''}. `
+              : ''}
+            Quét lại mã sau khi trả xe để xem tiền bù giờ (nếu có).
           </div>
         )}
         {trip.payAmount > 0 && trip.payBank ? (
