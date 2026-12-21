@@ -45,6 +45,11 @@ export type ReceiptMode = 've' | 'bugio'
  * Chủ chốt 18/12/2026: vé đang IN THỬ — bỏ hết thông tin, chỉ còn số phút của gói, mã QR và dòng
  * "mẫu thử nghiệm, không có giá trị". Muốn trả vé về bình thường: đổi thành `false`.
  */
+/** Mẫu số hóa đơn in trên vé: chỉ số đầu ("5/001" → "5"), giống Viettel và hóa đơn kế toán xuất tay (chủ chốt 21/12/2026). */
+export function templateNo(template: string): string {
+  return template.split('/')[0]?.trim() ?? ''
+}
+
 export const TICKET_TEST_MODE = false
 
 export const COMPANY = {
@@ -151,7 +156,7 @@ export function receiptText(
     `Khách: ${o.customerName || 'Khách lẻ'}`,
     `Tuyến: ${o.routeName}`,
     o.ticketInvoice && mode !== 'bugio'
-      ? `Hóa đơn: mẫu ${o.ticketInvoice.template}, ký hiệu ${o.ticketInvoice.series}, số ${o.ticketInvoice.no}`
+      ? `Hóa đơn: mẫu ${templateNo(o.ticketInvoice.template)}, ký hiệu ${o.ticketInvoice.series}, số ${o.ticketInvoice.no}`
       : '',
     mode === 'bugio'
       ? `Đi quá ${o.overtimeMin} phút: ${fmt(v.ot)}`

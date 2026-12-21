@@ -7,6 +7,7 @@ import {
   type ReceiptOrder,
   receiptView,
   TICKET_TEST_MODE,
+  templateNo,
   vndInWords,
 } from '../domain/receipt'
 
@@ -114,8 +115,8 @@ export function ReceiptView({
             <div style={{ fontSize: 11 }}>{formatTimeDate(x.when)}</div>
             {order.ticketInvoice && mode !== 'bugio' && (
               <div style={{ fontSize: 11, fontWeight: 700 }}>
-                Loại mẫu: {order.ticketInvoice.template} · Ký hiệu: {order.ticketInvoice.series} · Số:{' '}
-                {order.ticketInvoice.no}
+                Loại mẫu: {templateNo(order.ticketInvoice.template)} · Ký hiệu: {order.ticketInvoice.series} ·
+                Số: {order.ticketInvoice.no}
               </div>
             )}
           </div>
@@ -186,7 +187,7 @@ export function ReceiptView({
           </div>
           {order.ticketInvoice && (
             <div style={{ fontSize: 11 }}>
-              Loại mẫu: {order.ticketInvoice.template} Ký hiệu: {order.ticketInvoice.series} Số:{' '}
+              Loại mẫu: {templateNo(order.ticketInvoice.template)} Ký hiệu: {order.ticketInvoice.series} Số:{' '}
               {order.ticketInvoice.no}
             </div>
           )}

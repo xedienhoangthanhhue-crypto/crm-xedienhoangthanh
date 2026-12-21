@@ -752,3 +752,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 21/12/2026 — Chuyển về vé thật
 - `TICKET_TEST_MODE = false` theo yêu cầu chủ: vé in lại đầy đủ thông tin như vé thật. Vé thử (kiểu mới) vẫn còn trong code, bật lại bằng `true`.
+
+## 21/12/2026 — Vé: "Loại mẫu" luôn ghi số đầu ("5"), theo hóa đơn chị Tiên xuất tay
+- Thêm `templateNo()`: "5/001" → "5". Dùng ở mọi chỗ in loại mẫu trên vé và nội dung Zalo. Chủ chốt 21/12/2026: lấy mẫu chị Tiên làm chuẩn (file Viettel: Ký hiệu mẫu hóa đơn = 5).
