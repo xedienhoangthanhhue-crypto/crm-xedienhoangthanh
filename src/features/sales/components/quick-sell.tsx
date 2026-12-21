@@ -180,6 +180,10 @@ export function QuickSell({
     setQrOpen(false)
     setError('')
     busy.current = true
+    // Mở sẵn cửa sổ in NGAY lúc bấm (trình duyệt chỉ cho mở khi còn "vừa bấm"; bán nhiều vé xuất nhiều hóa đơn
+    // mất vài giây thì mở sau sẽ bị chặn). Lưu xong mới nạp trang vé vào cửa sổ này.
+    const printWin = window.open('', '_blank', 'width=420,height=700')
+    if (printWin) printWin.document.write('<p style="font:16px sans-serif;padding:16px">Đang lưu vé…</p>')
     start(async () => {
       try {
         const res = await sellAction({
@@ -207,6 +211,7 @@ export function QuickSell({
             : undefined,
         })
         if (!res.ok) {
+          printWin?.close()
           setError(res.error)
           toast(res.error, 'error')
           return
@@ -226,11 +231,9 @@ export function QuickSell({
             'warning',
           )
         // Vé chỉ in SAU khi máy chủ lưu thành công (AGENTS 20)
-        const w = window.open(
-          `/in/ve/${encodeURIComponent(r.code)}?print=1${r.codes.length > 1 ? `&codes=${encodeURIComponent(r.codes.join(','))}` : ''}`,
-          '_blank',
-          'width=420,height=700',
-        )
+        const printUrl = `/in/ve/${encodeURIComponent(r.code)}?print=1${r.codes.length > 1 ? `&codes=${encodeURIComponent(r.codes.join(','))}` : ''}`
+        const w = printWin ?? window.open(printUrl, '_blank', 'width=420,height=700')
+        if (printWin) printWin.location.href = printUrl
         if (!w) toast('Trình duyệt chặn cửa sổ in — cho phép pop-up rồi mở lại vé ở danh sách đơn', 'warning')
         // Về mặc định cho khách tiếp theo
         requestId.current = crypto.randomUUID()
@@ -245,6 +248,7 @@ export function QuickSell({
         setMoreOpen(false)
         router.refresh()
       } catch {
+        printWin?.close()
         const msg = 'CHƯA LƯU ĐƯỢC VÉ. Kiểm tra mạng rồi bấm BÁN lại — không in vé khi chưa lưu được.'
         setError(msg)
         toast(msg, 'error')

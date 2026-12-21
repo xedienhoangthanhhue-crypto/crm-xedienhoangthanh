@@ -758,3 +758,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 21/12/2026 — Màn Bán nhanh: hiện tên lái xe theo ngày
 - "Xe đang chạy": cạnh số xe hiện tên lái xe đang chạy vé (người giữ đơn; không có thì người nhận xe đó trong ngày). "Đang chờ xe": "Đã giao <tên>" thay cho mã NS. Chủ yêu cầu 21/12/2026. Không đổi database.
+
+## 21/12/2026 — Bán nhiều vé: cửa sổ in không bị trình duyệt chặn
+- Lỗi: bán 5 vé một lúc, máy chủ xuất 5 hóa đơn nối tiếp mất vài giây, trình duyệt chặn cửa sổ in (hết "vừa bấm") nên vé lưu mà giấy không ra.
+- Sửa: mở sẵn cửa sổ in ngay lúc bấm BÁN, lưu xong mới nạp trang vé vào; lưu lỗi thì đóng cửa sổ. (quick-sell.tsx)
