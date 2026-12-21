@@ -31,7 +31,6 @@ import { CustomerPhone } from './customer-phone'
 import { EventsPanel } from './events-panel'
 import { CoverForm, FaultForm } from './fault-form'
 import { GroupPanel } from './group-panel'
-import { OvertimeDuePanel } from './overtime-due'
 import { PlacePicker } from './place-picker'
 import { QrScanner } from './qr-scanner'
 import { RoadForm } from './road-form'
@@ -74,7 +73,6 @@ export function DriverScreen({
   events,
   roster,
   routes,
-  overtime,
   waitingTickets,
   groupPanel,
 }: Props) {
@@ -194,7 +192,6 @@ export function DriverScreen({
         </div>
       ) : null}
       {canSelf && <GroupPanel panel={groupPanel} />}
-      {canSelf && <OvertimeDuePanel due={overtime} />}
       {canSelf && (
         <div className="rounded-2xl royal-gradient text-white p-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">

@@ -25,7 +25,7 @@ export default async function LaiXePage() {
   const has = (k: string) => access.permissions.includes(k)
   const [extras, overtime, waitingTickets, mine, needCheckin, groupPanel] = await Promise.all([
     getDriverExtras(has('queue.self')),
-    getOvertimeDue(has('queue.self')),
+    getOvertimeDue(false),
     getWaitingTickets(has('queue.self')),
     getMyAttendance(),
     getNeedCheckin(),
