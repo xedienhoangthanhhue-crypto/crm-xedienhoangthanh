@@ -762,6 +762,3 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 21/12/2026 — Bán nhiều vé: cửa sổ in không bị trình duyệt chặn
 - Lỗi: bán 5 vé một lúc, máy chủ xuất 5 hóa đơn nối tiếp mất vài giây, trình duyệt chặn cửa sổ in (hết "vừa bấm") nên vé lưu mà giấy không ra.
 - Sửa: mở sẵn cửa sổ in ngay lúc bấm BÁN, lưu xong mới nạp trang vé vào; lưu lỗi thì đóng cửa sổ. (quick-sell.tsx)
-
-## 21/12/2026 — Màn lái xe: ẩn khối "Thu tiền bù giờ của khách"
-- Chủ yêu cầu tắt (đang gác bù giờ). Ẩn khỏi màn Lái xe & Hàng lượt, không gọi truy vấn bù giờ nữa. Mã khối giữ nguyên để bật lại khi cần.
