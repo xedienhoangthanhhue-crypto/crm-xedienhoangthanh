@@ -779,3 +779,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Ra ca ngoài phạm vi bãi vẫn cho; ghi chú "Ra ca ngoài phạm vi: cách <bãi> N m" (cột note + distance_m). Không lấy được vị trí (tắt GPS) vẫn ra ca, ghi "Ra ca không lấy được vị trí". VÀO CA vẫn phải trong phạm vi.
 - Test pgTAP 72; test 20 và 54 bỏ dòng khẳng định "ra ca ở xa bị từ chối".
 - (21/12) Lời nhắc ngoại lệ: ra ca ngoài phạm vi hiện thông báo "Đây chỉ là NGOẠI LỆ cho một vài lần…" và dòng nhắc cố định dưới nút Ra ca.
+- (21/12, cập nhật 0119) Ra ca ngoài phạm vi / không lấy được vị trí PHẢI nhập lý do (≥ 3 chữ): hộp điểm danh hiện ô "Lý do" rồi mới ra ca. Ghi chú: "Ra ca ngoài phạm vi: cách <bãi> N m. Lý do: ...". Máy chủ cũng từ chối nếu thiếu lý do. attendance_checkin thêm tham số p_reason.

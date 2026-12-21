@@ -188,6 +188,8 @@ export const checkinSchema = z
     lat: z.number().min(-90).max(90).nullable(),
     lng: z.number().min(-180).max(180).nullable(),
     accuracy: z.number().int().min(0).max(100000).nullable(),
+    /** Lý do ra ca ngoài phạm vi / không có vị trí (0119) */
+    reason: z.string().trim().max(200).optional(),
   })
   .refine((v) => v.kind === 'ra' || (v.lat !== null && v.lng !== null), 'Cần bật định vị để vào ca')
 

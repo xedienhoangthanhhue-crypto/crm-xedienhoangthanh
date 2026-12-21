@@ -181,6 +181,7 @@ export async function checkinAction(input: unknown): Promise<ActionResult<Checki
     p_lat: v.lat as number,
     p_lng: v.lng as number,
     ...(v.accuracy === null ? {} : { p_accuracy: v.accuracy }),
+    ...(v.reason ? { p_reason: v.reason } : {}),
   })
   if (error) return fail(mapError(error.code, error.message))
   const r = (data ?? {}) as {

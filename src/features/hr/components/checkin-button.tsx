@@ -19,11 +19,21 @@ export function CheckinButton({
   who?: Who
 }) {
   const [open, setOpen] = useState(false)
-  const { state, dist, distMsg, measuring, locating, pending, busy, measure, go } = useCheckin(
-    last,
-    skipLocation,
-    who,
-  )
+  const [reason, setReason] = useState('')
+  const {
+    state,
+    dist,
+    distMsg,
+    measuring,
+    locating,
+    pending,
+    busy,
+    measure,
+    go,
+    exit,
+    cancelExit,
+    confirmExit,
+  } = useCheckin(last, skipLocation, who)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: measure chỉ dùng setState ổn định
   useEffect(() => {
@@ -124,9 +134,43 @@ export function CheckinButton({
               {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : 'Ra ca'}
             </button>
           </div>
+          {exit && (
+            <div role="alert" className="rounded-xl border-2 border-amber-400 bg-amber-50 p-3 space-y-2">
+              <div className="text-sm font-bold text-amber-900">{exit.message}</div>
+              <div className="text-xs text-amber-900">
+                Vẫn ra ca được, nhưng phải ghi lý do. Đây chỉ là NGOẠI LỆ vài lần, từ lần sau phải ra ca đúng
+                bãi.
+              </div>
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={2}
+                maxLength={200}
+                placeholder="Lý do ra ca ngoài phạm vi (vd: đưa khách về khách sạn)"
+                className="w-full rounded-lg border border-amber-300 p-2 text-sm"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => confirmExit(reason, () => setOpen(false))}
+                  className="py-2 rounded-lg font-bold text-white bg-slate-700 disabled:opacity-50"
+                >
+                  {pending ? 'Đang ghi…' : 'Xác nhận ra ca'}
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelExit}
+                  className="py-2 rounded-lg font-bold border border-slate-300 bg-white"
+                >
+                  Hủy
+                </button>
+              </div>
+            </div>
+          )}
           <p className="text-xs text-slate-600">
-            Ra ca ngoài bãi điểm danh vẫn được và hệ thống ghi chú lại, nhưng chỉ là ngoại lệ vài lần. Vào ca
-            thì vẫn phải đứng đúng bãi.
+            Ra ca ngoài bãi điểm danh vẫn được nhưng phải ghi lý do và chỉ là ngoại lệ vài lần. Vào ca thì vẫn
+            phải đứng đúng bãi.
           </p>
         </div>
       </Modal>

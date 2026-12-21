@@ -8,6 +8,9 @@ import { checkinAction, checkinDistanceAction, type DistanceResult } from '../ac
 import { type Gender, lateMessage } from '../domain/friendly'
 import { GEO_DENIED, geoErrorMessage, isInAppBrowser } from '../domain/geo'
 
+/** Ra ca ngoài phạm vi / không có vị trí: chờ người dùng nhập lý do rồi mới gửi (0119). */
+export type PendingExit = { lat: number | null; lng: number | null; accuracy: number | null; message: string }
+
 export type Last = { kind: 'vao' | 'ra' | null; at: string | null }
 
 /** Điểm danh dùng chung cho nút trên header và khối "VÀO CA" ở màn Lái xe: đo khoảng cách, gửi điểm danh. */
@@ -42,6 +45,7 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
   const [dist, setDist] = useState<DistanceResult | null>(null)
   const [distMsg, setDistMsg] = useState('')
   const [measuring, setMeasuring] = useState(false)
+  const [exit, setExit] = useState<PendingExit | null>(null)
 
   /** Đo khoảng cách tới bãi điểm danh gần nhất (máy chủ tính). Chưa ghi điểm danh. */
   function measure() {
@@ -74,9 +78,10 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
     lng: number | null,
     accuracy: number | null,
     onDone?: () => void,
+    reason?: string,
   ) {
     start(async () => {
-      const res = await safeAction(checkinAction({ kind, lat, lng, accuracy }))
+      const res = await safeAction(checkinAction({ kind, lat, lng, accuracy, reason }))
       if (!res.ok) {
         toast(res.error, 'error')
         return
@@ -86,7 +91,8 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
       // Ra ca ngoài phạm vi / không có vị trí: máy chủ ghi chú "Ra ca ..." (0119) → nhắc đây chỉ là ngoại lệ
       const exception = kind === 'ra' && res.data.place.startsWith('Ra ca ')
       if (exception) {
-        toast(`Đã ra ca. ${res.data.place}.`, 'warning')
+        setExit(null)
+        toast(`Đã ra ca. ${res.data.place}`, 'warning')
         toast(
           'Đây chỉ là NGOẠI LỆ cho một vài lần. Từ lần sau phải ra ca đúng bãi điểm danh, ra ngoài nhiều lần sẽ bị quản lý nhắc.',
           'warning',
@@ -111,10 +117,10 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
       submit(kind, 0, 0, null, onDone)
       return
     }
+    // Ra ca ở đâu cũng được nhưng ngoài phạm vi / không có vị trí thì phải nhập lý do (0119)
     if (!navigator.geolocation) {
-      // Ra ca ở đâu cũng được: không có định vị vẫn ra ca, máy chủ ghi chú (0119)
       if (kind === 'ra') {
-        submit(kind, null, null, null, onDone)
+        setExit({ lat: null, lng: null, accuracy: null, message: 'Không lấy được vị trí của bạn.' })
         return
       }
       toast('Trình duyệt không hỗ trợ định vị', 'error')
@@ -122,20 +128,29 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
     }
     setLocating(true)
     locate(
-      (pos) => {
-        setLocating(false)
-        submit(
-          kind,
-          pos.coords.latitude,
-          pos.coords.longitude,
-          Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
-          onDone,
-        )
+      async (pos) => {
+        const accuracy = Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null
+        if (kind === 'ra') {
+          const d = await safeAction(
+            checkinDistanceAction({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          )
+          setLocating(false)
+          if (d.ok && !d.data.ok) {
+            setExit({
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy,
+              message: `Bạn đang cách ${d.data.place} khoảng ${d.data.distanceM.toLocaleString('vi-VN')} m, ngoài phạm vi ${d.data.radiusM} m.`,
+            })
+            return
+          }
+        } else setLocating(false)
+        submit(kind, pos.coords.latitude, pos.coords.longitude, accuracy, onDone)
       },
       (message) => {
         setLocating(false)
         if (kind === 'ra') {
-          submit(kind, null, null, null, onDone)
+          setExit({ lat: null, lng: null, accuracy: null, message })
           return
         }
         toast(message, 'error')
@@ -143,5 +158,28 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
     )
   }
 
-  return { state, dist, distMsg, measuring, locating, pending, busy: pending || locating, measure, go }
+  /** Gửi ra ca kèm lý do (sau khi hệ thống báo ngoài phạm vi / không có vị trí). */
+  function confirmExit(reason: string, onDone?: () => void) {
+    if (!exit) return
+    if (reason.trim().length < 3) {
+      toast('Nhập lý do ra ca (ít nhất 3 chữ)', 'warning')
+      return
+    }
+    submit('ra', exit.lat, exit.lng, exit.accuracy, onDone, reason.trim())
+  }
+
+  return {
+    state,
+    dist,
+    distMsg,
+    measuring,
+    locating,
+    pending,
+    busy: pending || locating,
+    measure,
+    go,
+    exit,
+    cancelExit: () => setExit(null),
+    confirmExit,
+  }
 }
