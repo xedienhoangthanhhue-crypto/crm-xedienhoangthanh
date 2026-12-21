@@ -83,10 +83,20 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
       }
       setState({ kind: res.data.kind, at: res.data.at })
       const late = res.data.lateMin > 0 ? ` · trễ ${res.data.lateMin} phút` : ''
-      toast(
-        `${kind === 'vao' ? 'Đã vào ca' : 'Đã ra ca'} tại ${res.data.place}${late}`,
-        res.data.lateMin > 0 ? 'warning' : 'success',
-      )
+      // Ra ca ngoài phạm vi / không có vị trí: máy chủ ghi chú "Ra ca ..." (0119) → nhắc đây chỉ là ngoại lệ
+      const exception = kind === 'ra' && res.data.place.startsWith('Ra ca ')
+      if (exception) {
+        toast(`Đã ra ca. ${res.data.place}.`, 'warning')
+        toast(
+          'Đây chỉ là NGOẠI LỆ cho một vài lần. Từ lần sau phải ra ca đúng bãi điểm danh, ra ngoài nhiều lần sẽ bị quản lý nhắc.',
+          'warning',
+        )
+      } else {
+        toast(
+          `${kind === 'vao' ? 'Đã vào ca' : 'Đã ra ca'} tại ${res.data.place}${late}`,
+          res.data.lateMin > 0 ? 'warning' : 'success',
+        )
+      }
       if (kind === 'vao' && res.data.lateMin > 0 && who) {
         toast(lateMessage(who.gender, who.fullName, res.data.lateMin), 'warning')
       }

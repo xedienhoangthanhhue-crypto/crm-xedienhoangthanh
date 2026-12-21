@@ -124,6 +124,10 @@ export function CheckinButton({
               {locating ? '📡 Đang lấy định vị…' : pending ? 'Đang ghi…' : 'Ra ca'}
             </button>
           </div>
+          <p className="text-xs text-slate-600">
+            Ra ca ngoài bãi điểm danh vẫn được và hệ thống ghi chú lại, nhưng chỉ là ngoại lệ vài lần. Vào ca
+            thì vẫn phải đứng đúng bãi.
+          </p>
         </div>
       </Modal>
     </>
