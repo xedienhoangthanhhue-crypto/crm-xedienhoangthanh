@@ -38,27 +38,40 @@ export function ReceiptView({
   if (TICKET_TEST_MODE && mode === 've') {
     return (
       <div style={wrap}>
+        <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 13, letterSpacing: 1 }}>
+          XE ĐIỆN HOÀNG THÀNH · HUẾ
+        </div>
         <div
           style={{
-            border: '3px solid #111',
-            padding: '10px 8px',
+            border: '2px dashed #111',
+            borderRadius: 8,
+            padding: '8px 10px',
+            margin: '8px 0 0',
             textAlign: 'center',
             fontWeight: 800,
-            fontSize: 20,
-            lineHeight: 1.25,
+            fontSize: 15,
+            lineHeight: 1.3,
           }}
         >
-          ĐÂY LÀ MẪU THỬ NGHIỆM, KHÔNG CÓ GIÁ TRỊ VỀ VÉ CŨNG NHƯ HÓA ĐƠN
+          MẪU THỬ NGHIỆM
+          <div style={{ fontWeight: 600, fontSize: 12, marginTop: 2 }}>
+            Không có giá trị về vé cũng như hóa đơn
+          </div>
         </div>
-        <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 26, marginTop: 12 }}>
-          {order.durationMin ? `${order.durationMin} phút` : order.routeName}
+        <div style={{ textAlign: 'center', margin: '14px 0 4px' }}>
+          <div style={{ fontWeight: 900, fontSize: 38, lineHeight: 1 }}>
+            {order.durationMin ? order.durationMin : order.routeName}
+          </div>
+          {order.durationMin ? (
+            <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: 4, marginTop: 2 }}>PHÚT</div>
+          ) : null}
         </div>
         {order.track && (
-          <div style={{ textAlign: 'center', marginTop: 10 }}>
+          <div style={{ textAlign: 'center', marginTop: 8 }}>
             <svg
               viewBox={`-2 -2 ${order.track.size + 4} ${order.track.size + 4}`}
-              width={140}
-              height={140}
+              width={150}
+              height={150}
               role="img"
               aria-label="Mã QR của vé"
               shapeRendering="crispEdges"
@@ -66,11 +79,24 @@ export function ReceiptView({
               <rect x={-2} y={-2} width={order.track.size + 4} height={order.track.size + 4} fill="#fff" />
               <path d={order.track.d} fill="#000" />
             </svg>
-            <div style={{ fontWeight: 700, fontSize: 14, marginTop: 6 }}>
-              Lái xe quét khi khách vừa lên xe
-            </div>
           </div>
         )}
+        <div
+          style={{
+            background: '#111',
+            color: '#fff',
+            borderRadius: 8,
+            padding: '9px 10px',
+            marginTop: 10,
+            textAlign: 'center',
+            lineHeight: 1.3,
+          }}
+        >
+          <div style={{ fontWeight: 900, fontSize: 16 }}>LÁI XE PHẢI QUÉT VÉ</div>
+          <div style={{ fontWeight: 600, fontSize: 13, marginTop: 2 }}>
+            khi khách đã lên xe và xe chuẩn bị di chuyển
+          </div>
+        </div>
       </div>
     )
   }

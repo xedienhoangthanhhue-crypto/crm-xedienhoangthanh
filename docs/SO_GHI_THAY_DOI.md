@@ -730,3 +730,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 20/12/2026 — Trả vé về kiểu thật
 - `TICKET_TEST_MODE = false`: vé in lại đầy đủ thông tin như vé thật (theo yêu cầu chủ). Vé thử nghiệm vẫn còn trong code, bật lại bằng `true`.
+
+## 21/12/2026 — Thiết kế lại vé thử nghiệm
+- Vé thử (khi bật `TICKET_TEST_MODE`): khung "MẪU THỬ NGHIỆM, không có giá trị về vé cũng như hóa đơn", số phút to, mã QR, khung đen "LÁI XE PHẢI QUÉT VÉ khi khách đã lên xe và xe chuẩn bị di chuyển". Hiện cờ vẫn TẮT (đang bán vé thật).
