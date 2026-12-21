@@ -755,3 +755,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 21/12/2026 — Vé: "Loại mẫu" luôn ghi số đầu ("5"), theo hóa đơn chị Tiên xuất tay
 - Thêm `templateNo()`: "5/001" → "5". Dùng ở mọi chỗ in loại mẫu trên vé và nội dung Zalo. Chủ chốt 21/12/2026: lấy mẫu chị Tiên làm chuẩn (file Viettel: Ký hiệu mẫu hóa đơn = 5).
+
+## 21/12/2026 — Màn Bán nhanh: hiện tên lái xe theo ngày
+- "Xe đang chạy": cạnh số xe hiện tên lái xe đang chạy vé (người giữ đơn; không có thì người nhận xe đó trong ngày). "Đang chờ xe": "Đã giao <tên>" thay cho mã NS. Chủ yêu cầu 21/12/2026. Không đổi database.

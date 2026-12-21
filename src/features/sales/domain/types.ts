@@ -10,6 +10,8 @@ export type RunningOrder = {
   startedAt: string | null
   paid: boolean
   paymentMethod: string
+  /** Tên lái xe chạy vé (theo ngày hôm nay); rỗng nếu chưa biết */
+  driverNames: string
 }
 export type WaitingOrder = {
   code: string
@@ -17,6 +19,8 @@ export type WaitingOrder = {
   vehicles: number
   createdAt: string
   driverCodes: string
+  /** Tên lái xe đã giao (rỗng nếu chưa giao) */
+  driverNames: string
 }
 export type CtvOption = { code: string; name: string }
 

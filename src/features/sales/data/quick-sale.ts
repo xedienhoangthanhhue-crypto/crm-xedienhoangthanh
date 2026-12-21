@@ -13,6 +13,7 @@ type RunningRow = {
   started_at: string | null
   paid: boolean
   payment_method: string | null
+  driver_codes: string | null
 }
 type WaitingRow = {
   code: string
@@ -29,7 +30,7 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
     supabase.from('routes').select('code,name,price,duration_min').eq('active', true).order('code'),
     supabase
       .from('orders')
-      .select('code,route_code,guests,vehicle_codes,started_at,paid,payment_method')
+      .select('code,route_code,guests,vehicle_codes,started_at,paid,payment_method,driver_codes')
       .eq('status', 'Đang chạy')
       .order('started_at'),
     supabase
@@ -61,6 +62,37 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
   const bank: Bank | null =
     bankCode && bankAcc ? { bankCode, bankAcc, bankName: set.get('bank_name') ?? '' } : null
 
+  // Tên lái xe theo ngày: ưu tiên người đang giữ đơn; không có thì lấy người nhận xe đó trong ngày (driver_status)
+  const carDriver = new Map(
+    queueRows.filter((r) => r.car_code).map((r) => [r.car_code as string, r.staff_code]),
+  )
+  const splitCodes = (s: string | null) =>
+    (s ?? '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean)
+  const runningRows = (running.data ?? []) as RunningRow[]
+  const waitingRows = (waiting.data ?? []) as WaitingRow[]
+  const wanted = new Set<string>()
+  for (const o of runningRows) {
+    const own = splitCodes(o.driver_codes)
+    if (own.length) for (const c of own) wanted.add(c)
+    else {
+      const d = carDriver.get((o.vehicle_codes ?? '').trim())
+      if (d) wanted.add(d)
+    }
+  }
+  for (const o of waitingRows) for (const c of splitCodes(o.driver_codes)) wanted.add(c)
+  const names = new Map<string, string>()
+  if (wanted.size > 0) {
+    const { data: st } = await supabase
+      .from('staff')
+      .select('code,full_name')
+      .in('code', [...wanted])
+    for (const s of (st ?? []) as { code: string; full_name: string }[]) names.set(s.code, s.full_name)
+  }
+  const nameOf = (codes: string[]) => codes.map((c) => names.get(c) ?? c).join(', ')
+
   return {
     routes: routeRows.map((r) => ({
       code: r.code,
@@ -68,7 +100,7 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       price: r.price,
       durationMin: r.duration_min,
     })),
-    running: ((running.data ?? []) as RunningRow[]).map((o) => ({
+    running: runningRows.map((o) => ({
       code: o.code,
       routeName: routeByCode.get(o.route_code)?.name ?? o.route_code,
       durationMin: routeByCode.get(o.route_code)?.duration_min ?? null,
@@ -77,13 +109,20 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       startedAt: o.started_at,
       paid: o.paid,
       paymentMethod: o.payment_method ?? '',
+      driverNames: (() => {
+        const own = splitCodes(o.driver_codes)
+        if (own.length) return nameOf(own)
+        const d = carDriver.get((o.vehicle_codes ?? '').trim())
+        return d ? nameOf([d]) : ''
+      })(),
     })),
-    waiting: ((waiting.data ?? []) as WaitingRow[]).map((o) => ({
+    waiting: waitingRows.map((o) => ({
       code: o.code,
       customerName: o.customer_name ?? 'Khách lẻ',
       vehicles: o.vehicles_needed,
       createdAt: o.created_at,
       driverCodes: o.driver_codes ?? '',
+      driverNames: nameOf(splitCodes(o.driver_codes)),
     })),
     readyCars: ready.count ?? 0,
     // lái xe đã vào ca + nhận xe, đang rảnh (quét QR trên vé là nhận chuyến)

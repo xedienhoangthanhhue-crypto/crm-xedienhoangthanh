@@ -40,7 +40,12 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
               className={`flex items-center gap-2 p-2.5 rounded-xl border ${left !== null && left < 0 ? 'border-rose-300 bg-rose-50' : 'border-slate-200'}`}
             >
               <div className="flex-1 min-w-0 text-xs">
-                <div className="font-extrabold text-sm text-blue-800">{o.vehicleCodes || '—'}</div>
+                <div className="font-extrabold text-sm text-blue-800">
+                  {o.vehicleCodes || '—'}
+                  {o.driverNames ? (
+                    <span className="ml-2 font-bold text-slate-800">· {o.driverNames}</span>
+                  ) : null}
+                </div>
                 <div className="truncate text-slate-600">
                   {o.routeName} · {o.guests} khách ·{' '}
                   {left === null ? null : left < 0 ? (
@@ -78,7 +83,7 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
                 </div>
                 <div className="text-slate-600">
                   {o.driverCodes
-                    ? `🔔 Đã giao ${o.driverCodes}, chờ ra đón`
+                    ? `🔔 Đã giao ${o.driverNames || o.driverCodes}, chờ ra đón`
                     : `chờ ${minutesSince(o.createdAt, now)}′`}
                 </div>
               </div>
