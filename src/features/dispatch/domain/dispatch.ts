@@ -338,6 +338,9 @@ export type PublicTrip = {
   /** Số phút quá giờ đầu được miễn (đã trừ trước khi tính tiền) */
   allowanceMin: number
   payBank: { bankCode: string; bankAcc: string; bankName: string } | null
+  /** Số xe và tên lái xe đang chạy vé (rỗng khi xe chưa nhận chuyến) */
+  vehicleCodes: string
+  driverNames: string
   complaintPhone: string
 }
 

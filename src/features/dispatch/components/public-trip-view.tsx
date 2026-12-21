@@ -2,7 +2,7 @@ import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import type { PublicTrip } from '../domain/dispatch'
 
-/** Trang khách quét QR trên vé: giờ đón, giờ trả, số phút quá và tiền bù giờ. Không có tên, SĐT, lái xe. */
+/** Trang khách quét QR trên vé: giờ đón, giờ trả, số phút quá và tiền bù giờ. Có số xe và tên lái xe; không có tên, SĐT khách, SĐT lái xe. */
 export function PublicTripView({ trip }: { trip: PublicTrip }) {
   const back = trip.dropoffAt ?? trip.endedAt
   const done = trip.status === 'Hoàn tất'
@@ -11,6 +11,8 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
     ['Mã vé', trip.code],
     ['Tuyến', trip.routeName.replace(/\s*\(.*\)\s*$/, '')],
     ['Số khách', `${trip.guests} khách · ${trip.vehicles} xe`],
+    ...(trip.vehicleCodes ? ([['Số xe', trip.vehicleCodes]] as [string, string][]) : []),
+    ...(trip.driverNames ? ([['Lái xe', trip.driverNames]] as [string, string][]) : []),
     ['Giờ đón', trip.startedAt ? formatTimeDate(trip.startedAt) : 'Chưa xuất phát'],
     ['Giờ trả', back ? formatTimeDate(back) : trip.startedAt ? 'Chuyến đang chạy' : '—'],
     ['Gói', trip.planned ? `${trip.planned} phút` : 'Không tính giờ'],

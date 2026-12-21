@@ -1,6 +1,6 @@
 -- 0103: vé công khai chỉ đưa QR + số tiền khi chuyến xong, còn bù giờ chưa thu.
 begin;
-select plan(7);
+select plan(11);
 insert into public.routes (code, name, route_group, duration_min, price) values ('TT1', 'Gói thử 30 phút', 'Nhóm 1', 30, 250000);
 insert into public.app_settings (key, value) values ('bank_code', 'MB'), ('bank_acc', '0123456789'), ('bank_name', 'CONG TY THU')
   on conflict (key) do update set value = excluded.value;
@@ -16,5 +16,12 @@ select is((public.public_trip_status((select public_token from public.orders whe
 update public.orders set ot_collected_at = now() where code = 'HD-990301-0001';
 select is((public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0001')) ->> 'pay_amount')::int, 0, 'Lái xe đã thu: hết QR');
 select is((public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0001')) ->> 'allowance_min')::int, private.ot_allowance(), 'Có số phút miễn để hiện "đã trừ"');
+-- 0116: số xe + tên lái xe chỉ hiện khi xe đã nhận chuyến
+insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values ('TT-LX1', 'Lái Xe Thử', '0992000099', 'Lái xe', 'lai_xe', '1', false);
+update public.orders set vehicle_codes = '88', driver_codes = 'TT-LX1' where code in ('HD-990301-0001', 'HD-990301-0003');
+select is(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'vehicle_codes', '88', 'Đang chạy: hiện số xe (0116)');
+select is(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'driver_names', 'Lái Xe Thử', 'Đang chạy: hiện tên lái xe (0116)');
+select is(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0002')) ->> 'driver_names', '', 'Chưa gán xe: tên lái xe rỗng (0116)');
+select ok(public.public_trip_status((select public_token from public.orders where code = 'HD-990301-0003')) ->> 'driver_names' not like '%0992%', 'Không lộ SĐT lái xe (0116)');
 select * from finish();
 rollback;

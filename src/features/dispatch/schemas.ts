@@ -356,6 +356,8 @@ const publicTrip = z.object({
   allowance_min: z.number().default(0),
   pay_amount: z.number().default(0),
   pay_bank: z.object({ code: z.string(), acc: z.string(), name: z.string() }).nullable().default(null),
+  vehicle_codes: z.string().default(''),
+  driver_names: z.string().default(''),
   complaint_phone: z.string(),
 })
 
@@ -385,6 +387,8 @@ export function mapPublicTrip(raw: unknown): PublicTrip | null {
     payBank: v.pay_bank
       ? { bankCode: v.pay_bank.code, bankAcc: v.pay_bank.acc, bankName: v.pay_bank.name }
       : null,
+    vehicleCodes: v.vehicle_codes,
+    driverNames: v.driver_names,
     complaintPhone: v.complaint_phone,
   }
 }

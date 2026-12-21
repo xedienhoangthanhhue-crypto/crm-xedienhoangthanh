@@ -736,3 +736,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 21/12/2026 — Bật vé thử nghiệm kiểu mới
 - `TICKET_TEST_MODE = true` theo yêu cầu chủ: vé in ra là vé thử nghiệm (không có giá trị). Tắt lại bằng `false`.
+
+## 21/12/2026 — Trang khách quét QR hiện số xe và tên lái xe (0116)
+- Trang /ve/<mã> thêm 2 dòng "Số xe" và "Lái xe" khi xe đã nhận chuyến (Đang chạy / Hoàn tất). Chưa nhận chuyến thì không hiện. Không hiện SĐT lái xe.
+- Migration 0116 cập nhật `public_trip_status` (chỉ thêm khóa `vehicle_codes`, `driver_names`).
