@@ -3,7 +3,7 @@ import type { PublicTrip } from '../domain/dispatch'
 
 /**
  * Trang khách quét QR trên vé: giờ đón, giờ trả, số xe, tên và SĐT lái xe (nhân viên); không có tên, SĐT khách.
- * Chủ chốt 21/12/2026: tạm gác bù giờ, chỉ nói chuyến có đi quá giờ, KHÔNG hiện số phút quá, tiền, mã QR trả tiền.
+ * Chủ chốt 21/12/2026: tạm gác bù giờ; hiện số phút đi quá giờ, KHÔNG hiện tiền, mã QR trả tiền.
  */
 export function PublicTripView({ trip }: { trip: PublicTrip }) {
   const back = trip.dropoffAt ?? trip.endedAt
@@ -43,7 +43,7 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
         ) : done ? (
           trip.overtimeMin > 0 ? (
             <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900 font-extrabold">
-              Chuyến đi quá giờ.
+              Chuyến đi quá giờ {trip.overtimeMin} phút.
             </div>
           ) : (
             <div className="rounded-xl p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">
@@ -52,7 +52,7 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
           )
         ) : trip.liveOvertimeMin > 0 ? (
           <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900 font-extrabold">
-            Chuyến đang đi quá giờ.
+            Chuyến đang đi quá giờ {trip.liveOvertimeMin} phút.
           </div>
         ) : (
           <div className="rounded-xl p-3 bg-blue-50 border border-blue-200 text-blue-900 font-semibold">

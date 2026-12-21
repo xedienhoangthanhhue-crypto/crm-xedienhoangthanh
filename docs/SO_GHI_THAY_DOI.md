@@ -765,3 +765,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 21/12/2026 — Màn lái xe: khối bù giờ chỉ báo "trễ giờ" và số phút
 - Chủ chốt: quầy vé thu bù giờ. Lái xe chỉ thấy "Khách đã trễ giờ — Trễ N phút", KHÔNG thấy số tiền, không còn nút thu tiền. Thông báo khi trả khách cũng bỏ số tiền.
+
+## 21/12/2026 — Trang khách quét QR: hiện số phút đi quá giờ (không hiện tiền)
+- Đang chạy quá giờ: "Chuyến đang đi quá giờ N phút." Đã xong quá giờ: "Chuyến đi quá giờ N phút." Vẫn không hiện tiền, không có QR trả tiền (đang gác bù giờ). Số phút do máy chủ tính, không đổi database.
