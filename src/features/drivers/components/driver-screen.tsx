@@ -4,7 +4,6 @@ import { useEffect, useState, useTransition } from 'react'
 import { CheckinInline } from '@/features/hr'
 import { createClient } from '@/lib/supabase/browser'
 import { safeAction } from '@/shared/errors'
-import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
@@ -155,7 +154,7 @@ export function DriverScreen({
       setPlace('')
       if (res.data.overtimeAmount > 0) {
         toast(
-          `⏱️ Khách đi quá ${res.data.overtimeMin} phút — báo khách và thu thêm ${formatVnd(res.data.overtimeAmount)}`,
+          `⏱️ Khách đi trễ giờ ${res.data.overtimeMin} phút — báo khách ra quầy vé để xử lý bù giờ`,
           'warning',
         )
       }
