@@ -9,7 +9,7 @@ import { formatVnd } from '@/shared/lib/format-vnd'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
-import { duplicateCheckAction, sellAction } from '../actions'
+import { duplicateCheckAction, markPrintedAction, sellAction } from '../actions'
 import { vietQrUrl } from '../domain/receipt'
 import {
   COUNTERS,
@@ -77,6 +77,8 @@ export function QuickSell({
   const [error, setError] = useState('')
   const [lead, setLead] = useState<LeadMatch | null>(null)
   const [qrOpen, setQrOpen] = useState(false)
+  // Hộp "Đã in vé chưa?" sau khi bán: các mã vừa bán (0118)
+  const [printAsk, setPrintAsk] = useState<string[] | null>(null)
   // Mã chống bấm đúp: giữ nguyên cho tới khi bán thành công (thử lại khi mất mạng vẫn là MỘT đơn).
   const requestId = useRef(crypto.randomUUID())
   const busy = useRef(false)
@@ -234,6 +236,7 @@ export function QuickSell({
         const printUrl = `/in/ve/${encodeURIComponent(r.code)}?print=1${r.codes.length > 1 ? `&codes=${encodeURIComponent(r.codes.join(','))}` : ''}`
         const w = printWin ?? window.open(printUrl, '_blank', 'width=420,height=700')
         if (printWin) printWin.location.href = printUrl
+        setPrintAsk(r.codes)
         if (!w) toast('Trình duyệt chặn cửa sổ in — cho phép pop-up rồi mở lại vé ở danh sách đơn', 'warning')
         // Về mặc định cho khách tiếp theo
         requestId.current = crypto.randomUUID()
@@ -263,7 +266,7 @@ export function QuickSell({
   sellRef.current = sell
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (qrOpen) return
+      if (qrOpen || printAsk) return
       const el = e.target as HTMLElement
       const tag = el.tagName.toLowerCase()
       const inGuestBox = el.id === 'qs-guests'
@@ -282,7 +285,7 @@ export function QuickSell({
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [qrOpen, carCount, data.routes, setCarsTo])
+  }, [qrOpen, printAsk, carCount, data.routes, setCarsTo])
 
   const hint =
     data.queueSize >= cars
@@ -609,6 +612,61 @@ export function QuickSell({
       <p role="alert" className="text-center text-xs font-semibold text-rose-700 min-h-[1rem]">
         {error}
       </p>
+
+      <Modal
+        open={printAsk !== null}
+        onClose={() => setPrintAsk(null)}
+        title="🖨️ Đã in vé chưa?"
+        subtitle="Nhìn thấy giấy ra đủ rồi mới bấm Đã in rồi"
+        size="max-w-sm"
+      >
+        {printAsk && (
+          <div className="space-y-3 text-center">
+            <div className="text-sm text-slate-700">
+              {printAsk.length > 1 ? `${printAsk.length} vé: ` : 'Vé '}
+              <b>{printAsk.join(', ')}</b>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const first = printAsk[0]
+                  if (!first) return
+                  const more = printAsk.length > 1 ? `&codes=${encodeURIComponent(printAsk.join(','))}` : ''
+                  window.open(
+                    `/in/ve/${encodeURIComponent(first)}?print=1${more}`,
+                    '_blank',
+                    'width=420,height=700',
+                  )
+                }}
+                className="py-3 rounded-xl border-2 border-slate-300 bg-white font-extrabold"
+              >
+                In lại
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const codes = printAsk
+                  setPrintAsk(null)
+                  const res = await safeAction(markPrintedAction(codes))
+                  toast(res.ok ? 'Đã ghi nhận đã in vé' : res.error, res.ok ? 'success' : 'error')
+                  router.refresh()
+                }}
+                className="py-3 rounded-xl bg-emerald-600 text-white font-extrabold"
+              >
+                Đã in rồi
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPrintAsk(null)}
+              className="text-xs text-slate-500 underline"
+            >
+              Để sau (vé sẽ nằm trong danh sách "Chưa in")
+            </button>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={qrOpen}

@@ -112,3 +112,15 @@ export async function duplicateCheckAction(input: unknown): Promise<ActionResult
     })),
   )
 }
+
+/** Quầy xác nhận đã in vé (0118). Máy chủ ghi người bấm + giờ; nhật ký do trigger. */
+export async function markPrintedAction(codes: string[]): Promise<ActionResult<number>> {
+  const list = codes.filter((c) => /^[A-Za-z0-9_-]{1,40}$/.test(c)).slice(0, 50)
+  if (list.length === 0) return fail('Chưa chọn vé nào')
+  const allowed = await requirePermission('ticket.view')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('ticket_mark_printed', { p_codes: list })
+  if (error) return fail('Chưa ghi được "đã in", thử lại')
+  return ok(typeof data === 'number' ? data : 0)
+}

@@ -26,7 +26,7 @@ type WaitingRow = {
 export async function getQuickSaleData(): Promise<QuickSaleData> {
   const supabase = await createClient()
   const day = todayVn()
-  const [routes, running, waiting, ready, queue, ctvs, settings] = await Promise.all([
+  const [routes, running, waiting, ready, queue, ctvs, settings, unprintedRes] = await Promise.all([
     supabase.from('routes').select('code,name,price,duration_min').eq('active', true).order('code'),
     supabase
       .from('orders')
@@ -49,6 +49,7 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       .in('role', ['ctv', 'kinh_doanh'])
       .order('code'),
     supabase.from('app_settings').select('key,value').in('key', ['bank_code', 'bank_acc', 'bank_name']),
+    supabase.rpc('tickets_unprinted'),
   ])
 
   const routeRows = (routes.data ?? []) as RouteRow[]
@@ -133,5 +134,20 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       name: c.full_name,
     })),
     bank,
+    unprinted: (
+      (unprintedRes.data ?? []) as {
+        code: string
+        created_at: string
+        route_name: string | null
+        guests: number
+        status: string
+      }[]
+    ).map((u) => ({
+      code: u.code,
+      createdAt: u.created_at,
+      routeName: u.route_name ?? '',
+      guests: u.guests,
+      status: u.status,
+    })),
   }
 }

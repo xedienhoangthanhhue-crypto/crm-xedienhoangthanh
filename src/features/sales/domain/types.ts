@@ -22,6 +22,14 @@ export type WaitingOrder = {
   /** Tên lái xe đã giao (rỗng nếu chưa giao) */
   driverNames: string
 }
+/** Vé đã lưu nhưng quầy chưa xác nhận "đã in" (0118) */
+export type UnprintedTicket = {
+  code: string
+  createdAt: string
+  routeName: string
+  guests: number
+  status: string
+}
 export type CtvOption = { code: string; name: string }
 
 export type QuickSaleData = {
@@ -34,4 +42,5 @@ export type QuickSaleData = {
   nowMs: number
   ctvs: CtvOption[]
   bank: Bank | null
+  unprinted: UnprintedTicket[]
 }

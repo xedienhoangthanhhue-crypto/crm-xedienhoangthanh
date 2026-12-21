@@ -318,7 +318,7 @@ export function ReceiptView({
             <path d={order.track.d} fill="#000" />
           </svg>
           <div style={{ fontSize: 10, color: '#555' }}>
-            Quét mã xem giờ đón, giờ trả và tiền bù giờ (nếu có)
+            Quét mã xem giờ đón, giờ trả và số phút đi quá giờ (nếu có)
           </div>
         </div>
       )}

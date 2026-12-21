@@ -768,3 +768,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 21/12/2026 — Trang khách quét QR: hiện số phút đi quá giờ (không hiện tiền)
 - Đang chạy quá giờ: "Chuyến đang đi quá giờ N phút." Đã xong quá giờ: "Chuyến đi quá giờ N phút." Vẫn không hiện tiền, không có QR trả tiền (đang gác bù giờ). Số phút do máy chủ tính, không đổi database.
+
+## 21/12/2026 — Xác nhận ĐÃ IN vé + danh sách "Chưa in" (migration 0118)
+- Trình duyệt không biết giấy đã ra thật chưa, nên quầy bấm "Đã in rồi". Sau khi bán hiện hộp "Đã in vé chưa?" (Đã in rồi / In lại / Để sau). Vé chưa xác nhận nằm trong khối đỏ "CÓ N VÉ CHƯA IN" ở trang Bán nhanh (In lại, Đã in rồi, Đã in hết).
+- DB: orders thêm print_pending (mặc định true cho đơn mới, đơn cũ false), printed_at, printed_by; RPC ticket_mark_printed(text[]), tickets_unprinted(); trigger log_orders tự ghi nhật ký. Test pgTAP 71.
+- Hóa đơn vẫn xuất lúc bán, không đợi in. Phím Enter (BÁN) bị chặn khi hộp "Đã in vé chưa?" đang mở.
+- Vé giấy: câu dưới QR đổi thành "Quét mã xem giờ đón, giờ trả và số phút đi quá giờ (nếu có)".

@@ -6,6 +6,7 @@ import { ShowMore } from '@/shared/ui/show-more'
 import { isRoadPay } from '../domain/receipt'
 import { minutesLeft, minutesSince } from '../domain/sale'
 import type { QuickSaleData } from '../domain/types'
+import { UnprintedPanel } from './unprinted-panel'
 
 /** Cột phải màn Bán nhanh: xe đang chạy (đếm ngược, quá giờ đỏ) và đơn đang chờ xe. */
 export function QuickSaleLists({ data }: { data: QuickSaleData }) {
@@ -26,6 +27,7 @@ export function QuickSaleLists({ data }: { data: QuickSaleData }) {
 
   return (
     <div className="space-y-3">
+      <UnprintedPanel tickets={data.unprinted} />
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-4 py-2.5 bg-blue-50 border-b border-blue-100 text-sm font-bold text-blue-900">
           🚗 Xe đang chạy
