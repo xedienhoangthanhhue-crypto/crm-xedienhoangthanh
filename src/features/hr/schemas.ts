@@ -181,12 +181,15 @@ export const attSettingsSchema = z.object({
   grace: z.number().int().min(0).max(120, 'Cho phép trễ tối đa 120 phút'),
   radius: z.number().int().min(30, 'Bán kính từ 30 m').max(1000, 'Bán kính tối đa 1000 m'),
 })
-export const checkinSchema = z.object({
-  kind: z.enum(['vao', 'ra']),
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-  accuracy: z.number().int().min(0).max(100000).nullable(),
-})
+/** Ra ca không lấy được vị trí vẫn ghi được (lat/lng null); vào ca bắt buộc có vị trí (0119). */
+export const checkinSchema = z
+  .object({
+    kind: z.enum(['vao', 'ra']),
+    lat: z.number().min(-90).max(90).nullable(),
+    lng: z.number().min(-180).max(180).nullable(),
+    accuracy: z.number().int().min(0).max(100000).nullable(),
+  })
+  .refine((v) => v.kind === 'ra' || (v.lat !== null && v.lng !== null), 'Cần bật định vị để vào ca')
 
 export const distanceSchema = z.object({
   lat: z.number().min(-90).max(90),

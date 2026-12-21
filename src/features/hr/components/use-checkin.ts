@@ -70,8 +70,8 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
 
   function submit(
     kind: 'vao' | 'ra',
-    lat: number,
-    lng: number,
+    lat: number | null,
+    lng: number | null,
     accuracy: number | null,
     onDone?: () => void,
   ) {
@@ -102,6 +102,11 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
       return
     }
     if (!navigator.geolocation) {
+      // Ra ca ở đâu cũng được: không có định vị vẫn ra ca, máy chủ ghi chú (0119)
+      if (kind === 'ra') {
+        submit(kind, null, null, null, onDone)
+        return
+      }
       toast('Trình duyệt không hỗ trợ định vị', 'error')
       return
     }
@@ -119,6 +124,10 @@ export function useCheckin(last: Last, skipLocation: boolean, who?: Who) {
       },
       (message) => {
         setLocating(false)
+        if (kind === 'ra') {
+          submit(kind, null, null, null, onDone)
+          return
+        }
         toast(message, 'error')
       },
     )

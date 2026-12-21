@@ -178,8 +178,8 @@ export async function checkinAction(input: unknown): Promise<ActionResult<Checki
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('attendance_checkin', {
     p_kind: v.kind,
-    p_lat: v.lat,
-    p_lng: v.lng,
+    p_lat: v.lat as number,
+    p_lng: v.lng as number,
     ...(v.accuracy === null ? {} : { p_accuracy: v.accuracy }),
   })
   if (error) return fail(mapError(error.code, error.message))

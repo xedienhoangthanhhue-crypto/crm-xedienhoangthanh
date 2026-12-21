@@ -774,3 +774,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - DB: orders thêm print_pending (mặc định true cho đơn mới, đơn cũ false), printed_at, printed_by; RPC ticket_mark_printed(text[]), tickets_unprinted(); trigger log_orders tự ghi nhật ký. Test pgTAP 71.
 - Hóa đơn vẫn xuất lúc bán, không đợi in. Phím Enter (BÁN) bị chặn khi hộp "Đã in vé chưa?" đang mở.
 - Vé giấy: câu dưới QR đổi thành "Quét mã xem giờ đón, giờ trả và số phút đi quá giờ (nếu có)".
+
+## 21/12/2026 — Ra ca ở đâu cũng được, ngoài phạm vi thì ghi chú (migration 0119)
+- Ra ca ngoài phạm vi bãi vẫn cho; ghi chú "Ra ca ngoài phạm vi: cách <bãi> N m" (cột note + distance_m). Không lấy được vị trí (tắt GPS) vẫn ra ca, ghi "Ra ca không lấy được vị trí". VÀO CA vẫn phải trong phạm vi.
+- Test pgTAP 72; test 20 và 54 bỏ dòng khẳng định "ra ca ở xa bị từ chối".

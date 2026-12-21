@@ -71,7 +71,6 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select lives_ok($$select public.attendance_checkin('vao', 16.475690, 107.571145, 20)$$, 'Điểm danh vào ca đúng bãi xe');
 select throws_ok($$select public.attendance_checkin('vao', 16.475690, 107.571145, 20)$$, 'P0001', null, 'Điểm danh vào ca lần hai bị từ chối');
-select throws_ok($$select public.attendance_checkin('ra', 16.0, 108.0, 20)$$, 'P0001', null, 'Điểm danh ra ca ở xa bị từ chối');
 select lives_ok($$select public.attendance_checkin('ra', 16.46877, 107.57833, 20)$$, 'Quầy vé ra ca trong Đại Nội được');
 reset role;
 select is((select distance_m from public.attendance where staff_code = 'HR-BV' and kind = 'vao'), 0, 'Khoảng cách do máy chủ tính');
