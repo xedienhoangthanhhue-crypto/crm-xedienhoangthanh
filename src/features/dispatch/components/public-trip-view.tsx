@@ -1,8 +1,10 @@
 import { formatTimeDate } from '@/shared/lib/format-datetime'
-import { formatVnd } from '@/shared/lib/format-vnd'
 import type { PublicTrip } from '../domain/dispatch'
 
-/** Trang khách quét QR trên vé: giờ đón, giờ trả, số phút quá và tiền bù giờ. Có số xe, tên và SĐT lái xe (nhân viên); không có tên, SĐT khách. */
+/**
+ * Trang khách quét QR trên vé: giờ đón, giờ trả, số xe, tên và SĐT lái xe (nhân viên); không có tên, SĐT khách.
+ * Chủ chốt 21/12/2026: tạm gác bù giờ, chỉ nói chuyến có đi quá giờ, KHÔNG hiện số phút quá, tiền, mã QR trả tiền.
+ */
 export function PublicTripView({ trip }: { trip: PublicTrip }) {
   const back = trip.dropoffAt ?? trip.endedAt
   const done = trip.status === 'Hoàn tất'
@@ -40,31 +42,17 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
           </div>
         ) : done ? (
           trip.overtimeMin > 0 ? (
-            <div
-              className={`rounded-xl p-3 border ${trip.overtimeCharged > 0 ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'}`}
-            >
-              <div className="font-extrabold">Đi quá giờ {trip.overtimeMin} phút</div>
-              <div className="mt-1">
-                {trip.waiveStatus === 'cho_duyet'
-                  ? `Đang tạm thu ${formatVnd(trip.overtimeCharged)}, chờ quản lý xác nhận việc miễn.`
-                  : trip.overtimeCharged > 0
-                    ? `${trip.allowanceMin > 0 ? `Đã trừ ${trip.allowanceMin} phút miễn phí cho khách. ` : ''}Tiền bù giờ: ${formatVnd(trip.overtimeCharged)}. Khoản này phải có phiếu in từ hệ thống.`
-                    : 'Không thu tiền bù giờ.'}
-              </div>
+            <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900 font-extrabold">
+              Chuyến đi quá giờ.
             </div>
           ) : (
             <div className="rounded-xl p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">
-              Đúng giờ — không phát sinh bù giờ.
+              Đúng giờ.
             </div>
           )
         ) : trip.liveOvertimeMin > 0 ? (
-          <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900">
-            <div className="font-extrabold">Đang đi quá giờ {trip.liveOvertimeMin} phút</div>
-            <div className="mt-1">
-              {trip.liveOvertimeEst > 0
-                ? `${trip.allowanceMin > 0 ? `Đã trừ ${trip.allowanceMin} phút miễn phí cho khách. ` : ''}Bù giờ tạm tính tới lúc này: ${formatVnd(trip.liveOvertimeEst)}. Số này tăng theo từng phút, số cuối cùng chốt khi trả xe.`
-                : 'Chưa phát sinh tiền bù giờ (còn trong mức được miễn).'}
-            </div>
+          <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900 font-extrabold">
+            Chuyến đang đi quá giờ.
           </div>
         ) : (
           <div className="rounded-xl p-3 bg-blue-50 border border-blue-200 text-blue-900 font-semibold">
@@ -72,25 +60,9 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
             {trip.startedAt
               ? `Đã chạy ${trip.elapsedMin} phút${trip.planned ? ` (gói ${trip.planned} phút)` : ''}. `
               : ''}
-            Quét lại mã sau khi trả xe để xem tiền bù giờ (nếu có).
+            Quét lại mã sau khi trả xe để xem kết quả.
           </div>
         )}
-        {trip.payAmount > 0 && trip.payBank ? (
-          <div className="rounded-xl border-2 border-imperial-800 p-3 text-center space-y-2">
-            <div className="font-extrabold">Quét mã để chuyển khoản bù giờ</div>
-            <div className="text-2xl font-extrabold text-imperial-800">{formatVnd(trip.payAmount)}</div>
-            {/* biome-ignore lint/performance/noImgElement: ảnh QR chuyển khoản của VietQR */}
-            <img
-              alt="Mã QR chuyển khoản bù giờ"
-              className="mx-auto w-56 h-auto"
-              src={`https://img.vietqr.io/image/${encodeURIComponent(trip.payBank.bankCode)}-${encodeURIComponent(trip.payBank.bankAcc)}-compact2.png?${new URLSearchParams({ amount: String(trip.payAmount), addInfo: `${trip.code} tien bu gio`, accountName: trip.payBank.bankName })}`}
-            />
-            <div className="text-xs text-slate-600">
-              Số tiền và nội dung đã điền sẵn, anh/chị chỉ cần xác nhận chuyển. Có thể trả tiền mặt cho lái xe
-              nếu thích.
-            </div>
-          </div>
-        ) : null}
         {trip.complaintPhone ? (
           <p className="text-sm text-slate-700">
             Hotline: <b>{trip.complaintPhone}</b>

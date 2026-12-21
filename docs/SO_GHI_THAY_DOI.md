@@ -746,3 +746,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 21/12/2026 — Trang khách quét QR hiện SĐT lái xe (0117)
 - Thêm dòng "SĐT lái xe" (số của nhân viên, không phải khách) khi xe đã nhận chuyến. Migration 0117 chỉ thêm khóa `driver_phones` vào `public_trip_status`. Chủ chốt 21/12/2026.
+
+## 21/12/2026 — Trang khách quét QR: tạm gác bù giờ
+- Chuyến quá giờ chỉ ghi "Chuyến đi quá giờ." (đang chạy: "Chuyến đang đi quá giờ."). Bỏ số phút quá, số tiền, câu "phiếu in từ hệ thống" và mã QR chuyển khoản bù giờ. Chủ chốt 21/12/2026 (tạm gác bù giờ). Dữ liệu bù giờ vẫn tính ở máy chủ, chỉ không hiện ra trang khách.
