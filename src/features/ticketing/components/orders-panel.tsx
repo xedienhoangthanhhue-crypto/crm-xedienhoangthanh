@@ -419,6 +419,14 @@ export function OrdersPanel({
                 >
                   🖨️ In vé
                 </button>
+                <button
+                  type="button"
+                  title="In vé không có mã QR, dùng khi bán lại vé cho khách mới"
+                  onClick={() => window.open(`/in/ve/${encodeURIComponent(o.code)}?noqr=1`, '_blank')}
+                  className="px-4 py-2 rounded-lg border-2 border-amber-400 bg-amber-50 font-bold"
+                >
+                  🖨️ In không QR
+                </button>
                 {canReceiveCash &&
                   !o.paid &&
                   o.status !== 'Hủy' &&

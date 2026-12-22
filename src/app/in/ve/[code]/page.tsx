@@ -8,13 +8,15 @@ export default async function InVePage({
   searchParams,
 }: {
   params: Promise<{ code: string }>
-  searchParams: Promise<{ mode?: string; print?: string; codes?: string }>
+  searchParams: Promise<{ mode?: string; print?: string; codes?: string; noqr?: string }>
 }) {
   const access = await getAccess()
   if (!access) redirect('/')
   if (!access.permissions.includes('ticket.view')) notFound()
   const { code } = await params
-  const { mode, print, codes } = await searchParams
+  const { mode, print, codes, noqr } = await searchParams
+  // In lại để BÁN LẠI cho khách mới (chủ chốt 22/12/2026): bỏ mã QR (QR dẫn tới chuyến cũ, lái xe không nhận chuyến từ vé này)
+  const strip = <T extends { track?: unknown }>(o: T): T => (noqr === '1' ? { ...o, track: undefined } : o)
   const first = decodeURIComponent(code)
   const found = await getReceiptOrder(first)
   if (!found) notFound()
@@ -26,10 +28,10 @@ export default async function InVePage({
     .slice(0, 15)
   const more = (await Promise.all(rest.map((c) => getReceiptOrder(c))))
     .filter((x): x is NonNullable<typeof x> => x !== null)
-    .map((x) => x.order)
+    .map((x) => strip(x.order))
   return (
     <PrintReceipt
-      order={found.order}
+      order={strip(found.order)}
       mode={mode === 'bugio' ? 'bugio' : 've'}
       bank={found.bank}
       autoPrint={print === '1'}

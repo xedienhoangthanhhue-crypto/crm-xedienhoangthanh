@@ -8,8 +8,8 @@ import { markPrintedAction } from '../actions'
 import type { UnprintedTicket } from '../domain/types'
 
 /** In lại vé: mở cửa sổ in NGAY lúc bấm (trình duyệt chỉ cho mở khi vừa bấm). */
-export function reprintUrl(code: string) {
-  return `/in/ve/${encodeURIComponent(code)}?print=1`
+export function reprintUrl(code: string, noQr = false) {
+  return `/in/ve/${encodeURIComponent(code)}?print=1${noQr ? '&noqr=1' : ''}`
 }
 
 /** Danh sách vé đã lưu nhưng chưa xác nhận "đã in" (0118). Không có vé nào chưa in thì không hiện gì. */
@@ -59,6 +59,14 @@ export function UnprintedPanel({ tickets }: { tickets: UnprintedTicket[] }) {
               className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"
             >
               In lại
+            </button>
+            <button
+              type="button"
+              title="In vé không có mã QR, dùng khi bán lại vé cho khách mới"
+              onClick={() => window.open(reprintUrl(t.code, true), '_blank', 'width=420,height=700')}
+              className="px-3 py-2 rounded-lg border border-amber-400 bg-amber-50 text-xs font-bold"
+            >
+              In không QR
             </button>
             <button
               type="button"

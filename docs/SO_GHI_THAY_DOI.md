@@ -780,3 +780,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Test pgTAP 72; test 20 và 54 bỏ dòng khẳng định "ra ca ở xa bị từ chối".
 - (21/12) Lời nhắc ngoại lệ: ra ca ngoài phạm vi hiện thông báo "Đây chỉ là NGOẠI LỆ cho một vài lần…" và dòng nhắc cố định dưới nút Ra ca.
 - (21/12, cập nhật 0119) Ra ca ngoài phạm vi / không lấy được vị trí PHẢI nhập lý do (≥ 3 chữ): hộp điểm danh hiện ô "Lý do" rồi mới ra ca. Ghi chú: "Ra ca ngoài phạm vi: cách <bãi> N m. Lý do: ...". Máy chủ cũng từ chối nếu thiếu lý do. attendance_checkin thêm tham số p_reason.
+
+## 22/12/2026 — In vé KHÔNG có mã QR để bán lại vé trùng hóa đơn
+- Chủ chốt: 27 vé đã có hóa đơn (trùng với vé máy pod) sẽ in lại và bán cho khách mới, thu tiền, không xuất hóa đơn nữa. QR trên vé cũ dẫn tới chuyến cũ nên in bản KHÔNG có QR.
+- Trang /in/ve/<mã> nhận tham số `?noqr=1` (bỏ QR + câu dưới QR). Nút "In không QR" ở khối "Chưa in" (Bán nhanh) và ở danh sách đơn Bán vé. Vé bán bình thường vẫn có QR; không đổi database.
