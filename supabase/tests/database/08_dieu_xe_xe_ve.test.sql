@@ -294,6 +294,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select is((select (public.trip_preview('HD-990101-0777') ->> 'overtime_min')::int), 0, 'Gói bến xe: chạy quá 40 phút vẫn không có phút bù giờ');
 select is((select (public.trip_preview('HD-990101-0777') ->> 'max_amount')::int), 0, 'Gói bến xe: trần bù giờ 0đ');
+select is((select x ->> 'duration_min' from jsonb_array_elements(public.dispatch_board() -> 'active') x where x ->> 'code' = 'HD-990101-0777'), null, 'Gói bến xe: bảng điều xe không có thời lượng → không đếm ngược / quá giờ');
 select lives_ok($$select public.complete_trip('HD-990101-0777')$$, 'Gói bến xe: bấm XE VỀ không cần lý do');
 reset role;
 select is((select overtime_amount from public.orders where code = 'HD-990101-0777'), 0, 'Gói bến xe: thu bù giờ 0đ');

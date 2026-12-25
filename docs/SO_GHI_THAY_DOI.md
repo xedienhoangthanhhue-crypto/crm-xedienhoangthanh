@@ -796,3 +796,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 25/12/2026 — Gói đón/trả tại bến xe Nguyễn Hoàng không tính bù giờ (migration 0122)
 - Chủ chốt: vé "Đón, trả tại bến xe Nguyễn Hoàng + Tham quan Đại Nội 60/90 phút" (T04, T05) không tính bù giờ.
 - Thêm cột `routes.no_overtime` (T04, T05 = true). `complete_trip`, `trip_preview`, `orders_guard` và `public_trip_status` bỏ qua gói có cờ này: phút quá = 0, tiền bù giờ = 0, khách quét QR không thấy phút trễ. Đếm ngược giờ vẫn giữ. Chỉ áp cho chuyến tính từ nay; đơn đã hoàn tất không đổi. Test 08 thêm 5 dòng.
+
+## 25/12/2026 — Gói bến xe không hiện "Quá giờ" / "Sắp về bãi" (migration 0123)
+- Chủ chốt: chuyến đón/trả tại bến xe Nguyễn Hoàng (T04, T05) đừng báo trễ giờ. Các hàm hiển thị (`dispatch_board`, `driver_board`, `driver_home`, `fleet_list`, `trip_feed`, `dashboard_day`) coi gói có cờ `no_overtime` như gói không có thời lượng: không đếm ngược, không nhãn "Quá giờ N phút" / "Sắp về bãi", không tính vào số chuyến quá giờ ở tổng quan. Test 08 thêm một dòng.
