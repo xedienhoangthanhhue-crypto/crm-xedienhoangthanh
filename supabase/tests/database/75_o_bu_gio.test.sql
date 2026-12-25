@@ -25,7 +25,7 @@ insert into public.orders (code, route_code, guests, vehicles_needed, amount, ov
   ('BG-0001', 'BG1', 7, 1, 460000, 12, 60000, 'Hoàn tất', true, 'Tiền mặt', 'Sau Điện Thái Hòa', 'BG-LX', now(), null, null, null),
   ('BG-0002', 'BG1', 7, 1, 490000, 15, 90000, 'Hoàn tất', true, 'Tiền mặt', 'Sau Điện Thái Hòa', 'BG-LX', now(), 'Công ty ABC', '0100109106', 'Hà Nội'),
   ('BG-0003', 'BG1', 7, 1, 430000, 7, 30000, 'Hoàn tất', true, 'Tiền mặt', 'Sau Điện Thái Hòa', 'BG-LX', now(), null, null, null),
-  ('BG-0004', 'BG1', 7, 1, 430000, 7, 30000, 'Hoàn tất', true, 'Tiền mặt', 'Sau Điện Thái Hòa', 'BG-LX', now() - interval '20 hours', null, null, null);
+  ('BG-0004', 'BG1', 7, 1, 430000, 7, 30000, 'Hoàn tất', true, 'Tiền mặt', 'Sau Điện Thái Hòa', 'BG-LX', now() - interval '26 hours', null, null, null);
 update public.orders set created_at = now() where code like 'BG-000%';
 -- vé BG-0001 đã có hóa đơn lúc bán (400.000đ)
 insert into public.einvoices (group_key, order_codes, transaction_uuid, buyer_company, buyer_address, vat_percent, status, invoice_no, total_with_tax, created_by)
@@ -89,6 +89,8 @@ select lives_ok($$select public.ot_receive('BG-0003', 'Tiền mặt', 'Cửa Hi�
 select is(public.einvoice_prepare_overtime('BG-0003') ->> 'included', 'true', 'Hóa đơn vé đã gồm bù giờ: bỏ qua');
 select lives_ok($$select public.ot_receive('BG-0004', 'Tiền mặt')$$, 'Bản cũ gọi 2 tham số vẫn chạy');
 select throws_ok($$select public.einvoice_prepare_overtime('BG-0004')$$, 'P0001', null, 'Chuyến quá 12 giờ: kế toán xử lý');
+select is((select (x ->> 'today_trip') || '/' || (x ->> 'can_invoice') from jsonb_array_elements(public.ot_collected_today()) x where x ->> 'code' = 'BG-0004'), 'false/false', 'Chuyến ngày cũ hôm nay mới ghi nhận: tách riêng, quầy không xuất hóa đơn');
+select is((select (x ->> 'today_trip') || '/' || (x ->> 'can_invoice') from jsonb_array_elements(public.ot_collected_today()) x where x ->> 'code' = 'BG-0001'), 'true/true', 'Chuyến hôm nay: hiện ở mục Đã thu');
 reset role;
 
 -- công tắc tắt / khóa tổng: không gửi Viettel

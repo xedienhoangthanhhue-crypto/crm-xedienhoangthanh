@@ -817,3 +817,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chủ chốt: thêm phần bù giờ ở chỗ chọn gói để quầy dễ thấy. Dưới 8 gói vé (Bán nhanh, Bán vé) có ô "⏱️ BÙ GIỜ": có xe trả khách trễ giờ thì ô chuyển đỏ, ghi số xe và tổng tiền; bấm vào thấy từng xe, bảng giá và khoản đã thu.
 - Quầy chọn tiền mặt / chuyển khoản → "ĐÃ THU TIỀN & IN VÉ BÙ GIỜ" → `ot_receive` ghi thu + quầy thu (`orders.ot_counter`) → hóa đơn RIÊNG (`einvoices.kind = 'bu_gio'`, cùng khóa tổng và công tắc với hóa đơn vé) → in vé bù giờ. Khoản đã thu mà chưa có số hóa đơn hiện "CHƯA CÓ HÓA ĐƠN" + nút gửi lại (`ot_collected_today`).
 - Chốt ca: tiền bù giờ quầy thu cộng vào tiền mặt / chuyển khoản của quầy đó. Test pgTAP 75.
+
+## 25/12/2026 — Ô "BÙ GIỜ" chỉ hiện chuyến hôm nay (migration 0127)
+- Lỗi của 0126: mục "Đã thu hôm nay" lấy theo giờ bấm "đã nhận" nên hiện cả khoản của chuyến ngày cũ vừa được ghi nhận (11 khoản của 17–22/12), kèm nút "Xuất hóa đơn" mà máy chủ không cho dùng (quá 12 giờ).
+- `ot_collected_today` trả thêm `today_trip`, `can_invoice`. Màn hình: "Đã thu hôm nay" và cảnh báo thiếu hóa đơn chỉ tính chuyến hôm nay; khoản ngày cũ gộp một dòng chữ nhỏ "kế toán xử lý". Mỗi khoản có thêm mã vé. Không đổi tiền, không đổi chốt ca. Test pgTAP 75.

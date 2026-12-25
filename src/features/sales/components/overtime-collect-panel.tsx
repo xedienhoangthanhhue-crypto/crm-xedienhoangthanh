@@ -23,7 +23,7 @@ const missingInvoice = (d: OvertimeDone) => !d.invoiceNo && !d.inTicketInvoice
  */
 export function OvertimeCollectPanel({
   due,
-  done,
+  done: collected,
   rates,
   bank,
 }: {
@@ -32,6 +32,8 @@ export function OvertimeCollectPanel({
   rates: OvertimeRate[]
   bank: Bank | null
 }) {
+  const done = collected.filter((d) => d.todayTrip)
+  const old = collected.filter((d) => !d.todayTrip)
   const toast = useToast()
   const router = useRouter()
   const [pending, start] = useTransition()
@@ -281,6 +283,7 @@ export function OvertimeCollectPanel({
                         <span className="block">
                           Xe {d.cars || '—'} · <b>{formatVnd(d.amount)}</b>
                         </span>
+                        <span className="block text-slate-500">{d.code}</span>
                         {missingInvoice(d) ? (
                           <span className="block font-bold text-rose-700">⚠️ CHƯA CÓ HÓA ĐƠN</span>
                         ) : (
@@ -289,7 +292,7 @@ export function OvertimeCollectPanel({
                           </span>
                         )}
                       </span>
-                      {missingInvoice(d) && (
+                      {missingInvoice(d) && d.canInvoice && (
                         <button
                           type="button"
                           disabled={pending}
@@ -310,6 +313,12 @@ export function OvertimeCollectPanel({
                   ))}
                 </div>
               </div>
+            )}
+            {old.length > 0 && (
+              <p className="p-2 rounded-lg bg-slate-50 text-[11px] text-slate-600">
+                Ngoài ra có {old.length} khoản của chuyến ngày trước, hôm nay mới ghi nhận (
+                {formatVnd(old.reduce((s, d) => s + d.amount, 0))}). Kế toán xử lý, quầy không cần bấm gì.
+              </p>
             )}
             {rates.length > 0 && (
               <div>

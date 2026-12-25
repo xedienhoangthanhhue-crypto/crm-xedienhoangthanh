@@ -52,6 +52,10 @@ export type OvertimeDone = {
   amount: number
   cars: string
   at: string
+  /** Chuyến chạy hôm nay; false = khoản của ngày cũ hôm nay mới ghi nhận (kế toán xử lý) */
+  todayTrip: boolean
+  /** Còn trong 12 giờ: quầy xuất được hóa đơn */
+  canInvoice: boolean
   /** Rỗng = chưa có số hóa đơn */
   invoiceNo: string
   /** Hóa đơn vé đã gồm bù giờ nên không cần hóa đơn riêng */

@@ -133,6 +133,8 @@ const otDoneRows = z.array(
     amount: z.number(),
     cars: z.string(),
     at: z.string(),
+    today_trip: z.boolean(),
+    can_invoice: z.boolean(),
     invoice_no: z.string(),
     in_ticket_invoice: z.boolean(),
   }),
@@ -146,6 +148,8 @@ export function mapOvertimeDone(raw: unknown): OvertimeDone[] {
     amount: r.amount,
     cars: r.cars,
     at: r.at,
+    todayTrip: r.today_trip,
+    canInvoice: r.can_invoice,
     invoiceNo: r.invoice_no,
     inTicketInvoice: r.in_ticket_invoice,
   }))
