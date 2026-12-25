@@ -300,12 +300,13 @@ export const workflows: WorkflowDiagram[] = [
       {
         title: 'Quầy thu tiền và in vé bù giờ',
         role: 'Bán vé',
-        action: "Dưới 8 gói vé, bấm ô '⏱️ BÙ GIỜ', rồi bấm 'THU …đ' của xe đó.",
+        action:
+          "Khung '⏱️ BÙ GIỜ' dưới 8 gói vé: bấm ô mức trễ đang viền đỏ (có ghi số xe). Nhiều xe cùng mức thì chọn đúng xe rồi bấm 'THU …đ'.",
         screen: '/ban-nhanh',
         details: [
           "Chọn 'Tiền mặt' hoặc 'Chuyển khoản' (khách quét mã công ty), xem đúng quầy đang thu.",
           "Cầm đủ tiền rồi mới bấm '✅ ĐÃ THU TIỀN & IN VÉ BÙ GIỜ'. Máy lưu, xuất hóa đơn riêng rồi in vé.",
-          "In hỏng hoặc hết giấy: trong ô BÙ GIỜ, mục 'Đã thu hôm nay' → 'In lại'.",
+          "In hỏng hoặc hết giấy: khung BÙ GIỜ, bấm 'Xem tất cả / In lại', mục 'Đã thu hôm nay' → 'In lại'.",
           'Khoản của ngày trước chưa thu: xử lý ở Đối soát.',
         ],
         caution: 'Chưa thu thì đơn không đối soát được. Người lái chính chuyến đó không được tự xác nhận.',

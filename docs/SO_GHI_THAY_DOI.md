@@ -821,3 +821,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 25/12/2026 — Ô "BÙ GIỜ" chỉ hiện chuyến hôm nay (migration 0127)
 - Lỗi của 0126: mục "Đã thu hôm nay" lấy theo giờ bấm "đã nhận" nên hiện cả khoản của chuyến ngày cũ vừa được ghi nhận (11 khoản của 17–22/12), kèm nút "Xuất hóa đơn" mà máy chủ không cho dùng (quá 12 giờ).
 - `ot_collected_today` trả thêm `today_trip`, `can_invoice`. Màn hình: "Đã thu hôm nay" và cảnh báo thiếu hóa đơn chỉ tính chuyến hôm nay; khoản ngày cũ gộp một dòng chữ nhỏ "kế toán xử lý". Mỗi khoản có thêm mã vé. Không đổi tiền, không đổi chốt ca. Test pgTAP 75.
+
+## 25/12/2026 — Bù giờ hiện từng ô như ô vé
+- Chủ chốt: "làm như vé bán luôn nhưng nằm dưới hoặc trong ngoặc để đỡ nhầm". Khung riêng viền nét đứt dưới 8 gói, 6 ô "(Bù giờ) Trễ … phút" + giá theo `overtime_rates`.
+- Có xe trễ thì ô đúng mức viền đỏ, ghi số xe; bấm ô là mở thẳng phần thu tiền của xe đó (nhiều xe cùng mức thì chọn xe). Không bán bù giờ rời: phải gắn với chuyến đã trả khách để không thu / xuất hóa đơn hai lần. Tiền vẫn do máy chủ tính. Ô bù giờ không có phím tắt.

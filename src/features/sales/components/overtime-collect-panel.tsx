@@ -9,16 +9,22 @@ import { formatVnd } from '@/shared/lib/format-vnd'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import { type Bank, vietQrUrl } from '../domain/receipt'
-import { COUNTER_KEY, COUNTERS, PAYMENTS, type Payment } from '../domain/sale'
+import { COUNTER_KEY, COUNTERS, overtimeLevel, PAYMENTS, type Payment } from '../domain/sale'
 import type { OvertimeDone, OvertimeDue, OvertimeRate } from '../domain/types'
 
 type Counter = (typeof COUNTERS)[number]['value']
 const slipUrl = (code: string) => `/in/ve/${encodeURIComponent(code)}?mode=bugio&print=1`
 const POPUP = 'width=420,height=700'
+const rangeLabel = (rates: OvertimeRate[], i: number) => {
+  const from = rates[i]?.fromMin
+  const next = rates[i + 1]?.fromMin
+  return next ? `Trễ ${from}–${next - 1} phút` : `Trễ từ ${from} phút`
+}
 const missingInvoice = (d: OvertimeDone) => !d.invoiceNo && !d.inTicketInvoice
 
 /**
- * Ô "BÙ GIỜ" dưới các gói vé (chủ chốt 25/12/2026): lái xe trả khách trễ giờ là ô chuyển đỏ, quầy bấm vào để thu.
+ * Khung "BÙ GIỜ" dưới các gói vé (chủ chốt 25/12/2026): mỗi mức trễ là một ô như ô vé, nằm khung riêng để khỏi nhầm.
+ * Lái xe trả khách trễ giờ thì ô đúng mức chuyển đỏ kèm số xe; bấm ô là thu của xe đó.
  * Quầy chỉ chọn cách khách trả; số phút và số tiền do máy chủ chốt, quầy không sửa / miễn được.
  */
 export function OvertimeCollectPanel({
@@ -39,6 +45,8 @@ export function OvertimeCollectPanel({
   const [pending, start] = useTransition()
   const [open, setOpen] = useState(false)
   const [target, setTarget] = useState<OvertimeDue | null>(null)
+  /** Mức vừa bấm; null = xem tất cả */
+  const [level, setLevel] = useState<number | null>(null)
   const [method, setMethod] = useState<Payment>('Tiền mặt')
   const [counter, setCounter] = useState<Counter>(COUNTERS[0].value)
   const busy = useRef(false)
@@ -49,6 +57,15 @@ export function OvertimeCollectPanel({
   function close() {
     setOpen(false)
     setTarget(null)
+    setLevel(null)
+  }
+
+  function openLevel(fromMin: number) {
+    const cars = due.filter((d) => overtimeLevel(rates, d.minutes) === fromMin)
+    const only = cars.length === 1 ? cars[0] : undefined
+    setLevel(fromMin)
+    if (only && !only.pendingApproval) pick(only)
+    setOpen(true)
   }
 
   function pick(r: OvertimeDue) {
@@ -74,6 +91,7 @@ export function OvertimeCollectPanel({
           return
         }
         setTarget(null)
+        setLevel(null)
         const inv = res.data.invoice
         toast(
           inv.status === 'da_phat_hanh'
@@ -117,37 +135,70 @@ export function OvertimeCollectPanel({
 
   const qr = target ? vietQrUrl(bank, target.amount, `${target.code} tien bu gio`) : ''
   const hot = due.length > 0
+  const shown = level === null ? due : due.filter((d) => overtimeLevel(rates, d.minutes) === level)
+  const levelIndex = rates.findIndex((r) => r.fromMin === level)
 
   return (
     <div data-no-sell-key className="mt-2">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={`w-full p-3 rounded-xl border-2 text-left flex items-center gap-3 ${hot ? 'border-rose-600 bg-rose-50 ring-2 ring-rose-300' : 'border-amber-400 bg-amber-50 hover:border-amber-600'}`}
+      <div
+        className={`p-3 rounded-xl border-2 border-dashed ${hot ? 'border-rose-500 bg-rose-50/60' : 'border-amber-400 bg-amber-50/60'}`}
       >
-        <span className="text-2xl" aria-hidden="true">
-          ⏱️
-        </span>
-        <span className="flex-1 min-w-0">
-          <span className="block text-sm font-extrabold text-slate-900">BÙ GIỜ (khách trễ giờ)</span>
-          <span className={`block text-xs font-bold ${hot ? 'text-rose-700' : 'text-slate-600'}`}>
-            {hot ? `${due.length} xe cần thu · ${formatVnd(total)}` : 'Chưa có xe nào cần thu'}
-          </span>
-          {noInvoice > 0 && (
-            <span className="block text-xs font-bold text-rose-700">⚠️ {noInvoice} khoản chưa có hóa đơn</span>
-          )}
-        </span>
-        <span
-          className={`px-3 py-2 rounded-lg text-xs font-extrabold whitespace-nowrap ${hot ? 'bg-rose-600 text-white' : 'bg-white border border-amber-400 text-amber-900'}`}
-        >
-          {hot ? 'BẤM ĐỂ THU' : 'XEM'}
-        </span>
-      </button>
+        <div className="flex items-center gap-2 mb-2">
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-extrabold text-slate-900">⏱️ BÙ GIỜ (chỉ bấm khi khách trễ giờ)</div>
+            <div className={`text-xs font-bold ${hot ? 'text-rose-700' : 'text-slate-600'}`}>
+              {hot ? `${due.length} xe cần thu · ${formatVnd(total)}` : 'Chưa có xe nào cần thu'}
+            </div>
+            {noInvoice > 0 && (
+              <div className="text-xs font-bold text-rose-700">⚠️ {noInvoice} khoản chưa có hóa đơn</div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap bg-white border border-slate-300 text-slate-700"
+          >
+            Xem tất cả / In lại
+          </button>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+          {rates.map((r, i) => {
+            const cars = due.filter((d) => overtimeLevel(rates, d.minutes) === r.fromMin)
+            const on = cars.length > 0
+            return (
+              <button
+                key={r.fromMin}
+                type="button"
+                onClick={() => openLevel(r.fromMin)}
+                className={`p-2.5 rounded-xl border-2 text-left bg-white ${on ? 'border-rose-600 ring-2 ring-rose-300' : 'border-amber-200 hover:border-amber-500'}`}
+              >
+                <div className="text-xs font-bold text-slate-900 leading-tight">
+                  (Bù giờ) {rangeLabel(rates, i)}
+                </div>
+                <div className={`text-sm font-extrabold mt-1 ${on ? 'text-rose-700' : 'text-amber-800'}`}>
+                  {formatVnd(r.amount)}
+                </div>
+                {on && (
+                  <div className="text-[11px] font-bold text-rose-700">
+                    👉 Xe {cars.map((d) => d.cars || '—').join(', ')}
+                  </div>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      </div>
 
       <Modal
         open={open}
         onClose={close}
-        title={target ? `Thu bù giờ · ${target.code}` : '⏱️ Bù giờ hôm nay'}
+        title={
+          target
+            ? `Thu bù giờ · ${target.code}`
+            : levelIndex >= 0
+              ? `⏱️ Bù giờ · ${rangeLabel(rates, levelIndex)}`
+              : '⏱️ Bù giờ hôm nay'
+        }
         size="max-w-md"
       >
         {target ? (
@@ -219,7 +270,10 @@ export function OvertimeCollectPanel({
             <button
               type="button"
               disabled={pending}
-              onClick={() => setTarget(null)}
+              onClick={() => {
+                setTarget(null)
+                setLevel(null)
+              }}
               className="w-full py-2 text-xs font-bold text-slate-600 underline"
             >
               Quay lại danh sách
@@ -228,14 +282,15 @@ export function OvertimeCollectPanel({
         ) : (
           <div className="space-y-3 text-sm">
             <div>
-              <div className="text-xs font-bold text-slate-500 mb-1.5">CẦN THU ({due.length})</div>
-              {due.length === 0 && (
+              <div className="text-xs font-bold text-slate-500 mb-1.5">CẦN THU ({shown.length})</div>
+              {shown.length === 0 && (
                 <p className="p-3 rounded-xl bg-slate-50 text-xs text-slate-600">
-                  Chưa có xe nào. Lái xe bấm trả khách mà khách trễ giờ thì xe đó tự hiện ở đây.
+                  Chưa có xe nào{level === null ? '' : ' trễ mức này'}. Nhắc lái xe bấm TRẢ KHÁCH, xe sẽ tự
+                  hiện ở đây rồi mới thu.
                 </p>
               )}
               <div className="space-y-2">
-                {due.map((r) => (
+                {shown.map((r) => (
                   <div
                     key={r.code}
                     className="flex items-center gap-3 p-3 rounded-xl border border-rose-300 bg-rose-50"
@@ -268,7 +323,16 @@ export function OvertimeCollectPanel({
                 ))}
               </div>
             </div>
-            {done.length > 0 && (
+            {level !== null && (
+              <button
+                type="button"
+                onClick={() => setLevel(null)}
+                className="w-full py-2 text-xs font-bold text-slate-600 underline"
+              >
+                Xem tất cả xe trễ giờ hôm nay
+              </button>
+            )}
+            {level === null && done.length > 0 && (
               <div>
                 <div className="text-xs font-bold text-slate-500 mb-1.5">
                   ĐÃ THU HÔM NAY ({done.length}) · {formatVnd(done.reduce((s, d) => s + d.amount, 0))}
@@ -314,13 +378,13 @@ export function OvertimeCollectPanel({
                 </div>
               </div>
             )}
-            {old.length > 0 && (
+            {level === null && old.length > 0 && (
               <p className="p-2 rounded-lg bg-slate-50 text-[11px] text-slate-600">
                 Ngoài ra có {old.length} khoản của chuyến ngày trước, hôm nay mới ghi nhận (
                 {formatVnd(old.reduce((s, d) => s + d.amount, 0))}). Kế toán xử lý, quầy không cần bấm gì.
               </p>
             )}
-            {rates.length > 0 && (
+            {level === null && rates.length > 0 && (
               <div>
                 <div className="text-xs font-bold text-slate-500 mb-1.5">BẢNG GIÁ (mỗi xe)</div>
                 <div className="grid grid-cols-3 gap-1.5 text-center text-xs">

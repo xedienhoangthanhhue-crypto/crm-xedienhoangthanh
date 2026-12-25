@@ -80,3 +80,10 @@ export function minutesLeft(
 export function minutesSince(iso: string, now: number): number {
   return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000))
 }
+
+/** Mức bù giờ ứng với số phút trễ (chỉ để xếp xe vào đúng ô; số tiền luôn lấy từ máy chủ). Dưới mức đầu → null. */
+export function overtimeLevel(rates: { fromMin: number }[], minutes: number): number | null {
+  let level: number | null = null
+  for (const r of rates) if (r.fromMin <= minutes && r.fromMin > (level ?? -1)) level = r.fromMin
+  return level
+}

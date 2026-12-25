@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { COMPANY, type ReceiptOrder, receiptView, vietQrUrl, vndInWords } from './receipt'
-import { carsFor, clampGuests, cleanTax, displayTotal, isValidTax, minutesLeft, shortRouteName } from './sale'
+import {
+  carsFor,
+  clampGuests,
+  cleanTax,
+  displayTotal,
+  isValidTax,
+  minutesLeft,
+  overtimeLevel,
+  shortRouteName,
+} from './sale'
 
 describe('số xe và tiền hiển thị', () => {
   it('ceil(khách / 7)', () => {
@@ -121,6 +130,26 @@ describe('vé / phiếu thu', () => {
   })
   it('thông tin công ty giữ nguyên legacy', () => {
     expect(COMPANY.mst).toBe('3301463399')
+  })
+})
+
+describe('ô bù giờ', () => {
+  it('xếp số phút trễ vào đúng mức, tới 5 phút thì không có mức', () => {
+    const rates = [6, 10, 15, 20, 25, 30].map((fromMin) => ({ fromMin }))
+    expect([0, 5, 6, 9, 10, 14, 16, 24, 25, 29, 30, 130].map((m) => overtimeLevel(rates, m))).toEqual([
+      null,
+      null,
+      6,
+      6,
+      10,
+      10,
+      15,
+      20,
+      25,
+      25,
+      30,
+      30,
+    ])
   })
 })
 

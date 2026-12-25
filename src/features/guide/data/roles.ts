@@ -56,7 +56,7 @@ export const roles: RoleGuide[] = [
       'Trong ca: khách CTV tới quầy, tra ở Khách CTV rồi bán hoặc đưa vào hàng chờ (/khach-ctv)',
       'Trong ca: giao lái xe cho đoàn đợi lâu nhất trước (/dieu-xe)',
       "Trong ca: nhận tiền khách dọc đường, bấm '✓ Đã nhận tiền' (/dieu-xe)",
-      "Trong ca: ô '⏱️ BÙ GIỜ' (dưới 8 gói vé) hiện đỏ thì bấm vào thu tiền và in vé bù giờ (/ban-nhanh)",
+      "Trong ca: khung '⏱️ BÙ GIỜ' (dưới 8 gói vé) có ô nào hiện đỏ thì bấm vào thu tiền và in vé bù giờ (/ban-nhanh)",
       "Cuối ca: hoàn tiền vé hủy, bấm 'Đã hoàn' (/doi-soat)",
       "Cuối ca: 'Đếm tiền & chốt ca' (/doi-soat)",
       "Ra về: '📍 Điểm danh' → 'Ra ca' (/ban-nhanh)",
