@@ -41,9 +41,10 @@ export function PrintReceipt({
 
   return (
     <div>
+      {/* Lề trên bằng 0 để chữ sát mép trên (chủ chốt 25/12/2026); đoạn hở còn lại là khoảng từ đầu in tới dao cắt của máy */}
       <style>
         {
-          '@page{size:80mm auto;margin:3mm} @media print{.no-print{display:none!important} body{background:#fff}}'
+          '@page{size:80mm auto;margin:0 3mm 3mm} @media print{.no-print{display:none!important} body{background:#fff}}'
         }
       </style>
       <div className="no-print flex flex-wrap items-center gap-2 p-3 bg-slate-100 text-xs">
@@ -65,10 +66,10 @@ export function PrintReceipt({
           {copied}
         </span>
       </div>
-      <div style={{ width: '74mm', margin: '0 auto', background: '#fff', padding: 4 }}>
+      <div style={{ width: '74mm', margin: '0 auto', background: '#fff', padding: '0 4px 4px' }}>
         <ReceiptView order={order} mode={mode} bank={bank} />
         {more.map((m) => (
-          <div key={m.code} style={{ breakBefore: 'page', marginTop: 12 }}>
+          <div key={m.code} className="mt-3 print:mt-0" style={{ breakBefore: 'page' }}>
             <ReceiptView order={m} mode={mode} bank={bank} />
           </div>
         ))}

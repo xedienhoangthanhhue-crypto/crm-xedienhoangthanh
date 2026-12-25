@@ -833,3 +833,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 25/12/2026 — Chữ tiêu đề trên vé
 - Dòng "VÉ DỊCH VỤ XE ĐIỆN" bị lệch kiểu ở các chữ Ị, Ụ, Ệ (Arial Black không có các chữ này). Đổi sang chữ đậm thường, cỡ 22, giống vé bù giờ.
+
+## 25/12/2026 — Chữ trên vé sát mép trên hơn
+- Chủ chốt: đầu vé còn hở một đoạn. Lề trên của trang in 3mm → 0, bỏ đệm trên 1mm; vé thứ hai trở đi của đoàn cũng vậy. Đoạn còn lại là khoảng cách đầu in tới dao cắt của máy POS, phần mềm không bỏ được.
