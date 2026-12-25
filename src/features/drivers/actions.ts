@@ -291,3 +291,14 @@ export async function tripLookupAction(q: unknown): Promise<ActionResult<LookupR
     })),
   )
 }
+
+/** Xe về tới bãi Thái Hòa: lái xe báo để hết nhãn "Đang về bãi". Máy chủ chỉ đổi xe của chính người bấm. */
+export async function arrivedAction(): Promise<ActionResult> {
+  const allowed = await requirePermission('queue.self')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('driver_arrived')
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}

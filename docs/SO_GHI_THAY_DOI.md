@@ -784,3 +784,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 22/12/2026 — In vé KHÔNG có mã QR để bán lại vé trùng hóa đơn
 - Chủ chốt: 27 vé đã có hóa đơn (trùng với vé máy pod) sẽ in lại và bán cho khách mới, thu tiền, không xuất hóa đơn nữa. QR trên vé cũ dẫn tới chuyến cũ nên in bản KHÔNG có QR.
 - Trang /in/ve/<mã> nhận tham số `?noqr=1` (bỏ QR + câu dưới QR). Nút "In không QR" ở khối "Chưa in" (Bán nhanh) và ở danh sách đơn Bán vé. Vé bán bình thường vẫn có QR; không đổi database.
+
+## 25/12/2026 — Lái xe bấm "ĐÃ VỀ BÃI THÁI HÒA" (migration 0120)
+- Chủ chốt: xe trả khách xong cứ hiện "Đang về bãi" hoài, không biết xe đã tới bãi chưa. Màn Lái xe có thêm nút vàng "🅿️ ĐÃ VỀ BÃI THÁI HÒA" khi xe của mình đang mang nhãn "Đang về bãi".
+- RPC `driver_arrived()` (quyền `queue.self`): đổi vị trí xe của chính người bấm thành "Bãi xe" (chỉ khi xe Sẵn sàng và đang "Đang về bãi"). Đang chạy khách thì từ chối. Màn Điều xe / tivi tự hết nhãn "Đang về bãi" cho xe đó. Test pgTAP 73.
+- Cùng ngày (dữ liệu, không phải migration): mở khoá cổng hóa đơn và bật tự xuất theo yêu cầu chủ; sửa biển số 30 xe "75H-01xxx" → "75HC-000xx", điền 21 xe trống theo số xe.

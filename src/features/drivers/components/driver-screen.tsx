@@ -7,6 +7,7 @@ import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
+  arrivedAction,
   attachPhotoAction,
   dropoffAction,
   setStateAction,
@@ -56,6 +57,8 @@ type Props = {
   overtime: OvertimeDue
   waitingTickets: WaitingTicket[]
   groupPanel: GroupPanelData
+  /** Xe của tôi đang mang nhãn "Đang về bãi" (đã trả khách, chưa báo tới bãi). */
+  carReturning: boolean
 }
 
 const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:opacity-60'
@@ -76,6 +79,7 @@ export function DriverScreen({
   overtime,
   waitingTickets,
   groupPanel,
+  carReturning,
 }: Props) {
   const toast = useToast()
   const [pending, start] = useTransition()
@@ -115,6 +119,16 @@ export function DriverScreen({
         return
       }
       if (res.data.carLost) toast('Xe của bạn đã có người khác nhận — nhận xe lại để vào ca', 'warning')
+    })
+  }
+
+  function arrived() {
+    start(async () => {
+      const res = await safeAction(arrivedAction())
+      toast(
+        res.ok ? 'Đã báo xe về bãi. Chúc anh chị đón khách thuận lợi!' : res.error,
+        res.ok ? 'success' : 'error',
+      )
     })
   }
 
@@ -248,6 +262,16 @@ export function DriverScreen({
             <div className="p-3 rounded-xl bg-amber-100 border border-amber-300 text-sm font-bold">
               {busyMsg}
             </div>
+          )}
+          {carReturning && state !== 'tam_nghi' && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={arrived}
+              className={`${big} bg-amber-400 text-slate-900`}
+            >
+              🅿️ ĐÃ VỀ BÃI THÁI HÒA
+            </button>
           )}
           {state === 'tam_nghi' ? (
             <button

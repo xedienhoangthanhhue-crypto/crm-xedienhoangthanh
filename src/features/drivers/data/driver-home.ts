@@ -183,3 +183,11 @@ export async function getDriverBoard(): Promise<DriverBoard | null> {
     })),
   }
 }
+
+/** Xe của tôi đang mang nhãn "Đang về bãi" (vừa trả khách, chưa báo tới bãi). Chỉ đọc vị trí xe, không SĐT. */
+export async function getCarReturning(carCode: string | null): Promise<boolean> {
+  if (!carCode) return false
+  const supabase = await createClient()
+  const { data } = await supabase.from('vehicles').select('location').eq('code', carCode).maybeSingle()
+  return typeof data?.location === 'string' && data.location.startsWith('Đang về bãi')
+}

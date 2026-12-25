@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { DriverScreen, SwRegister } from '@/features/drivers'
 import {
+  getCarReturning,
   getDriverExtras,
   getDriverHome,
   getGroupPanel,
@@ -23,13 +24,14 @@ export default async function LaiXePage() {
     )
   }
   const has = (k: string) => access.permissions.includes(k)
-  const [extras, overtime, waitingTickets, mine, needCheckin, groupPanel] = await Promise.all([
+  const [extras, overtime, waitingTickets, mine, needCheckin, groupPanel, carReturning] = await Promise.all([
     getDriverExtras(has('queue.self')),
     getOvertimeDue(has('queue.self')),
     getWaitingTickets(has('queue.self')),
     getMyAttendance(),
     getNeedCheckin(),
     getGroupPanel(has('queue.self')),
+    has('queue.self') ? getCarReturning(home.me?.carCode ?? null) : Promise.resolve(false),
   ])
   return (
     <>
@@ -59,6 +61,7 @@ export default async function LaiXePage() {
         overtime={overtime}
         waitingTickets={waitingTickets}
         groupPanel={groupPanel}
+        carReturning={carReturning}
       />
     </>
   )
