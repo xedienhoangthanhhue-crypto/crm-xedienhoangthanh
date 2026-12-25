@@ -802,3 +802,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 25/12/2026 — In SĐT khách lên vé
 - Chủ chốt: quầy xin SĐT khách lúc bán thì in luôn lên vé. Vé có thêm dòng "SĐT khách: …" ngay dưới giờ in (chỉ khi đơn có SĐT). Số đầy đủ lấy qua `order_receipt_phones()` như phiếu thu (ngoại lệ chủ chốt 09/12/2026: kiểm quyền `ticket.view`, ghi `PHONE_VIEW`, quá 200 vé/giờ/người thì trả số che). Không đổi database; các màn hình khác vẫn che SĐT.
+- (25/12) Vé thêm một dòng "Khách hàng: Khách hàng cá nhân" cho vé KHÔNG yêu cầu hóa đơn công ty (chỉ in trên vé, không đổi dữ liệu). Vé xuất hóa đơn công ty vẫn có khung "Xuất HĐĐT cho: <công ty>".
