@@ -21,7 +21,7 @@ export const rules: RuleGroup[] = [
       },
       {
         rule: 'Miễn bù giờ',
-        detail: 'Chỉ điều hành / giám đốc, có lý do, trước khi thu tiền khách. Quầy không được miễn.',
+        detail: 'Chỉ điều hành / giám đốc, có lý do, trước khi quầy thu tiền. Quầy không được miễn.',
         where: '/dieu-xe',
       },
       { rule: 'Hoa hồng CTV', detail: 'Số xe × mức của CTV, chốt khi đơn Hoàn tất.', where: '/ctv' },
@@ -67,7 +67,7 @@ export const rules: RuleGroup[] = [
       },
       {
         rule: 'Điều kiện đối soát',
-        detail: 'Đã thu tiền, chưa hủy, không chờ duyệt miễn, bù giờ đã nộp.',
+        detail: 'Đã thu tiền, chưa hủy, không chờ duyệt miễn, bù giờ đã thu.',
         where: '/doi-soat',
       },
       { rule: 'Tiền đổi sau đối soát', detail: 'Dấu đối soát tự gỡ.', where: '/doi-soat' },

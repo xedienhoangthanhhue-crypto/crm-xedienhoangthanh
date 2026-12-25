@@ -31,12 +31,14 @@ function ExpectedLine({
   orders,
   sales,
   refund,
+  overtime,
 }: {
   label: string
   total: number
   orders: number
   sales: number
   refund: number
+  overtime: number
 }) {
   return (
     <div>
@@ -50,6 +52,9 @@ function ExpectedLine({
         <p className="text-[11px] text-amber-700">
           Gồm {formatVnd(sales)} tiền vé và {formatVnd(refund)} chưa hoàn cho khách (tiền còn đang giữ).
         </p>
+      )}
+      {overtime > 0 && (
+        <p className="text-[11px] text-slate-600">Đã gồm {formatVnd(overtime)} tiền bù giờ quầy thu.</p>
       )}
     </div>
   )
@@ -196,8 +201,8 @@ export function ShiftClosing({
         <li className="rounded-lg bg-slate-50 p-3">
           <b>2. Đếm tiền</b>
           <br />
-          Đếm tiền mặt bán vé trong ngăn kéo (không tính tiền lẻ để sẵn đầu ngày). Xem sao kê ngân hàng để
-          cộng tiền khách chuyển khoản.
+          Đếm tiền mặt bán vé và bù giờ trong ngăn kéo (không tính tiền lẻ để sẵn đầu ngày). Xem sao kê ngân
+          hàng để cộng tiền khách chuyển khoản.
         </li>
         <li className="rounded-lg bg-slate-50 p-3">
           <b>3. Chốt ca</b>
@@ -259,6 +264,7 @@ export function ShiftClosing({
                     orders={e.cashOrders}
                     sales={e.cashSales}
                     refund={e.cashRefund}
+                    overtime={e.overtimeCash}
                   />
                   <ExpectedLine
                     label="Chuyển khoản"
@@ -266,6 +272,7 @@ export function ShiftClosing({
                     orders={e.transferOrders}
                     sales={e.transferSales}
                     refund={e.transferRefund}
+                    overtime={e.overtimeTransfer}
                   />
                   {canClose && (
                     <button type="button" className={gold} onClick={() => open(c)}>

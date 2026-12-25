@@ -49,6 +49,7 @@ export const listSchema = z.object({
   invoices: z.array(
     z.object({
       id: z.number(),
+      kind: z.enum(['ve', 'bu_gio']).default('ve'),
       group_key: z.string(),
       order_codes: z.array(z.string()),
       status: z.enum(['dang_gui', 'da_phat_hanh', 'chua_co_so', 'khong_ro', 'loi_du_lieu']),
@@ -92,6 +93,7 @@ export const prepareSchema = z.object({
       ticket: z.number(),
       overtime: z.number(),
       overtime_min: z.number().optional(),
+      overtime_name: z.string().nullable().optional(),
       method: z.string(),
     }),
   ),

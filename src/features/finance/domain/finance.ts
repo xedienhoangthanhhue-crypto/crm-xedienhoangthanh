@@ -33,7 +33,7 @@ export type TxOrder = {
   counter: string
   commission: number
   waivePending: boolean
-  /** Có tiền bù giờ lái xe chưa nộp. */
+  /** Có tiền bù giờ chưa thu. */
   otPending: boolean
 }
 
@@ -142,7 +142,7 @@ export function blockReason(o: TxOrder): string {
   if (o.status === 'Hủy') return 'Đã hủy'
   if (!o.paid) return 'Chưa thu tiền'
   if (o.waivePending) return 'Chờ duyệt miễn bù giờ'
-  if (o.otPending) return 'Lái xe chưa nộp bù giờ'
+  if (o.otPending) return 'Chưa thu bù giờ'
   return ''
 }
 

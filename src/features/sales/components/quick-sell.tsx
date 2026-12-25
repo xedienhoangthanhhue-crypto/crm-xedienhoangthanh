@@ -12,6 +12,7 @@ import { useToast } from '@/shared/ui/toast'
 import { duplicateCheckAction, markPrintedAction, sellAction } from '../actions'
 import { vietQrUrl } from '../domain/receipt'
 import {
+  COUNTER_KEY,
   COUNTERS,
   carsFor,
   clampCars,
@@ -27,8 +28,8 @@ import {
 } from '../domain/sale'
 import type { QuickSaleData } from '../domain/types'
 import type { DuplicateOrder } from '../schemas'
+import { OvertimeCollectPanel } from './overtime-collect-panel'
 
-const COUNTER_KEY = 'ht_counter'
 const field = 'px-3 py-2 rounded-lg border border-slate-300'
 
 function groupedSources() {
@@ -42,12 +43,15 @@ export function QuickSell({
   canLookupLeads,
   waitEntry,
   invoiceLinked = true,
+  canCollect = false,
 }: {
   data: QuickSaleData
   canLookupLeads: boolean
   /** false = chưa nối Viettel: bán vẫn được, hóa đơn làm bù sau */
   invoiceLinked?: boolean
   waitEntry?: WaitEntry | null
+  /** Được thu tiền: hiện ô BÙ GIỜ dưới các gói vé */
+  canCollect?: boolean
 }) {
   const router = useRouter()
   const toast = useToast()
@@ -268,6 +272,8 @@ export function QuickSell({
     function onKey(e: KeyboardEvent) {
       if (qrOpen || printAsk) return
       const el = e.target as HTMLElement
+      // đang mở hộp khác hoặc đang thao tác thu bù giờ: Enter không được bán vé
+      if (document.querySelector('dialog[open]') || el.closest('[data-no-sell-key]')) return
       const tag = el.tagName.toLowerCase()
       const inGuestBox = el.id === 'qs-guests'
       if (['input', 'select', 'textarea'].includes(tag) && !inGuestBox) return
@@ -441,6 +447,14 @@ export function QuickSell({
             )
           })}
         </div>
+        {canCollect && (
+          <OvertimeCollectPanel
+            due={data.overtimeDue}
+            done={data.overtimeDone}
+            rates={data.overtimeRates}
+            bank={data.bank}
+          />
+        )}
       </div>
 
       <div className="bg-white rounded-xl p-4 border border-slate-200">
@@ -548,8 +562,8 @@ export function QuickSell({
           {invOn && (
             <p className={`text-xs font-semibold ${invoiceLinked ? 'text-rose-700' : 'text-amber-700'}`}>
               {invoiceLinked
-                ? 'Bấm BÁN là phát hành hóa đơn thật ngay (không xóa được), số hóa đơn in trên vé. Chỉ tiền vé, bù giờ không nằm trong hóa đơn.'
-                : 'Chưa nối Viettel: bấm BÁN chỉ bán vé, hóa đơn điện tử chưa phát hành, kế toán làm bù sau. Chỉ tiền vé, bù giờ không nằm trong hóa đơn.'}
+                ? 'Bấm BÁN là phát hành hóa đơn thật ngay (không xóa được), số hóa đơn in trên vé. Chỉ tiền vé, bù giờ có hóa đơn riêng.'
+                : 'Chưa nối Viettel: bấm BÁN chỉ bán vé, hóa đơn điện tử chưa phát hành, kế toán làm bù sau. Chỉ tiền vé, bù giờ có hóa đơn riêng.'}
             </p>
           )}
           {invOn && (

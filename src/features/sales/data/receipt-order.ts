@@ -1,9 +1,9 @@
 import 'server-only'
 import { headers } from 'next/headers'
-import { getTicketInvoice } from '@/features/einvoice/server'
+import { getTicketInvoice, type TicketInvoice } from '@/features/einvoice/server'
 import { createClient } from '@/lib/supabase/server'
 import { qrPath } from '@/shared/lib/qr-path'
-import type { Bank, ReceiptOrder } from '../domain/receipt'
+import type { Bank, InvoiceNo, OvertimeSlip, ReceiptOrder } from '../domain/receipt'
 
 type Row = {
   code: string
@@ -25,6 +25,9 @@ type Row = {
   invoice_tax_code: string | null
   invoice_address: string | null
   public_token: string
+  ot_method: string | null
+  ot_received_at: string | null
+  ot_received_by: string | null
 }
 
 /** Dữ liệu vé: đọc từ máy chủ SAU khi đơn đã lưu (AGENTS 20). Người thu = NGƯỜI TẠO ĐƠN, không phải người đang xem. */
@@ -35,14 +38,14 @@ export async function getReceiptOrder(
   const { data } = await supabase
     .from('orders')
     .select(
-      'code,created_at,ended_at,route_code,customer_name,guests,vehicles_needed,vehicle_codes,amount,overtime_min,overtime_amount,payment_method,paid,driver_codes,created_by,invoice_company,invoice_tax_code,invoice_address,public_token',
+      'code,created_at,ended_at,route_code,customer_name,guests,vehicles_needed,vehicle_codes,amount,overtime_min,overtime_amount,payment_method,paid,driver_codes,created_by,invoice_company,invoice_tax_code,invoice_address,public_token,ot_method,ot_received_at,ot_received_by',
     )
     .eq('code', code)
     .maybeSingle()
   const o = data as Row | null
   if (!o) return null
 
-  const [route, cashier, settings, phones, einvoice] = await Promise.all([
+  const [route, cashier, settings, phones, einvoice, slip] = await Promise.all([
     supabase.from('routes').select('name,duration_min').eq('code', o.route_code).maybeSingle(),
     o.created_by == null
       ? Promise.resolve({ data: null })
@@ -54,6 +57,7 @@ export async function getReceiptOrder(
     // Vé in đủ số (chủ chốt 09/12/2026); cột gốc không đọc thẳng được, RPC kiểm quyền + ghi nhật ký (AGENTS 13)
     supabase.rpc('order_receipt_phones', { p_code: o.code }),
     getTicketInvoice(o.code),
+    o.overtime_amount > 0 ? getOvertimeSlip(supabase, o) : Promise.resolve(undefined),
   ])
   const set = new Map(
     ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
@@ -90,15 +94,8 @@ export async function getReceiptOrder(
       paid: o.paid,
       driverCodes: o.driver_codes ?? '',
       cashier: (cashier.data as { full_name: string } | null)?.full_name ?? '',
-      ticketInvoice: einvoice?.invoiceNo
-        ? {
-            template: (einvoice.template ?? '').split('/')[0] ?? '',
-            series: einvoice.series,
-            no: stripSeries(einvoice.invoiceNo, einvoice.series),
-            lookupCode: einvoice.lookupCode,
-            vat: einvoice.vat,
-          }
-        : undefined,
+      ticketInvoice: toInvoiceNo(einvoice),
+      slip,
       invoice: o.invoice_company
         ? {
             company: o.invoice_company,
@@ -111,6 +108,46 @@ export async function getReceiptOrder(
           }
         : null,
     },
+  }
+}
+
+/** Thông tin in vé bù giờ: tên mức theo bảng giá, cách trả, người thu, số hóa đơn riêng (0124). */
+async function getOvertimeSlip(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  o: Row,
+): Promise<OvertimeSlip> {
+  const [rate, staff, einvoice] = await Promise.all([
+    supabase
+      .from('overtime_rates')
+      .select('label,billed_min')
+      .lte('from_min', o.overtime_min)
+      .order('from_min', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    o.ot_received_by
+      ? supabase.from('staff').select('full_name').eq('code', o.ot_received_by).maybeSingle()
+      : Promise.resolve({ data: null }),
+    getTicketInvoice(o.code, 'bu_gio'),
+  ])
+  const r = rate.data as { label: string; billed_min: number } | null
+  return {
+    label: r?.label ?? 'Phí phụ trội thời gian sử dụng xe điện',
+    billedMin: r?.billed_min ?? o.overtime_min,
+    method: o.ot_method ?? '',
+    receivedAt: o.ot_received_at,
+    cashier: (staff.data as { full_name: string } | null)?.full_name ?? '',
+    invoice: toInvoiceNo(einvoice),
+  }
+}
+
+function toInvoiceNo(e: TicketInvoice | null): InvoiceNo | undefined {
+  if (!e?.invoiceNo) return undefined
+  return {
+    template: (e.template ?? '').split('/')[0] ?? '',
+    series: e.series,
+    no: stripSeries(e.invoiceNo, e.series),
+    lookupCode: e.lookupCode,
+    vat: e.vat,
   }
 }
 

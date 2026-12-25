@@ -89,6 +89,27 @@ describe('vé / phiếu thu', () => {
     expect(v.qr).toContain('addInfo=HD-261202-0001+tien+bu+gio')
     expect(v.qr).toContain('amount=50000')
   })
+  it('vé bù giờ ĐÃ thu: theo cách trả và hóa đơn của khoản bù giờ, không QR (0124)', () => {
+    const invoice = { template: '5', series: 'C26GPA', no: '40002', lookupCode: 'BG', vat: 8 }
+    const slip = {
+      label: 'Phí phụ trội thời gian sử dụng xe điện (10 phút)',
+      billedMin: 10,
+      method: 'Chuyển khoản QR',
+      receivedAt: '2026-12-25T07:00:00Z',
+      cashier: 'Quầy B',
+      invoice,
+    }
+    const ticketInvoice = { ...invoice, no: '40001' }
+    const o = { ...order, amount: 460000, overtimeAmount: 60000, overtimeMin: 12, slip, ticketInvoice }
+    const v = receiptView(o, 'bugio', bank)
+    expect(v.title).toBe('VÉ BÙ GIỜ')
+    expect(v.unit).toBe(60000)
+    expect(v.qr).toBe('')
+    expect(v.when).toBe(slip.receivedAt)
+    expect(v.invoiceNo?.no).toBe('40002')
+    expect(receiptView(o, 've', bank).invoiceNo?.no).toBe('40001')
+    expect(receiptView(o, 've', bank).total).toBe(400000)
+  })
   it('bù giờ chuyển khoản mà chưa có tài khoản → cảnh báo', () => {
     expect(
       receiptView({ ...order, amount: 450000, overtimeAmount: 50000 }, 'bugio', null).needBankSetup,

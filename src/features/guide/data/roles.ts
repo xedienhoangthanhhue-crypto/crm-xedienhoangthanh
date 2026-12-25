@@ -27,7 +27,7 @@ export const roles: RoleGuide[] = [
     keyResponsibilities: [
       'Bán đúng gói, đúng số khách, thu đủ tiền trước khi xuất vé.',
       'Theo dõi khách chờ xe và xe quá giờ; cho xe chạy khi lái xe không quét được vé.',
-      'Nhận tiền khách dọc đường và tiền bù giờ lái xe nộp.',
+      'Thu tiền bù giờ, in vé bù giờ; nhận tiền khách dọc đường lái xe nộp.',
       'Đếm tiền và chốt ca cuối ngày.',
     ],
     allowedRoutes: [
@@ -56,7 +56,8 @@ export const roles: RoleGuide[] = [
       'Trong ca: khách CTV tới quầy, tra ở Khách CTV rồi bán hoặc đưa vào hàng chờ (/khach-ctv)',
       'Trong ca: giao lái xe cho đoàn đợi lâu nhất trước (/dieu-xe)',
       "Trong ca: nhận tiền khách dọc đường, bấm '✓ Đã nhận tiền' (/dieu-xe)",
-      "Cuối ca: nhận tiền bù giờ, hoàn tiền vé hủy, bấm 'Đã hoàn' (/doi-soat)",
+      "Trong ca: ô '⏱️ BÙ GIỜ' (dưới 8 gói vé) hiện đỏ thì bấm vào thu tiền và in vé bù giờ (/ban-nhanh)",
+      "Cuối ca: hoàn tiền vé hủy, bấm 'Đã hoàn' (/doi-soat)",
       "Cuối ca: 'Đếm tiền & chốt ca' (/doi-soat)",
       "Ra về: '📍 Điểm danh' → 'Ra ca' (/ban-nhanh)",
     ],
@@ -73,22 +74,21 @@ export const roles: RoleGuide[] = [
     keyResponsibilities: [
       'Điểm danh vào ca trước, rồi chọn xe mình lái.',
       'Quét vé khi khách lên xe, chụp ảnh khi khách xuống.',
-      'Thu đúng tiền bù giờ máy hiện và nộp lại.',
+      'Khách trễ giờ thì đưa khách ra quầy vé trả tiền bù giờ.',
       'Báo hỏng xe ngay khi phát hiện.',
     ],
     allowedRoutes: [R.drivers],
     prohibitedActions: [
       'Không chở khách khi chưa có đơn trên app.',
-      'Không tự miễn hoặc tự tính tiền bù giờ.',
+      'Không thu, không tự miễn, không tự tính tiền bù giờ.',
       'Không nhận tiền của công ty vào tài khoản cá nhân.',
-      'Không tự xác nhận mình đã nộp tiền bù giờ.',
     ],
     dailyChecklist: [
       "Đầu ca: '📍 Điểm danh' → 'Vào ca' (/lai-xe)",
       "Đầu ca: '🚗 NHẬN XE' sau khi kiểm đủ 5 mục (/lai-xe)",
       "Mỗi chuyến: thống nhất thứ tự với anh em, rồi '📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN' (/lai-xe)",
-      "Mỗi chuyến: '📷 ĐÃ TRẢ KHÁCH', thu bù giờ nếu có (/lai-xe)",
-      'Cuối ca: nộp đủ tiền mặt dọc đường và bù giờ cho quầy (/lai-xe)',
+      "Mỗi chuyến: '📷 ĐÃ TRẢ KHÁCH', khách trễ giờ thì mời ra quầy vé (/lai-xe)",
+      'Cuối ca: nộp đủ tiền mặt dọc đường cho quầy (/lai-xe)',
       "Cuối ca: '📍 Điểm danh' → 'Ra ca', cắm sạc xe (/lai-xe)",
     ],
     securityNote:
@@ -172,7 +172,7 @@ export const roles: RoleGuide[] = [
     ],
     dailyChecklist: [
       "Xem biên bản chốt ca hai quầy, đọc 'Lý do lệch' (/doi-soat)",
-      'Thu tiền bù giờ lái xe chưa nộp (/doi-soat)',
+      'Xem khoản bù giờ quầy chưa thu (/doi-soat)',
       "'Xác nhận khớp' sau khi đối chiếu sao kê (/doi-soat)",
       'Kiểm khoản hoàn tiền đang chờ (/doi-soat)',
       'Xem doanh thu, so với kỳ trước (/tong-quan)',

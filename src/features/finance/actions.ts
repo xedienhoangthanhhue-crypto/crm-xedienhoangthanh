@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { issueInvoiceForOvertime, type SaleInvoice } from '@/features/einvoice/server'
 import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
@@ -176,8 +177,11 @@ export async function reopenShiftAction(input: unknown): Promise<ActionResult> {
   return ok(undefined)
 }
 
-/** Xác nhận công ty đã nhận tiền bù giờ lái xe thu. Người lái chuyến đó không tự xác nhận được (máy chủ kiểm). */
-export async function receiveOvertimeAction(input: unknown): Promise<ActionResult> {
+/**
+ * Quầy / kế toán thu tiền bù giờ (0124): ghi đã thu trước, rồi mới xuất hóa đơn bù giờ riêng.
+ * Số tiền do máy chủ chốt khi trả khách; người lái chuyến đó không tự xác nhận được (máy chủ kiểm).
+ */
+export async function receiveOvertimeAction(input: unknown): Promise<ActionResult<{ invoice: SaleInvoice }>> {
   const parsed = receiveOvertimeSchema.safeParse(input)
   if (!parsed.success) return fail(first(parsed.error))
   const allowed = await requirePermission('finance.mark_paid')
@@ -186,8 +190,23 @@ export async function receiveOvertimeAction(input: unknown): Promise<ActionResul
   const { error } = await supabase.rpc('ot_receive', {
     p_code: parsed.data.code,
     p_method: parsed.data.method ?? null,
+    p_counter: parsed.data.counter ?? null,
   })
   if (error) return fail(mapError(error.code, error.message))
+  const invoice = await issueInvoiceForOvertime(parsed.data.code)
   done()
-  return ok(undefined)
+  return ok({ invoice })
+}
+
+/** Bù giờ đã thu mà chưa có số hóa đơn (Viettel lỗi lúc thu): quầy gửi lại. Không thu tiền lần nữa. */
+export async function retryOvertimeInvoiceAction(
+  input: unknown,
+): Promise<ActionResult<{ invoice: SaleInvoice }>> {
+  const parsed = receiveOvertimeSchema.pick({ code: true }).safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission('finance.mark_paid')
+  if (!allowed.ok) return allowed
+  const invoice = await issueInvoiceForOvertime(parsed.data.code, true)
+  done()
+  return ok({ invoice })
 }

@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { todayVn } from '@/shared/lib/today-vn'
 import type { Bank } from '../domain/receipt'
 import type { QuickSaleData } from '../domain/types'
+import { mapOvertimeDone, mapOvertimeDue } from '../schemas'
 
 type RouteRow = { code: string; name: string; price: number; duration_min: number | null }
 type RunningRow = {
@@ -26,31 +27,35 @@ type WaitingRow = {
 export async function getQuickSaleData(): Promise<QuickSaleData> {
   const supabase = await createClient()
   const day = todayVn()
-  const [routes, running, waiting, ready, queue, ctvs, settings, unprintedRes] = await Promise.all([
-    supabase.from('routes').select('code,name,price,duration_min').eq('active', true).order('code'),
-    supabase
-      .from('orders')
-      .select('code,route_code,guests,vehicle_codes,started_at,paid,payment_method,driver_codes')
-      .eq('status', 'Đang chạy')
-      .order('started_at'),
-    supabase
-      .from('orders')
-      .select('code,customer_name,vehicles_needed,created_at,driver_codes')
-      .eq('status', 'Chờ điều xe')
-      // qua ngày là dọn: đơn chờ của ngày trước không hiện (0112)
-      .gte('created_at', `${day}T00:00:00+07:00`)
-      .order('created_at'),
-    supabase.from('vehicles').select('code', { count: 'exact', head: true }).eq('status', 'Sẵn sàng'),
-    supabase.from('driver_status').select('staff_code,state,car_code').eq('day', day),
-    supabase
-      .from('staff')
-      .select('code,full_name')
-      .eq('active', true)
-      .in('role', ['ctv', 'kinh_doanh'])
-      .order('code'),
-    supabase.from('app_settings').select('key,value').in('key', ['bank_code', 'bank_acc', 'bank_name']),
-    supabase.rpc('tickets_unprinted'),
-  ])
+  const [routes, running, waiting, ready, queue, ctvs, settings, unprintedRes, otDue, otDone, otRates] =
+    await Promise.all([
+      supabase.from('routes').select('code,name,price,duration_min').eq('active', true).order('code'),
+      supabase
+        .from('orders')
+        .select('code,route_code,guests,vehicle_codes,started_at,paid,payment_method,driver_codes')
+        .eq('status', 'Đang chạy')
+        .order('started_at'),
+      supabase
+        .from('orders')
+        .select('code,customer_name,vehicles_needed,created_at,driver_codes')
+        .eq('status', 'Chờ điều xe')
+        // qua ngày là dọn: đơn chờ của ngày trước không hiện (0112)
+        .gte('created_at', `${day}T00:00:00+07:00`)
+        .order('created_at'),
+      supabase.from('vehicles').select('code', { count: 'exact', head: true }).eq('status', 'Sẵn sàng'),
+      supabase.from('driver_status').select('staff_code,state,car_code').eq('day', day),
+      supabase
+        .from('staff')
+        .select('code,full_name')
+        .eq('active', true)
+        .in('role', ['ctv', 'kinh_doanh'])
+        .order('code'),
+      supabase.from('app_settings').select('key,value').in('key', ['bank_code', 'bank_acc', 'bank_name']),
+      supabase.rpc('tickets_unprinted'),
+      supabase.rpc('ot_pending'),
+      supabase.rpc('ot_collected_today'),
+      supabase.from('overtime_rates').select('from_min,amount').order('from_min'),
+    ])
 
   const routeRows = (routes.data ?? []) as RouteRow[]
   const routeByCode = new Map(routeRows.map((r) => [r.code, r]))
@@ -148,6 +153,12 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       routeName: u.route_name ?? '',
       guests: u.guests,
       status: u.status,
+    })),
+    overtimeDue: mapOvertimeDue(otDue.data),
+    overtimeDone: mapOvertimeDone(otDone.data),
+    overtimeRates: ((otRates.data ?? []) as { from_min: number; amount: number }[]).map((r) => ({
+      fromMin: r.from_min,
+      amount: r.amount,
     })),
   }
 }

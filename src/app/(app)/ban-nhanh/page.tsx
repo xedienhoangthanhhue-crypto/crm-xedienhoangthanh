@@ -23,6 +23,7 @@ export default async function BanNhanhPage({ searchParams }: { searchParams: Pro
             canLookupLeads={access.permissions.includes('lead.lookup')}
             waitEntry={waitEntry}
             invoiceLinked={sinvoiceConfigured()}
+            canCollect={access.permissions.includes('finance.mark_paid')}
           />
         </div>
         <div className="lg:col-span-2">

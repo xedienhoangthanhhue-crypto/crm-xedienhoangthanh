@@ -251,7 +251,12 @@ export function EinvoiceScreen({
             className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 p-3"
           >
             <div className="flex-1 min-w-48">
-              <div className="font-bold text-slate-900">{i.buyer_company}</div>
+              <div className="font-bold text-slate-900">
+                {i.buyer_company}
+                {i.kind === 'bu_gio' && (
+                  <span className="ml-2 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-xs">Bù giờ</span>
+                )}
+              </div>
               <div className="text-xs text-slate-600">
                 MST {i.buyer_tax_code} · {i.order_codes.join(', ')} · {formatDateTime(i.created_at)}
               </div>

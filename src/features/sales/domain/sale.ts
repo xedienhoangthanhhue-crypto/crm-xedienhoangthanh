@@ -26,6 +26,9 @@ export function displayTotal(pricePerCar: number, guests: number): number {
   return pricePerCar * carsFor(guests)
 }
 
+/** Quầy đang chọn trên máy này (localStorage). */
+export const COUNTER_KEY = 'ht_counter'
+
 export const COUNTERS = [
   { value: 'Sau Điện Thái Hòa', label: 'Thái Hòa (bán vé)' },
   { value: 'Cửa Hiển Nhơn', label: 'Hiển Nhơn (trả khách · bù giờ)' },

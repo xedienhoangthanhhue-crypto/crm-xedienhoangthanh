@@ -11,6 +11,9 @@ export type CounterExpected = {
   transferOrders: number
   transferRefund: number
   transfer: number
+  /** Tiền bù giờ quầy này đã thu trong ngày (đã nằm trong `cash` / `transfer`). */
+  overtimeCash: number
+  overtimeTransfer: number
 }
 
 export type ShiftPreview = { counters: CounterExpected[]; roadCash: number }

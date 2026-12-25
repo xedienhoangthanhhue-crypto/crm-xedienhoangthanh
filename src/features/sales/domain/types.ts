@@ -30,6 +30,35 @@ export type UnprintedTicket = {
   guests: number
   status: string
 }
+/** Chuyến đã trả khách hôm nay, trễ giờ, chưa thu tiền bù giờ (0124) */
+export type OvertimeDue = {
+  code: string
+  endedAt: string
+  /** Số phút trễ thật */
+  minutes: number
+  /** Số phút tính tiền theo bảng giá */
+  billedMin: number
+  amount: number
+  cars: string
+  drivers: string
+  routeName: string
+  /** Tên công ty nếu vé có xuất hóa đơn công ty */
+  company: string
+  pendingApproval: boolean
+}
+/** Bù giờ đã thu hôm nay: in lại vé, thấy khoản nào chưa có hóa đơn */
+export type OvertimeDone = {
+  code: string
+  amount: number
+  cars: string
+  at: string
+  /** Rỗng = chưa có số hóa đơn */
+  invoiceNo: string
+  /** Hóa đơn vé đã gồm bù giờ nên không cần hóa đơn riêng */
+  inTicketInvoice: boolean
+}
+/** Một mức trong bảng giá bù giờ */
+export type OvertimeRate = { fromMin: number; amount: number }
 export type CtvOption = { code: string; name: string }
 
 export type QuickSaleData = {
@@ -43,4 +72,7 @@ export type QuickSaleData = {
   ctvs: CtvOption[]
   bank: Bank | null
   unprinted: UnprintedTicket[]
+  overtimeDue: OvertimeDue[]
+  overtimeDone: OvertimeDone[]
+  overtimeRates: OvertimeRate[]
 }

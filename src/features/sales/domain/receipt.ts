@@ -1,5 +1,24 @@
 export type Bank = { bankCode: string; bankAcc: string; bankName: string }
 
+export type InvoiceNo = {
+  template: string
+  series: string
+  no: string
+  lookupCode: string
+  vat: number | null
+}
+
+/** Vé bù giờ (0124): mức tính, cách khách trả, người thu và hóa đơn riêng của khoản bù giờ. */
+export type OvertimeSlip = {
+  label: string
+  billedMin: number
+  method: string
+  /** null = chưa thu tiền */
+  receivedAt: string | null
+  cashier: string
+  invoice?: InvoiceNo | undefined
+}
+
 export type ReceiptOrder = {
   code: string
   createdAt: string
@@ -30,9 +49,8 @@ export type ReceiptOrder = {
     lookupCode?: string
   } | null
   /** Số hóa đơn Viettel của vé (mọi vé, kể cả khách lẻ). Không có = vé in không số, kế toán gửi lại sau. */
-  ticketInvoice?:
-    | { template: string; series: string; no: string; lookupCode: string; vat: number | null }
-    | undefined
+  ticketInvoice?: InvoiceNo | undefined
+  slip?: OvertimeSlip | undefined
   /** Mã QR dẫn tới trang công khai xem giờ đón/trả và bù giờ (không có tên, SĐT). */
   track?: { size: number; d: string } | undefined
   /** Số khiếu nại in ở chân vé, đọc từ cài đặt — không viết cứng trong code. */
@@ -118,10 +136,12 @@ export function receiptView(o: ReceiptOrder, mode: ReceiptMode, bank: Bank | nul
   const base = o.amount - ot
   const total = mode === 'bugio' ? ot : base
   const ref = mode === 'bugio' ? `${o.code} tien bu gio` : o.code
-  const isTransfer = /chuyển|ví/i.test(o.paymentMethod)
+  const method = (mode === 'bugio' && o.slip?.method) || o.paymentMethod
+  const paid = mode === 'bugio' ? Boolean(o.slip?.receivedAt) : o.paid
+  const isTransfer = /chuyển|ví/i.test(method)
   const isRoad = isRoadPay(o.paymentMethod)
-  // Vé chuyển khoản chỉ in SAU khi đã nhận tiền → không cần QR; QR chỉ còn cho bù giờ hoặc đơn chưa thu.
-  const qr = isTransfer && total > 0 && (mode === 'bugio' || !o.paid) ? vietQrUrl(bank, total, ref) : ''
+  // Vé chuyển khoản chỉ in SAU khi đã nhận tiền → không cần QR; QR chỉ còn cho khoản chưa thu.
+  const qr = isTransfer && total > 0 && !paid ? vietQrUrl(bank, total, ref) : ''
   return {
     mode,
     ref,
@@ -129,16 +149,20 @@ export function receiptView(o: ReceiptOrder, mode: ReceiptMode, bank: Bank | nul
     base,
     ot,
     cars,
-    unit: Math.round(base / cars),
+    unit: Math.round((mode === 'bugio' ? ot : base) / cars),
+    method,
+    paid,
+    /** Hóa đơn của đúng khoản đang in */
+    invoiceNo: mode === 'bugio' ? o.slip?.invoice : o.ticketInvoice,
     qr,
     isTransfer,
     isRoad,
     no: o.code,
-    title: mode === 'bugio' ? 'PHIẾU THU BÙ GIỜ' : 'VÉ XE ĐIỆN',
+    title: mode === 'bugio' ? 'VÉ BÙ GIỜ' : 'VÉ XE ĐIỆN',
     sub: mode === 'bugio' ? '' : 'Kiêm phiếu thu · Trình vé khi lên xe',
-    when: mode === 'bugio' ? (o.endedAt ?? o.createdAt) : o.createdAt,
+    when: mode === 'bugio' ? (o.slip?.receivedAt ?? o.endedAt ?? o.createdAt) : o.createdAt,
     // Cảnh báo "chưa cài tài khoản" chỉ khi thật sự cần quét QR (lỗi legacy #17: vé CK đã thu không in dòng này).
-    needBankSetup: isTransfer && !qr && total > 0 && (mode === 'bugio' || !o.paid),
+    needBankSetup: isTransfer && !qr && total > 0 && !paid,
   }
 }
 
@@ -155,20 +179,20 @@ export function receiptText(
     `Thời gian: ${when}`,
     `Khách: ${o.customerName || 'Khách lẻ'}`,
     `Tuyến: ${o.routeName}`,
-    o.ticketInvoice && mode !== 'bugio'
-      ? `Hóa đơn: mẫu ${templateNo(o.ticketInvoice.template)}, ký hiệu ${o.ticketInvoice.series}, số ${o.ticketInvoice.no}`
+    v.invoiceNo
+      ? `Hóa đơn: mẫu ${templateNo(v.invoiceNo.template)}, ký hiệu ${v.invoiceNo.series}, số ${v.invoiceNo.no}`
       : '',
     mode === 'bugio'
-      ? `Đi quá ${o.overtimeMin} phút: ${fmt(v.ot)}`
+      ? `${o.slip?.label ?? 'Phí phụ trội thời gian sử dụng xe điện'} (trễ ${o.overtimeMin} phút): ${fmt(v.ot)}`
       : `Tiền xe: ${v.cars} xe × ${fmt(v.unit)} = ${fmt(v.base)}`,
     `${mode === 'bugio' ? 'THU THÊM' : 'TỔNG CỘNG'}: ${fmt(v.total)} (${vndInWords(v.total)})`,
-    `Hình thức: ${o.paymentMethod}`,
-    v.isTransfer && bank?.bankAcc
+    `Hình thức: ${v.method}`,
+    v.isTransfer && !(mode === 'bugio' && v.paid) && bank?.bankAcc
       ? `Chuyển khoản: ${bank.bankCode} ${bank.bankAcc} – ${bank.bankName} – ND: ${v.ref}`
       : '',
     `Cảm ơn Quý khách! Hotline ${COMPANY.phone}`,
-    o.ticketInvoice && mode !== 'bugio'
-      ? `Tra cứu hóa đơn: https://vinvoice.viettel.vn/utilities/invoice-search${o.ticketInvoice.lookupCode ? ` · Mã số bí mật: ${o.ticketInvoice.lookupCode}` : ''}`
+    v.invoiceNo
+      ? `Tra cứu hóa đơn: https://vinvoice.viettel.vn/utilities/invoice-search${v.invoiceNo.lookupCode ? ` · Mã số bí mật: ${v.invoiceNo.lookupCode}` : ''}`
       : '',
   ]
     .filter(Boolean)

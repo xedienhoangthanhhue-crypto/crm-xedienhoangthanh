@@ -53,6 +53,12 @@ describe('buildInvoice', () => {
     ).toHaveLength(10)
     expect(buildInvoice(base([line('A', 300000)])).payload.itemInfo).toHaveLength(1)
   })
+  it('hóa đơn bù giờ riêng (0124): chỉ một dòng, tên theo bảng mức, không có dòng tiền vé 0đ', () => {
+    const name = 'Phí phụ trội thời gian sử dụng xe điện (10 phút)'
+    const r = buildInvoice(base([{ ...line('A', 0, 60000), overtimeMin: 12, overtimeName: name }]))
+    expect(r.payload.itemInfo.map((x) => x.itemName)).toEqual([name])
+    expect(r.total).toBe(60000)
+  })
   it('có bù giờ thì thêm dòng riêng, tổng vẫn khớp', () => {
     const r = buildInvoice(base([line('A', 300000, 50000)]))
     expect(r.payload.itemInfo).toHaveLength(2)

@@ -6,6 +6,8 @@ export type InvoiceLine = {
   overtime: number
   /** Số phút quá giờ (để ghi vào tên dòng bù giờ); thiếu = không ghi số phút. */
   overtimeMin?: number | undefined
+  /** Tên dòng bù giờ theo bảng mức, máy chủ trả (0124). */
+  overtimeName?: string | undefined
   method: string
 }
 export type InvoiceInput = {
@@ -39,8 +41,9 @@ export function overtimeName(min?: number): string {
 
 export function buildInvoice(i: InvoiceInput) {
   const rows = i.lines.flatMap((l) => [
-    { name: l.routeName, gross: l.ticket },
-    ...(l.overtime > 0 ? [{ name: overtimeName(l.overtimeMin), gross: l.overtime }] : []),
+    // hóa đơn bù giờ riêng (0124) không có dòng tiền vé
+    ...(l.ticket > 0 || l.overtime <= 0 ? [{ name: l.routeName, gross: l.ticket }] : []),
+    ...(l.overtime > 0 ? [{ name: l.overtimeName || overtimeName(l.overtimeMin), gross: l.overtime }] : []),
   ])
   const items = rows.map((r, k) => {
     const { net, tax } = splitGross(r.gross, i.vat)

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { normalizePhone } from '@/shared/lib/phone'
 import { isValidTax, MAX_GUESTS, PAYMENTS, SOURCES } from './domain/sale'
+import type { OvertimeDone, OvertimeDue } from './domain/types'
 
 const sourceValues = SOURCES.map((s) => s.value) as [string, ...string[]]
 
@@ -88,4 +89,64 @@ export type DuplicateOrder = {
   vehicles: number
   routeName: string
   createdAt: string
+}
+
+const otDueRows = z.array(
+  z.object({
+    code: z.string(),
+    ended_at: z.string(),
+    minutes: z.number(),
+    billed_min: z.number(),
+    amount: z.number(),
+    cars: z.string(),
+    drivers: z.string().nullable(),
+    route_name: z.string().nullable(),
+    company: z.string(),
+    pending_approval: z.boolean(),
+    today: z.boolean(),
+  }),
+)
+
+/** Bù giờ chưa thu của các chuyến HÔM NAY (ngày cũ xử lý ở Đối soát). Không có quyền / lỗi → rỗng. */
+export function mapOvertimeDue(raw: unknown): OvertimeDue[] {
+  const p = otDueRows.safeParse(raw)
+  if (!p.success) return []
+  return p.data
+    .filter((r) => r.today)
+    .map((r) => ({
+      code: r.code,
+      endedAt: r.ended_at,
+      minutes: r.minutes,
+      billedMin: r.billed_min,
+      amount: r.amount,
+      cars: r.cars,
+      drivers: r.drivers ?? '',
+      routeName: r.route_name ?? '',
+      company: r.company,
+      pendingApproval: r.pending_approval,
+    }))
+}
+
+const otDoneRows = z.array(
+  z.object({
+    code: z.string(),
+    amount: z.number(),
+    cars: z.string(),
+    at: z.string(),
+    invoice_no: z.string(),
+    in_ticket_invoice: z.boolean(),
+  }),
+)
+
+export function mapOvertimeDone(raw: unknown): OvertimeDone[] {
+  const p = otDoneRows.safeParse(raw)
+  if (!p.success) return []
+  return p.data.map((r) => ({
+    code: r.code,
+    amount: r.amount,
+    cars: r.cars,
+    at: r.at,
+    invoiceNo: r.invoice_no,
+    inTicketInvoice: r.in_ticket_invoice,
+  }))
 }

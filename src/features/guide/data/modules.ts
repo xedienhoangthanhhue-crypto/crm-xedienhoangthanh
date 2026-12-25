@@ -168,11 +168,11 @@ export const modules: ModuleGuide[] = [
       },
       {
         name: 'Chuyến đang giao',
-        description: 'Quét vé, trả khách, thu bù giờ.',
+        description: 'Quét vé, trả khách.',
         howTo: [
           "'📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN'.",
           "'📷 ĐÃ TRẢ KHÁCH' kèm ảnh.",
-          "Thu theo ô '⏱️ THU TIỀN BÙ GIỜ CỦA KHÁCH'.",
+          'Khách trễ giờ: mời khách ra quầy vé trả tiền bù giờ, lái xe không thu.',
         ],
       },
       {
@@ -225,7 +225,7 @@ export const modules: ModuleGuide[] = [
     title: '5. Đối soát tiền',
     route: '/doi-soat',
     iconName: 'wallet',
-    summary: 'Tổng thu trong ngày, đối soát, bù giờ chưa nộp, hoàn tiền, chốt ca, phiếu chi.',
+    summary: 'Tổng thu trong ngày, đối soát, bù giờ chưa thu, hoàn tiền, chốt ca, phiếu chi.',
     rolesInvolved: ['Bán vé', 'Kế toán', 'Giám đốc'],
     features: [
       {
@@ -247,7 +247,10 @@ export const modules: ModuleGuide[] = [
       {
         name: 'Bù giờ và hoàn tiền',
         description: 'Các khoản còn treo.',
-        howTo: ["'Hoàn tiền cho khách' → 'Đã hoàn'.", "'Tiền bù giờ lái xe chưa nộp' → 'Đã nhận'."],
+        howTo: [
+          "'Hoàn tiền cho khách' → 'Đã hoàn'.",
+          "'Tiền bù giờ chưa thu' → 'Đã nhận tiền mặt' / 'Đã nhận CK'.",
+        ],
         shots: [SHOTS.ktHoanTien],
       },
       {
@@ -259,7 +262,7 @@ export const modules: ModuleGuide[] = [
     faq: [
       {
         q: 'Đơn không đối soát được?',
-        a: 'Xem cột Trạng thái: chưa thu tiền, đã hủy, chờ duyệt miễn bù giờ hoặc lái xe chưa nộp bù giờ.',
+        a: 'Xem cột Trạng thái: chưa thu tiền, đã hủy, chờ duyệt miễn bù giờ hoặc chưa thu bù giờ.',
       },
       {
         q: 'Đã chốt ca rồi lại bán thêm vé?',

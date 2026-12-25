@@ -76,16 +76,6 @@ export function DispatchScreen({
     })
   }
 
-  function openPrint(code: string) {
-    // Phiếu bù giờ chỉ in SAU khi máy chủ lưu xong, đúng số máy chủ đã chốt (AGENTS 20)
-    const w = window.open(
-      `/in/ve/${encodeURIComponent(code)}?mode=bugio&print=1`,
-      '_blank',
-      'width=420,height=700',
-    )
-    if (!w) toast('Trình duyệt chặn cửa sổ in — cho phép pop-up để in phiếu bù giờ', 'warning')
-  }
-
   function finish(o: ActiveOrder, overtime: number | undefined, reason: string) {
     if (busy.has(o.code)) return // chống bấm XE VỀ 2 lần
     lock(o.code, true)
@@ -109,7 +99,12 @@ export function DispatchScreen({
           `Đề nghị miễn ${res.data.waiveAmount.toLocaleString('vi-VN')}đ cần điều hành / giám đốc duyệt. Trong lúc chờ, vẫn thu đủ ${res.data.overtimeAmount.toLocaleString('vi-VN')}đ.`,
           'warning',
         )
-      if (res.data.overtimeAmount > 0) openPrint(o.code)
+      // Vé bù giờ chỉ in khi quầy đã thu tiền (0124)
+      if (res.data.overtimeAmount > 0)
+        toast(
+          `Khách trễ giờ: quầy thu bù giờ ${res.data.overtimeAmount.toLocaleString('vi-VN')}đ ở ô BÙ GIỜ, màn Bán nhanh.`,
+          'warning',
+        )
     })
   }
 

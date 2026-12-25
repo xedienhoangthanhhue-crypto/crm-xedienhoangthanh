@@ -812,3 +812,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 25/12/2026 — Quầy không được miễn bù giờ (migration 0125)
 - Chủ chốt: "quầy không có quyền được miễn nữa". Bỏ `dispatch.overtime_request`, `dispatch.overtime_waive` khỏi vai trò ban_ve, hạn mức quầy tự miễn = 0. Chỉ điều hành / giám đốc (hoặc người được cấp quyền riêng) miễn, giảm, có lý do, trước khi thu tiền khách.
 - Khung "Bù giờ chưa thu — miễn / giảm" ở Điều xe chỉ hiện với người có quyền. Test 02, 09, 31, 63 theo luật mới.
+
+## 25/12/2026 — Ô "BÙ GIỜ" trong phần chọn gói (migration 0126)
+- Chủ chốt: thêm phần bù giờ ở chỗ chọn gói để quầy dễ thấy. Dưới 8 gói vé (Bán nhanh, Bán vé) có ô "⏱️ BÙ GIỜ": có xe trả khách trễ giờ thì ô chuyển đỏ, ghi số xe và tổng tiền; bấm vào thấy từng xe, bảng giá và khoản đã thu.
+- Quầy chọn tiền mặt / chuyển khoản → "ĐÃ THU TIỀN & IN VÉ BÙ GIỜ" → `ot_receive` ghi thu + quầy thu (`orders.ot_counter`) → hóa đơn RIÊNG (`einvoices.kind = 'bu_gio'`, cùng khóa tổng và công tắc với hóa đơn vé) → in vé bù giờ. Khoản đã thu mà chưa có số hóa đơn hiện "CHƯA CÓ HÓA ĐƠN" + nút gửi lại (`ot_collected_today`).
+- Chốt ca: tiền bù giờ quầy thu cộng vào tiền mặt / chuyển khoản của quầy đó. Test pgTAP 75.

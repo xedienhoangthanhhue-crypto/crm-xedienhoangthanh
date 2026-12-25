@@ -89,6 +89,8 @@ const expected = z.object({
   transfer_orders: z.number(),
   transfer_refund: z.number(),
   transfer: z.number(),
+  overtime_cash: z.number().default(0),
+  overtime_transfer: z.number().default(0),
 })
 const shiftPayload = z.object({ counters: z.array(expected), road_cash: z.number() })
 
@@ -108,6 +110,8 @@ export function mapShift(raw: unknown): ShiftPreview | null {
       transferOrders: c.transfer_orders,
       transferRefund: c.transfer_refund,
       transfer: c.transfer,
+      overtimeCash: c.overtime_cash,
+      overtimeTransfer: c.overtime_transfer,
     })),
   }
 }
@@ -139,6 +143,8 @@ export function mapOvertime(raw: unknown): OvertimeRow[] {
 export const receiveOvertimeSchema = z.object({
   code: z.string().trim().min(3).max(40),
   method: z.enum(['Tiền mặt', 'Chuyển khoản QR']).optional(),
+  /** Quầy thu (tính vào tiền chốt ca của quầy đó). Kế toán nhận trực tiếp thì để trống. */
+  counter: z.enum(['Sau Điện Thái Hòa', 'Cửa Hiển Nhơn']).optional(),
 })
 
 export function mapFinance(raw: unknown): FinanceDay | null {

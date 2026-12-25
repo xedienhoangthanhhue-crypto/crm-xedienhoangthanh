@@ -46,7 +46,12 @@ export default async function BanVePage({ searchParams }: { searchParams: Promis
         canSell={canSell}
         sellForm={
           sale ? (
-            <QuickSell data={sale} canLookupLeads={has('lead.lookup')} invoiceLinked={sinvoiceConfigured()} />
+            <QuickSell
+              data={sale}
+              canLookupLeads={has('lead.lookup')}
+              invoiceLinked={sinvoiceConfigured()}
+              canCollect={has('finance.mark_paid')}
+            />
           ) : null
         }
       />

@@ -52,6 +52,23 @@ export async function issueInvoiceForSale(
     p_order_code: orderCode,
     p_email: email ?? null,
   })
+  return issuePrepared(supabase, prep, asked)
+}
+
+/** Bù giờ quầy vừa thu: hóa đơn RIÊNG, cùng khóa tổng và công tắc với hóa đơn vé. Lỗi không làm mất việc đã thu tiền. */
+export async function issueInvoiceForOvertime(orderCode: string, asked = false): Promise<SaleInvoice> {
+  if (!sinvoiceConfigured())
+    return { status: 'bo_qua', message: 'Chưa nối Viettel, kế toán xuất hóa đơn sau' }
+  const supabase = await createClient()
+  const prep = await supabase.rpc('einvoice_prepare_overtime', { p_order_code: orderCode })
+  return issuePrepared(supabase, prep, asked)
+}
+
+async function issuePrepared(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  prep: { data: unknown; error: { code: string; message: string } | null },
+  asked: boolean,
+): Promise<SaleInvoice> {
   if (prep.error) return { status: 'loi', message: mapError(prep.error.code, prep.error.message) }
   // Khách lẻ mà công tắc tự xuất đang TẮT: bỏ qua êm
   const skipped = prep.data as { skip?: boolean; locked?: boolean } | null
@@ -78,10 +95,13 @@ export type TicketInvoice = {
   lookupCode: string
 }
 
-/** Số hóa đơn in lên vé (mọi vé của đoàn cùng số). Không có hóa đơn / chưa có số → null. */
-export async function getTicketInvoice(orderCode: string): Promise<TicketInvoice | null> {
+/** Số hóa đơn in lên vé (mọi vé của đoàn cùng số) hoặc lên vé bù giờ. Không có hóa đơn / chưa có số → null. */
+export async function getTicketInvoice(
+  orderCode: string,
+  kind: 've' | 'bu_gio' = 've',
+): Promise<TicketInvoice | null> {
   const supabase = await createClient()
-  const { data } = await supabase.rpc('einvoice_for_order', { p_code: orderCode })
+  const { data } = await supabase.rpc('einvoice_for_order', { p_code: orderCode, p_kind: kind })
   const p = forOrderSchema.safeParse(data)
   if (!p.success || !p.data?.invoice_no) return null
   return {

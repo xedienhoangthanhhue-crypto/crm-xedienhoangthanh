@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getReceiptOrder, PrintReceipt } from '@/features/sales'
 import { getAccess } from '@/features/shell'
 
-/** Trang in vé 80mm (M03): dữ liệu đọc từ máy chủ, kiểm quyền xem đơn. `?mode=bugio` = phiếu thu bù giờ. */
+/** Trang in vé 80mm (M03): dữ liệu đọc từ máy chủ, kiểm quyền xem đơn. `?mode=bugio` = vé bù giờ. */
 export default async function InVePage({
   params,
   searchParams,

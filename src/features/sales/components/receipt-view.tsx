@@ -1,4 +1,4 @@
-import { formatLongDateTime, formatTimeDate } from '@/shared/lib/format-datetime'
+import { formatLongDateTime } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import {
   type Bank,
@@ -8,21 +8,10 @@ import {
   receiptView,
   TICKET_TEST_MODE,
   templateNo,
-  vndInWords,
 } from '../domain/receipt'
 
 const wrap = { fontFamily: 'Arial,sans-serif', color: '#111', fontSize: 12, lineHeight: 1.4 } as const
 const stars = { fontSize: 11, overflow: 'hidden', whiteSpace: 'nowrap' } as const
-const dash = { borderTop: '1px dashed #999', margin: '8px 0' } as const
-
-function Row({ a, b, bold }: { a: string; b: string; bold?: boolean }) {
-  return (
-    <tr>
-      <td style={{ padding: '2px 0', color: '#555' }}>{a}</td>
-      <td style={{ padding: '2px 0', textAlign: 'right', fontWeight: bold ? 700 : undefined }}>{b}</td>
-    </tr>
-  )
-}
 
 /** Bố cục, cỡ chữ, thứ tự dòng y hệt `receiptHtml` của legacy (M03). Tiền lấy từ máy chủ. */
 export function ReceiptView({
@@ -36,6 +25,9 @@ export function ReceiptView({
 }) {
   const x = receiptView(order, mode, bank)
   const longDate = formatLongDateTime(x.when)
+  const isOt = mode === 'bugio'
+  const inv = x.invoiceNo
+  const slipName = order.slip?.label ?? 'Phí phụ trội thời gian sử dụng xe điện'
   if (TICKET_TEST_MODE && mode === 've') {
     return (
       <div style={wrap}>
@@ -101,138 +93,89 @@ export function ReceiptView({
   }
   return (
     <div style={wrap}>
-      {mode === 'bugio' ? (
-        <>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontWeight: 700, fontSize: 13 }}>{COMPANY.brand}</div>
-            <div style={{ fontSize: 11 }}>{COMPANY.name}</div>
-            <div style={{ fontSize: 11 }}>
-              MST: {COMPANY.mst} · ĐT: {COMPANY.phone}
-            </div>
-            <div style={{ fontSize: 11 }}>{COMPANY.addr}</div>
-            <div style={{ fontWeight: 800, fontSize: 16, marginTop: 8, letterSpacing: 1 }}>{x.title}</div>
-            {x.sub && <div style={{ fontSize: 10, color: '#555' }}>{x.sub}</div>}
-            <div style={{ fontSize: 11 }}>{formatTimeDate(x.when)}</div>
-            {order.ticketInvoice && mode !== 'bugio' && (
-              <div style={{ fontSize: 11, fontWeight: 700 }}>
-                Loại mẫu: {templateNo(order.ticketInvoice.template)} · Ký hiệu: {order.ticketInvoice.series} ·
-                Số: {order.ticketInvoice.no}
-              </div>
-            )}
-          </div>
-          <div style={dash} />
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-            <tbody>
-              <Row a="Khách hàng" b={order.customerName || 'Khách lẻ'} />
-              {order.phone && <Row a="Điện thoại" b={order.phone} />}
-              <Row a="Mã đơn" b={order.code} />
-              <Row a="Tuyến" b={order.routeName} />
-              <Row a="Số khách" b={`${order.guests} khách`} />
-              <Row a="Xe" b={`${x.cars} xe${order.vehicleCodes ? ` (${order.vehicleCodes})` : ''}`} />
-            </tbody>
-          </table>
-          <div style={dash} />
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-            <tbody>
-              {mode === 'bugio' ? (
-                <Row
-                  a={`Đi quá ${order.overtimeMin || ''} phút so với gói (${x.cars} xe)`}
-                  b={formatVnd(x.ot)}
-                />
-              ) : (
-                <Row a={`Tiền xe: ${x.cars} × ${formatVnd(x.unit)}`} b={formatVnd(x.base)} />
-              )}
-              <tr>
-                <td style={{ padding: '6px 0 2px', fontWeight: 800, fontSize: 14 }}>
-                  {mode === 'bugio' ? 'THU THÊM' : 'TỔNG CỘNG'}
-                </td>
-                <td style={{ padding: '6px 0 2px', textAlign: 'right', fontWeight: 800, fontSize: 15 }}>
-                  {formatVnd(x.total)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <div style={{ fontSize: 11, fontStyle: 'italic', color: '#444' }}>
-            Bằng chữ: {vndInWords(x.total)}
-          </div>
-          <div style={{ fontSize: 11, marginTop: 4 }}>
-            Hình thức: <b>{order.paymentMethod || '—'}</b>
-            {!order.paid && mode !== 'bugio' && !x.isRoad && (
-              <b style={{ color: '#b91c1c' }}> · CHƯA THU TIỀN</b>
-            )}
-          </div>
-          {x.isRoad && mode !== 'bugio' && (
-            <div style={{ fontSize: 10, color: '#555' }}>
-              Khách dọc đường · lái xe {order.driverCodes} thu tiền mặt, nộp lại quầy
-            </div>
-          )}
-        </>
-      ) : (
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontWeight: 700, fontSize: 14 }}>
-            CÔNG TY CỔ PHẦN ĐẦU TƯ
-            <br />
-            THƯƠNG MẠI HOÀNG THÀNH
-          </div>
-          <div style={{ fontSize: 11 }}>
-            Địa chỉ: 19/14 Trần Văn Kỷ, Phường Phú Xuân,
-            <br />
-            Thành phố Huế, Việt Nam
-          </div>
-          <div style={{ fontSize: 12 }}>
-            <b>MST: {COMPANY.mst}</b>
-          </div>
-          <div style={{ fontSize: 12 }}>
-            <b>SĐT: {COMPANY.phone}</b>
-          </div>
-          {order.ticketInvoice && (
-            <div style={{ fontSize: 11 }}>
-              Loại mẫu: {templateNo(order.ticketInvoice.template)} Ký hiệu: {order.ticketInvoice.series} Số:{' '}
-              {order.ticketInvoice.no}
-            </div>
-          )}
-          <div style={stars}>{'*'.repeat(48)}</div>
-          <div style={{ fontWeight: 800, fontSize: 19, marginTop: 4 }}>VÉ DỊCH VỤ XE ĐIỆN</div>
-          <div style={{ fontSize: 17, marginTop: 2 }}>{order.routeName}</div>
-          <div style={{ fontSize: 15, marginTop: 2 }}>
-            Giá: <b>{formatVnd(x.unit).replace('đ', '')} VND/Lượt</b>
-          </div>
-          {order.ticketInvoice?.vat != null && (
-            <div style={{ fontSize: 12, fontStyle: 'italic' }}>
-              (Giá trên đã bao gồm {order.ticketInvoice.vat}% thuế GTGT)
-            </div>
-          )}
-          <div style={{ fontSize: 13, marginTop: 2 }}>{longDate.date}</div>
-          <div style={{ fontSize: 13 }}>{longDate.time}</div>
-          {!order.invoice && (
-            <div style={{ fontSize: 14, marginTop: 4 }}>
-              Khách hàng: <b>Khách hàng cá nhân</b>
-            </div>
-          )}
-          {order.phone && (
-            <div style={{ fontSize: 14, marginTop: 4 }}>
-              SĐT khách: <b>{order.phone}</b>
-            </div>
-          )}
-          <div style={stars}>{'*'.repeat(48)}</div>
+      <div style={{ textAlign: 'center' }}>
+        <div style={{ fontWeight: 700, fontSize: 14 }}>
+          CÔNG TY CỔ PHẦN ĐẦU TƯ
+          <br />
+          THƯƠNG MẠI HOÀNG THÀNH
         </div>
-      )}
-      {order.invoice && mode !== 'bugio' && (
+        <div style={{ fontSize: 11 }}>
+          Địa chỉ: 19/14 Trần Văn Kỷ, Phường Phú Xuân,
+          <br />
+          Thành phố Huế, Việt Nam
+        </div>
+        <div style={{ fontSize: 12 }}>
+          <b>MST: {COMPANY.mst}</b>
+        </div>
+        <div style={{ fontSize: 12 }}>
+          <b>SĐT: {COMPANY.phone}</b>
+        </div>
+        {inv && (
+          <div style={{ fontSize: 11 }}>
+            Loại mẫu: {templateNo(inv.template)} Ký hiệu: {inv.series} Số: {inv.no}
+          </div>
+        )}
+        <div style={stars}>{'*'.repeat(48)}</div>
+        {/* 800 = Arial Black, phông này thiếu chữ "Ờ" nên vé bù giờ dùng 700 */}
+        <div style={{ fontWeight: isOt ? 700 : 800, fontSize: isOt ? 22 : 19, marginTop: 4 }}>
+          {isOt ? 'VÉ BÙ GIỜ' : 'VÉ DỊCH VỤ XE ĐIỆN'}
+        </div>
+        <div style={{ fontSize: 17, marginTop: 2 }}>{isOt ? slipName : order.routeName}</div>
+        <div style={{ fontSize: 15, marginTop: 2 }}>
+          Giá: <b>{formatVnd(x.unit).replace('đ', '')} VND/Lượt</b>
+        </div>
+        {isOt && x.cars > 1 && (
+          <div style={{ fontSize: 15 }}>
+            {x.cars} xe: <b>{formatVnd(x.total)}</b>
+          </div>
+        )}
+        {inv?.vat != null && (
+          <div style={{ fontSize: 12, fontStyle: 'italic' }}>(Giá trên đã bao gồm {inv.vat}% thuế GTGT)</div>
+        )}
+        <div style={{ fontSize: 13, marginTop: 2 }}>{longDate.date}</div>
+        <div style={{ fontSize: 13 }}>{longDate.time}</div>
+        {isOt && (
+          <>
+            <div style={{ fontSize: 14, marginTop: 4 }}>
+              Khách trễ: <b>{order.overtimeMin} phút</b>
+            </div>
+            <div style={{ fontSize: 13 }}>
+              Vé gốc {order.code}
+              {order.vehicleCodes ? ` · xe ${order.vehicleCodes}` : ''}
+            </div>
+            <div style={{ fontSize: 13 }}>
+              {x.paid ? `Đã thu: ${x.method}` : <b style={{ color: '#b91c1c' }}>CHƯA THU TIỀN</b>}
+            </div>
+          </>
+        )}
+        {!order.invoice && (
+          <div style={{ fontSize: 14, marginTop: 4 }}>
+            Khách hàng: <b>Khách hàng cá nhân</b>
+          </div>
+        )}
+        {order.phone && (
+          <div style={{ fontSize: 14, marginTop: 4 }}>
+            SĐT khách: <b>{order.phone}</b>
+          </div>
+        )}
+        <div style={stars}>{'*'.repeat(48)}</div>
+      </div>
+      {order.invoice && (
         <div style={{ fontSize: 11, marginTop: 4, padding: 4, border: '1px solid #999' }}>
           Xuất HĐĐT cho: <b>{order.invoice.company}</b>
           <br />
           MST: {order.invoice.tax} · {order.invoice.address}
-          {order.invoice.no ? (
+          {inv ? (
             <>
               <br />
               <b>
-                Hóa đơn số {order.invoice.no}
-                {order.invoice.series ? ` · ký hiệu ${order.invoice.series}` : ''}
+                Hóa đơn số {inv.no}
+                {inv.series ? ` · ký hiệu ${inv.series}` : ''}
               </b>
-              {order.invoice.lookupCode && (
+              {inv.lookupCode && (
                 <>
                   <br />
-                  Mã tra cứu: {order.invoice.lookupCode}
+                  Mã tra cứu: {inv.lookupCode}
                 </>
               )}
               <br />
@@ -252,11 +195,6 @@ export function ReceiptView({
           )}
         </div>
       )}
-      {mode === 'bugio' && (
-        <div style={{ fontSize: 10, color: '#555', marginTop: 2 }}>
-          Vé gốc {order.code}: {formatVnd(x.base)} (đã thu trước khi lên xe)
-        </div>
-      )}
       {x.qr ? (
         <div style={{ textAlign: 'center', marginTop: 8 }}>
           {/* biome-ignore lint/performance/noImgElement: ảnh QR VietQR bên ngoài, in 80mm */}
@@ -270,26 +208,14 @@ export function ReceiptView({
           </div>
         )
       )}
-      {mode === 'bugio' && (
-        <div style={{ fontSize: 10, color: '#555', marginTop: 6 }}>
-          Phiếu thu không thay thế hóa đơn GTGT. Quý khách cần hóa đơn công ty vui lòng báo nhân viên.
+      {isOt && (
+        <div style={{ fontSize: 11, marginTop: 6, textAlign: 'center' }}>
+          <b>Vé này chỉ để thu tiền bù giờ, không dùng để lên xe.</b>
+          {order.slip?.cashier ? <div>Nhân viên thu: {order.slip.cashier}</div> : null}
+          {order.complaintPhone ? <div>Khiếu nại: {order.complaintPhone}</div> : null}
         </div>
       )}
-      {mode === 'bugio' && (
-        <>
-          <div style={{ fontSize: 11, marginTop: 4 }}>Nhân viên thu: {order.cashier}</div>
-          <div style={{ fontSize: 10, color: '#555', marginTop: 4 }}>
-            Chỉ thu thêm đúng số tiền bù giờ hiện ra khi quét mã trên vé.
-            {order.complaintPhone ? ` Khiếu nại: ${order.complaintPhone}` : ''}
-          </div>
-        </>
-      )}
-      {mode === 'bugio' && (
-        <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 6 }}>
-          Cảm ơn Quý khách! Hẹn gặp lại 🌸
-        </div>
-      )}
-      {order.ticketInvoice && mode !== 'bugio' && (
+      {inv && (
         <div style={{ fontSize: 10, marginTop: 8, textAlign: 'center' }}>
           <div style={{ textAlign: 'left', color: '#555' }}>
             Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link tra
@@ -299,21 +225,19 @@ export function ReceiptView({
             Đơn vị cung cấp: Viettel (MST: 0100109106)
             <br />
             Link tra cứu: https://vinvoice.viettel.vn/utilities/invoice-search
-            {order.ticketInvoice.lookupCode && (
+            {inv.lookupCode && (
               <>
                 <br />
-                Mã bí mật: <b>{order.ticketInvoice.lookupCode}</b>
+                Mã bí mật: <b>{inv.lookupCode}</b>
               </>
             )}
           </div>
         </div>
       )}
-      {mode !== 'bugio' && (
-        <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 8 }}>
-          Cảm ơn Quý khách! Hẹn gặp lại 🌸
-        </div>
-      )}
-      {order.track && (
+      <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 8 }}>
+        Cảm ơn Quý khách! Hẹn gặp lại 🌸
+      </div>
+      {order.track && !isOt && (
         <div style={{ textAlign: 'center', marginTop: 8 }}>
           <svg
             viewBox={`-2 -2 ${order.track.size + 4} ${order.track.size + 4}`}
