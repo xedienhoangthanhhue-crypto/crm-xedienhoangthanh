@@ -3,7 +3,7 @@ import { formatVnd } from '@/shared/lib/format-vnd'
 import { type PublicOvertime, type PublicTrip, publicOvertime } from '../domain/dispatch'
 
 const NOTE: Record<PublicOvertime['state'], string> = {
-  khong_thu: '',
+  khong_thu: 'Trong mức cho phép, không thu thêm.',
   tam_tinh: 'Tạm tính tới lúc này. Trả tại quầy vé, nhớ nhận vé bù giờ.',
   can_tra: 'Trả tại quầy vé, nhớ nhận vé bù giờ.',
   da_thu: 'Đã thu. Cảm ơn quý khách!',
@@ -12,8 +12,13 @@ const NOTE: Record<PublicOvertime['state'], string> = {
 }
 
 function OvertimeBox({ o }: { o: PublicOvertime }) {
+  const free = o.state === 'khong_thu'
+  // xe còn chạy thì chưa hứa "không thu": đi thêm nữa có thể sang mức tính phí
+  const note = free && o.live ? 'Trong mức cho phép, chưa tính thêm phí.' : NOTE[o.state]
   return (
-    <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900 space-y-1.5">
+    <div
+      className={`rounded-xl p-3 border space-y-1.5 ${free ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`}
+    >
       <div className="font-extrabold">
         {o.live ? 'Chuyến đang đi quá giờ' : 'Chuyến đi quá giờ'} {o.minutes} phút.
       </div>
@@ -26,7 +31,7 @@ function OvertimeBox({ o }: { o: PublicOvertime }) {
           <b className="text-xl leading-none whitespace-nowrap">{formatVnd(o.amount)}</b>
         </div>
       )}
-      {NOTE[o.state] && <div className="text-xs">{NOTE[o.state]}</div>}
+      <div className={free ? 'font-semibold' : 'text-xs'}>{note}</div>
     </div>
   )
 }
