@@ -242,6 +242,7 @@ describe('khung quá giờ khách thấy khi quét vé', () => {
     status: 'Hoàn tất',
     overtimeMin: 12,
     overtimeCharged: 60000,
+    overtimeMax: 60000,
     overtimePaid: false,
     liveOvertimeMin: 0,
     liveOvertimeEst: 0,
@@ -262,6 +263,8 @@ describe('khung quá giờ khách thấy khi quét vé', () => {
     expect(publicOvertime({ ...t, overtimePaid: true })?.state).toBe('da_thu')
     expect(publicOvertime({ ...t, overtimeCharged: 0, waiveStatus: 'da_duyet' })?.state).toBe('duoc_mien')
     expect(publicOvertime({ ...t, waiveStatus: 'cho_duyet' })?.state).toBe('dang_xet')
+    // điều hành miễn ngay lúc trả khách: không có trạng thái duyệt
+    expect(publicOvertime({ ...t, overtimeCharged: 0 })?.state).toBe('duoc_mien')
   })
   it('đang chạy: tạm tính; từ 30 phút không có mức trên', () => {
     const live = {
@@ -282,7 +285,14 @@ describe('khung quá giờ khách thấy khi quét vé', () => {
   })
   it('trễ 4 phút không thu; đúng giờ / đã hủy thì không có khung', () => {
     expect(
-      publicOvertime({ ...t, overtimeMin: 4, overtimeCharged: 0, levelFrom: null, levelTo: null })?.state,
+      publicOvertime({
+        ...t,
+        overtimeMin: 4,
+        overtimeCharged: 0,
+        overtimeMax: 0,
+        levelFrom: null,
+        levelTo: null,
+      })?.state,
     ).toBe('khong_thu')
     expect(publicOvertime({ ...t, overtimeMin: 0 })).toBeNull()
     expect(publicOvertime({ ...t, status: 'Hủy' })).toBeNull()

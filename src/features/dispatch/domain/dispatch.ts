@@ -367,6 +367,7 @@ export function publicOvertime(
     | 'status'
     | 'overtimeMin'
     | 'overtimeCharged'
+    | 'overtimeMax'
     | 'overtimePaid'
     | 'liveOvertimeMin'
     | 'liveOvertimeEst'
@@ -390,7 +391,8 @@ export function publicOvertime(
       ? 'tam_tinh'
       : 'khong_thu'
     : amount <= 0
-      ? t.waiveStatus === 'da_duyet'
+      ? // miễn ngay lúc trả khách thì không có trạng thái duyệt: bảng giá có phí mà thu 0đ là đã miễn
+        t.waiveStatus === 'da_duyet' || t.overtimeMax > 0
         ? 'duoc_mien'
         : 'khong_thu'
       : t.overtimePaid

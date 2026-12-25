@@ -840,3 +840,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 25/12/2026 — Khách quét vé thấy phí quá giờ (migration 0128)
 - Chủ chốt: trang khách quét QR hiện thêm "Phí quá giờ theo bảng giá (10–14 phút): 60.000đ" và "Trả tại quầy vé, nhớ nhận vé bù giờ" (thay quyết định 21/12 chỉ hiện số phút). Đã thu / được miễn thì ghi rõ. Trễ tới 5 phút: khung xanh "Trong mức cho phép, không thu thêm" (xe còn chạy thì "chưa tính thêm phí"). Màn lái xe vẫn chỉ hiện số phút.
 - `public_trip_status` trả thêm `level_from`, `level_to`, `overtime_paid`; tiền vẫn do máy chủ tính. Chuyến tính giá cũ thì không ghi mức. Test pgTAP 62.
+- Sửa cùng ngày: chuyến được miễn ngay lúc trả khách (thu 0đ dù bảng giá có phí) hiện "Phí quá giờ đã được miễn", không ghi "trong mức cho phép".
