@@ -803,3 +803,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 25/12/2026 — In SĐT khách lên vé
 - Chủ chốt: quầy xin SĐT khách lúc bán thì in luôn lên vé. Vé có thêm dòng "SĐT khách: …" ngay dưới giờ in (chỉ khi đơn có SĐT). Số đầy đủ lấy qua `order_receipt_phones()` như phiếu thu (ngoại lệ chủ chốt 09/12/2026: kiểm quyền `ticket.view`, ghi `PHONE_VIEW`, quá 200 vé/giờ/người thì trả số che). Không đổi database; các màn hình khác vẫn che SĐT.
 - (25/12) Vé thêm một dòng "Khách hàng: Khách hàng cá nhân" cho vé KHÔNG yêu cầu hóa đơn công ty (chỉ in trên vé, không đổi dữ liệu). Vé xuất hóa đơn công ty vẫn có khung "Xuất HĐĐT cho: <công ty>".
+
+## 25/12/2026 — Giá bù giờ theo bảng mức (migration 0124)
+- Chủ chốt: đưa GIÁ bù giờ mới lên trước. Trễ tới 5' không thu; 6–9' 30k; 10–14' 60k; 15–19' 90k; 20–24' 120k; 25–29' 150k; từ 30' trở lên 250k (đúng bảng chủ gửi, chưa có mức cao hơn cho trễ trên 60'). Nhân số xe. Bảng `overtime_rates` chỉ đọc; đổi giá bằng migration.
+- Chỉ áp cho chuyến hoàn tất từ lúc cập nhật; đơn cũ giữ số tiền cũ, báo cáo cũ không tính lại (`private.ot_full`).
+- Bỏ ô "Ngưỡng miễn bù giờ" ở Cài đặt (ngưỡng 5' nằm trong bảng). Quyền miễn, cách thu, chốt ca, hóa đơn CHƯA đổi. Test pgTAP 74.

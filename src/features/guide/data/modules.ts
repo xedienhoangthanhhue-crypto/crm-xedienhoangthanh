@@ -464,8 +464,8 @@ export const modules: ModuleGuide[] = [
       },
       {
         name: 'Cấu hình chung',
-        description: 'Số khiếu nại in trên vé, điểm trả khách, ngưỡng miễn bù giờ.',
-        howTo: ['Điểm trả khách ngăn cách bằng dấu |.', 'Ngưỡng miễn bù giờ từ 0 đến 60 phút.', "'Lưu'."],
+        description: 'Số khiếu nại in trên vé, điểm trả khách.',
+        howTo: ['Điểm trả khách ngăn cách bằng dấu |.', "'Lưu'."],
       },
       {
         name: 'Nhật ký',

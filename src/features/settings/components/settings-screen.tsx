@@ -399,15 +399,9 @@ export function SettingsScreen(p: Props) {
               onChange={(e) => setGen({ ...gen, places: e.target.value })}
             />
           </label>
-          <label className="block text-xs">
-            Ngưỡng miễn bù giờ (phút): quá ≤ ngưỡng thì không tính tiền
-            <input
-              className={field}
-              inputMode="numeric"
-              value={gen.grace}
-              onChange={(e) => setGen({ ...gen, grace: e.target.value })}
-            />
-          </label>
+          <p className="text-[11px] text-slate-500">
+            Bù giờ tính theo bảng giá cố định (trễ tới 5 phút không thu). Muốn đổi giá thì báo kỹ thuật.
+          </p>
           <p className="text-[11px] text-slate-500">
             Giờ vào ca, cho phép trễ, bán kính điểm danh chỉnh ở Nhân sự → Chấm công → Cấu hình.
           </p>

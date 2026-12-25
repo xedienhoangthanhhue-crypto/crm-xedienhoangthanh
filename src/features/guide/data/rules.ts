@@ -10,13 +10,14 @@ export const rules: RuleGroup[] = [
       { rule: 'Tiền vé', detail: 'Giá gói × số xe. Máy chủ tính, không gõ tay.', where: '/ban-nhanh' },
       {
         rule: 'Tiền bù giờ',
-        detail: 'Giá ÷ phút gói × phút quá × số xe, làm tròn lên nghìn.',
+        detail:
+          'Trễ 6–9 phút: 30.000đ · 10–14: 60.000đ · 15–19: 90.000đ · 20–24: 120.000đ · 25–29: 150.000đ · từ 30: 250.000đ. Nhân số xe.',
         where: '/dieu-xe',
       },
       {
-        rule: 'Ngưỡng miễn bù giờ',
-        detail: 'Quá từ 5 phút trở xuống không thu (giám đốc chỉnh được 0–60 phút).',
-        where: '/cai-dat',
+        rule: 'Không thu bù giờ',
+        detail: 'Trễ từ 5 phút trở xuống, và các gói đón trả tại bến xe Nguyễn Hoàng.',
+        where: '/dieu-xe',
       },
       {
         rule: 'Quầy tự miễn',

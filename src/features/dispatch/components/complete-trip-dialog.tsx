@@ -64,9 +64,7 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
             {preview.dropoffAt
               ? `📷 Tính đến giờ lái xe gửi ảnh trả khách (${hhmmVn(Date.parse(preview.dropoffAt))}) — bấm XE VỀ trễ không làm giảm tiền.`
               : 'Chưa có ảnh trả khách của lái xe — tính đến bây giờ.'}{' '}
-            {preview.allowanceMin > 0
-              ? `Trừ ${preview.allowanceMin} phút khách xuống xe, chào hỏi → tính tiền ${dot(preview.countedMin)} phút${preview.graceMin > 0 ? ` (chỉ thu khi trên ${preview.graceMin} phút)` : ''}.`
-              : `Du di ${preview.graceMin} phút khách xuống xe, chào hỏi: quá trên ${preview.graceMin} phút thì thu đủ ${dot(preview.countedMin)} phút.`}
+            {`Trễ tới ${preview.graceMin} phút không thu. Chuyến này tính theo mức ${dot(preview.countedMin)} phút.`}
           </div>
           <div className="text-xs text-slate-600">
             🛺 Xe <b>{order.cars || '—'}</b>
@@ -93,9 +91,8 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
               <span className="px-4 text-slate-500 font-bold">đ</span>
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
-              Máy chủ tính: {preview.perMin ? `${dot(preview.perMin)} đ/phút` : ''}
-              {preview.vehicles > 1 ? ` × ${preview.vehicles} xe` : ''}, làm tròn lên nghìn. Tối đa{' '}
-              {formatVnd(max)}.
+              Máy chủ tính theo bảng giá bù giờ{preview.vehicles > 1 ? ` × ${preview.vehicles} xe` : ''}. Tối
+              đa {formatVnd(max)}.
             </div>
             <div className="flex gap-2 mt-2">
               <button

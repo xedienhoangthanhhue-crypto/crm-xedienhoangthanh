@@ -16,13 +16,12 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000b4', 'l1@wv.local', '{"phone":"0956000004","code":"1"}');
 
 insert into public.routes (code, name, route_group, duration_min, price) values ('WT1', 'Gói thử 60 phút', 'Nhóm 1', 60, 300000);
-insert into public.app_settings (key, value) values ('overtime_allowance_min', '0'), ('overtime_grace_min', '0'),
-  ('complaint_phone', '0900000000')
+insert into public.app_settings (key, value) values ('complaint_phone', '0900000000')
   on conflict (key) do update set value = excluded.value;
 
 insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at) values
   ('HD-990102-0001', 'WT1', 2, 1, 300000, 'Đang chạy', 'Nhỏ', true, now() - interval '66 minutes'),   -- quá 6 phút = 30.000đ
-  ('HD-990102-0002', 'WT1', 10, 2, 600000, 'Đang chạy', 'Lớn', true, now() - interval '120 minutes'), -- quá 60 phút × 2 xe = 600.000đ
+  ('HD-990102-0002', 'WT1', 10, 2, 600000, 'Đang chạy', 'Lớn', true, now() - interval '120 minutes'), -- quá 60 phút × 2 xe = 500.000đ (bảng giá 0124)
   ('HD-990102-0003', 'WT1', 10, 2, 600000, 'Đang chạy', 'Lớn 2', true, now() - interval '120 minutes'),
   ('HD-990102-0004', 'WT1', 2, 1, 300000, 'Đang chạy', 'Điều hành miễn', true, now() - interval '120 minutes');
 
@@ -43,13 +42,13 @@ select is((select ot_waive_status from public.orders where code = 'HD-990102-000
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 set local role authenticated;
 select throws_ok($$select public.complete_trip('HD-990102-0002', 0)$$, 'P0001', null, 'Miễn không lý do bị từ chối');
-select lives_ok($$select public.complete_trip('HD-990102-0002', 0, 'xe hỏng giữa đường')$$, 'Quầy xin miễn 600.000đ');
+select lives_ok($$select public.complete_trip('HD-990102-0002', 0, 'xe hỏng giữa đường')$$, 'Quầy xin miễn 500.000đ');
 reset role;
 select is((select status from public.orders where code = 'HD-990102-0002'), 'Hoàn tất', 'Chuyến vẫn Hoàn tất');
-select is((select overtime_amount from public.orders where code = 'HD-990102-0002'), 600000, 'Tạm thu đủ 600.000đ');
+select is((select overtime_amount from public.orders where code = 'HD-990102-0002'), 500000, 'Tạm thu đủ 500.000đ');
 select is((select ot_waive_status from public.orders where code = 'HD-990102-0002'), 'cho_duyet', 'Chờ duyệt');
 select is((select ot_waive_by from public.orders where code = 'HD-990102-0002'), 'WV-BV', 'Ghi người đề nghị');
-select is((select amount from public.orders where code = 'HD-990102-0002'), 1200000, 'Tiền đơn gồm cả bù giờ tạm thu');
+select is((select amount from public.orders where code = 'HD-990102-0002'), 1100000, 'Tiền đơn gồm cả bù giờ tạm thu');
 
 -- quầy ghi thẳng cột duyệt: bị trả về giá trị cũ
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
@@ -57,7 +56,7 @@ set local role authenticated;
 update public.orders set ot_waive_status = 'da_duyet', overtime_amount = 0 where code = 'HD-990102-0002';
 reset role;
 select is((select ot_waive_status from public.orders where code = 'HD-990102-0002'), 'cho_duyet', 'Quầy không tự đổi trạng thái duyệt');
-select is((select overtime_amount from public.orders where code = 'HD-990102-0002'), 600000, 'Quầy không tự hạ tiền bù giờ');
+select is((select overtime_amount from public.orders where code = 'HD-990102-0002'), 500000, 'Quầy không tự hạ tiền bù giờ');
 
 -- quyền duyệt
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
@@ -91,14 +90,14 @@ select is((select count(*)::int from public.change_log where tbl = 'orders' and 
 -- ===== từ chối: giữ nguyên tiền =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 set local role authenticated;
-select lives_ok($$select public.complete_trip('HD-990102-0003', 100000, 'khách nghèo')$$, 'Quầy xin giảm còn 100.000đ (miễn 500.000đ)');
+select lives_ok($$select public.complete_trip('HD-990102-0003', 100000, 'khách nghèo')$$, 'Quầy xin giảm còn 100.000đ (miễn 400.000đ)');
 reset role;
-select is((select ot_waive_amount from public.orders where code = 'HD-990102-0003'), 500000, 'Số tiền xin miễn = 500.000đ');
+select is((select ot_waive_amount from public.orders where code = 'HD-990102-0003'), 400000, 'Số tiền xin miễn = 400.000đ');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b3","role":"authenticated"}', true);
 set local role authenticated;
 select lives_ok($$select public.overtime_waive_decide('HD-990102-0003', false, 'không có bằng chứng')$$, 'Từ chối kèm lý do');
 reset role;
-select is((select overtime_amount from public.orders where code = 'HD-990102-0003'), 600000, 'Từ chối: vẫn thu đủ');
+select is((select overtime_amount from public.orders where code = 'HD-990102-0003'), 500000, 'Từ chối: vẫn thu đủ');
 select is((select ot_waive_status from public.orders where code = 'HD-990102-0003'), 'tu_choi', 'Trạng thái từ chối');
 
 -- ===== người đề nghị không tự duyệt =====

@@ -267,9 +267,9 @@ export const workflows: WorkflowDiagram[] = [
         action: 'Tính phút quá và tiền ngay khi chuyến Hoàn tất.',
         screen: '/dieu-xe',
         details: [
-          'Tiền = giá gói ÷ số phút gói × số phút quá × số xe, làm tròn lên nghìn.',
-          "Quá không quá ngưỡng (mặc định 5 phút, chỉnh ở 'Cài đặt → Cấu hình chung') thì không thu.",
-          'Gói không ghi số phút (theo tuyến) thì không có bù giờ.',
+          'Trễ 6–9 phút: 30.000đ. 10–14 phút: 60.000đ. 15–19 phút: 90.000đ. 20–24 phút: 120.000đ. 25–29 phút: 150.000đ. Từ 30 phút: 250.000đ.',
+          'Đoàn nhiều xe thì nhân số xe. Trễ từ 5 phút trở xuống không thu.',
+          'Gói theo tuyến và gói bến xe Nguyễn Hoàng không có bù giờ.',
         ],
       },
       {
