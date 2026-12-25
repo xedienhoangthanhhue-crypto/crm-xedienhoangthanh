@@ -799,3 +799,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 25/12/2026 — Gói bến xe không hiện "Quá giờ" / "Sắp về bãi" (migration 0123)
 - Chủ chốt: chuyến đón/trả tại bến xe Nguyễn Hoàng (T04, T05) đừng báo trễ giờ. Các hàm hiển thị (`dispatch_board`, `driver_board`, `driver_home`, `fleet_list`, `trip_feed`, `dashboard_day`) coi gói có cờ `no_overtime` như gói không có thời lượng: không đếm ngược, không nhãn "Quá giờ N phút" / "Sắp về bãi", không tính vào số chuyến quá giờ ở tổng quan. Test 08 thêm một dòng.
+
+## 25/12/2026 — In SĐT khách lên vé
+- Chủ chốt: quầy xin SĐT khách lúc bán thì in luôn lên vé. Vé có thêm dòng "SĐT khách: …" ngay dưới giờ in (chỉ khi đơn có SĐT). Số đầy đủ lấy qua `order_receipt_phones()` như phiếu thu (ngoại lệ chủ chốt 09/12/2026: kiểm quyền `ticket.view`, ghi `PHONE_VIEW`, quá 200 vé/giờ/người thì trả số che). Không đổi database; các màn hình khác vẫn che SĐT.

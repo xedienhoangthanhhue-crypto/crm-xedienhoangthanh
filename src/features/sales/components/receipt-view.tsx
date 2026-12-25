@@ -204,6 +204,11 @@ export function ReceiptView({
           )}
           <div style={{ fontSize: 13, marginTop: 2 }}>{longDate.date}</div>
           <div style={{ fontSize: 13 }}>{longDate.time}</div>
+          {order.phone && (
+            <div style={{ fontSize: 14, marginTop: 4 }}>
+              SĐT khách: <b>{order.phone}</b>
+            </div>
+          )}
           <div style={stars}>{'*'.repeat(48)}</div>
         </div>
       )}
