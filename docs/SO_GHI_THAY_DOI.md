@@ -830,3 +830,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chủ chốt: "kiểm tra lại cái vé qr để lái xe dễ quét hơn". Từ 17/12 có 9/71 lượt quét phải chọn ảnh thư viện, 4 chuyến không quét.
 - Vé: mỗi ô của mã đúng 1mm (8 chấm máy in nhiệt 203dpi), lề trắng 4 ô → cả khung mã 45mm (trước 25mm, mỗi ô 0,6mm nên dễ lem). Nội dung mã không đổi, vé đã in vẫn quét được.
 - Màn quét: camera 1920×1080; dùng bộ đọc có sẵn của máy (Android), không có thì xoay vòng 3 cách (giữa khung nguyên nét, giữa khung thu nhỏ khi trời tối, cả khung); lấy nét liên tục; nút 🔦 Bật đèn khi máy có đèn; câu nhắc cách cầm máy.
+
+## 25/12/2026 — Chữ tiêu đề trên vé
+- Dòng "VÉ DỊCH VỤ XE ĐIỆN" bị lệch kiểu ở các chữ Ị, Ụ, Ệ (Arial Black không có các chữ này). Đổi sang chữ đậm thường, cỡ 22, giống vé bù giờ.

@@ -118,8 +118,8 @@ export function ReceiptView({
           </div>
         )}
         <div style={stars}>{'*'.repeat(48)}</div>
-        {/* 800 = Arial Black, phông này thiếu chữ "Ờ" nên vé bù giờ dùng 700 */}
-        <div style={{ fontWeight: isOt ? 700 : 800, fontSize: isOt ? 22 : 19, marginTop: 4 }}>
+        {/* Giữ 700: mức 800 là Arial Black, phông này thiếu chữ tiếng Việt (Ị, Ụ, Ệ, Ờ) nên in ra lệch kiểu */}
+        <div style={{ fontWeight: 700, fontSize: 22, marginTop: 4 }}>
           {isOt ? 'VÉ BÙ GIỜ' : 'VÉ DỊCH VỤ XE ĐIỆN'}
         </div>
         <div style={{ fontSize: 17, marginTop: 2 }}>{isOt ? slipName : order.routeName}</div>
