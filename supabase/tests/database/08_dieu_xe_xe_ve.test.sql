@@ -285,5 +285,19 @@ reset role;
 select is((select overtime_amount from public.orders where code = 'HD-990101-0015'), 125000, 'Thu 125.000đ');
 select is((select overtime_min from public.orders where code = 'HD-990101-0015'), 25, 'Ghi 25 phút quá');
 
+-- 0122: gói bến xe (no_overtime) không tính bù giờ dù chạy quá giờ
+select set_config('request.jwt.claims', '{}', true);
+insert into public.routes (code, name, route_group, duration_min, price, no_overtime) values ('ZT2', 'Gói bến xe thử 60 phút', 'Nhóm 2', 60, 600000, true);
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at, driver_codes)
+values ('HD-990101-0777', 'ZT2', 2, 1, 600000, 'Đang chạy', 'Khách bến xe', true, now() - interval '100 minutes', 'DX-L1');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+select is((select (public.trip_preview('HD-990101-0777') ->> 'overtime_min')::int), 0, 'Gói bến xe: chạy quá 40 phút vẫn không có phút bù giờ');
+select is((select (public.trip_preview('HD-990101-0777') ->> 'max_amount')::int), 0, 'Gói bến xe: trần bù giờ 0đ');
+select lives_ok($$select public.complete_trip('HD-990101-0777')$$, 'Gói bến xe: bấm XE VỀ không cần lý do');
+reset role;
+select is((select overtime_amount from public.orders where code = 'HD-990101-0777'), 0, 'Gói bến xe: thu bù giờ 0đ');
+select is((select overtime_min from public.orders where code = 'HD-990101-0777'), 0, 'Gói bến xe: ghi 0 phút quá giờ');
+
 select * from finish();
 rollback;

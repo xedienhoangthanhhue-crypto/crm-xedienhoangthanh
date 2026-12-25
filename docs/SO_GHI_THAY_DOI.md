@@ -792,3 +792,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 25/12/2026 — Bảng "Bù giờ — đối chiếu 2 quầy" hiện tên lái xe (migration 0121)
 - Chủ chốt: bảng chỉ có số xe, thiếu tên lái xe. Cột "Gói · xe" thêm dòng "🧑‍✈️ <tên lái xe>" (nhiều xe thì nhiều tên). RPC `overtime_report` trả thêm `drivers`. Test 08 thêm một dòng kiểm tên lái xe.
+
+## 25/12/2026 — Gói đón/trả tại bến xe Nguyễn Hoàng không tính bù giờ (migration 0122)
+- Chủ chốt: vé "Đón, trả tại bến xe Nguyễn Hoàng + Tham quan Đại Nội 60/90 phút" (T04, T05) không tính bù giờ.
+- Thêm cột `routes.no_overtime` (T04, T05 = true). `complete_trip`, `trip_preview`, `orders_guard` và `public_trip_status` bỏ qua gói có cờ này: phút quá = 0, tiền bù giờ = 0, khách quét QR không thấy phút trễ. Đếm ngược giờ vẫn giữ. Chỉ áp cho chuyến tính từ nay; đơn đã hoàn tất không đổi. Test 08 thêm 5 dòng.
