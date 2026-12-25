@@ -836,3 +836,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## 25/12/2026 — Chữ trên vé sát mép trên hơn
 - Chủ chốt: đầu vé còn hở một đoạn. Lề trên của trang in 3mm → 0, bỏ đệm trên 1mm; vé thứ hai trở đi của đoàn cũng vậy. Đoạn còn lại là khoảng cách đầu in tới dao cắt của máy POS, phần mềm không bỏ được.
+
+## 25/12/2026 — Khách quét vé thấy phí quá giờ (migration 0128)
+- Chủ chốt: trang khách quét QR hiện thêm "Phí quá giờ theo bảng giá (10–14 phút): 60.000đ" và "Trả tại quầy vé, nhớ nhận vé bù giờ" (thay quyết định 21/12 chỉ hiện số phút). Đã thu / được miễn thì ghi rõ. Màn lái xe vẫn chỉ hiện số phút.
+- `public_trip_status` trả thêm `level_from`, `level_to`, `overtime_paid`; tiền vẫn do máy chủ tính. Chuyến tính giá cũ thì không ghi mức. Test pgTAP 62.

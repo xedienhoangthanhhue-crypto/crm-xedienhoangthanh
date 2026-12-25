@@ -333,6 +333,11 @@ export type PublicTrip = {
   ticketAmount: number
   /** Bù giờ khách còn phải trả (máy chủ tính; 0 nếu đã thu / không có) và tài khoản công ty để tạo QR */
   payAmount: number
+  /** Bù giờ của chuyến đã thu xong */
+  overtimePaid: boolean
+  /** Mức trong bảng giá (vd 10–14 phút); null = không có phí, hoặc chuyến cũ tính giá khác bảng */
+  levelFrom: number | null
+  levelTo: number | null
   /** Số phút quá giờ đầu được miễn (đã trừ trước khi tính tiền) */
   allowanceMin: number
   payBank: { bankCode: string; bankAcc: string; bankName: string } | null
@@ -344,6 +349,56 @@ export type PublicTrip = {
   /** Số phút đã chạy tới lúc xem (giờ máy chủ; 0 khi chưa chạy / đã xong) */
   elapsedMin: number
   complaintPhone: string
+}
+
+export type PublicOvertime = {
+  minutes: number
+  live: boolean
+  amount: number
+  /** "10–14 phút", "từ 30 phút"; rỗng khi không rõ mức */
+  level: string
+  state: 'khong_thu' | 'tam_tinh' | 'can_tra' | 'da_thu' | 'dang_xet' | 'duoc_mien'
+}
+
+/** Khung quá giờ khách thấy khi quét vé. Đúng giờ → null. Số tiền lấy nguyên từ máy chủ, không tính ở đây. */
+export function publicOvertime(
+  t: Pick<
+    PublicTrip,
+    | 'status'
+    | 'overtimeMin'
+    | 'overtimeCharged'
+    | 'overtimePaid'
+    | 'liveOvertimeMin'
+    | 'liveOvertimeEst'
+    | 'waiveStatus'
+    | 'levelFrom'
+    | 'levelTo'
+  >,
+): PublicOvertime | null {
+  const live = t.status !== 'Hoàn tất'
+  const minutes = live ? t.liveOvertimeMin : t.overtimeMin
+  if (t.status === 'Hủy' || minutes <= 0) return null
+  const amount = live ? t.liveOvertimeEst : t.overtimeCharged
+  const level =
+    t.levelFrom === null
+      ? ''
+      : t.levelTo === null
+        ? `từ ${t.levelFrom} phút`
+        : `${t.levelFrom}–${t.levelTo} phút`
+  const state = live
+    ? amount > 0
+      ? 'tam_tinh'
+      : 'khong_thu'
+    : amount <= 0
+      ? t.waiveStatus === 'da_duyet'
+        ? 'duoc_mien'
+        : 'khong_thu'
+      : t.overtimePaid
+        ? 'da_thu'
+        : t.waiveStatus === 'cho_duyet'
+          ? 'dang_xet'
+          : 'can_tra'
+  return { minutes, live, amount, level, state }
 }
 
 export type WaiveStat = {

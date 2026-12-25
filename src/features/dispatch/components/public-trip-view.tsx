@@ -1,14 +1,46 @@
 import { formatTimeDate } from '@/shared/lib/format-datetime'
-import type { PublicTrip } from '../domain/dispatch'
+import { formatVnd } from '@/shared/lib/format-vnd'
+import { type PublicOvertime, type PublicTrip, publicOvertime } from '../domain/dispatch'
+
+const NOTE: Record<PublicOvertime['state'], string> = {
+  khong_thu: '',
+  tam_tinh: 'Tạm tính tới lúc này. Trả tại quầy vé, nhớ nhận vé bù giờ.',
+  can_tra: 'Trả tại quầy vé, nhớ nhận vé bù giờ.',
+  da_thu: 'Đã thu. Cảm ơn quý khách!',
+  dang_xet: 'Điều hành đang xét miễn khoản này.',
+  duoc_mien: 'Phí quá giờ đã được miễn.',
+}
+
+function OvertimeBox({ o }: { o: PublicOvertime }) {
+  return (
+    <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900 space-y-1.5">
+      <div className="font-extrabold">
+        {o.live ? 'Chuyến đang đi quá giờ' : 'Chuyến đi quá giờ'} {o.minutes} phút.
+      </div>
+      {o.amount > 0 && (
+        <div className="flex items-end justify-between gap-3 border-t border-amber-300 pt-1.5">
+          <span>
+            Phí quá giờ{o.level ? ' theo bảng giá' : ''}
+            {o.level && <span className="block font-semibold">({o.level})</span>}
+          </span>
+          <b className="text-xl leading-none whitespace-nowrap">{formatVnd(o.amount)}</b>
+        </div>
+      )}
+      {NOTE[o.state] && <div className="text-xs">{NOTE[o.state]}</div>}
+    </div>
+  )
+}
 
 /**
  * Trang khách quét QR trên vé: giờ đón, giờ trả, số xe, tên và SĐT lái xe (nhân viên); không có tên, SĐT khách.
- * Chủ chốt 21/12/2026: tạm gác bù giờ; hiện số phút đi quá giờ, KHÔNG hiện tiền, mã QR trả tiền.
+ * Chủ chốt 25/12/2026: đi quá giờ thì hiện số phút và phí theo bảng giá (thay quyết định 21/12 chỉ hiện số phút);
+ * vẫn trả tại quầy vé, không có mã QR trả tiền.
  */
 export function PublicTripView({ trip }: { trip: PublicTrip }) {
   const back = trip.dropoffAt ?? trip.endedAt
   const done = trip.status === 'Hoàn tất'
   const cancelled = trip.status === 'Hủy'
+  const over = publicOvertime(trip)
   const rows: [string, string][] = [
     ['Mã vé', trip.code],
     ['Tuyến', trip.routeName.replace(/\s*\(.*\)\s*$/, '')],
@@ -40,19 +72,11 @@ export function PublicTripView({ trip }: { trip: PublicTrip }) {
             <div className="font-extrabold text-base">VÉ ĐÃ HỦY — KHÔNG CÒN GIÁ TRỊ</div>
             <div className="mt-1">Vé này đã được hủy và hoàn tiền. Không dùng để lên xe.</div>
           </div>
+        ) : over ? (
+          <OvertimeBox o={over} />
         ) : done ? (
-          trip.overtimeMin > 0 ? (
-            <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900 font-extrabold">
-              Chuyến đi quá giờ {trip.overtimeMin} phút.
-            </div>
-          ) : (
-            <div className="rounded-xl p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">
-              Đúng giờ.
-            </div>
-          )
-        ) : trip.liveOvertimeMin > 0 ? (
-          <div className="rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-900 font-extrabold">
-            Chuyến đang đi quá giờ {trip.liveOvertimeMin} phút.
+          <div className="rounded-xl p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">
+            Đúng giờ.
           </div>
         ) : (
           <div className="rounded-xl p-3 bg-blue-50 border border-blue-200 text-blue-900 font-semibold">
