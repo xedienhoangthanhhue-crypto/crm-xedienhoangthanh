@@ -10,8 +10,8 @@ import { requestWaiveAction } from '../actions'
 import type { WaiveCandidate } from '../domain/dispatch'
 import { checkWaiveReason } from '../domain/waive-reason'
 
-/** Quầy miễn / giảm bù giờ SAU khi lái xe đã trả khách, TRƯỚC khi lái xe thu tiền khách. Số tiền do máy chủ kiểm. */
-export function WaiveRequestPanel({ items, limit }: { items: WaiveCandidate[]; limit: number }) {
+/** Điều hành / giám đốc miễn, giảm bù giờ SAU khi trả khách, TRƯỚC khi quầy thu tiền. Quầy không có quyền này (0125). */
+export function WaiveRequestPanel({ items }: { items: WaiveCandidate[] }) {
   const toast = useToast()
   const [pending, start] = useTransition()
   const [target, setTarget] = useState<WaiveCandidate | null>(null)
@@ -47,11 +47,10 @@ export function WaiveRequestPanel({ items, limit }: { items: WaiveCandidate[]; l
   return (
     <div className="bg-white rounded-xl p-4 border border-amber-300 shadow-xs">
       <h3 className="text-sm font-bold text-slate-900">
-        ⏱️ Bù giờ chưa thu — quầy có thể miễn / giảm ({items.length})
+        ⏱️ Bù giờ chưa thu — điều hành miễn / giảm ({items.length})
       </h3>
       <p className="text-xs text-slate-500 mb-3">
-        Chỉ làm được khi lái xe chưa thu tiền khách. Miễn tới {formatVnd(limit)} quầy tự làm (ghi lý do), trên
-        mức đó chờ điều hành / giám đốc duyệt.
+        Chỉ làm được khi quầy chưa thu tiền khách, phải ghi lý do. Quầy vé không miễn được.
       </p>
       <div className="space-y-2">
         {items.map((i) => (
@@ -78,7 +77,7 @@ export function WaiveRequestPanel({ items, limit }: { items: WaiveCandidate[]; l
               }}
               className="px-3 py-2 rounded-lg text-xs font-bold border-2 border-amber-500 text-amber-900 bg-white disabled:opacity-60"
             >
-              Xin miễn / giảm
+              Miễn / giảm
             </button>
           </div>
         ))}
@@ -131,7 +130,7 @@ export function WaiveRequestPanel({ items, limit }: { items: WaiveCandidate[]; l
               onClick={submit}
               className="flex-1 py-3 rounded-xl bg-amber-500 text-white font-bold disabled:opacity-50"
             >
-              Gửi đề nghị miễn
+              Xác nhận miễn
             </button>
           </div>
         </div>

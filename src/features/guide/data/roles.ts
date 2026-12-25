@@ -45,7 +45,7 @@ export const roles: RoleGuide[] = [
     prohibitedActions: [
       'Không xuất vé khi chưa thấy tiền (tiền mặt hoặc báo có).',
       'Không thu khách số tiền khác số máy tính.',
-      'Không miễn bù giờ quá 50.000đ khi chưa được duyệt.',
+      'Không miễn / giảm bù giờ. Chỉ điều hành, giám đốc được miễn.',
       'Không đối soát (việc của kế toán / giám đốc).',
     ],
     dailyChecklist: [

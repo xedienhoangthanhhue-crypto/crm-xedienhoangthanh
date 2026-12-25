@@ -132,13 +132,10 @@ export const previewSchema = z.object({
   odd: z.boolean(),
   warn: z.string(),
   vehicles: z.number(),
-  per_min: z.number().nullable(),
   can_waive: z.boolean(),
   grace_min: z.number(),
-  allowance_min: z.number(),
   counted_min: z.number(),
   dropoff_at: z.string().nullable(),
-  waive_limit: z.number(),
 })
 
 export function mapPreview(raw: unknown): TripPreview | null {
@@ -155,13 +152,10 @@ export function mapPreview(raw: unknown): TripPreview | null {
     odd: v.odd,
     warn: v.warn,
     vehicles: v.vehicles,
-    perMin: v.per_min,
     canWaive: v.can_waive,
     graceMin: v.grace_min,
-    allowanceMin: v.allowance_min,
     countedMin: v.counted_min,
     dropoffAt: v.dropoff_at,
-    waiveLimit: v.waive_limit,
   }
 }
 

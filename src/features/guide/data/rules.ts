@@ -20,8 +20,8 @@ export const rules: RuleGroup[] = [
         where: '/dieu-xe',
       },
       {
-        rule: 'Quầy tự miễn',
-        detail: 'Tối đa 50.000đ mỗi chuyến, có lý do. Hơn thế phải được duyệt.',
+        rule: 'Miễn bù giờ',
+        detail: 'Chỉ điều hành / giám đốc, có lý do, trước khi thu tiền khách. Quầy không được miễn.',
         where: '/dieu-xe',
       },
       { rule: 'Hoa hồng CTV', detail: 'Số xe × mức của CTV, chốt khi đơn Hoàn tất.', where: '/ctv' },

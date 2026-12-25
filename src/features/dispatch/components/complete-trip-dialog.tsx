@@ -32,9 +32,8 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
   const chosen = Math.min(digits(amount), max)
   const reduced = chosen < max
   const waived = max - chosen
-  const limit = preview?.waiveLimit ?? 0
   const selfOk = Boolean(preview?.canWaive || (preview?.odd && chosen === 0))
-  const needApproval = reduced && !selfOk && waived > limit
+  const needApproval = reduced && !selfOk
   const allowed = true
   const needReason = reduced && reason.trim().length < 3
   const warn = preview?.warn ?? ''
@@ -126,8 +125,8 @@ export function CompleteTripDialog({ order, preview, pending, onClose, onConfirm
               />
               {needApproval && (
                 <p className="text-[11px] text-amber-800 font-semibold mt-1">
-                  Quầy chỉ tự miễn tối đa {formatVnd(limit)}/chuyến. Miễn {formatVnd(waived)} cần điều hành /
-                  giám đốc duyệt — trong lúc chờ vẫn thu đủ {formatVnd(max)}.
+                  Miễn {formatVnd(waived)} cần điều hành / giám đốc duyệt — trong lúc chờ vẫn thu đủ{' '}
+                  {formatVnd(max)}.
                 </p>
               )}
             </div>

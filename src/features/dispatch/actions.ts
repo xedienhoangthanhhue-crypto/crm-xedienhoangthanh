@@ -128,13 +128,13 @@ export async function decideWaiveAction(input: unknown): Promise<ActionResult<{ 
   return ok({ approved: parsed.data.approve })
 }
 
-/** Quầy xin miễn / giảm bù giờ SAU chuyến (trước khi lái xe thu tiền khách): trong mức quầy thì áp luôn, trên mức thì chờ duyệt. */
+/** Điều hành / giám đốc miễn, giảm bù giờ SAU chuyến, trước khi quầy thu tiền. Quầy không có quyền này (chủ chốt 25/12/2026). */
 export async function requestWaiveAction(
   input: unknown,
 ): Promise<ActionResult<{ applied: boolean; pendingApproval: boolean; remaining: number }>> {
   const parsed = waiveRequestSchema.safeParse(input)
   if (!parsed.success) return fail(first(parsed.error))
-  const allowed = await requirePermission('dispatch.overtime_request')
+  const allowed = await requirePermission('dispatch.overtime_waive')
   if (!allowed.ok) return allowed
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('overtime_waive_request', {

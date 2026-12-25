@@ -32,7 +32,6 @@ type Props = {
   board: DispatchBoard
   roadCash: RoadCash[]
   waiveCandidates: WaiveCandidate[]
-  waiveLimit: number
   canAssign: boolean
   canComplete: boolean
   canReceiveCash: boolean
@@ -47,7 +46,6 @@ export function DispatchScreen({
   board,
   roadCash,
   waiveCandidates,
-  waiveLimit,
   canAssign,
   canComplete,
   canReceiveCash,
@@ -234,7 +232,7 @@ export function DispatchScreen({
             </div>
           </div>
 
-          <WaiveRequestPanel items={waiveCandidates} limit={waiveLimit} />
+          <WaiveRequestPanel items={waiveCandidates} />
           <RoadCashPanel items={roadCash} canReceive={canReceiveCash} />
         </div>
 

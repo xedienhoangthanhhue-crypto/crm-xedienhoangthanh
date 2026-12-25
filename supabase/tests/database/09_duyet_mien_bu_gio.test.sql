@@ -1,4 +1,4 @@
--- M07 đợt B: quầy tự miễn trong mức, vượt mức thì chờ người thứ hai duyệt; QR công khai không lộ dữ liệu khách.
+-- M07 đợt B + 0125: quầy không tự miễn (mọi mức đều chờ người thứ hai duyệt); QR công khai không lộ dữ liệu khách.
 begin;
 select no_plan();
 -- 0046 đã thu quyền ghi thẳng; cấp tạm trong bài này để vẫn kiểm được trigger bảo vệ (phòng thủ lớp hai)
@@ -21,24 +21,24 @@ insert into public.app_settings (key, value) values ('complaint_phone', '0900000
 
 insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at) values
   ('HD-990102-0001', 'WT1', 2, 1, 300000, 'Đang chạy', 'Nhỏ', true, now() - interval '66 minutes'),   -- quá 6 phút = 30.000đ
-  ('HD-990102-0002', 'WT1', 10, 2, 600000, 'Đang chạy', 'Lớn', true, now() - interval '120 minutes'), -- quá 60 phút × 2 xe = 500.000đ (bảng giá 0124)
+  ('HD-990102-0002', 'WT1', 10, 2, 600000, 'Đang chạy', 'Lớn', true, now() - interval '120 minutes'), -- quá 60 phút × 2 xe = 500.000đ
   ('HD-990102-0003', 'WT1', 10, 2, 600000, 'Đang chạy', 'Lớn 2', true, now() - interval '120 minutes'),
   ('HD-990102-0004', 'WT1', 2, 1, 300000, 'Đang chạy', 'Điều hành miễn', true, now() - interval '120 minutes');
 
--- ===== quầy miễn nhỏ (≤ 50.000đ): xong ngay =====
+-- ===== quầy miễn nhỏ: từ 0125 cũng không tự miễn được =====
 -- 0100: quầy không còn quyền dispatch.complete mặc định; test này kiểm hàm hoàn tất chuyến nên cấp riêng cho nhân viên quầy
 insert into public.user_permission_overrides (staff_id, perm_key, effect, reason, created_by)
   select id, 'dispatch.complete', 'allow', 'test hàm complete_trip', 'ADMIN' from public.staff where code = 'WV-BV';
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 set local role authenticated;
-select is((select (public.trip_preview('HD-990102-0001') ->> 'waive_limit')::int), 50000, 'Xem trước báo mức quầy tự miễn');
-select lives_ok($$select public.complete_trip('HD-990102-0001', 0, 'khách quen, trả xe chậm')$$, 'Quầy miễn 30.000đ có lý do');
+select is((select (public.trip_preview('HD-990102-0001') ->> 'waive_limit')::int), 0, 'Quầy không còn mức tự miễn');
+select lives_ok($$select public.complete_trip('HD-990102-0001', 0, 'khách quen, trả xe chậm')$$, 'Quầy xin miễn 30.000đ: chuyến vẫn hoàn tất');
 reset role;
-select is((select overtime_amount from public.orders where code = 'HD-990102-0001'), 0, 'Đã miễn ngay');
-select is((select ot_waive_status from public.orders where code = 'HD-990102-0001'), null, 'Không cần duyệt');
+select is((select overtime_amount from public.orders where code = 'HD-990102-0001'), 30000, 'Vẫn thu đủ 30.000đ');
+select is((select ot_waive_status from public.orders where code = 'HD-990102-0001'), 'cho_duyet', 'Phải chờ điều hành duyệt');
 
--- ===== quầy miễn lớn (> 50.000đ): chờ duyệt, tạm thu đủ =====
+-- ===== quầy miễn lớn: chờ duyệt, tạm thu đủ =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 set local role authenticated;
 select throws_ok($$select public.complete_trip('HD-990102-0002', 0)$$, 'P0001', null, 'Miễn không lý do bị từ chối');
@@ -63,7 +63,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select throws_ok($$select public.overtime_waive_decide('HD-990102-0002', true)$$, '42501', null, 'Quầy không được duyệt');
 select throws_ok($$select public.waive_pending()$$, '42501', null, 'Quầy không xem danh sách chờ duyệt');
-select is((select (public.unresolved_trips() ->> 'waive_pending')::int), 1, 'Quầy (người chốt ca) thấy còn 1 chuyến chờ duyệt');
+select is((select (public.unresolved_trips() ->> 'waive_pending')::int), 2, 'Quầy (người chốt ca) thấy còn 2 chuyến chờ duyệt');
 reset role;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b4","role":"authenticated"}', true);
@@ -74,8 +74,8 @@ reset role;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}', true);
 set local role authenticated;
-select is((select jsonb_array_length(public.waive_pending())), 1, 'Điều hành thấy 1 đề nghị chờ duyệt');
-select is((select (public.unresolved_trips() ->> 'waive_pending')::int), 1, 'Đếm chuyến chờ duyệt = 1 (chặn chốt ca)');
+select is((select jsonb_array_length(public.waive_pending())), 2, 'Điều hành thấy 2 đề nghị chờ duyệt');
+select is((select (public.unresolved_trips() ->> 'waive_pending')::int), 2, 'Đếm chuyến chờ duyệt = 2 (chặn chốt ca)');
 select throws_ok($$select public.overtime_waive_decide('HD-990102-0002', false)$$, 'P0001', null, 'Từ chối phải ghi lý do');
 select lives_ok($$select public.overtime_waive_decide('HD-990102-0002', true)$$, 'Điều hành duyệt miễn');
 select throws_ok($$select public.overtime_waive_decide('HD-990102-0002', true)$$, 'P0001', null, 'Không duyệt lần 2');

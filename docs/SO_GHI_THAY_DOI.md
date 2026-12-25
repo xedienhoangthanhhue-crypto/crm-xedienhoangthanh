@@ -808,3 +808,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chủ chốt: đưa GIÁ bù giờ mới lên trước. Trễ tới 5' không thu; 6–9' 30k; 10–14' 60k; 15–19' 90k; 20–24' 120k; 25–29' 150k; từ 30' trở lên 250k (đúng bảng chủ gửi, chưa có mức cao hơn cho trễ trên 60'). Nhân số xe. Bảng `overtime_rates` chỉ đọc; đổi giá bằng migration.
 - Chỉ áp cho chuyến hoàn tất từ lúc cập nhật; đơn cũ giữ số tiền cũ, báo cáo cũ không tính lại (`private.ot_full`).
 - Bỏ ô "Ngưỡng miễn bù giờ" ở Cài đặt (ngưỡng 5' nằm trong bảng). Quyền miễn, cách thu, chốt ca, hóa đơn CHƯA đổi. Test pgTAP 74.
+
+## 25/12/2026 — Quầy không được miễn bù giờ (migration 0125)
+- Chủ chốt: "quầy không có quyền được miễn nữa". Bỏ `dispatch.overtime_request`, `dispatch.overtime_waive` khỏi vai trò ban_ve, hạn mức quầy tự miễn = 0. Chỉ điều hành / giám đốc (hoặc người được cấp quyền riêng) miễn, giảm, có lý do, trước khi thu tiền khách.
+- Khung "Bù giờ chưa thu — miễn / giảm" ở Điều xe chỉ hiện với người có quyền. Test 02, 09, 31, 63 theo luật mới.

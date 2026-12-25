@@ -76,14 +76,10 @@ export type TripPreview = {
   odd: boolean
   warn: string
   vehicles: number
-  perMin: number | null
   canWaive: boolean
   graceMin: number
-  allowanceMin: number
   countedMin: number
   dropoffAt: string | null
-  /** Mức quầy tự miễn (đ); miễn nhiều hơn phải chờ người thứ hai duyệt. */
-  waiveLimit: number
 }
 
 export const minutesSince = (iso: string | null, nowMs: number): number =>

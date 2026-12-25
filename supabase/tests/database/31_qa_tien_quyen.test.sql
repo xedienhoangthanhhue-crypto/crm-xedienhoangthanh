@@ -28,8 +28,8 @@ select throws_ok($$select public.settings_general_save('', '', 5)$$, '42501', nu
 select throws_ok($$update public.app_settings set value = '99999999' where key = 'waive_limit_counter'$$, '42501', null, 'QA-101: ghi thẳng bảng cài đặt bị chặn (hạn mức)');
 select throws_ok($$update public.app_settings set value = '999' where key = 'overtime_grace_min'$$, '42501', null, 'QA-101: ghi thẳng bảng cài đặt bị chặn (ngưỡng)');
 reset role;
-select is((select value from public.app_settings where key = 'waive_limit_counter'), '50000',
-  'QA-101: Kế toán không được tự nâng hạn mức quầy tự miễn bù giờ (50.000đ) bằng cách ghi thẳng bảng');
+select is((select value from public.app_settings where key = 'waive_limit_counter'), '0',
+  'QA-101: Kế toán không được tự nâng hạn mức quầy tự miễn bù giờ (0đ từ 0125) bằng cách ghi thẳng bảng');
 select is((select value from public.app_settings where key = 'overtime_grace_min'), '5',
   'QA-101: Kế toán không được đổi ngưỡng miễn bù giờ thành 999 phút (hàm chỉ cho 0–60)');
 
