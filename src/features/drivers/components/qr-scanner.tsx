@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Portal } from '@/shared/ui/portal'
 import { ticketToken } from '../domain/ticket-qr'
-import { decodeFrame, decodePhoto } from './qr-decode'
+import { decodeFrame, decodePhoto, nativeDetector } from './qr-decode'
+
+/** Đèn và lấy nét: có trên phần lớn điện thoại nhưng chưa có trong kiểu chuẩn của TypeScript. */
+type CameraExtras = { torch?: boolean; focusMode?: string[] }
 
 /** Ảnh thư viện cũ hơn mức này bị từ chối. */
 const GALLERY_MAX_AGE_MS = 3 * 60_000
@@ -25,6 +28,9 @@ export function QrScanner({
   // Camera mở nhưng 8 giây chưa nhận được mã (nắng chói, vé mờ): hiện thêm nút chọn ảnh từ thư viện
   const [slow, setSlow] = useState(false)
   const [message, setMessage] = useState('')
+  // Máy có đèn thì hiện nút bật đèn (chiều tối, trong bóng cây)
+  const [track, setTrack] = useState<MediaStreamTrack | null>(null)
+  const [torch, setTorch] = useState(false)
   const done = useRef(onToken)
   done.current = onToken
 
@@ -43,9 +49,24 @@ export function QrScanner({
       setFailed(true)
       setMessage(why)
     }
-    const tick = () => {
+    let native = nativeDetector()
+    let round = 0
+    const read = async () => {
+      if (native) {
+        try {
+          const found = (await native.detect(video)).map((f) => f.rawValue)
+          const hit = found.find((t) => ticketToken(t) !== null) ?? found[0]
+          if (hit) return hit
+        } catch {
+          native = null // máy báo có nhưng không chạy được: dùng cách đọc bên dưới
+        }
+      }
+      return decodeFrame(video, video.videoWidth, video.videoHeight, round++)
+    }
+    const tick = async () => {
       if (stopped) return
-      const text = decodeFrame(video, video.videoWidth, video.videoHeight)
+      const text = await read()
+      if (stopped) return
       const token = text ? ticketToken(text) : null
       if (token) {
         stopped = true
@@ -54,14 +75,14 @@ export function QrScanner({
         return
       }
       if (text) setMessage('Mã này không phải vé. Quét mã ở cuối vé xe điện.')
-      timer = window.setTimeout(tick, 200)
+      timer = window.setTimeout(tick, 100)
     }
     if (/Zalo/i.test(navigator.userAgent) || !navigator.mediaDevices) {
       fail('Đang mở trong Zalo nên không quét được. Hãy mở bằng Chrome hoặc Safari.')
       return
     }
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } })
+      .getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } })
       .then(async (s) => {
         stream = s
         if (stopped) {
@@ -70,7 +91,14 @@ export function QrScanner({
         }
         video.srcObject = s
         await video.play()
-        tick()
+        const cam = s.getVideoTracks()[0]
+        const can = (cam?.getCapabilities?.() ?? {}) as CameraExtras
+        if (cam && can.focusMode?.includes('continuous'))
+          void cam
+            .applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] })
+            .catch(() => {})
+        if (cam && can.torch) setTrack(cam)
+        void tick()
       })
       .catch(() => fail('Không mở được camera. Cho phép trình duyệt dùng camera rồi bấm quét lại.'))
     return () => {
@@ -79,6 +107,16 @@ export function QrScanner({
       for (const t of stream?.getTracks() ?? []) t.stop()
     }
   }, [video])
+
+  async function toggleTorch() {
+    if (!track) return
+    try {
+      await track.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] })
+      setTorch(!torch)
+    } catch {
+      setTrack(null)
+    }
+  }
 
   /** Ảnh thư viện chỉ nhận khi vừa chụp trong 3 phút: ảnh cũ / ảnh người khác gửi bị từ chối. */
   async function readPhoto(file: File, viaGallery: boolean) {
@@ -105,7 +143,10 @@ export function QrScanner({
   return (
     <Portal>
       <div className="fixed inset-0 z-[70] bg-slate-950 text-white flex flex-col p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] gap-3">
-        <div className="text-center text-lg font-extrabold">Đưa mã QR trên vé vào khung</div>
+        <div className="text-center">
+          <div className="text-lg font-extrabold">Đưa mã QR ở cuối vé vào ô xanh</div>
+          <div className="text-sm text-slate-300">Vuốt phẳng vé, giữ máy cách vé khoảng một gang tay</div>
+        </div>
         <div className="relative flex-1 min-h-0 overflow-hidden rounded-2xl bg-black">
           <video
             ref={setVideo}
@@ -118,6 +159,16 @@ export function QrScanner({
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="w-60 h-60 rounded-3xl border-4 border-emerald-400" />
             </div>
+          )}
+          {track && !failed && (
+            <button
+              type="button"
+              aria-pressed={torch}
+              onClick={() => void toggleTorch()}
+              className={`absolute bottom-3 right-3 px-4 py-3 rounded-2xl font-bold ${torch ? 'bg-amber-400 text-slate-900' : 'bg-black/60 border border-white/40'}`}
+            >
+              🔦 {torch ? 'Tắt đèn' : 'Bật đèn'}
+            </button>
           )}
         </div>
         {message && (

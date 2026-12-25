@@ -825,3 +825,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## 25/12/2026 — Bù giờ hiện từng ô như ô vé
 - Chủ chốt: "làm như vé bán luôn nhưng nằm dưới hoặc trong ngoặc để đỡ nhầm". Khung riêng viền nét đứt dưới 8 gói, 6 ô "(Bù giờ) Trễ … phút" + giá theo `overtime_rates`.
 - Có xe trễ thì ô đúng mức viền đỏ, ghi số xe; bấm ô là mở thẳng phần thu tiền của xe đó (nhiều xe cùng mức thì chọn xe). Không bán bù giờ rời: phải gắn với chuyến đã trả khách để không thu / xuất hóa đơn hai lần. Tiền vẫn do máy chủ tính. Ô bù giờ không có phím tắt.
+
+## 25/12/2026 — Mã QR trên vé to hơn, màn quét của lái xe đọc nhanh hơn
+- Chủ chốt: "kiểm tra lại cái vé qr để lái xe dễ quét hơn". Từ 17/12 có 9/71 lượt quét phải chọn ảnh thư viện, 4 chuyến không quét.
+- Vé: mỗi ô của mã đúng 1mm (8 chấm máy in nhiệt 203dpi), lề trắng 4 ô → cả khung mã 45mm (trước 25mm, mỗi ô 0,6mm nên dễ lem). Nội dung mã không đổi, vé đã in vẫn quét được.
+- Màn quét: camera 1920×1080; dùng bộ đọc có sẵn của máy (Android), không có thì xoay vòng 3 cách (giữa khung nguyên nét, giữa khung thu nhỏ khi trời tối, cả khung); lấy nét liên tục; nút 🔦 Bật đèn khi máy có đèn; câu nhắc cách cầm máy.

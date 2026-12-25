@@ -11,6 +11,8 @@ import {
 } from '../domain/receipt'
 
 const wrap = { fontFamily: 'Arial,sans-serif', color: '#111', fontSize: 12, lineHeight: 1.4 } as const
+/** Lề trắng quanh mã QR (số ô), đúng chuẩn để máy quét tách được mã khỏi chữ xung quanh. */
+const QR_QUIET = 4
 const stars = { fontSize: 11, overflow: 'hidden', whiteSpace: 'nowrap' } as const
 
 /** Bố cục, cỡ chữ, thứ tự dòng y hệt `receiptHtml` của legacy (M03). Tiền lấy từ máy chủ. */
@@ -239,16 +241,23 @@ export function ReceiptView({
       </div>
       {order.track && !isOt && (
         <div style={{ textAlign: 'center', marginTop: 8 }}>
+          {/* Mỗi ô đúng 1mm = 8 chấm của máy in nhiệt 203dpi: nét, không lem, lái xe quét nhanh (chủ chốt 25/12/2026) */}
           <svg
-            viewBox={`-2 -2 ${order.track.size + 4} ${order.track.size + 4}`}
-            width={96}
-            height={96}
+            viewBox={`${-QR_QUIET} ${-QR_QUIET} ${order.track.size + QR_QUIET * 2} ${order.track.size + QR_QUIET * 2}`}
+            width={`${order.track.size + QR_QUIET * 2}mm`}
+            height={`${order.track.size + QR_QUIET * 2}mm`}
             role="img"
             aria-label="Mã QR xem giờ đón, giờ trả và tiền bù giờ"
             shapeRendering="crispEdges"
             style={{ display: 'block', margin: '0 auto' }}
           >
-            <rect x={-2} y={-2} width={order.track.size + 4} height={order.track.size + 4} fill="#fff" />
+            <rect
+              x={-QR_QUIET}
+              y={-QR_QUIET}
+              width={order.track.size + QR_QUIET * 2}
+              height={order.track.size + QR_QUIET * 2}
+              fill="#fff"
+            />
             <path d={order.track.d} fill="#000" />
           </svg>
           <div style={{ fontSize: 10, color: '#555' }}>
