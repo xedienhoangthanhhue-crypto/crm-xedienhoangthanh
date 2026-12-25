@@ -7,7 +7,6 @@ import {
   minutesSince,
   type OvertimeRow,
   overtimeTotals,
-  publicOvertime,
   queueEtas,
   returnEta,
   returningMinutes,
@@ -235,66 +234,4 @@ describe('returnEta', () => {
   it('quá giờ hẹn → 0', () =>
     expect(returnEta('Đang về bãi · trả khách 08:40 · về bãi 08:50', NOW)?.left).toBe(0))
   it('không có điểm trả → null', () => expect(returnEta('Đang về bãi · trả khách 08:55', NOW)).toBeNull())
-})
-
-describe('khung quá giờ khách thấy khi quét vé', () => {
-  const t = {
-    status: 'Hoàn tất',
-    overtimeMin: 12,
-    overtimeCharged: 60000,
-    overtimeMax: 60000,
-    overtimePaid: false,
-    liveOvertimeMin: 0,
-    liveOvertimeEst: 0,
-    waiveStatus: null,
-    levelFrom: 10,
-    levelTo: 14,
-  } as const
-  it('trễ 12 phút chưa thu: đúng tiền và mức', () => {
-    expect(publicOvertime(t)).toEqual({
-      minutes: 12,
-      live: false,
-      amount: 60000,
-      level: '10–14 phút',
-      state: 'can_tra',
-    })
-  })
-  it('đã thu, được miễn, đang xét', () => {
-    expect(publicOvertime({ ...t, overtimePaid: true })?.state).toBe('da_thu')
-    expect(publicOvertime({ ...t, overtimeCharged: 0, waiveStatus: 'da_duyet' })?.state).toBe('duoc_mien')
-    expect(publicOvertime({ ...t, waiveStatus: 'cho_duyet' })?.state).toBe('dang_xet')
-    // điều hành miễn ngay lúc trả khách: không có trạng thái duyệt
-    expect(publicOvertime({ ...t, overtimeCharged: 0 })?.state).toBe('duoc_mien')
-  })
-  it('đang chạy: tạm tính; từ 30 phút không có mức trên', () => {
-    const live = {
-      ...t,
-      status: 'Đang chạy',
-      liveOvertimeMin: 34,
-      liveOvertimeEst: 250000,
-      levelFrom: 30,
-      levelTo: null,
-    }
-    expect(publicOvertime(live)).toMatchObject({
-      minutes: 34,
-      live: true,
-      amount: 250000,
-      level: 'từ 30 phút',
-      state: 'tam_tinh',
-    })
-  })
-  it('trễ 4 phút không thu; đúng giờ / đã hủy thì không có khung', () => {
-    expect(
-      publicOvertime({
-        ...t,
-        overtimeMin: 4,
-        overtimeCharged: 0,
-        overtimeMax: 0,
-        levelFrom: null,
-        levelTo: null,
-      })?.state,
-    ).toBe('khong_thu')
-    expect(publicOvertime({ ...t, overtimeMin: 0 })).toBeNull()
-    expect(publicOvertime({ ...t, status: 'Hủy' })).toBeNull()
-  })
 })

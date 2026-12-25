@@ -842,3 +842,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `public_trip_status` trả thêm `level_from`, `level_to`, `overtime_paid`; tiền vẫn do máy chủ tính. Chuyến tính giá cũ thì không ghi mức. Test pgTAP 62.
 - Sửa cùng ngày: chuyến được miễn ngay lúc trả khách (thu 0đ dù bảng giá có phí) hiện "Phí quá giờ đã được miễn", không ghi "trong mức cho phép".
 - Vé giấy: câu dưới mã QR đổi thành "Quét mã xem giờ đón, giờ trả và phí quá giờ (nếu có)" (chủ duyệt 25/12/2026).
+- Chủ bảo đưa trang khách quét vé và câu dưới mã QR về bản cũ (chỉ hiện số phút quá giờ, không hiện tiền). Bản mới để dành ở nhánh `ban-moi-khach-thay-phi`, chờ chủ bảo mới đưa lên lại. Migration 0128 giữ nguyên (chỉ thêm trường, bản cũ chạy bình thường).

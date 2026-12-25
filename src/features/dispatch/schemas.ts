@@ -349,9 +349,6 @@ const publicTrip = z.object({
   waive_status: waiveStatus,
   ticket_amount: z.number(),
   allowance_min: z.number().default(0),
-  overtime_paid: z.boolean().default(false),
-  level_from: z.number().nullable().default(null),
-  level_to: z.number().nullable().default(null),
   pay_amount: z.number().default(0),
   pay_bank: z.object({ code: z.string(), acc: z.string(), name: z.string() }).nullable().default(null),
   vehicle_codes: z.string().default(''),
@@ -383,9 +380,6 @@ export function mapPublicTrip(raw: unknown): PublicTrip | null {
     waiveStatus: v.waive_status,
     ticketAmount: v.ticket_amount,
     allowanceMin: v.allowance_min,
-    overtimePaid: v.overtime_paid,
-    levelFrom: v.level_from,
-    levelTo: v.level_to,
     payAmount: v.pay_amount,
     payBank: v.pay_bank
       ? { bankCode: v.pay_bank.code, bankAcc: v.pay_bank.acc, bankName: v.pay_bank.name }
