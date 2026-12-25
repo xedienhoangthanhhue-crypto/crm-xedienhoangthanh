@@ -58,7 +58,7 @@ export function OvertimeReport({ day, rows }: { day: string; rows: OvertimeRow[]
               <thead>
                 <tr className="text-left text-slate-500 border-b border-slate-200">
                   <th className="py-2 pr-2">Đơn / giờ về</th>
-                  <th className="py-2 pr-2">Gói · xe</th>
+                  <th className="py-2 pr-2">Gói · xe · lái xe</th>
                   <th className="py-2 pr-2 text-right">Quá</th>
                   <th className="py-2 pr-2 text-right">Máy chủ tính</th>
                   <th className="py-2 pr-2 text-right">Đã thu</th>
@@ -82,6 +82,9 @@ export function OvertimeReport({ day, rows }: { day: string; rows: OvertimeRow[]
                         <div className="text-[11px] text-slate-500">
                           Xe {r.cars || '—'} · {r.guests} khách
                         </div>
+                        {r.drivers ? (
+                          <div className="text-[11px] font-semibold text-slate-700">🧑‍✈️ {r.drivers}</div>
+                        ) : null}
                       </td>
                       <td className="py-2 pr-2 text-right">{r.overtimeMin} phút</td>
                       <td className="py-2 pr-2 text-right">{formatVnd(r.max)}</td>

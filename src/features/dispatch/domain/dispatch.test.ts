@@ -123,6 +123,7 @@ describe('overtimeTotals', () => {
     code: 'X',
     routeName: '',
     cars: '',
+    drivers: '',
     guests: 1,
     vehicles: 1,
     counter: '',

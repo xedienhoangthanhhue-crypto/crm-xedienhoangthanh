@@ -230,6 +230,7 @@ export const overtimeReport = z.object({
       by: z.string().nullable(),
       reason: z.string().nullable(),
       reconciled: z.boolean(),
+      drivers: z.string().nullable().optional(),
     }),
   ),
 })

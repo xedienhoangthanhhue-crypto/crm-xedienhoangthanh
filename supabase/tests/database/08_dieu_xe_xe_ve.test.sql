@@ -144,6 +144,7 @@ select is((select jsonb_array_length(r -> 'rows') from _o), 3, 'Báo cáo hôm n
 select is((select (x ->> 'charged')::int from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0001'), 600000, 'Đã thu 600.000đ');
 select is((select (x ->> 'max')::int from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0001'), 600000, 'Trần máy chủ 600.000đ');
 select is((select x ->> 'by' from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0001'), 'DX Quầy', 'Ghi người bấm XE VỀ');
+select is((select x ->> 'drivers' from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0001'), 'DX Lái 1', 'Báo cáo bù giờ có tên lái xe chạy chuyến');
 select is((select (x ->> 'charged')::int from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0002'), 0, 'Đơn được miễn: thu 0đ');
 select is((select (x ->> 'max')::int from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0002'), 150000, 'Đơn được miễn: vẫn thấy trần 150.000đ');
 select is((select x ->> 'reason' from _o, jsonb_array_elements(r -> 'rows') x where x ->> 'code' = 'HD-990101-0002'), 'Xe hỏng giữa đường, khách đợi', 'Thấy lý do miễn');

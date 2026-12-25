@@ -789,3 +789,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chủ chốt: xe trả khách xong cứ hiện "Đang về bãi" hoài, không biết xe đã tới bãi chưa. Màn Lái xe có thêm nút vàng "🅿️ ĐÃ VỀ BÃI THÁI HÒA" khi xe của mình đang mang nhãn "Đang về bãi".
 - RPC `driver_arrived()` (quyền `queue.self`): đổi vị trí xe của chính người bấm thành "Bãi xe" (chỉ khi xe Sẵn sàng và đang "Đang về bãi"). Đang chạy khách thì từ chối. Màn Điều xe / tivi tự hết nhãn "Đang về bãi" cho xe đó. Test pgTAP 73.
 - Cùng ngày (dữ liệu, không phải migration): mở khoá cổng hóa đơn và bật tự xuất theo yêu cầu chủ; sửa biển số 30 xe "75H-01xxx" → "75HC-000xx", điền 21 xe trống theo số xe.
+
+## 25/12/2026 — Bảng "Bù giờ — đối chiếu 2 quầy" hiện tên lái xe (migration 0121)
+- Chủ chốt: bảng chỉ có số xe, thiếu tên lái xe. Cột "Gói · xe" thêm dòng "🧑‍✈️ <tên lái xe>" (nhiều xe thì nhiều tên). RPC `overtime_report` trả thêm `drivers`. Test 08 thêm một dòng kiểm tên lái xe.
