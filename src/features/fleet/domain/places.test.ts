@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import type { GpsCar } from './fleet'
+import { distanceText, gpsByCode, gpsWhere } from './places'
+
+const NOW = Date.parse('2026-12-26T09:00:00Z')
+const MIN = 60_000
+const xe = (over: Partial<GpsCar> = {}): GpsCar => ({
+  code: '20',
+  plate: '',
+  lat: 16.4693,
+  lng: 107.5777,
+  speed: 0,
+  status: '',
+  statusSec: 0,
+  dayKm: 0,
+  at: NOW - 10_000,
+  ...over,
+})
+
+describe('GPS: xe đã về bãi chưa', () => {
+  it('đứng ở bãi Thái Hòa sau khi trả khách → đã về bãi', () => {
+    const w = gpsWhere(xe(), NOW - 20 * MIN, NOW)
+    expect(w?.kind).toBe('home')
+    expect(w?.text).toBe('Đã về bãi Thái Hòa')
+  })
+  it('đỗ ở bãi, tắt máy nên tín hiệu thưa → vẫn tính đã về', () =>
+    expect(gpsWhere(xe({ at: NOW - 15 * MIN }), NOW - 20 * MIN, NOW)?.kind).toBe('home'))
+  it('tín hiệu có TRƯỚC lúc trả khách → chưa biết, không báo đã về', () =>
+    expect(gpsWhere(xe({ at: NOW - 25 * MIN }), NOW - 20 * MIN, NOW)).toMatchObject({
+      kind: 'lost',
+      text: 'GPS mất tín hiệu 25 phút',
+    }))
+  it('chạy ngang qua bãi thì chưa phải đã về', () =>
+    expect(gpsWhere(xe({ speed: 18 }), NOW - 5 * MIN, NOW)?.kind).toBe('away'))
+  it('đứng ở bãi khác → nói rõ bãi nào', () => {
+    const w = gpsWhere(xe({ lat: 16.471338, lng: 107.581577 }), NOW - 5 * MIN, NOW)
+    expect(w?.kind).toBe('place')
+    expect(w?.text).toMatch(/^Đang ở bãi Dịch vụ \(cách Thái Hòa 4\d0\u00a0m\)$/)
+  })
+  it('đang trên đường: khoảng cách + tốc độ', () => {
+    const w = gpsWhere(xe({ lat: 16.4783, speed: 14.4 }), NOW - 5 * MIN, NOW)
+    expect(w?.kind).toBe('away')
+    expect(w?.text).toBe('Còn cách bãi 1,0\u00a0km · đang chạy 14\u00a0km/h')
+  })
+  it('ngoài đường mà mất tín hiệu quá 5 phút → báo mất tín hiệu', () =>
+    expect(gpsWhere(xe({ lat: 16.4783, at: NOW - 8 * MIN }), NOW - 20 * MIN, NOW)?.kind).toBe('lost'))
+  it('xe không có GPS → null để dùng giờ dự kiến', () =>
+    expect(gpsWhere(gpsByCode([xe()]).get('99'), null, NOW)).toBeNull())
+  it('tra xe theo số, bỏ khoảng trắng', () =>
+    expect(gpsByCode([xe({ code: ' 20 ' })]).get('20')?.speed).toBe(0))
+  it('khoảng cách dễ đọc', () => {
+    expect(distanceText(3)).toBe('10\u00a0m')
+    expect(distanceText(846)).toBe('850\u00a0m')
+    expect(distanceText(1240)).toBe('1,2\u00a0km')
+  })
+})

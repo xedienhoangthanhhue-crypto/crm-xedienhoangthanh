@@ -9,22 +9,16 @@ import {
   cleanVehicleCode,
   type FleetCar,
   type GpsCar,
-  type GpsPayload,
   gpsLost,
   type MapTone,
   mapTone,
   parkedAt,
   tripMinutesLeft,
 } from '../domain/fleet'
+import { PLACES } from '../domain/places'
+import { useGps } from './use-gps'
 
 const POLL_MS = 15_000
-// `dir`: ô danh sách xe của bãi nằm phía nào so với điểm bãi. Chọn hướng "quay lưng" vào nhau để các ô không chồng lên nhau.
-const PLACES = [
-  { id: 'th', name: '🅿️ BÃI XE ĐIỆN THÁI HÒA', lat: 16.4693, lng: 107.5777, dir: 'left' },
-  { id: 'dv', name: '📍 BÃI XE DỊCH VỤ · điểm danh', lat: 16.471338, lng: 107.581577, dir: 'right' },
-  { id: 'tvk', name: '📍 BÃI XE TRẦN VĂN KỶ · điểm danh', lat: 16.47569, lng: 107.571145, dir: 'top' },
-  { id: 'bx', name: '🚏 BẾN XE NGUYỄN HOÀNG', lat: 16.466844, lng: 107.582626, dir: 'right' },
-] as const
 const TONE_COLOR: Record<MapTone, string> = {
   ready: '#059669',
   running: '#2563eb',
@@ -69,9 +63,7 @@ export function GpsMap({ cars, className = 'h-[420px]' }: Props) {
   const markers = useRef<Map<string, Marker>>(new Map())
   const leaflet = useRef<typeof import('leaflet') | null>(null)
   const [ready, setReady] = useState(false)
-  const [gps, setGps] = useState<GpsPayload | null>(null)
-  const [error, setError] = useState('')
-  const [now, setNow] = useState(() => Date.now())
+  const { gps, error, now } = useGps(POLL_MS)
   const [zoom, setZoom] = useState(15)
   const [big, setBig] = useState(false)
 
@@ -134,39 +126,6 @@ export function GpsMap({ cars, className = 'h-[420px]' }: Props) {
       markers.current.clear()
       placeRefs.current.clear()
       setReady(false)
-    }
-  }, [])
-
-  // lấy GPS: ngay khi mở, rồi 15 giây/lần khi tab đang mở
-  useEffect(() => {
-    let stop = false
-    async function pull() {
-      if (document.visibilityState === 'hidden') return
-      try {
-        const r = await fetch('/api/gps', { cache: 'no-store' })
-        const j = (await r.json()) as GpsPayload | { error: string }
-        if (stop) return
-        if (!r.ok || 'error' in j) {
-          setError('error' in j ? j.error : 'GPS đang mất kết nối')
-        } else {
-          setGps(j)
-          setError('')
-        }
-      } catch {
-        if (!stop) setError('GPS đang mất kết nối')
-      }
-      if (!stop) setNow(Date.now())
-    }
-    void pull()
-    const t = setInterval(pull, POLL_MS)
-    const vis = () => {
-      if (document.visibilityState === 'visible') void pull()
-    }
-    document.addEventListener('visibilitychange', vis)
-    return () => {
-      stop = true
-      clearInterval(t)
-      document.removeEventListener('visibilitychange', vis)
     }
   }, [])
 

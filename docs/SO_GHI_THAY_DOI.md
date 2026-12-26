@@ -908,3 +908,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Sửa lỗi: quyết định 15/12 (cả đoàn chung giờ xe đầu quét) chưa từng có tác dụng vì `orders_guard` ghi đè lại `started_at`. Thêm một ngoại lệ có cờ riêng `app.group_start`, chỉ kéo sớm hơn.
 - Xe còn chở khách chuyến trước lúc xe đầu quét thì tính từ lúc xong chuyến trước. Xe trong đoàn tự quét vé của mình thì vẫn theo giờ tự quét.
 - Chỉ áp dụng cho chuyến mới, không sửa chuyến cũ. Màn lái xe báo rõ giờ tính chung khi được mời. Chạy migration TRƯỚC khi đưa app lên.
+
+## Điều xe: biết xe đã về bãi nhờ GPS trên xe (26/12/2026)
+- Khung "Đội xe sẵn sàng tại bến" lấy vị trí từ `/api/gps` (GoTrack, quyền `fleet.gps`, 20 giây/lần khi tab mở). Xe vừa trả khách: xanh "Đã về bãi" khi đứng trong 200 m quanh bãi Thái Hòa; chưa về thì ghi còn cách bao xa, đang chạy hay đứng yên; đứng ở bãi khác thì ghi tên bãi.
+- Tín hiệu có trước lúc trả khách không được tính là đã về. Ngoài đường mà mất tín hiệu quá 5 phút thì báo mất tín hiệu. GPS lỗi thì quay về giờ dự kiến như cũ, không bịa vị trí.
+- Chỉ hiển thị, chưa ghi vào database; nút "ĐÃ VỀ BÃI" của lái xe giữ nguyên. Danh sách bãi chuyển sang `fleet/domain/places.ts`, phần lấy GPS gom vào `use-gps.ts` (bản đồ dùng chung).

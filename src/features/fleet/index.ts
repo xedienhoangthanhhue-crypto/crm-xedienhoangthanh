@@ -1,3 +1,6 @@
 export { FleetScreen } from './components/fleet-screen'
 export { GpsMap } from './components/gps-map'
+export { useGps } from './components/use-gps'
 export type { FleetCar } from './domain/fleet'
+export { gpsLost } from './domain/fleet'
+export { type GpsWhere, gpsByCode, gpsWhere } from './domain/places'
