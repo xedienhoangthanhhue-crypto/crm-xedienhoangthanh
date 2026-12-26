@@ -169,6 +169,16 @@ export function gpsArrivedMinutes(location: string, nowMs: number): number | nul
   return mins <= RETURNING_MAX_MIN ? mins : null
 }
 
+/** Chữ vị trí hệ thống đang lưu có thể cũ: GPS thấy khác thì ghi theo GPS (`kind` = kết quả GPS, không có thì giữ nguyên). */
+export function locationByGps(
+  location: string,
+  kind: 'home' | 'place' | 'away' | 'lost' | undefined,
+): string {
+  if (kind === 'home' && location.startsWith('Đang về bãi')) return 'Bãi xe'
+  if ((kind === 'away' || kind === 'place') && location.startsWith('Bãi xe')) return 'Không ở bãi Thái Hòa'
+  return location
+}
+
 /** "… · về bãi 09:15" (máy chủ tính theo điểm trả khách) → giờ dự kiến và số phút còn lại (0 = sắp tới / đã tới). Null nếu không có. */
 export function returnEta(
   location: string | null | undefined,

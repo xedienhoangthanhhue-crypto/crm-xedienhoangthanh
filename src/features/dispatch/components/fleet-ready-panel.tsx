@@ -3,7 +3,13 @@
 import { type CarWherePayload, gpsLost, whereSince } from '@/shared/lib/car-where'
 import { useGpsFeed } from '@/shared/lib/use-gps-feed'
 import { WhereLine } from '@/shared/ui/where-line'
-import { type DispatchBoard, gpsArrivedMinutes, returnEta, returningMinutes } from '../domain/dispatch'
+import {
+  type DispatchBoard,
+  gpsArrivedMinutes,
+  locationByGps,
+  returnEta,
+  returningMinutes,
+} from '../domain/dispatch'
 
 const GPS_POLL_MS = 20_000
 
@@ -69,7 +75,8 @@ export function FleetReadyPanel({
               {c.driver && <span className="font-normal text-slate-500"> · {c.driver}</span>}
             </div>
           )
-          const gpsLine = where && <WhereLine where={where} />
+          // đã có dữ liệu GPS mà thiếu xe này thì nói rõ, không để trống
+          const gpsLine = byCode && c.status === 'Sẵn sàng' && <WhereLine where={where} />
           if (arrived !== null && c.driverState !== 'tam_nghi') {
             return (
               <div
@@ -122,8 +129,7 @@ export function FleetReadyPanel({
               </div>
             )
           }
-          // quá 30 phút, máy chủ vẫn còn chữ "Đang về bãi…" nhưng GPS thấy xe ở bãi rồi thì ghi theo GPS
-          const at = where?.kind === 'home' && c.location.startsWith('Đang về bãi') ? 'Bãi xe' : c.location
+          const at = locationByGps(c.location, where?.kind)
           const onBreak = c.status === 'Sẵn sàng' && c.driverState === 'tam_nghi'
           const badge = onBreak
             ? 'bg-slate-200 text-slate-700'
@@ -144,7 +150,7 @@ export function FleetReadyPanel({
                 <div className="text-[11px] text-slate-500">
                   {at} · Pin {c.battery ?? '—'}%
                 </div>
-                {where?.kind !== 'lost' && gpsLine}
+                {gpsLine}
               </div>
               <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold ${badge}`}>
                 {onBreak ? '☕ Tạm nghỉ' : c.status}

@@ -54,7 +54,7 @@ export function ReturningCars({ board, nowMs }: { board: DriverBoard; nowMs: num
               Trả khách {t.ago ? `${t.ago} phút trước` : 'vừa xong'}
               {t.dropoffPlace ? ` tại ${t.dropoffPlace}` : ''}
             </div>
-            {where && <WhereLine where={where} className="text-sm" />}
+            {byCode && <WhereLine where={where} className="text-sm" />}
           </div>
         )
       })}

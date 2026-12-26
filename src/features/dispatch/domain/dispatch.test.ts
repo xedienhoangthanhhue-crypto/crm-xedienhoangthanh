@@ -5,6 +5,7 @@ import {
   gpsArrivedMinutes,
   hhmmVn,
   isWaiveOutlier,
+  locationByGps,
   minutesSince,
   type OvertimeRow,
   overtimeTotals,
@@ -126,6 +127,20 @@ describe('gpsArrivedMinutes', () => {
   it('không lẫn với xe đang về hay giờ dự kiến', () => {
     expect(returningMinutes('Bãi xe · GPS báo lúc 08:55 04/12', NOW)).toBeNull()
     expect(returnEta('Bãi xe · GPS báo lúc 08:55 04/12', NOW)).toBeNull()
+  })
+})
+
+describe('locationByGps', () => {
+  it('xe đã rời bãi mà hệ thống còn ghi "Bãi xe" → ghi theo GPS', () => {
+    expect(locationByGps('Bãi xe · GPS báo lúc 16:34 26/12', 'away')).toBe('Không ở bãi Thái Hòa')
+    expect(locationByGps('Bãi xe', 'place')).toBe('Không ở bãi Thái Hòa')
+  })
+  it('GPS thấy ở bãi mà còn ghi đang về → Bãi xe', () =>
+    expect(locationByGps('Đang về bãi · trả khách 15:47', 'home')).toBe('Bãi xe'))
+  it('GPS mất tín hiệu, không có GPS, hoặc chỗ khác → giữ nguyên', () => {
+    expect(locationByGps('Bãi xe', 'lost')).toBe('Bãi xe')
+    expect(locationByGps('Bãi xe', undefined)).toBe('Bãi xe')
+    expect(locationByGps('Bãi sạc (tan ca)', 'place')).toBe('Bãi sạc (tan ca)')
   })
 })
 

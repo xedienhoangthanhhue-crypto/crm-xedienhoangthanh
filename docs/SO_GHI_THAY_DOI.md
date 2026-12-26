@@ -922,3 +922,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - `/api/gps/ve-bai` chỉ đọc, trả thêm `arrived`; ghi qua `gpsArrivedAction` → RPC `cars_arrived_by_gps` (có `fleet.gps`: mọi xe; lái xe: chỉ xe đang giữ). GPS lỗi thì không ghi. Nút "ĐÃ VỀ BÃI" giữ lại để dùng khi GPS mất tín hiệu.
 - Chạy migration TRƯỚC khi đưa app lên.
 - Sửa điểm bãi Thái Hòa cùng ngày: chủ gửi ảnh vệ tinh chỉ đúng sân xe. Điểm mới (16.468472, 107.577792) cách điểm cũ 93 m, trùng nơi điểm danh thứ ba. Vòng nhận vẫn 200 m; các điểm trả khách khác đều nằm ngoài vòng này. Không đổi database (`depot_lat/lng` là của kiểm tra vị trí cũ, đang tắt).
+- Ghi rõ hơn cùng ngày (chủ gửi ảnh màn Điều xe): xe không có trong danh sách GPS thì ghi "Không thấy xe này trên GPS" (trước để trống, vd xe 51); xe mất tín hiệu thì hiện rõ mất bao lâu; xe đã rời bãi thì không còn chữ "Bãi xe" (vd xe 88) mà ghi "Không ở bãi Thái Hòa" kèm khoảng cách.
