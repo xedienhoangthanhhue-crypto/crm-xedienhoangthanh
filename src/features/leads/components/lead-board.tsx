@@ -134,7 +134,7 @@ export function LeadBoard({ canWaitlist, canSell }: { canWaitlist: boolean; canS
                     <Link
                       href={`/ban-nhanh?ctv=${l.id}`}
                       prefetch={false}
-                      className="w-full px-3 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-center"
+                      className="w-full px-3 py-2.5 rounded-lg gold-gradient text-slate-900 font-extrabold text-center"
                     >
                       🎫 Bán vé
                     </Link>
