@@ -93,6 +93,28 @@ select is((select (x ->> 'today_trip') || '/' || (x ->> 'can_invoice') from json
 select is((select (x ->> 'today_trip') || '/' || (x ->> 'can_invoice') from jsonb_array_elements(public.ot_collected_today()) x where x ->> 'code' = 'BG-0001'), 'true/true', 'Chuyến hôm nay: hiện ở mục Đã thu');
 reset role;
 
+-- 0129: email khách nhập lúc thu đi kèm hóa đơn bù giờ
+select set_config('request.jwt.claims', '', true);
+insert into public.orders (code, route_code, guests, vehicles_needed, amount, overtime_min, overtime_amount, status, paid, payment_method, counter, driver_codes, ended_at, ot_received_at, ot_method, invoice_company, invoice_tax_code, invoice_address) values
+  ('BG-0005', 'BG1', 7, 1, 430000, 7, 30000, 'Hoàn tất', true, 'Tiền mặt', 'Sau Điện Thái Hòa', 'BG-LX', now(), now(), 'Tiền mặt', null, null, null),
+  ('BG-0006', 'BG1', 7, 1, 430000, 7, 30000, 'Hoàn tất', true, 'Tiền mặt', 'Sau Điện Thái Hòa', 'BG-LX', now(), now(), 'Tiền mặt', 'Công ty ABC', '0100109106', 'Hà Nội'),
+  ('BG-0007', 'BG1', 7, 1, 430000, 7, 30000, 'Hoàn tất', true, 'Tiền mặt', 'Sau Điện Thái Hòa', 'BG-LX', now(), now(), 'Tiền mặt', null, null, null);
+update public.orders set created_at = now() where code in ('BG-0005', 'BG-0006', 'BG-0007');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000f02","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.einvoice_prepare_overtime('BG-0005', 'khach@vidu.vn')$$, '42501', null, 'Lái xe không xuất hóa đơn bù giờ kèm email');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000f01","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.einvoice_prepare_overtime('BG-0005', 'khach-vidu')$$, 'P0001', 'Email nhận hóa đơn sai định dạng', 'Email sai định dạng bị từ chối');
+create temp table _m as select public.einvoice_prepare_overtime('BG-0005', ' khach@vidu.vn ') as j;
+select is((select (j -> 'buyer' ->> 'company') || '/' || (j -> 'buyer' ->> 'email') from _m), 'Khách lẻ/khach@vidu.vn', 'Khách lẻ có email: email đi kèm hóa đơn');
+select is(public.einvoice_prepare_overtime('BG-0006', 'ketoan@vidu.vn') -> 'buyer' ->> 'email', 'ketoan@vidu.vn', 'Khách công ty: email đi kèm hóa đơn');
+select ok((public.einvoice_prepare_overtime('BG-0007') -> 'buyer' ->> 'email') is null, 'Không nhập email: để trống, bản cũ gọi 1 tham số vẫn chạy');
+select lives_ok(format($$select public.einvoice_record(%s, '{"kind":"rejected","error_code":"X","error_text":"thử"}'::jsonb)$$, (select j ->> 'id' from _m)), 'Viettel từ chối lần đầu');
+select is(public.einvoice_prepare_overtime('BG-0005') -> 'buyer' ->> 'email', 'khach@vidu.vn', 'Gửi lại không cần nhập email lần nữa');
+reset role;
+
 -- công tắc tắt / khóa tổng: không gửi Viettel
 delete from public.einvoices where group_key = 'BG-0003';
 update public.app_settings set value = '0' where key = 'einvoice_retail_auto';

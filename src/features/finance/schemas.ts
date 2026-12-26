@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { optionalInvoiceEmail } from '@/shared/lib/invoice-email'
 import { CATEGORIES, COUNTERS, EXPENSE_METHODS, type FinanceDay, type OvertimeRow } from './domain/finance'
 import type { ShiftPreview } from './domain/shift'
 
@@ -145,6 +146,8 @@ export const receiveOvertimeSchema = z.object({
   method: z.enum(['Tiền mặt', 'Chuyển khoản QR']).optional(),
   /** Quầy thu (tính vào tiền chốt ca của quầy đó). Kế toán nhận trực tiếp thì để trống. */
   counter: z.enum(['Sau Điện Thái Hòa', 'Cửa Hiển Nhơn']).optional(),
+  /** Khách cần hóa đơn: chỉ chuyển sang Viettel theo hóa đơn bù giờ, không lưu vào đơn. */
+  email: optionalInvoiceEmail,
 })
 
 export function mapFinance(raw: unknown): FinanceDay | null {

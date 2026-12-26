@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { optionalInvoiceEmail } from '@/shared/lib/invoice-email'
 
 const taxCode = z
   .string()
@@ -11,12 +12,7 @@ export const issueSchema = z.object({
   company: z.string().trim().min(3, 'Nhập tên công ty người mua').max(200),
   taxCode,
   address: z.string().trim().min(3, 'Nhập địa chỉ người mua').max(300),
-  email: z
-    .string()
-    .trim()
-    .max(120)
-    .optional()
-    .refine((v) => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Email nhận hóa đơn sai định dạng'),
+  email: optionalInvoiceEmail,
 })
 
 export const settingsSchema = z.object({

@@ -193,7 +193,8 @@ export async function receiveOvertimeAction(input: unknown): Promise<ActionResul
     p_counter: parsed.data.counter ?? null,
   })
   if (error) return fail(mapError(error.code, error.message))
-  const invoice = await issueInvoiceForOvertime(parsed.data.code)
+  const email = parsed.data.email || undefined
+  const invoice = await issueInvoiceForOvertime(parsed.data.code, Boolean(email), email)
   done()
   return ok({ invoice })
 }

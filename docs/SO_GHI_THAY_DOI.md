@@ -848,3 +848,10 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 - Đối chiếu phiếu POS số 32611 (24/12/2026) với báo cáo Viettel và vé bù giờ của CRM. Phần gửi hóa đơn đã khớp (tên hàng, ĐVT Lượt, chưa thuế, thuế 8%, TM/CK, người mua); thử lại 25 tờ bù giờ kế toán xuất trong tháng 12: khớp 25/25.
 - Tờ in: tiêu đề "VÉ DỊCH VỤ XE ĐIỆN" (trước: "VÉ BÙ GIỜ"), "VNĐ/Lượt", thứ tự dòng tới hết mã bí mật giống phiếu POS. Số phút trễ, vé gốc, xe, cách trả, khách hàng, người thu chuyển xuống dưới, vẫn giữ dòng "không dùng để lên xe". Vé thường không đổi.
+
+## Ô email trong khung BÙ GIỜ (26/12/2026)
+- `0129_email_hoa_don_bu_gio.sql`: `einvoice_prepare_overtime(p_order_code, p_email default null)`, app cũ gọi 1 tham số vẫn chạy. Email chỉ nằm ở dòng hóa đơn, không lưu vào đơn. Khách lẻ có email thì email đi kèm hóa đơn (trước đây bị bỏ). Gửi lại khi Viettel lỗi thì giữ email đã nhập. Không đụng công tắc / khóa tổng hóa đơn.
+- Khung thu bù giờ: ô "Email nhận hóa đơn", không bắt buộc. Email sai thì báo ngay trong khung, chưa ghi thu tiền. Mọi lỗi lúc thu cũng hiện trong khung (trước đây thông báo bị khung che mờ).
+- Luật kiểm email gom về `src/shared/lib/invoice-email.ts`, dùng chung cho bán vé, bù giờ và màn kế toán.
+- Chạy migration TRƯỚC khi đưa app lên.
+- Chưa thử với Viettel: hóa đơn khách lẻ vẫn gửi `buyerNotGetInvoice = 1`, chưa rõ Viettel có tự gửi mail trong trường hợp này. Khách công ty đã xác nhận nhận được mail (21/12/2026).

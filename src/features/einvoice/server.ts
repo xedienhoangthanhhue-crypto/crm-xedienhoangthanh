@@ -56,11 +56,18 @@ export async function issueInvoiceForSale(
 }
 
 /** Bù giờ quầy vừa thu: hóa đơn RIÊNG, cùng khóa tổng và công tắc với hóa đơn vé. Lỗi không làm mất việc đã thu tiền. */
-export async function issueInvoiceForOvertime(orderCode: string, asked = false): Promise<SaleInvoice> {
+export async function issueInvoiceForOvertime(
+  orderCode: string,
+  asked = false,
+  email?: string,
+): Promise<SaleInvoice> {
   if (!sinvoiceConfigured())
     return { status: 'bo_qua', message: 'Chưa nối Viettel, kế toán xuất hóa đơn sau' }
   const supabase = await createClient()
-  const prep = await supabase.rpc('einvoice_prepare_overtime', { p_order_code: orderCode })
+  const prep = await supabase.rpc('einvoice_prepare_overtime', {
+    p_order_code: orderCode,
+    p_email: email ?? null,
+  })
   return issuePrepared(supabase, prep, asked)
 }
 

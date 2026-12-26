@@ -6,6 +6,7 @@ import { receiveOvertimeAction, retryOvertimeInvoiceAction } from '@/features/fi
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
+import { optionalInvoiceEmail } from '@/shared/lib/invoice-email'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import { type Bank, vietQrUrl } from '../domain/receipt'
@@ -49,6 +50,9 @@ export function OvertimeCollectPanel({
   const [level, setLevel] = useState<number | null>(null)
   const [method, setMethod] = useState<Payment>('Tiền mặt')
   const [counter, setCounter] = useState<Counter>(COUNTERS[0].value)
+  const [email, setEmail] = useState('')
+  /** Lỗi lúc thu: hiện trong khung, vì thông báo góc màn hình bị khung che mờ */
+  const [error, setError] = useState('')
   const busy = useRef(false)
 
   const total = due.reduce((s, r) => s + r.amount, 0)
@@ -72,11 +76,19 @@ export function OvertimeCollectPanel({
     const saved = localStorage.getItem(COUNTER_KEY)
     setCounter(COUNTERS.find((c) => c.value === saved)?.value ?? COUNTERS[0].value)
     setMethod('Tiền mặt')
+    setEmail('')
+    setError('')
     setTarget(r)
   }
 
   function collect() {
     if (!target || busy.current) return
+    const mail = optionalInvoiceEmail.safeParse(email)
+    if (!mail.success) {
+      setError(mail.error.issues[0]?.message ?? 'Email nhận hóa đơn sai định dạng')
+      return
+    }
+    setError('')
     busy.current = true
     const code = target.code
     // Mở sẵn cửa sổ in ngay lúc bấm (trình duyệt chặn nếu mở sau khi chờ máy chủ); lưu xong mới nạp vé
@@ -84,10 +96,12 @@ export function OvertimeCollectPanel({
     if (win) win.document.write('<p style="font:16px sans-serif;padding:16px">Đang lưu vé bù giờ…</p>')
     start(async () => {
       try {
-        const res = await safeAction(receiveOvertimeAction({ code, method, counter }))
+        const res = await safeAction(
+          receiveOvertimeAction({ code, method, counter, email: mail.data || undefined }),
+        )
         if (!res.ok) {
           win?.close()
-          toast(res.error, 'error')
+          setError(res.error)
           return
         }
         setTarget(null)
@@ -95,7 +109,7 @@ export function OvertimeCollectPanel({
         const inv = res.data.invoice
         toast(
           inv.status === 'da_phat_hanh'
-            ? `Đã thu bù giờ ${code}, hóa đơn số ${inv.invoiceNo}`
+            ? `Đã thu bù giờ ${code}, hóa đơn số ${inv.invoiceNo}${mail.data ? ' (có email khách)' : ''}`
             : `Đã thu bù giờ ${code}`,
           'success',
         )
@@ -259,6 +273,27 @@ export function OvertimeCollectPanel({
                 ))}
               </select>
             </label>
+            <label className="block text-xs font-semibold text-slate-600">
+              📧 Email nhận hóa đơn (khách cần thì nhập)
+              <input
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setError('')
+                }}
+                type="email"
+                inputMode="email"
+                autoComplete="off"
+                maxLength={120}
+                placeholder="Không cần thì để trống"
+                className="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-base font-normal text-slate-900"
+              />
+            </label>
+            {error && (
+              <p role="alert" className="p-3 rounded-lg bg-rose-50 text-rose-700 text-sm font-bold">
+                ⚠️ {error}
+              </p>
+            )}
             <button
               type="button"
               disabled={pending}
