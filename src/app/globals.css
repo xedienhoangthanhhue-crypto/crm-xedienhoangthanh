@@ -27,7 +27,7 @@ body {
 }
 /* Mục đang mở: vàng đậm, vạch vàng bên trái (vẽ bằng bóng trong để chữ không bị đẩy lệch). */
 .nav-item.active {
-  background: linear-gradient(90deg, rgba(212, 160, 23, 0.62), rgba(212, 160, 23, 0.28));
+  background: linear-gradient(90deg, rgba(170, 112, 8, 0.92), rgba(170, 112, 8, 0.66));
   color: #fff;
   box-shadow: inset 4px 0 0 #f5c842;
   font-weight: 700;
@@ -35,9 +35,9 @@ body {
 /* Rê chuột tới đâu sáng tới đó. Chỉ máy có chuột: điện thoại chạm xong không bị kẹt màu sáng. */
 @media (hover: hover) {
   .nav-item:not(.nav-solid):hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.3);
     color: #fff;
-    box-shadow: inset 4px 0 0 rgba(245, 200, 66, 0.75);
+    box-shadow: inset 4px 0 0 #f5c842;
   }
   .nav-item.active:hover {
     background-color: rgba(212, 160, 23, 0.3);
@@ -50,10 +50,10 @@ body {
   :is(main, header, dialog)
     :is(button, a, summary)[class*="rounded"]:not(:disabled, [aria-disabled="true"], :focus-visible):hover {
     filter: brightness(1.06);
-    outline: 3px solid rgba(245, 200, 66, 0.75);
+    outline: 3px solid #eaa800;
   }
   main tbody tr:not([class*="bg-"]):hover {
-    background-color: #fff6d6;
+    background-color: #ffe08a;
   }
 }
 .custom-scrollbar::-webkit-scrollbar {

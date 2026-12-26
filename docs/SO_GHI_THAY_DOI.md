@@ -901,3 +901,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Mục menu đang mở tô vàng đậm hơn, chữ trắng, vạch vàng bên trái. Rê chuột vào mục nào thì mục đó sáng.
 - Nút, gói vé, liên kết dạng nút trong trang và trong hộp thoại: có viền vàng khi rê chuột. Dòng trong bảng: nền vàng nhạt. Nút đang khóa thì không sáng.
 - Chỉ áp dụng cho máy có chuột (`@media (hover: hover)`). Toàn bộ nằm trong `globals.css`, không đổi chức năng, không đổi database.
+- Cùng ngày, chủ bảo đậm hơn nữa: tăng một nấc cho mục đang mở, mục rê chuột, viền nút và dòng bảng.
