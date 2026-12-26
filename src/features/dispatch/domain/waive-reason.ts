@@ -1,7 +1,7 @@
 // Thuần: không import next / react / @supabase (AGENTS 3).
 
-/** Người quầy nhắn để xin hủy bù giờ (chủ chốt 26/12/2026). Điều hành / giám đốc có quyền miễn cũng trả lời được. */
-export const WAIVE_APPROVER = 'anh Thạnh'
+/** Tên gọi người duyệt trên màn của quầy: ghi chức danh, không ghi tên riêng (chủ chốt 26/12/2026). */
+export const WAIVE_APPROVER = 'điều hành'
 
 /** Lý do bất khả kháng hay gặp: bấm là điền sẵn, quầy ghi thêm cho rõ. */
 export const FORCE_MAJEURE = [

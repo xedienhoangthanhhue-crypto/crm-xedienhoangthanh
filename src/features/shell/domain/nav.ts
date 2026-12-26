@@ -107,8 +107,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     key: 'ask',
     href: '/xin-duyet',
-    label: 'Yêu cầu anh Thạnh duyệt',
-    emoji: '🙏',
+    label: 'Yêu cầu điều hành duyệt',
+    emoji: '📨',
     group: 'van-hanh',
     anyOf: ['dispatch.overtime_request'],
     notIf: 'dispatch.overtime_waive',
@@ -254,7 +254,7 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
   },
   ask: {
     badge: 'Quầy vé',
-    title: 'Yêu cầu anh Thạnh duyệt',
+    title: 'Yêu cầu điều hành duyệt',
     subtitle: 'Xin hủy tiền bù giờ khi bất khả kháng: chưa gửi, đã gửi chờ duyệt, đã trả lời',
   },
   fleet: {

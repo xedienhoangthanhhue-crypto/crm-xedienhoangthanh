@@ -8,7 +8,7 @@ const R = {
   ticketing: { path: '/ban-ve', label: 'Bán vé', desc: 'Danh sách đơn, tra cứu, đổi / hủy, ảnh' },
   dispatch: { path: '/dieu-xe', label: 'Điều xe', desc: 'Giao lái xe, hoàn tất chuyến, bù giờ' },
   requests: { path: '/yeu-cau-nhan-vien', label: 'Yêu cầu nhân viên', desc: 'Trả lời quầy xin hủy bù giờ' },
-  ask: { path: '/xin-duyet', label: 'Yêu cầu anh Thạnh duyệt', desc: 'Xin hủy bù giờ, xem đã duyệt chưa' },
+  ask: { path: '/xin-duyet', label: 'Yêu cầu điều hành duyệt', desc: 'Xin hủy bù giờ, xem đã duyệt chưa' },
   fleet: { path: '/doi-xe', label: 'Đội xe', desc: 'Trạng thái, pin, bảo trì' },
   finance: { path: '/doi-soat', label: 'Đối soát tiền', desc: 'Thu, hoàn, chốt ca, phiếu chi' },
   ctv: { path: '/ctv', label: 'CTV & Hoa hồng', desc: 'Bảng hoa hồng theo kỳ' },
@@ -48,7 +48,7 @@ export const roles: RoleGuide[] = [
     prohibitedActions: [
       'Không xuất vé khi chưa thấy tiền (tiền mặt hoặc báo có).',
       'Không thu khách số tiền khác số máy tính.',
-      'Không tự miễn / giảm bù giờ. Bất khả kháng thì nhắn anh Thạnh xin hủy, chờ đồng ý.',
+      'Không tự miễn / giảm bù giờ. Bất khả kháng thì gửi điều hành duyệt, chờ đồng ý.',
       'Không đối soát (việc của kế toán / giám đốc).',
     ],
     dailyChecklist: [

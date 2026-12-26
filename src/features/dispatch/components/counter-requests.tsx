@@ -63,7 +63,7 @@ const Head = ({
 const card = 'p-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-600'
 
 /**
- * Màn "Yêu cầu anh Thạnh duyệt" của quầy (chủ chốt 26/12/2026): chưa gửi → đã gửi, chờ duyệt → đã trả lời.
+ * Màn "Yêu cầu điều hành duyệt" của quầy (chủ chốt 26/12/2026): chưa gửi → đã gửi, chờ duyệt → đã trả lời.
  * Quầy chỉ xin, không tự hủy; tự tải lại mỗi 15 giây nên thấy câu trả lời mà không phải bấm gì.
  */
 export function CounterRequests({
@@ -147,7 +147,7 @@ export function CounterRequests({
                 }}
                 className="min-h-11 px-2 rounded-lg border-2 border-amber-500 bg-white text-amber-900 font-bold disabled:opacity-60"
               >
-                🙏 Xin hủy
+                📨 Xin hủy
               </button>
             </div>
           </div>
@@ -155,7 +155,7 @@ export function CounterRequests({
       </Column>
       <Column
         title="② Đã gửi, chờ duyệt"
-        hint={`${WAIVE_APPROVER.replace(/^a/, 'A')} chưa trả lời. Còn chờ thì chưa thu, chưa chốt ca được.`}
+        hint="Điều hành chưa trả lời. Còn chờ thì chưa thu, chưa chốt ca được."
         count={waiting.length}
         tone="border-amber-400 bg-amber-50"
       >

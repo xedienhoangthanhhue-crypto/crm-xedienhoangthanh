@@ -36,7 +36,7 @@ const missingInvoice = (d: OvertimeDone) => !d.invoiceNo && !d.inTicketInvoice
  * Lái xe trả khách trễ giờ thì ô đúng mức chuyển đỏ kèm số xe; bấm ô là thu của xe đó.
  * Bình thường thu gọn còn 1 dòng; có xe cần thu thì tự mở, thu xong tự gọn lại (chủ yêu cầu 26/12/2026).
  * Quầy chỉ chọn cách khách trả; số phút và số tiền do máy chủ chốt, quầy không sửa / miễn được.
- * Bất khả kháng thì nhắn anh Thạnh xin hủy kèm lý do (chủ chốt 26/12/2026); được đồng ý thì tiền mới về 0.
+ * Bất khả kháng thì gửi điều hành duyệt hủy kèm lý do (chủ chốt 26/12/2026); được đồng ý thì tiền mới về 0.
  */
 export function OvertimeCollectPanel({
   due,
@@ -421,7 +421,7 @@ export function OvertimeCollectPanel({
                 }}
                 className="w-full min-h-11 px-3 py-2 rounded-xl border-2 border-amber-500 bg-white text-amber-900 text-sm font-bold disabled:opacity-60"
               >
-                🙏 Bất khả kháng: nhắn {WAIVE_APPROVER} xin hủy
+                📨 Bất khả kháng: gửi {WAIVE_APPROVER} duyệt hủy
               </button>
             )}
             {requestOf(target.code)?.status === 'tu_choi' && (
@@ -472,7 +472,7 @@ export function OvertimeCollectPanel({
                     </div>
                     {r.pendingApproval ? (
                       <div className="text-center text-xs font-bold text-amber-800">
-                        ⏳ Chờ {WAIVE_APPROVER}
+                        ⏳ Chờ {WAIVE_APPROVER} duyệt
                         {canAsk && (
                           <button
                             type="button"
@@ -579,7 +579,7 @@ export function OvertimeCollectPanel({
                 {rates[0] && (
                   <p className="mt-1.5 text-[11px] text-slate-500">
                     Trễ tới {rates[0].fromMin - 1} phút không thu. Quầy không tự miễn; bất khả kháng thì bấm
-                    vào xe, chọn nhắn {WAIVE_APPROVER} xin hủy.
+                    vào xe, chọn gửi {WAIVE_APPROVER} duyệt hủy.
                   </p>
                 )}
               </div>

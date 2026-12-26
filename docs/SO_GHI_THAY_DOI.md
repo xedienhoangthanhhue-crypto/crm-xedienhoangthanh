@@ -895,3 +895,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Menu quầy có trang con `/xin-duyet`, 3 cột: Chưa gửi (xe trễ hôm nay, chưa thu), Đã gửi chờ duyệt (ai gửi, lúc nào, lý do), Đã trả lời (7 ngày). Gửi và rút yêu cầu được ngay tại đây; thu tiền vẫn ở Bán nhanh. Tự tải lại mỗi 15 giây.
 - Người có quyền duyệt (giám đốc có cả hai quyền) chỉ thấy "Yêu cầu nhân viên".
 - `waive_history` thêm giờ gửi, quầy xem tối đa 7 ngày, yêu cầu còn chờ thì luôn hiện (còn chờ là chưa chốt ca được). `ot_waive_candidates` thêm số xe. Không đổi quyền, không đổi tiền. Chạy migration TRƯỚC khi đưa app lên.
+- Sửa chữ cùng ngày (chủ yêu cầu): màn của quầy ghi chức danh thay tên riêng: "Yêu cầu điều hành duyệt", "gửi điều hành duyệt hủy", "Chờ điều hành duyệt". Người duyệt và quyền không đổi.

@@ -67,7 +67,7 @@ export function AskCancelForm({
         onClick={() => onSend(reason.trim())}
         className="w-full py-4 rounded-xl bg-amber-500 text-white text-base font-extrabold disabled:opacity-50"
       >
-        {pending ? 'ĐANG GỬI…' : `🙏 GỬI CHO ${WAIVE_APPROVER.toUpperCase()}`}
+        {pending ? 'ĐANG GỬI…' : `📨 GỬI ${WAIVE_APPROVER.toUpperCase()} DUYỆT`}
       </button>
       <button
         type="button"
