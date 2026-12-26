@@ -127,10 +127,7 @@ export type GpsPayload = {
   accounts: { account: number; ok: boolean; cars: number; error?: string }[]
 }
 
-/** GPS coi là mất kết nối khi dữ liệu cũ quá 2 phút. */
-export const GPS_LOST_MS = 120_000
-export const gpsLost = (at: number, nowMs: number, stale: boolean): boolean =>
-  stale || nowMs - at > GPS_LOST_MS
+export { GPS_LOST_MS, gpsLost } from '@/shared/lib/car-where'
 
 /** "cập nhật 1 phút trước" */
 export function agoText(at: number, nowMs: number): string {

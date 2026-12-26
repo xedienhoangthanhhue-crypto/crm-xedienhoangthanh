@@ -67,3 +67,24 @@ export type LookupRow = {
   dropoffPlace: string
   counter: string
 }
+
+/** Xe vừa trả khách hiện ở mục "Xe về bãi" tối đa chừng này phút. */
+const RETURN_SHOW_MIN = 60
+
+/** Xe đã trả khách, chưa chở khách mới: mỗi xe lấy chuyến gần nhất, trả lâu nhất đứng trước. */
+export function returningTrips(
+  board: Pick<DriverBoard, 'running' | 'trips'>,
+  nowMs: number,
+): (DayTrip & { dropMs: number; ago: number })[] {
+  const busy = new Set(board.running.map((r) => r.carCode))
+  const last = new Map<string, DayTrip & { dropMs: number; ago: number }>()
+  for (const t of board.trips) {
+    if (t.status !== 'Hoàn tất' || !t.dropoffAt || busy.has(t.carCode)) continue
+    const dropMs = Date.parse(t.dropoffAt)
+    const ago = Math.max(0, Math.floor((nowMs - dropMs) / 60_000))
+    if (Number.isNaN(dropMs) || ago > RETURN_SHOW_MIN) continue
+    const cur = last.get(t.carCode)
+    if (!cur || dropMs > cur.dropMs) last.set(t.carCode, { ...t, dropMs, ago })
+  }
+  return [...last.values()].sort((a, b) => a.dropMs - b.dropMs)
+}

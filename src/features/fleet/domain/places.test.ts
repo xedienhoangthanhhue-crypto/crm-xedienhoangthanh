@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { whereSince } from '@/shared/lib/car-where'
 import type { GpsCar } from './fleet'
-import { distanceText, gpsByCode, gpsWhere } from './places'
+import { carWhere, distanceText } from './places'
 
 const NOW = Date.parse('2026-12-26T09:00:00Z')
 const MIN = 60_000
@@ -16,6 +17,8 @@ const xe = (over: Partial<GpsCar> = {}): GpsCar => ({
   at: NOW - 10_000,
   ...over,
 })
+
+const gpsWhere = (g: GpsCar, since: number, now: number) => whereSince(carWhere(g, now), since, now)
 
 describe('GPS: xe đã về bãi chưa', () => {
   it('đứng ở bãi Thái Hòa sau khi trả khách → đã về bãi', () => {
@@ -44,10 +47,12 @@ describe('GPS: xe đã về bãi chưa', () => {
   })
   it('ngoài đường mà mất tín hiệu quá 5 phút → báo mất tín hiệu', () =>
     expect(gpsWhere(xe({ lat: 16.4783, at: NOW - 8 * MIN }), NOW - 20 * MIN, NOW)?.kind).toBe('lost'))
-  it('xe không có GPS → null để dùng giờ dự kiến', () =>
-    expect(gpsWhere(gpsByCode([xe()]).get('99'), null, NOW)).toBeNull())
-  it('tra xe theo số, bỏ khoảng trắng', () =>
-    expect(gpsByCode([xe({ code: ' 20 ' })]).get('20')?.speed).toBe(0))
+  it('xe không có GPS → null để dùng giờ dự kiến', () => expect(whereSince(undefined, null, NOW)).toBeNull())
+  it('chuẩn hoá số xe và không để lộ toạ độ', () => {
+    const w = carWhere(xe({ code: ' 20 ' }), NOW)
+    expect(w.code).toBe('20')
+    expect(Object.keys(w).sort()).toEqual(['at', 'code', 'kind', 'meters', 'text'])
+  })
   it('khoảng cách dễ đọc', () => {
     expect(distanceText(3)).toBe('10\u00a0m')
     expect(distanceText(846)).toBe('850\u00a0m')

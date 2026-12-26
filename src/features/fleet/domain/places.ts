@@ -1,3 +1,4 @@
+import { type CarWhere, silentText } from '@/shared/lib/car-where'
 import { cleanVehicleCode, type GpsCar, metersBetween, parkedAt } from './fleet'
 
 /**
@@ -51,37 +52,25 @@ export const distanceText = (m: number): string =>
     ? `${Math.max(10, Math.round(m / 10) * 10)}\u00a0m`
     : `${(m / 1000).toFixed(1).replace('.', ',')}\u00a0km`
 
-export type GpsWhere = {
-  /** home = đã về bãi đón khách · place = đang ở bãi khác · away = ngoài đường · lost = mất tín hiệu */
-  kind: 'home' | 'place' | 'away' | 'lost'
-  text: string
-  /** Khoảng cách tới bãi đón khách (mét) */
-  meters: number
-}
-
 /**
- * Xe đang ở đâu so với bãi, theo GPS. `sinceMs` = lúc trả khách: tín hiệu cũ hơn lúc đó thì chưa biết xe đã về chưa.
- * Xe đỗ ở bãi hay tắt máy, tín hiệu thưa: vị trí cuối ở bãi vẫn tính là ở bãi. Null = xe không có GPS.
+ * Xe đang ở đâu so với bãi, theo vị trí GPS cuối cùng (không trả toạ độ).
+ * Xe đỗ ở bãi hay tắt máy, tín hiệu thưa: vị trí cuối ở bãi vẫn tính là ở bãi.
  */
-export function gpsWhere(g: GpsCar | undefined, sinceMs: number | null, nowMs: number): GpsWhere | null {
-  if (!g) return null
-  const meters = metersBetween(g, HOME)
-  const silentMs = Math.max(0, nowMs - g.at)
-  const mins = Math.round(silentMs / 60_000)
-  const silent = `GPS mất tín hiệu ${mins < 60 ? `${mins} phút` : `${Math.round(mins / 60)} giờ`}`
-  if (sinceMs !== null && g.at < sinceMs) return { kind: 'lost', meters, text: silent }
+export function carWhere(g: GpsCar, nowMs: number): CarWhere {
+  const meters = Math.round(metersBetween(g, HOME))
+  const base = { code: cleanVehicleCode(g.code), at: g.at, meters }
   const p = parkedAt(g, PLACES)
   if (p) {
     return p.id === HOME.id
-      ? { kind: 'home', meters, text: `Đã về ${HOME.short}` }
-      : { kind: 'place', meters, text: `Đang ở ${p.short} (cách Thái Hòa ${distanceText(meters)})` }
+      ? { ...base, kind: 'home', text: `Đã về ${HOME.short}` }
+      : { ...base, kind: 'place', text: `Đang ở ${p.short} (cách Thái Hòa ${distanceText(meters)})` }
   }
-  if (silentMs > CAR_LOST_MS)
-    return { kind: 'lost', meters, text: `${silent}, lúc đó cách bãi ${distanceText(meters)}` }
+  if (nowMs - g.at > CAR_LOST_MS)
+    return {
+      ...base,
+      kind: 'lost',
+      text: `${silentText(g.at, nowMs)}, lúc đó cách bãi ${distanceText(meters)}`,
+    }
   const moving = g.speed > 3 ? `đang chạy ${Math.round(g.speed)}\u00a0km/h` : 'đang đứng yên'
-  return { kind: 'away', meters, text: `Còn cách bãi ${distanceText(meters)} · ${moving}` }
+  return { ...base, kind: 'away', text: `Còn cách bãi ${distanceText(meters)} · ${moving}` }
 }
-
-/** Tra xe GPS theo số xe. */
-export const gpsByCode = (cars: readonly GpsCar[]): Map<string, GpsCar> =>
-  new Map(cars.map((c) => [cleanVehicleCode(c.code), c]))

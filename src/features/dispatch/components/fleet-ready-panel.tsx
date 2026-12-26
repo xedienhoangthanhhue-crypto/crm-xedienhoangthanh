@@ -1,15 +1,11 @@
 'use client'
 
-import { type GpsWhere, gpsByCode, gpsLost, gpsWhere, useGps } from '@/features/fleet'
+import { type CarWherePayload, gpsLost, whereSince } from '@/shared/lib/car-where'
+import { useGpsFeed } from '@/shared/lib/use-gps-feed'
+import { WhereLine } from '@/shared/ui/where-line'
 import { type DispatchBoard, returnEta, returningMinutes } from '../domain/dispatch'
 
 const GPS_POLL_MS = 20_000
-const TONE: Record<GpsWhere['kind'], string> = {
-  home: 'text-emerald-700',
-  place: 'text-blue-800',
-  away: 'text-slate-900',
-  lost: 'text-rose-700',
-}
 
 /**
  * Đội xe ở màn Điều xe. Xe vừa trả khách: GPS cho biết đã về tới bãi chưa, còn cách bao xa.
@@ -24,16 +20,16 @@ export function FleetReadyPanel({
   nowMs: number
   canGps: boolean
 }) {
-  const { gps, error } = useGps(GPS_POLL_MS, canGps)
+  const { gps, error } = useGpsFeed<CarWherePayload>('/api/gps/ve-bai', GPS_POLL_MS, canGps)
   const lost = error !== '' || (gps !== null && gpsLost(gps.at, nowMs, gps.stale))
-  const byCode = gps && !lost ? gpsByCode(gps.cars) : null
+  const byCode = gps && !lost ? new Map(gps.cars.map((w) => [w.code, w])) : null
 
   const rows = fleet
     .map((c, i) => {
       const back = c.status === 'Sẵn sàng' ? returningMinutes(c.location, nowMs) : null
       const where =
         c.status === 'Sẵn sàng'
-          ? gpsWhere(byCode?.get(c.code), back === null ? null : nowMs - (back + 1) * 60_000, nowMs)
+          ? whereSince(byCode?.get(c.code), back === null ? null : nowMs - (back + 1) * 60_000, nowMs)
           : null
       // xe vừa trả khách đã về bãi → xe đang về (gần bãi trước) → xe mất tín hiệu → còn lại giữ thứ tự
       const rank = back === null ? 3 : where?.kind === 'home' ? 0 : where?.kind === 'lost' ? 2 : 1
@@ -67,9 +63,7 @@ export function FleetReadyPanel({
               {c.driver && <span className="font-normal text-slate-500"> · {c.driver}</span>}
             </div>
           )
-          const gpsLine = where && (
-            <div className={`text-[12px] font-extrabold ${TONE[where.kind]}`}>📡 {where.text}</div>
-          )
+          const gpsLine = where && <WhereLine where={where} />
           if (back !== null) {
             const home = where?.kind === 'home'
             const elsewhere = where?.kind === 'place'

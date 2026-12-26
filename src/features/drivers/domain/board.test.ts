@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { expectedBackMs, progress, type RunningTrip, tripMinutes } from './board'
+import {
+  type DayTrip,
+  expectedBackMs,
+  progress,
+  type RunningTrip,
+  returningTrips,
+  tripMinutes,
+} from './board'
 
 const NOW = Date.parse('2026-12-14T03:00:00Z')
 const trip = (over: Partial<RunningTrip> = {}): RunningTrip => ({
@@ -29,4 +36,39 @@ describe('giám sát chéo lái xe', () => {
     ))
   it('thời gian một chuyến', () =>
     expect(tripMinutes({ startedAt: '2026-12-14T01:00:00Z', dropoffAt: '2026-12-14T01:55:00Z' })).toBe(55))
+})
+
+describe('xe về bãi', () => {
+  const done = (carCode: string, dropoffAt: string | null, status = 'Hoàn tất'): DayTrip => ({
+    staffCode: carCode,
+    fullName: carCode,
+    carCode,
+    routeName: 'T',
+    guests: 7,
+    startedAt: '2026-12-14T01:00:00Z',
+    dropoffAt,
+    dropoffPlace: null,
+    status,
+    viaGallery: false,
+  })
+  it('mỗi xe một dòng, trả lâu nhất đứng trước, bỏ xe đang chở khách và xe trả quá 60 phút', () => {
+    const r = returningTrips(
+      {
+        running: [trip({ carCode: '09' })],
+        trips: [
+          done('20', '2026-12-14T02:55:00Z'),
+          done('20', '2026-12-14T02:10:00Z'),
+          done('53', '2026-12-14T02:32:00Z'),
+          done('09', '2026-12-14T02:50:00Z'),
+          done('77', '2026-12-14T01:30:00Z'),
+          done('78', null, 'Đang chạy'),
+        ],
+      },
+      NOW,
+    )
+    expect(r.map((x) => [x.carCode, x.ago])).toEqual([
+      ['53', 28],
+      ['20', 5],
+    ])
+  })
 })

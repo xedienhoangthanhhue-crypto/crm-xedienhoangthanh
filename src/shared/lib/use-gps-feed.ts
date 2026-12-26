@@ -1,14 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import type { GpsPayload } from '../domain/fleet'
 
-/** Lấy vị trí xe từ `/api/gps`: ngay khi mở, rồi `everyMs`/lần, chỉ khi tab đang hiện. Lỗi thì giữ vị trí cũ + câu lỗi. */
-export function useGps(
+/** Lấy dữ liệu GPS từ `url` (/api/gps hoặc /api/gps/ve-bai): ngay khi mở, rồi `everyMs`/lần, chỉ khi tab đang hiện. Lỗi thì giữ vị trí cũ + câu lỗi. */
+export function useGpsFeed<T extends { at: number; stale: boolean }>(
+  url: string,
   everyMs: number,
   enabled = true,
-): { gps: GpsPayload | null; error: string; now: number } {
-  const [gps, setGps] = useState<GpsPayload | null>(null)
+): { gps: T | null; error: string; now: number } {
+  const [gps, setGps] = useState<T | null>(null)
   const [error, setError] = useState('')
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -17,8 +17,8 @@ export function useGps(
     async function pull() {
       if (document.visibilityState === 'hidden') return
       try {
-        const r = await fetch('/api/gps', { cache: 'no-store' })
-        const j = (await r.json()) as GpsPayload | { error: string }
+        const r = await fetch(url, { cache: 'no-store' })
+        const j = (await r.json()) as T | { error: string }
         if (stop) return
         if (!r.ok || 'error' in j) {
           setError('error' in j ? j.error : 'GPS đang mất kết nối')
@@ -42,6 +42,6 @@ export function useGps(
       clearInterval(t)
       document.removeEventListener('visibilitychange', vis)
     }
-  }, [everyMs, enabled])
+  }, [url, everyMs, enabled])
   return { gps, error, now }
 }

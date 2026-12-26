@@ -40,7 +40,7 @@ export default async function LaiXePage() {
         href="/lai-xe/giam-sat"
         className="block text-center rounded-2xl bg-slate-800 text-white font-bold py-3 mb-3"
       >
-        👀 Xem xe khác đang chạy & chuyến trong ngày
+        👀 Xem xe đang chạy, xe về bãi & chuyến trong ngày
       </Link>
       <DriverScreen
         home={home}

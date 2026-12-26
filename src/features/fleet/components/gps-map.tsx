@@ -4,11 +4,13 @@ import 'leaflet/dist/leaflet.css'
 import type { CircleMarker, DivIcon, LayerGroup, Map as LeafletMap, Marker } from 'leaflet'
 import { useEffect, useRef, useState } from 'react'
 import { formatDateTime } from '@/shared/lib/format-datetime'
+import { useGpsFeed } from '@/shared/lib/use-gps-feed'
 import {
   agoText,
   cleanVehicleCode,
   type FleetCar,
   type GpsCar,
+  type GpsPayload,
   gpsLost,
   type MapTone,
   mapTone,
@@ -16,7 +18,6 @@ import {
   tripMinutesLeft,
 } from '../domain/fleet'
 import { PLACES } from '../domain/places'
-import { useGps } from './use-gps'
 
 const POLL_MS = 15_000
 const TONE_COLOR: Record<MapTone, string> = {
@@ -63,7 +64,7 @@ export function GpsMap({ cars, className = 'h-[420px]' }: Props) {
   const markers = useRef<Map<string, Marker>>(new Map())
   const leaflet = useRef<typeof import('leaflet') | null>(null)
   const [ready, setReady] = useState(false)
-  const { gps, error, now } = useGps(POLL_MS)
+  const { gps, error, now } = useGpsFeed<GpsPayload>('/api/gps', POLL_MS)
   const [zoom, setZoom] = useState(15)
   const [big, setBig] = useState(false)
 

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { type DriverBoard, expectedBackMs, progress, tripMinutes } from '../domain/board'
+import { ReturningCars } from './returning-cars'
 import { TripCountdown } from './trip-countdown'
 import { TripLookup } from './trip-lookup'
 import { useNow } from './use-driver-live'
@@ -27,7 +28,9 @@ export function BoardScreen({ board }: { board: DriverBoard }) {
   return (
     <div className="space-y-4 max-w-3xl mx-auto">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-extrabold text-slate-900">👀 Xe đang chạy & chuyến trong ngày</h1>
+        <h1 className="text-xl font-extrabold text-slate-900">
+          👀 Xe đang chạy, xe về bãi & chuyến trong ngày
+        </h1>
         <Link href="/lai-xe" className="px-3 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">
           ← Về hàng lượt
         </Link>
@@ -85,6 +88,8 @@ export function BoardScreen({ board }: { board: DriverBoard }) {
           )
         })}
       </section>
+
+      <ReturningCars board={board} nowMs={nowMs} />
 
       <section className="space-y-2">
         <h2 className="font-bold text-slate-800">📋 Các chuyến hôm nay</h2>
