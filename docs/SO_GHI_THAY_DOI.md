@@ -855,3 +855,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Luật kiểm email gom về `src/shared/lib/invoice-email.ts`, dùng chung cho bán vé, bù giờ và màn kế toán.
 - Chạy migration TRƯỚC khi đưa app lên.
 - Chưa thử với Viettel: hóa đơn khách lẻ vẫn gửi `buyerNotGetInvoice = 1`, chưa rõ Viettel có tự gửi mail trong trường hợp này. Khách công ty đã xác nhận nhận được mail (21/12/2026).
+
+## Khung BÙ GIỜ thu gọn (26/12/2026)
+- Bình thường còn 1 dòng "BÙ GIỜ · Chưa có xe nào cần thu", bấm Mở mới hiện 6 mức và nút "Xem tất cả / In lại". Có xe cần thu thì tự mở và chuyển đỏ, thu xong tự gọn lại. Quầy tự bấm Mở / Thu gọn được. Không đổi cách thu, không đổi database.

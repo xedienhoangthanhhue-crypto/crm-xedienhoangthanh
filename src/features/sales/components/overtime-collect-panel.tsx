@@ -26,6 +26,7 @@ const missingInvoice = (d: OvertimeDone) => !d.invoiceNo && !d.inTicketInvoice
 /**
  * Khung "BÙ GIỜ" dưới các gói vé (chủ chốt 25/12/2026): mỗi mức trễ là một ô như ô vé, nằm khung riêng để khỏi nhầm.
  * Lái xe trả khách trễ giờ thì ô đúng mức chuyển đỏ kèm số xe; bấm ô là thu của xe đó.
+ * Bình thường thu gọn còn 1 dòng; có xe cần thu thì tự mở, thu xong tự gọn lại (chủ yêu cầu 26/12/2026).
  * Quầy chỉ chọn cách khách trả; số phút và số tiền do máy chủ chốt, quầy không sửa / miễn được.
  */
 export function OvertimeCollectPanel({
@@ -53,6 +54,8 @@ export function OvertimeCollectPanel({
   const [email, setEmail] = useState('')
   /** Lỗi lúc thu: hiện trong khung, vì thông báo góc màn hình bị khung che mờ */
   const [error, setError] = useState('')
+  /** Quầy tự bấm Mở / Thu gọn; số xe cần thu đổi thì bỏ, quay về tự động */
+  const [manual, setManual] = useState<{ count: number; open: boolean } | null>(null)
   const busy = useRef(false)
 
   const total = due.reduce((s, r) => s + r.amount, 0)
@@ -149,58 +152,72 @@ export function OvertimeCollectPanel({
 
   const qr = target ? vietQrUrl(bank, target.amount, `${target.code} tien bu gio`) : ''
   const hot = due.length > 0
+  const expanded = manual?.count === due.length ? manual.open : hot
   const shown = level === null ? due : due.filter((d) => overtimeLevel(rates, d.minutes) === level)
   const levelIndex = rates.findIndex((r) => r.fromMin === level)
 
   return (
     <div data-no-sell-key className="mt-2">
       <div
-        className={`p-3 rounded-xl border-2 border-dashed ${hot ? 'border-rose-500 bg-rose-50/60' : 'border-amber-400 bg-amber-50/60'}`}
+        className={`rounded-xl border-2 border-dashed ${hot ? 'border-rose-500 bg-rose-50/60' : 'border-amber-400 bg-amber-50/60'}`}
       >
-        <div className="flex items-center gap-2 mb-2">
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-extrabold text-slate-900">⏱️ BÙ GIỜ (chỉ bấm khi khách trễ giờ)</div>
-            <div className={`text-xs font-bold ${hot ? 'text-rose-700' : 'text-slate-600'}`}>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setManual({ count: due.length, open: !expanded })}
+          className="w-full flex items-center gap-2 px-3 py-2.5 text-left"
+        >
+          <span className="flex-1 min-w-0 text-xs font-bold">
+            <span className="font-extrabold text-slate-900">⏱️ BÙ GIỜ</span>
+            <span className={hot ? 'text-rose-700' : 'text-slate-600'}>
+              {' · '}
               {hot ? `${due.length} xe cần thu · ${formatVnd(total)}` : 'Chưa có xe nào cần thu'}
-            </div>
+            </span>
             {noInvoice > 0 && (
-              <div className="text-xs font-bold text-rose-700">⚠️ {noInvoice} khoản chưa có hóa đơn</div>
+              <span className="block text-rose-700">⚠️ {noInvoice} khoản chưa có hóa đơn</span>
             )}
+          </span>
+          <span className="text-xs font-bold whitespace-nowrap text-slate-700">
+            {expanded ? 'Thu gọn ▲' : 'Mở ▼'}
+          </span>
+        </button>
+        {expanded && (
+          <div className="px-3 pb-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              {rates.map((r, i) => {
+                const cars = due.filter((d) => overtimeLevel(rates, d.minutes) === r.fromMin)
+                const on = cars.length > 0
+                return (
+                  <button
+                    key={r.fromMin}
+                    type="button"
+                    onClick={() => openLevel(r.fromMin)}
+                    className={`p-2.5 rounded-xl border-2 text-left bg-white ${on ? 'border-rose-600 ring-2 ring-rose-300' : 'border-amber-200 hover:border-amber-500'}`}
+                  >
+                    <div className="text-xs font-bold text-slate-900 leading-tight">
+                      (Bù giờ) {rangeLabel(rates, i)}
+                    </div>
+                    <div className={`text-sm font-extrabold mt-1 ${on ? 'text-rose-700' : 'text-amber-800'}`}>
+                      {formatVnd(r.amount)}
+                    </div>
+                    {on && (
+                      <div className="text-[11px] font-bold text-rose-700">
+                        👉 Xe {cars.map((d) => d.cars || '—').join(', ')}
+                      </div>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="mt-2 w-full px-3 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700"
+            >
+              Xem tất cả / In lại
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap bg-white border border-slate-300 text-slate-700"
-          >
-            Xem tất cả / In lại
-          </button>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-          {rates.map((r, i) => {
-            const cars = due.filter((d) => overtimeLevel(rates, d.minutes) === r.fromMin)
-            const on = cars.length > 0
-            return (
-              <button
-                key={r.fromMin}
-                type="button"
-                onClick={() => openLevel(r.fromMin)}
-                className={`p-2.5 rounded-xl border-2 text-left bg-white ${on ? 'border-rose-600 ring-2 ring-rose-300' : 'border-amber-200 hover:border-amber-500'}`}
-              >
-                <div className="text-xs font-bold text-slate-900 leading-tight">
-                  (Bù giờ) {rangeLabel(rates, i)}
-                </div>
-                <div className={`text-sm font-extrabold mt-1 ${on ? 'text-rose-700' : 'text-amber-800'}`}>
-                  {formatVnd(r.amount)}
-                </div>
-                {on && (
-                  <div className="text-[11px] font-bold text-rose-700">
-                    👉 Xe {cars.map((d) => d.cars || '—').join(', ')}
-                  </div>
-                )}
-              </button>
-            )
-          })}
-        </div>
+        )}
       </div>
 
       <Modal
