@@ -871,5 +871,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Kho ảnh trả khách có tên lái xe và 3 mốc giờ (26/12/2026)
 - Mỗi ô ảnh ở màn Bán vé hiện thêm tên lái xe dưới dòng số xe, chữ đậm trên nền vàng. Dòng số xe ghi tên gói thay cho số khách. Các ô chia nhau bằng đường kẻ ngang dọc.
+- Mỗi ô ghi thêm "Đúng giờ" (xanh) / "Trễ N phút" (đỏ), lấy số phút trễ máy chủ đã chốt (`orders.overtime_min`) nên khớp tiền bù giờ. Gói ra bến xe và gói không có số phút ghi "Không tính giờ".
 - Khung vàng "Thiếu ảnh vé" (lái xe quét QR, không còn chụp vé nên luôn trống) đổi thành 3 mốc: Xuất vé (`created_at`), Quét vé (`started_at`), Trả khách (`dropoff_at`). Bỏ dòng "Trả …" bên dưới vì trùng. Giờ Quét vé (nền xanh) và Trả khách (nền tím) in chữ to cho nổi. Đơn nào có ảnh vé thì vẫn có dòng "Xem ảnh vé".
 - Đọc `orders` + tên nhân viên theo quyền người xem (RLS), không đổi database.

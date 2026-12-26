@@ -103,7 +103,10 @@ const galleryRow = z.object({
 })
 export const galleryPayload = z.object({ day: z.string(), rows: z.array(galleryRow) })
 
-export type GalleryRaw = Omit<GalleryItem, 'photos' | 'pickupPhotos' | 'drivers' | 'soldAt'> & {
+export type GalleryRaw = Omit<
+  GalleryItem,
+  'photos' | 'pickupPhotos' | 'drivers' | 'soldAt' | 'punctuality'
+> & {
   rawPhotos: string[]
   rawPickup: string[]
 }

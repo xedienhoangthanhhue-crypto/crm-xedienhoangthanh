@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { canCancelStatus, canChangeStatus, driverNames, previewChange, splitPhotos } from './ticketing'
+import {
+  canCancelStatus,
+  canChangeStatus,
+  driverNames,
+  previewChange,
+  punctuality,
+  splitPhotos,
+} from './ticketing'
 
 describe('ticketing', () => {
   it('tách danh sách ảnh', () => expect(splitPhotos('a.jpg, b.jpg,,')).toEqual(['a.jpg', 'b.jpg']))
@@ -9,6 +16,22 @@ describe('ticketing', () => {
     expect(driverNames('NS-01', names)).toBe('Lái A')
     expect(driverNames('NS-01, NS-02', names)).toBe('Lái A, NS-02')
     expect(driverNames(null, names)).toBe('')
+  })
+  it('đúng giờ / trễ theo số phút máy chủ chốt', () => {
+    const t = { status: 'Hoàn tất', overtimeMin: 0, durationMin: 60, noOvertime: false }
+    expect(punctuality(t)?.label).toBe('Đúng giờ')
+    expect(punctuality({ ...t, overtimeMin: 1 })?.label).toBe('Trễ 1 phút')
+    expect(punctuality({ ...t, overtimeMin: 16 })).toEqual({ kind: 'tre', label: 'Trễ 16 phút' })
+  })
+  it('gói ra bến xe, gói không có số phút: không báo trễ', () => {
+    const t = { status: 'Hoàn tất', overtimeMin: 20, durationMin: 60, noOvertime: true }
+    expect(punctuality(t)?.kind).toBe('khong_tinh')
+    expect(punctuality({ ...t, durationMin: null, noOvertime: false })?.kind).toBe('khong_tinh')
+  })
+  it('chuyến chưa xong thì chưa ghi đúng giờ hay trễ', () => {
+    expect(
+      punctuality({ status: 'Đang chạy', overtimeMin: 0, durationMin: 60, noOvertime: false }),
+    ).toBeNull()
   })
   it('chỉ hủy khi xe chưa chạy', () => {
     expect(canCancelStatus('Chờ điều xe')).toBe(true)

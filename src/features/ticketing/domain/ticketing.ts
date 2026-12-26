@@ -32,6 +32,24 @@ export type OrderItem = {
   waiveStatus: string | null
 }
 
+export type Punctuality = { kind: 'dung_gio' | 'tre' | 'khong_tinh'; label: string }
+
+/**
+ * Chuyến đã trả khách đúng giờ hay trễ. Số phút trễ là số MÁY CHỦ đã chốt lúc trả khách (`orders.overtime_min`),
+ * nên luôn khớp tiền bù giờ. Gói ra bến xe và gói không có số phút thì không tính giờ.
+ */
+export function punctuality(o: {
+  status: string
+  overtimeMin: number | null
+  durationMin: number | null
+  noOvertime: boolean
+}): Punctuality | null {
+  if (o.status !== 'Hoàn tất') return null
+  if (o.durationMin === null || o.noOvertime) return { kind: 'khong_tinh', label: 'Không tính giờ' }
+  const late = o.overtimeMin ?? 0
+  return late > 0 ? { kind: 'tre', label: `Trễ ${late} phút` } : { kind: 'dung_gio', label: 'Đúng giờ' }
+}
+
 export type GalleryItem = {
   code: string
   routeName: string
@@ -42,6 +60,8 @@ export type GalleryItem = {
   status: string
   /** Giờ quầy xuất vé. */
   soldAt: string | null
+  /** Đúng giờ / trễ mấy phút; null = chuyến chưa xong hoặc không đọc được. */
+  punctuality: Punctuality | null
   /** Giờ lái xe quét QR trên vé (bắt đầu chuyến). */
   startedAt: string | null
   dropoffAt: string | null
