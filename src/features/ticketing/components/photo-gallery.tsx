@@ -32,17 +32,24 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
           {rows.map((r) => (
             <div key={r.code} className="rounded-lg border border-slate-200 overflow-hidden text-[11px]">
               <div className="grid grid-cols-2">
-                <dl className="h-28 px-2 py-1.5 flex flex-col justify-between bg-amber-50 text-amber-900">
+                <dl className="h-28 p-1 flex flex-col gap-1 bg-amber-50">
+                  <div className="flex justify-center gap-1 whitespace-nowrap text-[10px] leading-4 text-slate-600">
+                    <dt>Xuất vé</dt>
+                    <dd className="font-bold">{formatTime(r.soldAt) || '—'}</dd>
+                  </div>
+                  {/* Hai mốc quan trọng nhất của chuyến: làm nổi (chủ chốt 26/12/2026) */}
                   {(
                     [
-                      ['Xuất vé', r.soldAt],
-                      ['Quét vé', r.startedAt],
-                      ['Trả khách', r.dropoffAt],
+                      ['Quét vé', r.startedAt, 'bg-emerald-600'],
+                      ['Trả khách', r.dropoffAt, 'bg-imperial-700'],
                     ] as const
-                  ).map(([label, at]) => (
-                    <div key={label} className="leading-tight">
-                      <dt className="text-[10px]">{label}</dt>
-                      <dd className="text-sm font-extrabold text-slate-900">{formatTime(at) || '—'}</dd>
+                  ).map(([label, at, tone]) => (
+                    <div
+                      key={label}
+                      className={`flex-1 min-h-0 flex flex-col items-center justify-center rounded-md text-white ${tone}`}
+                    >
+                      <dt className="text-[10px] leading-3 font-semibold">{label}</dt>
+                      <dd className="text-xl leading-6 font-extrabold">{formatTime(at) || '—'}</dd>
                     </div>
                   ))}
                 </dl>
