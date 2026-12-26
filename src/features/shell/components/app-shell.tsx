@@ -68,10 +68,10 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
   )
   const style =
     item.key === 'quick'
-      ? `${base} py-3 mb-2 text-sm font-bold text-slate-900 gold-gradient hover:opacity-90`
+      ? `${base} py-3 mb-2 text-sm font-bold text-slate-900 gold-gradient nav-solid`
       : item.key === 'drivers'
-        ? `${base} py-2.5 mb-2 text-xs font-bold text-white bg-emerald-600/80 hover:bg-emerald-600`
-        : `${base} py-2.5 text-xs text-purple-100 hover:bg-white/10`
+        ? `${base} py-2.5 mb-2 text-xs font-bold text-white bg-emerald-600/80 nav-solid`
+        : `${base} py-2.5 text-xs text-purple-100`
   return (
     <Link
       href={item.href}
@@ -172,7 +172,7 @@ export function AppShell({
               href="/guide"
               onClick={close}
               aria-current={onGuide ? 'page' : undefined}
-              className={`${base} py-2.5 mt-3 text-xs text-purple-100 hover:bg-white/10 ${onGuide ? 'active' : ''}`}
+              className={`${base} py-2.5 mt-3 text-xs text-purple-100 ${onGuide ? 'active' : ''}`}
             >
               <span className="flex items-center gap-2.5">
                 <BookOpen className="w-4 h-4" aria-hidden="true" />

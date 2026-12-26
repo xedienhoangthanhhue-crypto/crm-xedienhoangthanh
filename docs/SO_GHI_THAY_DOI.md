@@ -896,3 +896,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Người có quyền duyệt (giám đốc có cả hai quyền) chỉ thấy "Yêu cầu nhân viên".
 - `waive_history` thêm giờ gửi, quầy xem tối đa 7 ngày, yêu cầu còn chờ thì luôn hiện (còn chờ là chưa chốt ca được). `ot_waive_candidates` thêm số xe. Không đổi quyền, không đổi tiền. Chạy migration TRƯỚC khi đưa app lên.
 - Sửa chữ cùng ngày (chủ yêu cầu): màn của quầy ghi chức danh thay tên riêng: "Yêu cầu điều hành duyệt", "gửi điều hành duyệt hủy", "Chờ điều hành duyệt". Người duyệt và quyền không đổi.
+
+## Menu đậm hơn, rê chuột tới đâu sáng tới đó (26/12/2026)
+- Mục menu đang mở tô vàng đậm hơn, chữ trắng, vạch vàng bên trái. Rê chuột vào mục nào thì mục đó sáng.
+- Nút, gói vé, liên kết dạng nút trong trang và trong hộp thoại: có viền vàng khi rê chuột. Dòng trong bảng: nền vàng nhạt. Nút đang khóa thì không sáng.
+- Chỉ áp dụng cho máy có chuột (`@media (hover: hover)`). Toàn bộ nằm trong `globals.css`, không đổi chức năng, không đổi database.
