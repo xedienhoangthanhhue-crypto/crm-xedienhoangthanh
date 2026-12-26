@@ -3,13 +3,14 @@ import {
   countdownText,
   type DriverRow,
   isLate,
+  lateMinutes,
   type MyOrder,
-  minutesLeft,
   photoPath,
   photoStamp,
   queueOf,
   queueSpot,
   scaleToFit,
+  secondsLeft,
   WAIT_ALERT_MIN,
   waitedMinutes,
 } from './driver'
@@ -75,13 +76,17 @@ describe('đếm ngược gói', () => {
     photos: '',
   }
   it('còn / quá phút', () => {
-    expect(minutesLeft(order, Date.parse('2026-12-03T03:20:00Z'))).toBe(40)
-    expect(countdownText(40)).toBe('Còn 40 phút')
-    expect(countdownText(minutesLeft(order, Date.parse('2026-12-03T04:10:00Z')))).toBe('Quá 10 phút')
+    const text = (iso: string) => countdownText(secondsLeft(order, Date.parse(iso)) ?? Number.NaN)
+    expect(text('2026-12-03T03:00:00Z')).toBe('Còn 60:00')
+    expect(text('2026-12-03T03:00:15Z')).toBe('Còn 59:45')
+    expect(text('2026-12-03T03:59:55Z')).toBe('Còn 0:05')
+    expect(text('2026-12-03T04:10:07Z')).toBe('Quá 10:07')
+  })
+  it('phút trễ tính tiền: 5 phút 1 giây là 6 phút', () => {
+    expect([12, 0, -1, -300, -301, -600].map(lateMinutes)).toEqual([0, 0, 1, 5, 6, 10])
   })
   it('gói không có thời lượng → không đếm', () => {
-    expect(minutesLeft({ ...order, durationMin: null }, Date.now())).toBeNull()
-    expect(countdownText(null)).toBe('')
+    expect(secondsLeft({ ...order, durationMin: null }, Date.now())).toBeNull()
   })
 })
 

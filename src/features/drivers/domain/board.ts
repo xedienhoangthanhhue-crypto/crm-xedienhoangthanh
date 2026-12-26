@@ -35,7 +35,7 @@ export type DriverBoard = { now: string; me: string; running: RunningTrip[]; tri
 export function progress(
   t: Pick<RunningTrip, 'startedAt' | 'durationMin'>,
   nowMs: number,
-): { ran: number; left: number | null } {
+): { ran: number; left: number | null; leftSec: number | null } {
   return tripClock(t.startedAt, t.durationMin, nowMs)
 }
 

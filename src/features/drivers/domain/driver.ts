@@ -90,17 +90,23 @@ export function isLate(row: DriverRow, nowMs: number): boolean {
   return m !== null && m >= LATE_MINUTES
 }
 
-/** Số phút còn lại của gói (âm = quá giờ). Gói không có thời lượng → null. */
-export function minutesLeft(order: MyOrder, nowMs: number): number | null {
-  return tripClock(order.startedAt, order.durationMin, nowMs).left
-}
-
-export function countdownText(left: number | null): string {
-  if (left === null) return ''
-  return left >= 0 ? `Còn ${left} phút` : `Quá ${-left} phút`
-}
-
 const pad2 = (n: number) => String(n).padStart(2, '0')
+
+/** Số giây còn lại của gói (âm = quá giờ). Gói không có thời lượng → null. */
+export function secondsLeft(order: MyOrder, nowMs: number): number | null {
+  return tripClock(order.startedAt, order.durationMin, nowMs).leftSec
+}
+
+/** Đồng hồ phút:giây, vd "Còn 59:45", "Quá 5:01". */
+export function countdownText(leftSec: number): string {
+  const s = Math.abs(leftSec)
+  return `${leftSec >= 0 ? 'Còn' : 'Quá'} ${Math.floor(s / 60)}:${pad2(s % 60)}`
+}
+
+/** Số phút trễ dùng để tính tiền: lẻ giây tính tròn phút, đúng như máy chủ. Chưa quá giờ → 0. */
+export function lateMinutes(leftSec: number): number {
+  return leftSec < 0 ? Math.ceil(-leftSec / 60) : 0
+}
 const TZ = 'Asia/Ho_Chi_Minh'
 
 function vnParts(d: Date) {

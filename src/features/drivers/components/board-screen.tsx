@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
 import { type DriverBoard, expectedBackMs, progress, tripMinutes } from '../domain/board'
-import { countdownText } from '../domain/driver'
+import { TripCountdown } from './trip-countdown'
 import { TripLookup } from './trip-lookup'
 import { useNow } from './use-driver-live'
 
@@ -43,7 +43,7 @@ export function BoardScreen({ board }: { board: DriverBoard }) {
           </p>
         )}
         {board.running.map((t) => {
-          const { ran, left } = progress(t, nowMs)
+          const { ran, left, leftSec } = progress(t, nowMs)
           const back = expectedBackMs(t, nowMs)
           const over = left !== null && left < 0
           const mine = t.staffCode === board.me
@@ -67,11 +67,7 @@ export function BoardScreen({ board }: { board: DriverBoard }) {
               <div className="text-sm text-slate-700">
                 {t.routeName} · đi lúc <b>{hm(t.startedAt)}</b> · đã chạy {ran} phút
               </div>
-              {left !== null && (
-                <div className={`text-2xl font-extrabold ${over ? 'text-rose-700' : 'text-blue-700'}`}>
-                  ⏱️ {countdownText(left)}
-                </div>
-              )}
+              {leftSec !== null && <TripCountdown seconds={leftSec} className="text-2xl" />}
               <div className="text-sm">
                 📍 Trả khách:{' '}
                 {t.dropoffPlace ? (

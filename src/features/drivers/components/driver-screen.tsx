@@ -14,14 +14,13 @@ import {
   startTripAction,
 } from '../actions'
 import {
-  countdownText,
   type DriverEvent,
   type DriverHome,
-  minutesLeft,
   type OvertimeDue,
   photoPath,
   type RoadRoute,
   STATE_LABEL,
+  secondsLeft,
   type WaitingTicket,
 } from '../domain/driver'
 import type { GroupPanel as GroupPanelData } from '../domain/group-panel'
@@ -35,6 +34,7 @@ import { OvertimeDuePanel } from './overtime-due'
 import { PlacePicker } from './place-picker'
 import { QrScanner } from './qr-scanner'
 import { RoadForm } from './road-form'
+import { TripCountdown } from './trip-countdown'
 import { useDriverLive, useNow, useWakeLock } from './use-driver-live'
 import { WaitingList } from './waiting-list'
 
@@ -181,7 +181,7 @@ export function DriverScreen({
   }
 
   const order = home.order
-  const left = order ? minutesLeft(order, nowMs) : null
+  const left = order ? secondsLeft(order, nowMs) : null
 
   return (
     <div className="max-w-xl mx-auto space-y-3 pb-24">
@@ -334,11 +334,7 @@ export function DriverScreen({
             <div className="text-sm text-slate-700">
               👥 {order.guests} khách · Mã đơn {order.code}
             </div>
-            {left !== null && (
-              <div className={`text-3xl font-extrabold ${left < 0 ? 'text-rose-700' : 'text-blue-700'}`}>
-                ⏱️ {countdownText(left)}
-              </div>
-            )}
+            {left !== null && <TripCountdown seconds={left} className="text-4xl" />}
           </div>
           <CustomerPhone />
           <PlacePicker places={home.places} value={place} onChange={setPlace} />

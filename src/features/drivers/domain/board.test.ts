@@ -18,7 +18,7 @@ const trip = (over: Partial<RunningTrip> = {}): RunningTrip => ({
 })
 
 describe('giám sát chéo lái xe', () => {
-  it('đã chạy 20, còn 40', () => expect(progress(trip(), NOW)).toEqual({ ran: 20, left: 40 }))
+  it('đã chạy 20, còn 40', () => expect(progress(trip(), NOW)).toEqual({ ran: 20, left: 40, leftSec: 2400 }))
   it('quá giờ → âm', () => expect(progress(trip({ startedAt: '2026-12-14T01:40:00Z' }), NOW).left).toBe(-20))
   it('chưa biết điểm trả → chưa có giờ về', () => expect(expectedBackMs(trip(), NOW)).toBeNull())
   it('giờ về = hết gói + đường về', () =>

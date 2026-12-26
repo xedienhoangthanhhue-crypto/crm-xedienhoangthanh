@@ -862,3 +862,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Đồng hồ chuyến chạy đúng số phút của gói (26/12/2026)
 - Lái xe báo: gói 60 phút vừa quét vé đã hiện "Còn 59 phút". Nguyên nhân: màn hình làm tròn lên số phút đã chạy. Chỉ sai phần hiển thị, máy chủ vẫn tính đủ 60 phút.
 - `src/shared/lib/trip-clock.ts` dùng chung cho màn lái xe, giám sát lái xe, bản đồ xe, Bán nhanh, Bán vé, Điều xe (trước đây mỗi màn một cách). Trong gói: hết trọn phút mới trừ. Quá gói: làm tròn lên đúng như máy chủ tính bù giờ, để số phút khớp số tiền. Không đổi tiền, không đổi database.
+- Màn lái xe và màn giám sát lái xe: đồng hồ hiện cả giây ("Còn 59:45", "Quá 5:05"), nhảy từng giây. Quá giờ thì ghi thêm "Tính trễ N phút" (lẻ giây tính tròn phút như máy chủ) để lái xe tra đúng bảng giá. Các màn của quầy vẫn hiện phút.
