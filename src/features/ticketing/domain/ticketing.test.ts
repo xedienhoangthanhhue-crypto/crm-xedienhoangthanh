@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { canCancelStatus, canChangeStatus, previewChange, splitPhotos } from './ticketing'
+import { canCancelStatus, canChangeStatus, driverNames, previewChange, splitPhotos } from './ticketing'
 
 describe('ticketing', () => {
   it('tách danh sách ảnh', () => expect(splitPhotos('a.jpg, b.jpg,,')).toEqual(['a.jpg', 'b.jpg']))
   it('rỗng', () => expect(splitPhotos(null)).toEqual([]))
+  it('tên lái xe theo mã, mã lạ thì giữ mã', () => {
+    const names = new Map([['NS-01', 'Lái A']])
+    expect(driverNames('NS-01', names)).toBe('Lái A')
+    expect(driverNames('NS-01, NS-02', names)).toBe('Lái A, NS-02')
+    expect(driverNames(null, names)).toBe('')
+  })
   it('chỉ hủy khi xe chưa chạy', () => {
     expect(canCancelStatus('Chờ điều xe')).toBe(true)
     expect(canCancelStatus('Đang chạy')).toBe(false)

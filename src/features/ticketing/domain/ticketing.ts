@@ -36,8 +36,13 @@ export type GalleryItem = {
   code: string
   routeName: string
   cars: string
+  /** Tên lái xe chở chuyến này; rỗng nếu chưa biết. */
+  drivers: string
   guests: number
   status: string
+  /** Giờ quầy xuất vé. */
+  soldAt: string | null
+  /** Giờ lái xe quét QR trên vé (bắt đầu chuyến). */
   startedAt: string | null
   dropoffAt: string | null
   /** Link ảnh khách xuống xe (đã ký ngắn hạn ở máy chủ). */
@@ -46,6 +51,12 @@ export type GalleryItem = {
   pickupPhotos: string[]
   pickupAt: string | null
 }
+
+/** 'NS-01,NS-02' → 'Tên A, Tên B'; mã nào không tra được tên thì giữ mã. */
+export const driverNames = (codes: string | null | undefined, names: ReadonlyMap<string, string>): string =>
+  splitPhotos(codes)
+    .map((c) => names.get(c) ?? c)
+    .join(', ')
 
 export type OrderPhotos = { pickup: string[]; dropoff: string[] }
 

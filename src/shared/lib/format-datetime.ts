@@ -42,6 +42,11 @@ export function formatTimeDate(value: string | Date | null | undefined): string 
   return `${parts.hour}:${parts.minute} ${parts.day}/${parts.month}/${parts.year}`
 }
 
+/** Chỉ giờ "HH:mm", giờ Việt Nam. */
+export function formatTime(value: string | Date | null | undefined): string {
+  return formatTimeDate(value).slice(0, 5)
+}
+
 /** Dạng trên vé hóa đơn Viettel: "Ngày 17 tháng 12 năm 2026" + "12:17:25", giờ Việt Nam. */
 export function formatLongDateTime(value: string | Date | null | undefined): { date: string; time: string } {
   if (!value) return { date: '', time: '' }

@@ -1,4 +1,4 @@
-import { formatTimeDate } from '@/shared/lib/format-datetime'
+import { formatTime } from '@/shared/lib/format-datetime'
 import type { GalleryItem } from '../domain/ticketing'
 
 /** 📷 Kho ảnh trả khách theo ngày: chỉ xem, không đổi số liệu; đơn Hủy đã bị bỏ ở máy chủ. */
@@ -32,31 +32,35 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
           {rows.map((r) => (
             <div key={r.code} className="rounded-lg border border-slate-200 overflow-hidden text-[11px]">
               <div className="grid grid-cols-2">
-                {(
-                  [
-                    ['🎫 Vé', r.pickupPhotos],
-                    ['📷 Xuống xe', r.photos],
-                  ] as const
-                ).map(([label, urls]) =>
-                  urls[0] ? (
-                    <a key={label} href={urls[0]} target="_blank" rel="noreferrer" className="relative block">
-                      {/* biome-ignore lint/performance/noImgElement: ảnh riêng tư ký ngắn hạn */}
-                      <img
-                        src={urls[0]}
-                        alt={`${label} ${r.code}`}
-                        loading="lazy"
-                        className="h-28 w-full object-cover"
-                      />
-                      <span className="absolute left-0 bottom-0 bg-black/60 text-white px-1">{label}</span>
-                    </a>
-                  ) : (
-                    <div
-                      key={label}
-                      className="h-28 flex items-center justify-center bg-amber-50 text-amber-800 text-center px-1"
-                    >
-                      Thiếu ảnh {label.slice(2).toLowerCase()}
+                <dl className="h-28 px-2 py-1.5 flex flex-col justify-between bg-amber-50 text-amber-900">
+                  {(
+                    [
+                      ['Xuất vé', r.soldAt],
+                      ['Quét vé', r.startedAt],
+                      ['Trả khách', r.dropoffAt],
+                    ] as const
+                  ).map(([label, at]) => (
+                    <div key={label} className="leading-tight">
+                      <dt className="text-[10px]">{label}</dt>
+                      <dd className="text-sm font-extrabold text-slate-900">{formatTime(at) || '—'}</dd>
                     </div>
-                  ),
+                  ))}
+                </dl>
+                {r.photos[0] ? (
+                  <a href={r.photos[0]} target="_blank" rel="noreferrer" className="relative block">
+                    {/* biome-ignore lint/performance/noImgElement: ảnh riêng tư ký ngắn hạn */}
+                    <img
+                      src={r.photos[0]}
+                      alt={`Khách xuống xe ${r.code}`}
+                      loading="lazy"
+                      className="h-28 w-full object-cover"
+                    />
+                    <span className="absolute left-0 bottom-0 bg-black/60 text-white px-1">📷 Xuống xe</span>
+                  </a>
+                ) : (
+                  <div className="h-28 flex items-center justify-center bg-slate-50 text-slate-500 text-center px-1">
+                    Thiếu ảnh xuống xe
+                  </div>
                 )}
               </div>
               <div className="p-2">
@@ -64,10 +68,17 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
                 <div className="text-slate-600">
                   Xe {r.cars || '—'} · {r.guests} khách
                 </div>
-                <div className="text-slate-500">
-                  {r.pickupAt ? `Đón ${formatTimeDate(r.pickupAt)} · ` : ''}
-                  Trả {formatTimeDate(r.dropoffAt ?? r.startedAt)}
-                </div>
+                <div className="font-semibold text-slate-800">Lái xe: {r.drivers || '—'}</div>
+                {r.pickupPhotos[0] && (
+                  <a
+                    href={r.pickupPhotos[0]}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-imperial-700 underline"
+                  >
+                    Xem ảnh vé
+                  </a>
+                )}
               </div>
             </div>
           ))}

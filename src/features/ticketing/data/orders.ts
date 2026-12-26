@@ -1,6 +1,6 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import type { GalleryItem, OrderItem } from '../domain/ticketing'
+import { driverNames, type GalleryItem, type OrderItem, splitPhotos } from '../domain/ticketing'
 import { galleryPayload, type ListQuery, listQuery, mapGallery, mapOrders } from '../schemas'
 
 const BUCKET = 'tra-khach'
@@ -31,6 +31,26 @@ export async function signPhotos(paths: string[]): Promise<string[]> {
   return (data ?? []).flatMap((d) => (d.signedUrl ? [d.signedUrl] : []))
 }
 
+type TripInfo = { drivers: string; soldAt: string | null }
+
+/** Tên lái xe + giờ xuất vé theo mã đơn (đọc theo RLS của người xem). Không đọc được → để trống, kho ảnh vẫn hiện. */
+async function tripInfo(codes: string[]): Promise<Map<string, TripInfo>> {
+  if (codes.length === 0) return new Map()
+  const supabase = await createClient()
+  const { data } = await supabase.from('orders').select('code,created_at,driver_codes').in('code', codes)
+  const orders = (data ?? []) as { code: string; created_at: string; driver_codes: string | null }[]
+  const staffCodes = [...new Set(orders.flatMap((o) => splitPhotos(o.driver_codes)))]
+  const { data: staff } = staffCodes.length
+    ? await supabase.from('staff').select('code,full_name').in('code', staffCodes)
+    : { data: [] }
+  const names = new Map(
+    ((staff ?? []) as { code: string; full_name: string }[]).map((x) => [x.code, x.full_name]),
+  )
+  return new Map(
+    orders.map((o) => [o.code, { drivers: driverNames(o.driver_codes, names), soldAt: o.created_at }]),
+  )
+}
+
 /** Kho ảnh trả khách theo ngày, bỏ đơn Hủy. */
 export async function getGallery(day?: string): Promise<{ day: string; rows: GalleryItem[] } | null> {
   const supabase = await createClient()
@@ -40,16 +60,20 @@ export async function getGallery(day?: string): Promise<{ day: string; rows: Gal
   const p = galleryPayload.safeParse(data)
   if (!p.success) return null
   const rows = mapGallery(p.data.rows).slice(0, MAX_GALLERY)
-  const withUrls = await Promise.all(
-    rows.map(
-      async ({ rawPhotos, rawPickup, ...r }): Promise<GalleryItem> => ({
+  const [info, withUrls] = await Promise.all([
+    tripInfo(rows.map((r) => r.code)),
+    Promise.all(
+      rows.map(async ({ rawPhotos, rawPickup, ...r }) => ({
         ...r,
         photos: await signPhotos(rawPhotos),
         pickupPhotos: await signPhotos(rawPickup),
-      }),
+      })),
     ),
-  )
-  return { day: p.data.day, rows: withUrls }
+  ])
+  return {
+    day: p.data.day,
+    rows: withUrls.map((r) => ({ ...r, ...(info.get(r.code) ?? { drivers: '', soldAt: null }) })),
+  }
 }
 
 /** Đọc tham số URL của trang Bán vé; sai định dạng thì dùng mặc định. */

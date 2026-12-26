@@ -868,3 +868,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Màn Khách CTV của quầy: khách chưa tới quầy có thêm nút "🎫 Bán vé" ngay dưới nút "Đưa vào hàng chờ". Bấm là mở Bán nhanh (`/ban-nhanh?ctv=<mã giữ chỗ>`), điền sẵn gói, số xe, tên khách, nguồn CTV. Địa chỉ trang chỉ có mã giữ chỗ, không có SĐT; lúc bán máy chủ tự lấy SĐT + CTV từ giữ chỗ (đường bán có sẵn, không đổi database).
 - Chỉ người có quyền bán vé mới thấy nút. Khách vừa được quầy khác bán hoặc đã vào hàng chờ thì Bán nhanh báo đỏ, để không bán nhầm thành khách lẻ.
 - Sửa kèm: bán xong khách ở Hàng chờ rồi bán tiếp vé khác ngay trên màn đó thì bị báo "Khách này vừa được bán hoặc đã rời hàng chờ". Nay bán xong là bỏ mã dòng chờ cũ.
+
+## Kho ảnh trả khách có tên lái xe và 3 mốc giờ (26/12/2026)
+- Mỗi ô ảnh ở màn Bán vé hiện thêm "Lái xe: <tên>" dưới dòng số xe.
+- Khung vàng "Thiếu ảnh vé" (lái xe quét QR, không còn chụp vé nên luôn trống) đổi thành 3 mốc: Xuất vé (`created_at`), Quét vé (`started_at`), Trả khách (`dropoff_at`). Bỏ dòng "Trả …" bên dưới vì trùng. Đơn nào có ảnh vé thì vẫn có dòng "Xem ảnh vé".
+- Đọc `orders` + tên nhân viên theo quyền người xem (RLS), không đổi database.
