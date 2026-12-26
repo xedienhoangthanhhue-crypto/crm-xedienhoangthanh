@@ -7,6 +7,7 @@ export type ViewKey =
   | 'dashboard'
   | 'ticketing'
   | 'dispatch'
+  | 'requests'
   | 'fleet'
   | 'shift'
   | 'team'
@@ -91,6 +92,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'bus',
     group: 'van-hanh',
     anyOf: ['dispatch.assign', 'dispatch.view'],
+  },
+  {
+    key: 'requests',
+    href: '/yeu-cau-nhan-vien',
+    label: 'Yêu cầu nhân viên',
+    emoji: '🙋',
+    group: 'van-hanh',
+    anyOf: ['dispatch.overtime_waive'],
   },
   {
     key: 'fleet',
@@ -225,6 +234,11 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
     badge: 'Mục 3/7',
     title: 'Điều xe',
     subtitle: 'Hàng chờ, gợi ý xe chạy ít chuyến, đồng hồ đếm ngược và cảnh báo quá giờ',
+  },
+  requests: {
+    badge: 'Quản lý xe',
+    title: 'Yêu cầu nhân viên',
+    subtitle: 'Quầy xin hủy tiền bù giờ khi bất khả kháng: đồng ý hoặc không, có ghi lại',
   },
   fleet: {
     badge: 'Mục 4/7',

@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
 import { logoutAction } from '@/features/auth'
+import { RequestBell } from '@/features/dispatch'
+import { getWaivePending } from '@/features/dispatch/server'
 import { CheckinButton } from '@/features/hr'
 import { getMyAttendance } from '@/features/hr/server'
 import { NotificationBell } from '@/features/leads'
@@ -13,6 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!access) redirect('/')
   const mine = await getMyAttendance()
   const notes = access.permissions.includes('lead.create') ? await getMyNotifications() : null
+  const requests = access.permissions.includes('dispatch.overtime_waive') ? await getWaivePending() : null
   return (
     <AppShell
       nav={visibleNav(access.permissions)}
@@ -23,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       logout={logoutAction}
       headerSlot={
         <>
+          {requests ? <RequestBell count={requests.length} /> : null}
           {notes ? <NotificationBell unread={notes.unread} rows={notes.rows} /> : null}
           {mine ? (
             <CheckinButton

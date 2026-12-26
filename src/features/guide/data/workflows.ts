@@ -279,7 +279,7 @@ export const workflows: WorkflowDiagram[] = [
         screen: '/dieu-xe',
         details: [
           'Quầy KHÔNG bấm hoàn tất chuyến (tránh bấm nhầm khi xe còn đang chạy). Chỉ lái xe bấm Đã trả khách.',
-          'Quầy KHÔNG được miễn. Khách xin miễn thì gọi điều hành / giám đốc.',
+          "Quầy KHÔNG tự miễn. Bất khả kháng (mưa ngập, cấm đường, xe hỏng…): khung BÙ GIỜ, bấm vào xe → '🙏 Bất khả kháng: nhắn anh Thạnh xin hủy' → ghi lý do → gửi.",
           'Chỉ miễn được khi quầy chưa thu tiền khách, và mỗi đơn chỉ miễn một lần.',
         ],
         caution:
@@ -287,13 +287,15 @@ export const workflows: WorkflowDiagram[] = [
         shots: [SHOTS.dxDangChay],
       },
       {
-        title: 'Duyệt miễn',
+        title: 'Trả lời yêu cầu của quầy',
         role: 'Điều hành / Giám đốc',
-        action: "Xem mục '⚖️ Chờ duyệt miễn bù giờ' rồi duyệt hoặc từ chối.",
-        screen: '/dieu-xe',
+        action:
+          "Bấm nút đỏ '🙋 1 yêu cầu' trên đầu trang (hoặc mục 'Yêu cầu nhân viên'), đọc lý do rồi trả lời.",
+        screen: '/yeu-cau-nhan-vien',
         details: [
-          "'✓ Duyệt miễn' hoặc '✕ Từ chối' → ghi lý do → 'Từ chối, thu đủ'.",
-          'Người đề nghị không tự duyệt cho mình.',
+          "'✓ Đồng ý hủy': tiền bù giờ về 0đ. '✕ Không đồng ý' → ghi lý do → quầy thu đủ.",
+          "Khách chịu trả trong lúc chờ: quầy bấm 'Khách trả tiền, thu luôn'.",
+          'Người xin không tự duyệt cho mình. Mỗi chuyến chỉ được trả lời một lần.',
         ],
         caution: 'Còn chuyến chờ duyệt thì quầy không chốt ca được và đơn chưa đối soát được.',
       },

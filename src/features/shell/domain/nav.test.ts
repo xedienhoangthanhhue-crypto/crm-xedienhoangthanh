@@ -59,6 +59,10 @@ describe('sidebar theo quyền', () => {
     expect(keys([...LAI_XE, 'team.view'])).toContain('team')
     expect(keys(LAI_XE)).not.toContain('team')
   })
+  it('chỉ người có quyền miễn bù giờ thấy Yêu cầu nhân viên; quầy chỉ xin nên không thấy', () => {
+    expect(keys(['dispatch.overtime_waive'])).toEqual(['requests'])
+    expect(keys([...BAN_VE, 'dispatch.overtime_request'])).not.toContain('requests')
+  })
   it('không có quyền nào → không có mục nào', () => {
     expect(visibleNav([])).toEqual([])
   })
@@ -70,6 +74,7 @@ describe('sidebar theo quyền', () => {
       'dashboard',
       'ticketing',
       'dispatch',
+      'requests',
       'fleet',
       'shift',
       'team',

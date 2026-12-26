@@ -7,6 +7,7 @@ import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import type { TripPreview } from './domain/dispatch'
 import {
+  cancelRequestSchema,
   completeSchema,
   decideSchema,
   mapPreview,
@@ -24,6 +25,7 @@ function mapError(code: string | undefined, message: string): string {
 const first = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? 'Dữ liệu chưa đúng'
 const done = () => {
   revalidatePath('/dieu-xe')
+  revalidatePath('/yeu-cau-nhan-vien')
   revalidatePath('/lai-xe')
   revalidatePath('/ban-nhanh')
 }
@@ -150,4 +152,46 @@ export async function requestWaiveAction(
     pendingApproval: r.pending_approval ?? false,
     remaining: r.remaining ?? 0,
   })
+}
+
+/**
+ * Quầy nhắn người có quyền miễn xin hủy TOÀN BỘ bù giờ của chuyến (bất khả kháng, chủ chốt 26/12/2026).
+ * Tiền chưa đổi cho tới khi được đồng ý; người vốn có quyền miễn bấm thì hủy luôn (máy chủ quyết).
+ */
+export async function askCancelOvertimeAction(input: unknown): Promise<ActionResult<{ applied: boolean }>> {
+  const parsed = cancelRequestSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission(['dispatch.overtime_request', 'dispatch.overtime_waive'])
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('overtime_cancel_request', {
+    p_code: parsed.data.code,
+    p_reason: parsed.data.reason,
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok({ applied: (data as { applied?: boolean } | null)?.applied ?? false })
+}
+
+/** Khách chịu trả tiền trong lúc chờ: quầy rút yêu cầu rồi thu bình thường. */
+export async function withdrawCancelAction(input: unknown): Promise<ActionResult> {
+  const parsed = cancelRequestSchema.pick({ code: true }).safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission(['dispatch.overtime_request', 'dispatch.overtime_waive'])
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('overtime_cancel_withdraw', { p_code: parsed.data.code })
+  if (error) return fail(mapError(error.code, error.message))
+  done()
+  return ok(undefined)
+}
+
+/** Số yêu cầu đang chờ người đang đăng nhập trả lời (nút báo trên đầu trang hỏi lại định kỳ). Chỉ đọc. */
+export async function countRequestsAction(): Promise<ActionResult<{ count: number }>> {
+  const allowed = await requirePermission('dispatch.overtime_waive')
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('waive_pending')
+  if (error) return fail(mapError(error.code, error.message))
+  return ok({ count: Array.isArray(data) ? data.length : 0 })
 }

@@ -64,7 +64,9 @@ select lives_ok(format($$select public.einvoice_record(%s, '{"kind":"ok","invoic
 select is(public.einvoice_for_order('BG-0001') ->> 'invoice_no', '40001', 'Vé vẫn in số hóa đơn vé');
 select is(public.einvoice_for_order('BG-0001', 'bu_gio') ->> 'invoice_no', '40002', 'Vé bù giờ in số hóa đơn bù giờ');
 select is(public.einvoice_prepare_overtime('BG-0002') -> 'buyer' ->> 'tax_code', '0100109106', 'Vé công ty: hóa đơn bù giờ ghi công ty đó');
-select throws_ok($$select public.overtime_waive_request('BG-0003', 30000, 'Khách kẹt đường')$$, '42501', null, 'Quầy không miễn được bù giờ');
+select is(public.overtime_cancel_request('BG-0003', 'Khách kẹt đường') ->> 'applied', 'false', 'Quầy không tự miễn được bù giờ, chỉ gửi yêu cầu (0130)');
+select is((select (x ->> 'amount') || '/' || (x ->> 'pending_approval') from jsonb_array_elements(public.ot_pending()) x where x ->> 'code' = 'BG-0003'), '30000/true', 'Đang chờ duyệt: vẫn nằm trong danh sách cần thu, đủ tiền');
+select lives_ok($$select public.overtime_cancel_withdraw('BG-0003')$$, 'Quầy rút yêu cầu');
 select is((select x ->> 'invoice_no' from jsonb_array_elements(public.ot_collected_today()) x where x ->> 'code' = 'BG-0001'), '40002', 'Đã thu hôm nay: có số hóa đơn bù giờ');
 select is((select x ->> 'invoice_no' from jsonb_array_elements(public.ot_collected_today()) x where x ->> 'code' = 'BG-0002'), '', 'Đã thu nhưng chưa có số hóa đơn: báo trống');
 select is((select jsonb_array_length(public.ot_collected_today())), 2, 'Chỉ liệt kê khoản đã thu');

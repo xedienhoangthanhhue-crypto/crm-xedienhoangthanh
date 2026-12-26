@@ -314,6 +314,22 @@ export type WaivePending = {
   mine: boolean
 }
 
+/** Một yêu cầu hủy bù giờ đã gửi, kèm câu trả lời (0130) */
+export type WaiveRequest = {
+  code: string
+  cars: string
+  drivers: string
+  minutes: number
+  amount: number
+  reason: string
+  status: 'cho_duyet' | 'da_duyet' | 'tu_choi'
+  by: string
+  decidedBy: string
+  decidedAt: string | null
+  /** Lý do không đồng ý */
+  note: string
+}
+
 export type PublicTrip = {
   code: string
   routeName: string

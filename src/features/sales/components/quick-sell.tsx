@@ -46,6 +46,7 @@ export function QuickSell({
   leadGone = false,
   invoiceLinked = true,
   canCollect = false,
+  canAskWaive = false,
 }: {
   data: QuickSaleData
   canLookupLeads: boolean
@@ -58,6 +59,8 @@ export function QuickSell({
   leadGone?: boolean
   /** Được thu tiền: hiện ô BÙ GIỜ dưới các gói vé */
   canCollect?: boolean
+  /** Được nhắn xin hủy bù giờ khi bất khả kháng (0130) */
+  canAskWaive?: boolean
 }) {
   const router = useRouter()
   const toast = useToast()
@@ -480,6 +483,8 @@ export function QuickSell({
             due={data.overtimeDue}
             done={data.overtimeDone}
             rates={data.overtimeRates}
+            requests={data.waiveRequests}
+            canAsk={canAskWaive}
             bank={data.bank}
           />
         )}

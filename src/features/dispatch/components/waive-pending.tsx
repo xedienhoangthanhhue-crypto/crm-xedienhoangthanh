@@ -1,7 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
@@ -11,25 +10,11 @@ import { decideWaiveAction } from '../actions'
 import type { WaivePending } from '../domain/dispatch'
 
 /**
- * Đề nghị miễn bù giờ vượt mức quầy tự miễn. Người thứ hai (điều hành / giám đốc) duyệt hoặc từ chối;
- * người đề nghị không tự duyệt — máy chủ chặn, nút chỉ là gợi ý.
+ * Quầy xin hủy / giảm bù giờ. Người có quyền miễn (anh Thạnh, điều hành, giám đốc) đồng ý hoặc không;
+ * người xin không tự duyệt — máy chủ chặn, nút chỉ là gợi ý. Có yêu cầu mới thì RequestBell báo và tải lại trang.
  */
-export function WaivePendingPanel({ rows, watch = false }: { rows: WaivePending[]; watch?: boolean }) {
+export function WaivePendingPanel({ rows }: { rows: WaivePending[] }) {
   const toast = useToast()
-  const router = useRouter()
-  const seen = useRef(rows.length)
-  // Người duyệt: tự tải lại mỗi 20 giây khi đang xem trang, có đề nghị mới thì báo ngay (không phải bấm tải lại).
-  useEffect(() => {
-    if (!watch) return
-    const id = setInterval(() => {
-      if (document.visibilityState === 'visible') router.refresh()
-    }, 20_000)
-    return () => clearInterval(id)
-  }, [watch, router])
-  useEffect(() => {
-    if (watch && rows.length > seen.current) toast('Có đề nghị miễn bù giờ mới chờ duyệt', 'warning')
-    seen.current = rows.length
-  }, [rows.length, watch, toast])
   const [pending, start] = useTransition()
   const [reject, setReject] = useState<WaivePending | null>(null)
   const [note, setNote] = useState('')
@@ -45,7 +30,11 @@ export function WaivePendingPanel({ rows, watch = false }: { rows: WaivePending[
       }
       setReject(null)
       setNote('')
-      toast(approve ? `Đã duyệt miễn cho ${r.code}` : `Đã từ chối, ${r.code} vẫn thu đủ`)
+      toast(
+        approve
+          ? `Đã đồng ý hủy bù giờ xe ${r.cars || r.code}`
+          : `Đã trả lời không đồng ý, xe ${r.cars || r.code} vẫn thu đủ`,
+      )
     })
   }
 
@@ -55,53 +44,55 @@ export function WaivePendingPanel({ rows, watch = false }: { rows: WaivePending[
       id="cho-duyet"
       className="bg-amber-50 rounded-xl p-4 border-2 border-amber-400 shadow-xs scroll-mt-4"
     >
-      <h3 className="text-sm font-bold text-amber-900">⚖️ Chờ duyệt miễn bù giờ ({rows.length})</h3>
+      <h3 className="text-sm font-bold text-amber-900">⚖️ Chờ duyệt hủy bù giờ ({rows.length})</h3>
       <p className="text-xs text-amber-800 mb-3">
-        Quầy xin miễn quá mức tự miễn. Trong lúc chờ, khách vẫn bị thu đủ. Chưa duyệt xong thì không chốt ca.
+        Quầy đang chờ trả lời: chưa thu tiền khách và chưa chốt ca được.
       </p>
       <div className="space-y-2">
         {rows.map((r) => {
           const own = r.mine
           return (
             <div key={r.code} className="p-3 rounded-lg bg-white border border-amber-300 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-imperial-800">{r.code}</span>
-                <span className="text-slate-600">
-                  {r.routeName.replace(/\s*\(.*\)\s*$/, '')} · {r.guests} khách · xe {r.cars || '—'}
-                  {r.drivers ? ` · 🧑‍✈️ ${r.drivers}` : ''}
-                </span>
+              <div className="text-base font-extrabold text-slate-900">
+                Xe {r.cars || '—'} · trễ {r.overtimeMin} phút · {formatVnd(r.waiveAmount)}
               </div>
-              <div className="mt-1 text-slate-700">
-                Quá <b>{r.overtimeMin} phút</b> · đang thu <b>{formatVnd(r.owed)}</b> · xin miễn{' '}
-                <b className="text-rose-700">{formatVnd(r.waiveAmount)}</b>
-                {r.dropoffAt
-                  ? ` · trả khách ${formatTimeDate(r.dropoffAt)} (ảnh lái xe)`
-                  : ' · chưa có ảnh trả khách'}
+              {r.waiveAmount < r.owed && (
+                <div className="font-bold text-amber-800">
+                  Chỉ xin giảm {formatVnd(r.waiveAmount)} trong {formatVnd(r.owed)}
+                </div>
+              )}
+              <div className="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-sm text-slate-900">
+                Lý do: <b>{r.reason || 'không ghi'}</b>
               </div>
-              <div className="mt-1 text-slate-700">
-                Người xin: <b>{r.by || '—'}</b> · Lý do: <i>{r.reason || 'không ghi'}</i>
+              <div className="mt-2 text-slate-600">
+                Người xin: <b>{r.by || '—'}</b>
+                {r.drivers ? ` · Lái xe: ${r.drivers}` : ''}
               </div>
-              <div className="mt-2 flex gap-2">
+              <div className="text-slate-600">
+                {r.code} · {r.routeName.replace(/\s*\(.*\)\s*$/, '')}
+                {r.dropoffAt ? ` · trả khách ${formatTimeDate(r.dropoffAt)}` : ' · chưa có ảnh trả khách'}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={pending || own}
-                  title={own ? 'Người đề nghị không tự duyệt' : undefined}
+                  title={own ? 'Người xin không tự duyệt' : undefined}
                   onClick={() => decide(r, true)}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold disabled:opacity-40"
+                  className="flex-1 min-h-11 px-3 rounded-lg bg-emerald-600 text-white text-sm font-bold whitespace-nowrap disabled:opacity-40"
                 >
-                  ✓ Duyệt miễn
+                  ✓ Đồng ý hủy
                 </button>
                 <button
                   type="button"
                   disabled={pending || own}
                   onClick={() => setReject(r)}
-                  className="px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-rose-700 font-bold disabled:opacity-40"
+                  className="flex-1 min-h-11 px-3 rounded-lg border-2 border-rose-300 bg-white text-rose-700 text-sm font-bold whitespace-nowrap disabled:opacity-40"
                 >
-                  ✕ Từ chối
+                  ✕ Không đồng ý
                 </button>
                 {own && (
                   <span className="self-center text-slate-500">
-                    Bạn là người đề nghị — nhờ người khác duyệt
+                    Yêu cầu do chính bạn gửi, nhờ người khác trả lời
                   </span>
                 )}
               </div>
@@ -112,11 +103,11 @@ export function WaivePendingPanel({ rows, watch = false }: { rows: WaivePending[
       <Modal
         open={Boolean(reject)}
         onClose={() => setReject(null)}
-        title={`Từ chối miễn · ${reject?.code ?? ''}`}
+        title={`Không đồng ý hủy · xe ${reject?.cars || (reject?.code ?? '')}`}
       >
         <div className="space-y-3 text-sm">
           <label htmlFor="reject-note" className="block text-xs font-bold text-slate-700">
-            Lý do từ chối
+            Vì sao không đồng ý (quầy sẽ đọc được)
           </label>
           <input
             id="reject-note"
@@ -139,7 +130,7 @@ export function WaivePendingPanel({ rows, watch = false }: { rows: WaivePending[
               onClick={() => reject && decide(reject, false, note.trim())}
               className="flex-[2] py-2.5 rounded-xl bg-rose-600 text-white font-extrabold disabled:opacity-50"
             >
-              Từ chối, thu đủ
+              Gửi trả lời, thu đủ
             </button>
           </div>
         </div>

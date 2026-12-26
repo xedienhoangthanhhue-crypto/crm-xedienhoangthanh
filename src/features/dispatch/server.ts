@@ -6,5 +6,6 @@ export {
   getTripFeed,
   getWaiveCandidates,
   getWaivePending,
+  getWaiveRequests,
   getWaiveStats,
 } from './data/board'

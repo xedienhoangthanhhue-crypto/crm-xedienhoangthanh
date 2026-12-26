@@ -879,3 +879,10 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Trang in vé (vé xe và vé bù giờ): nút "Copy gửi Zalo" (chép chữ) đổi thành "📤 Gửi ảnh vé qua Zalo". Máy tính: copy ảnh tờ vé, qua Zalo nhấn Ctrl + V. Điện thoại: mở bảng chia sẻ của máy, chọn Zalo. Máy không cho copy ảnh thì chép chữ như trước.
 - Ảnh chụp ngay trong trình duyệt (`src/shared/lib/element-to-png.ts`), không gửi lên máy chủ hay dịch vụ ngoài, không thêm thư viện. Đoàn nhiều xe: mỗi vé một nút, mỗi vé một ảnh.
 - Bản in giấy không đổi.
+
+## Quầy xin hủy bù giờ, trang "Yêu cầu nhân viên" (26/12/2026, migration 0130)
+- Chủ chốt: có trường hợp bất khả kháng nên khung thu bù giờ thêm nút "🙏 Bất khả kháng: nhắn anh Thạnh xin hủy", bắt buộc ghi lý do. Quyết định 25/12 (0125) vẫn giữ: quầy KHÔNG tự miễn, chỉ được XIN; gửi rồi tiền vẫn nguyên cho tới khi có người đồng ý.
+- Quầy có lại quyền `dispatch.overtime_request` (quyền xin). `overtime_cancel_request(mã, lý do)` xin hủy toàn bộ, số tiền máy chủ tự lấy. Đang chờ thì chưa thu, chưa chốt ca được. Khách chịu trả: `overtime_cancel_withdraw` rút yêu cầu rồi thu, có nhật ký `WAIVE_WITHDRAW`.
+- Trang mới `/yeu-cau-nhan-vien` cho người có quyền `dispatch.overtime_waive` (anh Thạnh, điều hành, giám đốc): yêu cầu đang chờ, 7 ngày đã trả lời. Có yêu cầu thì đầu mọi trang hiện nút đỏ "🙋 1 yêu cầu", hỏi lại mỗi 20 giây và khi mở lại app.
+- Quầy thấy câu trả lời ngay trong khung BÙ GIỜ (`waive_history`, quầy chỉ xem của hôm nay). Bị từ chối thì thu đủ, không xin lại.
+- Chạy migration TRƯỚC khi đưa app lên. CRM không tự nhắn Zalo / điện thoại được.

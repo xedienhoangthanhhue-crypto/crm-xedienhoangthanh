@@ -14,7 +14,7 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
   const { ngay } = await searchParams
   const access = await requireView('dispatch')
   const has = (k: string) => access.permissions.includes(k)
-  // Quầy không miễn bù giờ (chủ chốt 25/12/2026): chỉ điều hành / giám đốc
+  // Quầy chỉ XIN hủy bù giờ (0130), không tự miễn (chủ chốt 25/12/2026): chỉ điều hành / giám đốc quyết
   const canWaive = has('dispatch.overtime_waive')
   const [board, roadCash, overtime, feed, stats, waivePending, waiveCandidates] = await Promise.all([
     getDispatchBoard(),
@@ -34,7 +34,7 @@ export default async function DieuXePage({ searchParams }: { searchParams: Promi
   }
   return (
     <div className="space-y-6">
-      <WaivePendingPanel rows={waivePending} watch={canWaive} />
+      <WaivePendingPanel rows={waivePending} />
       <DispatchScreen
         board={board}
         roadCash={roadCash}

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { DispatchBoard, PublicTrip, TripPreview, WaivePending } from './domain/dispatch'
+import type { DispatchBoard, PublicTrip, TripPreview, WaivePending, WaiveRequest } from './domain/dispatch'
 import { checkWaiveReason } from './domain/waive-reason'
 
 const waitingRow = z.object({
@@ -185,6 +185,9 @@ export const waiveRequestSchema = z.object({
     .refine((v) => checkWaiveReason(v) === null, 'Ghi rõ lý do miễn (ít nhất 2 từ), ví dụ: khách kẹt đường'),
 })
 
+/** Quầy xin hủy toàn bộ bù giờ: không gửi số tiền, máy chủ tự lấy (AGENTS 16) */
+export const cancelRequestSchema = waiveRequestSchema.omit({ amount: true })
+
 export const waiveCandidateRows = z.array(
   z.object({
     code: z.string(),
@@ -326,6 +329,41 @@ export function mapPending(raw: unknown): WaivePending[] {
     reason: r.reason ?? '',
     by: r.by ?? '',
     mine: r.mine ?? false,
+  }))
+}
+
+const waiveRequestRows = z.array(
+  z.object({
+    code: z.string(),
+    cars: z.string(),
+    drivers: z.string().nullable(),
+    minutes: z.number(),
+    amount: z.number(),
+    reason: z.string(),
+    status: z.enum(['cho_duyet', 'da_duyet', 'tu_choi']),
+    by: z.string().nullable(),
+    decided_by: z.string().nullable(),
+    decided_at: z.string().nullable(),
+    note: z.string().nullable(),
+  }),
+)
+
+/** Không có quyền / lỗi → rỗng */
+export function mapWaiveRequests(raw: unknown): WaiveRequest[] {
+  const p = waiveRequestRows.safeParse(raw ?? [])
+  if (!p.success) return []
+  return p.data.map((r) => ({
+    code: r.code,
+    cars: r.cars,
+    drivers: r.drivers ?? '',
+    minutes: r.minutes,
+    amount: r.amount,
+    reason: r.reason,
+    status: r.status,
+    by: r.by ?? '',
+    decidedBy: r.decided_by ?? '',
+    decidedAt: r.decided_at,
+    note: r.note ?? '',
   }))
 }
 

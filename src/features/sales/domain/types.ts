@@ -1,3 +1,4 @@
+import type { WaiveRequest } from '@/features/dispatch'
 import type { Bank } from './receipt'
 
 export type RouteOption = { code: string; name: string; price: number; durationMin: number | null }
@@ -78,5 +79,7 @@ export type QuickSaleData = {
   unprinted: UnprintedTicket[]
   overtimeDue: OvertimeDue[]
   overtimeDone: OvertimeDone[]
+  /** Yêu cầu hủy bù giờ hôm nay và câu trả lời (0130) */
+  waiveRequests: WaiveRequest[]
   overtimeRates: OvertimeRate[]
 }

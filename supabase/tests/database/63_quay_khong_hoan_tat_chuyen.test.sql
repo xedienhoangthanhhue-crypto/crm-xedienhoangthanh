@@ -1,4 +1,4 @@
--- 0107: quầy không hoàn tất chuyến; 0125: quầy KHÔNG miễn / xin miễn bù giờ, chỉ điều hành, giám đốc miễn SAU chuyến.
+-- 0107: quầy không hoàn tất chuyến; 0125: quầy KHÔNG miễn bù giờ, chỉ điều hành, giám đốc miễn SAU chuyến; 0130: quầy chỉ được XIN.
 begin;
 select no_plan();
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
@@ -20,8 +20,12 @@ update public.orders set ot_collected_at = now(), ot_method = 'Tiền mặt' whe
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000002b1","role":"authenticated"}', true);
 set local role authenticated;
 select throws_ok($$select public.complete_trip('HD-990301-0004')$$, '42501', null, 'Quầy KHÔNG hoàn tất được chuyến đang chạy');
-select throws_ok($$select public.ot_waive_candidates()$$, '42501', null, 'Quầy không xem danh sách miễn bù giờ');
-select throws_ok($$select public.overtime_waive_request('HD-990301-0001', 1000, 'Khách kẹt đường')$$, '42501', null, 'Quầy KHÔNG miễn được bù giờ, dù chỉ 1.000đ');
+select is((public.overtime_waive_request('HD-990301-0001', 1000, 'Khách kẹt đường') ->> 'applied'), 'false', 'Quầy KHÔNG tự miễn được bù giờ, dù chỉ 1.000đ: chỉ là yêu cầu chờ duyệt (0130)');
+reset role;
+select is((select overtime_amount from public.orders where code = 'HD-990301-0001'), 80000, 'Quầy xin thì tiền chưa đổi');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000002b1","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$select public.overtime_cancel_withdraw('HD-990301-0001')$$, 'Quầy rút yêu cầu');
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000002b2","role":"authenticated"}', true);
 set local role authenticated;

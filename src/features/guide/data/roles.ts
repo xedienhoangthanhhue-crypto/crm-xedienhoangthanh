@@ -7,6 +7,7 @@ const R = {
   dashboard: { path: '/tong-quan', label: 'Tổng quan', desc: 'Doanh thu, khách, hàng chờ, cảnh báo' },
   ticketing: { path: '/ban-ve', label: 'Bán vé', desc: 'Danh sách đơn, tra cứu, đổi / hủy, ảnh' },
   dispatch: { path: '/dieu-xe', label: 'Điều xe', desc: 'Giao lái xe, hoàn tất chuyến, bù giờ' },
+  requests: { path: '/yeu-cau-nhan-vien', label: 'Yêu cầu nhân viên', desc: 'Trả lời quầy xin hủy bù giờ' },
   fleet: { path: '/doi-xe', label: 'Đội xe', desc: 'Trạng thái, pin, bảo trì' },
   finance: { path: '/doi-soat', label: 'Đối soát tiền', desc: 'Thu, hoàn, chốt ca, phiếu chi' },
   ctv: { path: '/ctv', label: 'CTV & Hoa hồng', desc: 'Bảng hoa hồng theo kỳ' },
@@ -45,7 +46,7 @@ export const roles: RoleGuide[] = [
     prohibitedActions: [
       'Không xuất vé khi chưa thấy tiền (tiền mặt hoặc báo có).',
       'Không thu khách số tiền khác số máy tính.',
-      'Không miễn / giảm bù giờ. Chỉ điều hành, giám đốc được miễn.',
+      'Không tự miễn / giảm bù giờ. Bất khả kháng thì nhắn anh Thạnh xin hủy, chờ đồng ý.',
       'Không đối soát (việc của kế toán / giám đốc).',
     ],
     dailyChecklist: [
@@ -132,6 +133,7 @@ export const roles: RoleGuide[] = [
       R.dashboard,
       R.ticketing,
       R.dispatch,
+      R.requests,
       R.drivers,
       R.fleet,
       R.leads,
@@ -144,7 +146,7 @@ export const roles: RoleGuide[] = [
     ],
     dailyChecklist: [
       'Đầu ngày: xem xe sẵn sàng, xe đang sạc, xe bảo trì (/doi-xe)',
-      "Trong ngày: xử lý mục '⚖️ Chờ duyệt miễn bù giờ' (/dieu-xe)",
+      "Trong ngày: trả lời 'Yêu cầu nhân viên' khi đầu trang có nút đỏ (/yeu-cau-nhan-vien)",
       "Trong ngày: theo dõi '📋 Bảng tin chuyến hôm nay', chuyến không quét vé (/dieu-xe)",
       "Trong ngày: bấm 'Xác nhận' nhật ký lái xe, 'Xe sửa xong' (/lai-xe)",
       "Cuối ngày: xử lý phản hồi ở tab 'Chất lượng dịch vụ' (/cai-dat)",
@@ -199,6 +201,7 @@ export const roles: RoleGuide[] = [
       R.dashboard,
       R.ticketing,
       R.dispatch,
+      R.requests,
       R.drivers,
       R.fleet,
       R.finance,

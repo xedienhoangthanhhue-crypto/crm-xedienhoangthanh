@@ -8,6 +8,7 @@ import type {
   TripFeedRow,
   WaiveCandidate,
   WaivePending,
+  WaiveRequest,
   WaiveStat,
 } from '../domain/dispatch'
 import {
@@ -15,6 +16,7 @@ import {
   mapBoard,
   mapPending,
   mapPublicTrip,
+  mapWaiveRequests,
   overtimeReport,
   roadCashRows,
   tokenSchema,
@@ -171,6 +173,14 @@ export async function getWaivePending(): Promise<WaivePending[]> {
   const { data, error } = await supabase.rpc('waive_pending')
   if (error) return []
   return mapPending(data)
+}
+
+/** Yêu cầu hủy bù giờ đã gửi và câu trả lời (0130). Người duyệt xem `days` ngày; quầy chỉ nhận của hôm nay. */
+export async function getWaiveRequests(days = 7): Promise<WaiveRequest[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('waive_history', { p_days: days })
+  if (error) return []
+  return mapWaiveRequests(data)
 }
 
 /** Trang khách quét QR: chỉ giờ đón/trả, số phút và tiền bù giờ — không tên, SĐT, lái xe. Mã sai → null. */

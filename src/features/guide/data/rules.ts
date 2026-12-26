@@ -21,8 +21,9 @@ export const rules: RuleGroup[] = [
       },
       {
         rule: 'Miễn bù giờ',
-        detail: 'Chỉ điều hành / giám đốc, có lý do, trước khi quầy thu tiền. Quầy không được miễn.',
-        where: '/dieu-xe',
+        detail:
+          'Chỉ điều hành / giám đốc, có lý do, trước khi quầy thu tiền. Quầy chỉ được xin, không tự miễn.',
+        where: '/yeu-cau-nhan-vien',
       },
       { rule: 'Hoa hồng CTV', detail: 'Số xe × mức của CTV, chốt khi đơn Hoàn tất.', where: '/ctv' },
       { rule: 'Đổi giá gói', detail: 'Chỉ áp dụng đơn bán sau đó.', where: '/nhan-su' },

@@ -32,6 +32,7 @@ export default async function BanNhanhPage({
             leadGone={!!ctv && !leadEntry}
             invoiceLinked={sinvoiceConfigured()}
             canCollect={access.permissions.includes('finance.mark_paid')}
+            canAskWaive={access.permissions.includes('dispatch.overtime_request')}
           />
         </div>
         <div className="lg:col-span-2">

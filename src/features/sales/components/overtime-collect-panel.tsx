@@ -1,7 +1,13 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
+import {
+  askCancelOvertimeAction,
+  WAIVE_APPROVER,
+  type WaiveRequest,
+  withdrawCancelAction,
+} from '@/features/dispatch'
 import { receiveOvertimeAction, retryOvertimeInvoiceAction } from '@/features/finance'
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
@@ -12,6 +18,7 @@ import { useToast } from '@/shared/ui/toast'
 import { type Bank, vietQrUrl } from '../domain/receipt'
 import { COUNTER_KEY, COUNTERS, overtimeLevel, PAYMENTS, type Payment } from '../domain/sale'
 import type { OvertimeDone, OvertimeDue, OvertimeRate } from '../domain/types'
+import { OvertimeAnswers, OvertimeAskForm } from './overtime-ask'
 
 type Counter = (typeof COUNTERS)[number]['value']
 const slipUrl = (code: string) => `/in/ve/${encodeURIComponent(code)}?mode=bugio&print=1`
@@ -28,17 +35,22 @@ const missingInvoice = (d: OvertimeDone) => !d.invoiceNo && !d.inTicketInvoice
  * Lái xe trả khách trễ giờ thì ô đúng mức chuyển đỏ kèm số xe; bấm ô là thu của xe đó.
  * Bình thường thu gọn còn 1 dòng; có xe cần thu thì tự mở, thu xong tự gọn lại (chủ yêu cầu 26/12/2026).
  * Quầy chỉ chọn cách khách trả; số phút và số tiền do máy chủ chốt, quầy không sửa / miễn được.
+ * Bất khả kháng thì nhắn anh Thạnh xin hủy kèm lý do (chủ chốt 26/12/2026); được đồng ý thì tiền mới về 0.
  */
 export function OvertimeCollectPanel({
   due,
   done: collected,
   rates,
   bank,
+  requests,
+  canAsk,
 }: {
   due: OvertimeDue[]
   done: OvertimeDone[]
   rates: OvertimeRate[]
   bank: Bank | null
+  requests: WaiveRequest[]
+  canAsk: boolean
 }) {
   const done = collected.filter((d) => d.todayTrip)
   const old = collected.filter((d) => !d.todayTrip)
@@ -54,11 +66,28 @@ export function OvertimeCollectPanel({
   const [email, setEmail] = useState('')
   /** Lỗi lúc thu: hiện trong khung, vì thông báo góc màn hình bị khung che mờ */
   const [error, setError] = useState('')
+  /** Đang ghi lý do xin hủy thay vì thu tiền */
+  const [asking, setAsking] = useState(false)
   /** Quầy tự bấm Mở / Thu gọn; số xe cần thu đổi thì bỏ, quay về tự động */
   const [manual, setManual] = useState<{ count: number; open: boolean } | null>(null)
   const busy = useRef(false)
 
-  const total = due.reduce((s, r) => s + r.amount, 0)
+  const payable = due.filter((r) => !r.pendingApproval)
+  const waiting = due.length - payable.length
+  const total = payable.reduce((s, r) => s + r.amount, 0)
+  const requestOf = (code: string) => requests.find((r) => r.code === code)
+
+  // Màn hình tự tải lại mỗi 15 giây: yêu cầu nào vừa được trả lời thì báo quầy ngay
+  const known = useRef(new Map(requests.map((r) => [r.code, r.status])))
+  useEffect(() => {
+    for (const r of requests) {
+      if (known.current.get(r.code) !== 'cho_duyet' || r.status === 'cho_duyet') continue
+      if (r.status === 'da_duyet')
+        toast(`✅ Xe ${r.cars}: đồng ý hủy ${formatVnd(r.amount)}, không thu`, 'success')
+      else toast(`Xe ${r.cars}: không đồng ý hủy, thu đủ ${formatVnd(r.amount)}`, 'warning')
+    }
+    known.current = new Map(requests.map((r) => [r.code, r.status]))
+  }, [requests, toast])
   const noInvoice = done.filter(missingInvoice).length
 
   function close() {
@@ -81,7 +110,54 @@ export function OvertimeCollectPanel({
     setMethod('Tiền mặt')
     setEmail('')
     setError('')
+    setAsking(false)
     setTarget(r)
+  }
+
+  function ask(reason: string) {
+    if (!target || busy.current) return
+    setError('')
+    busy.current = true
+    const { code, cars } = target
+    start(async () => {
+      try {
+        const res = await safeAction(askCancelOvertimeAction({ code, reason }))
+        if (!res.ok) {
+          setError(res.error)
+          return
+        }
+        setTarget(null)
+        setLevel(null)
+        toast(
+          res.data.applied
+            ? `Đã hủy bù giờ xe ${cars}, không thu tiền`
+            : `Đã gửi ${WAIVE_APPROVER}. Chờ trả lời rồi hãy cho khách đi`,
+          res.data.applied ? 'success' : 'warning',
+        )
+        router.refresh()
+      } finally {
+        busy.current = false
+      }
+    })
+  }
+
+  function withdraw(r: OvertimeDue) {
+    if (busy.current) return
+    busy.current = true
+    start(async () => {
+      try {
+        const res = await safeAction(withdrawCancelAction({ code: r.code }))
+        if (!res.ok) {
+          toast(res.error, 'error')
+          router.refresh()
+          return
+        }
+        pick({ ...r, pendingApproval: false })
+        router.refresh()
+      } finally {
+        busy.current = false
+      }
+    })
   }
 
   function collect() {
@@ -171,7 +247,11 @@ export function OvertimeCollectPanel({
             <span className="font-extrabold text-slate-900">⏱️ BÙ GIỜ</span>
             <span className={hot ? 'text-rose-700' : 'text-slate-600'}>
               {' · '}
-              {hot ? `${due.length} xe cần thu · ${formatVnd(total)}` : 'Chưa có xe nào cần thu'}
+              {payable.length > 0
+                ? `${payable.length} xe cần thu · ${formatVnd(total)}`
+                : waiting === 0 && 'Chưa có xe nào cần thu'}
+              {payable.length > 0 && waiting > 0 && ' · '}
+              {waiting > 0 && `${waiting} xe chờ trả lời xin hủy`}
             </span>
             {noInvoice > 0 && (
               <span className="block text-rose-700">⚠️ {noInvoice} khoản chưa có hóa đơn</span>
@@ -225,14 +305,25 @@ export function OvertimeCollectPanel({
         onClose={close}
         title={
           target
-            ? `Thu bù giờ · ${target.code}`
+            ? `${asking ? 'Xin hủy bù giờ' : 'Thu bù giờ'} · ${target.code}`
             : levelIndex >= 0
               ? `⏱️ Bù giờ · ${rangeLabel(rates, levelIndex)}`
               : '⏱️ Bù giờ hôm nay'
         }
         size="max-w-md"
       >
-        {target ? (
+        {target && asking ? (
+          <OvertimeAskForm
+            target={target}
+            pending={pending}
+            error={error}
+            onSend={ask}
+            onBack={() => {
+              setAsking(false)
+              setError('')
+            }}
+          />
+        ) : target ? (
           <div className="space-y-3 text-sm">
             <div className="text-center">
               <div className="text-xs text-slate-600">
@@ -319,6 +410,25 @@ export function OvertimeCollectPanel({
             >
               {pending ? 'ĐANG LƯU…' : '✅ ĐÃ THU TIỀN & IN VÉ BÙ GIỜ'}
             </button>
+            {canAsk && !requestOf(target.code) && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  setError('')
+                  setAsking(true)
+                }}
+                className="w-full min-h-11 px-3 py-2 rounded-xl border-2 border-amber-500 bg-white text-amber-900 text-sm font-bold disabled:opacity-60"
+              >
+                🙏 Bất khả kháng: nhắn {WAIVE_APPROVER} xin hủy
+              </button>
+            )}
+            {requestOf(target.code)?.status === 'tu_choi' && (
+              <p className="p-3 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">
+                Đã xin hủy, không được đồng ý: {requestOf(target.code)?.note || 'không ghi lý do'}. Thu đủ
+                tiền.
+              </p>
+            )}
             <button
               type="button"
               disabled={pending}
@@ -360,7 +470,19 @@ export function OvertimeCollectPanel({
                       </div>
                     </div>
                     {r.pendingApproval ? (
-                      <span className="text-xs font-bold text-amber-800">Chờ duyệt miễn</span>
+                      <div className="text-center text-xs font-bold text-amber-800">
+                        ⏳ Chờ {WAIVE_APPROVER}
+                        {canAsk && (
+                          <button
+                            type="button"
+                            disabled={pending}
+                            onClick={() => withdraw(r)}
+                            className="mt-1.5 block w-full min-h-11 px-2.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 disabled:opacity-60"
+                          >
+                            Khách trả tiền, thu luôn
+                          </button>
+                        )}
+                      </div>
                     ) : (
                       <button
                         type="button"
@@ -384,6 +506,7 @@ export function OvertimeCollectPanel({
                 Xem tất cả xe trễ giờ hôm nay
               </button>
             )}
+            {level === null && <OvertimeAnswers requests={requests} />}
             {level === null && done.length > 0 && (
               <div>
                 <div className="text-xs font-bold text-slate-500 mb-1.5">
@@ -454,8 +577,8 @@ export function OvertimeCollectPanel({
                 </div>
                 {rates[0] && (
                   <p className="mt-1.5 text-[11px] text-slate-500">
-                    Trễ tới {rates[0].fromMin - 1} phút không thu. Quầy không được miễn, khách xin miễn thì
-                    gọi điều hành.
+                    Trễ tới {rates[0].fromMin - 1} phút không thu. Quầy không tự miễn; bất khả kháng thì bấm
+                    vào xe, chọn nhắn {WAIVE_APPROVER} xin hủy.
                   </p>
                 )}
               </div>
