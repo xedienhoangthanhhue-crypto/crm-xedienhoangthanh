@@ -134,6 +134,7 @@ export async function getTripFeed(day?: string): Promise<{ nowMs: number; rows: 
       dropoffPlace: r.dropoff_place ?? '',
       pickupSkipReason: r.pickup_skip_reason ?? '',
       pickupScannedAt: r.pickup_scanned_at,
+      groupAcceptedAt: r.group_accepted_at ?? null,
       pickupViaGallery: r.pickup_via_gallery === true,
     })),
   }

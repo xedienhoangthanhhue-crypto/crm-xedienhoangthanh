@@ -38,7 +38,7 @@ export function GroupPanel({ panel }: { panel: Panel }) {
         return
       }
       const r = res.data.result
-      if (r === 'accepted') toast('Đã nhận chuyến đoàn — bắt đầu tính giờ, chúc chạy an toàn!')
+      if (r === 'accepted') toast('Đã nhận chuyến đoàn. Giờ tính chung với xe mời, chúc chạy an toàn!')
       else if (r === 'declined') toast('Đã từ chối lời mời')
       else if (r === 'full') toast('Đoàn này đã đủ xe rồi', 'warning')
       else toast('Lời mời đã hết hạn', 'warning')
@@ -58,7 +58,7 @@ export function GroupPanel({ panel }: { panel: Panel }) {
           <div className="text-lg font-extrabold text-violet-900">🚗 Mời chạy đoàn cùng</div>
           <div className="text-sm text-slate-800">
             <strong>{i.fromName}</strong> mời bạn chạy cùng đoàn{i.routeName ? ` (${i.routeName})` : ''}. Đồng
-            ý thì xe của bạn nhận một vé của đoàn và bắt đầu tính giờ ngay.
+            ý thì xe của bạn nhận một vé của đoàn. Giờ tính chung cả đoàn, từ lúc xe đầu quét vé.
           </div>
           <div className="grid grid-cols-2 gap-3">
             <button

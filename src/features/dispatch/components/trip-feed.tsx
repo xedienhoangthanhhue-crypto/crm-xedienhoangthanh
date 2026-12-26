@@ -91,6 +91,10 @@ export function TripFeed({
                     <span className="text-emerald-700 font-semibold">
                       ✅ Đã quét vé lúc {hhmmVn(Date.parse(r.pickupScannedAt))}
                     </span>
+                  ) : r.groupAcceptedAt ? (
+                    <span className="text-emerald-700 font-semibold">
+                      👥 Đi cùng đoàn, nhận chuyến lúc {hhmmVn(Date.parse(r.groupAcceptedAt))}
+                    </span>
                   ) : r.pickupSkipReason ? (
                     <span className="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-bold">
                       ⚠ Chạy không quét vé: {r.pickupSkipReason}

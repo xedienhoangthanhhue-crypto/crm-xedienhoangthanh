@@ -902,3 +902,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Nút, gói vé, liên kết dạng nút trong trang và trong hộp thoại: có viền vàng khi rê chuột. Dòng trong bảng: nền vàng nhạt. Nút đang khóa thì không sáng.
 - Chỉ áp dụng cho máy có chuột (`@media (hover: hover)`). Toàn bộ nằm trong `globals.css`, không đổi chức năng, không đổi database.
 - Cùng ngày, chủ bảo đậm hơn nữa: tăng một nấc cho mục đang mở, mục rê chuột, viền nút và dòng bảng.
+
+## Đoàn nhiều xe: xe đi cùng tính giờ từ lúc xe đầu quét vé (0133, 26/12/2026)
+- Chủ hỏi "mấy cái chưa quét vé này là sao": đó là xe nhận lời mời đi cùng đoàn (bấm Đồng ý, không phải quét). Bảng tin chuyến giờ ghi "👥 Đi cùng đoàn, nhận chuyến lúc HH:mm"; xe không quét mà cũng không được mời thì vẫn báo vàng "Chưa quét vé". `trip_feed` thêm `group_accepted_at`.
+- Sửa lỗi: quyết định 15/12 (cả đoàn chung giờ xe đầu quét) chưa từng có tác dụng vì `orders_guard` ghi đè lại `started_at`. Thêm một ngoại lệ có cờ riêng `app.group_start`, chỉ kéo sớm hơn.
+- Xe còn chở khách chuyến trước lúc xe đầu quét thì tính từ lúc xong chuyến trước. Xe trong đoàn tự quét vé của mình thì vẫn theo giờ tự quét.
+- Chỉ áp dụng cho chuyến mới, không sửa chuyến cũ. Màn lái xe báo rõ giờ tính chung khi được mời. Chạy migration TRƯỚC khi đưa app lên.

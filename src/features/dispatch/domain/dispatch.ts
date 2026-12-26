@@ -260,6 +260,8 @@ export type TripFeedRow = {
   pickupSkipReason: string
   /** Giờ máy chủ ghi khi lái xe quét mã trên vé; null = không quét. */
   pickupScannedAt: string | null
+  /** Giờ lái xe bấm Đồng ý đi cùng đoàn (0133): không phải quét vé; null = không phải xe được mời. */
+  groupAcceptedAt: string | null
   /** Nhận chuyến bằng ảnh thư viện: bảng tin tô màu tím để mọi người cùng biết. */
   pickupViaGallery: boolean
 }
