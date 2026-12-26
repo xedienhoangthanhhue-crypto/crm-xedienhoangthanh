@@ -843,3 +843,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Sửa cùng ngày: chuyến được miễn ngay lúc trả khách (thu 0đ dù bảng giá có phí) hiện "Phí quá giờ đã được miễn", không ghi "trong mức cho phép".
 - Vé giấy: câu dưới mã QR đổi thành "Quét mã xem giờ đón, giờ trả và phí quá giờ (nếu có)" (chủ duyệt 25/12/2026).
 - Chủ bảo đưa trang khách quét vé và câu dưới mã QR về bản cũ (chỉ hiện số phút quá giờ, không hiện tiền). Bản mới để dành ở nhánh `ban-moi-khach-thay-phi`, chờ chủ bảo mới đưa lên lại. Migration 0128 giữ nguyên (chỉ thêm trường, bản cũ chạy bình thường).
+
+## 26/12/2026 — Vé bù giờ in giống phiếu máy POS / Viettel
+
+- Đối chiếu phiếu POS số 32611 (24/12/2026) với báo cáo Viettel và vé bù giờ của CRM. Phần gửi hóa đơn đã khớp (tên hàng, ĐVT Lượt, chưa thuế, thuế 8%, TM/CK, người mua); thử lại 25 tờ bù giờ kế toán xuất trong tháng 12: khớp 25/25.
+- Tờ in: tiêu đề "VÉ DỊCH VỤ XE ĐIỆN" (trước: "VÉ BÙ GIỜ"), "VNĐ/Lượt", thứ tự dòng tới hết mã bí mật giống phiếu POS. Số phút trễ, vé gốc, xe, cách trả, khách hàng, người thu chuyển xuống dưới, vẫn giữ dòng "không dùng để lên xe". Vé thường không đổi.

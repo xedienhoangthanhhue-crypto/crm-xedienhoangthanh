@@ -30,6 +30,20 @@ export function ReceiptView({
   const isOt = mode === 'bugio'
   const inv = x.invoiceNo
   const slipName = order.slip?.label ?? 'Phí phụ trội thời gian sử dụng xe điện'
+  const customer = (
+    <>
+      {!order.invoice && (
+        <div style={{ fontSize: 14, marginTop: 4 }}>
+          Khách hàng: <b>Khách hàng cá nhân</b>
+        </div>
+      )}
+      {order.phone && (
+        <div style={{ fontSize: 14, marginTop: 4 }}>
+          SĐT khách: <b>{order.phone}</b>
+        </div>
+      )}
+    </>
+  )
   if (TICKET_TEST_MODE && mode === 've') {
     return (
       <div style={wrap}>
@@ -119,12 +133,11 @@ export function ReceiptView({
         )}
         <div style={stars}>{'*'.repeat(48)}</div>
         {/* Giữ 700: mức 800 là Arial Black, phông này thiếu chữ tiếng Việt (Ị, Ụ, Ệ, Ờ) nên in ra lệch kiểu */}
-        <div style={{ fontWeight: 700, fontSize: 22, marginTop: 4 }}>
-          {isOt ? 'VÉ BÙ GIỜ' : 'VÉ DỊCH VỤ XE ĐIỆN'}
-        </div>
+        <div style={{ fontWeight: 700, fontSize: 22, marginTop: 4 }}>VÉ DỊCH VỤ XE ĐIỆN</div>
         <div style={{ fontSize: 17, marginTop: 2 }}>{isOt ? slipName : order.routeName}</div>
         <div style={{ fontSize: 15, marginTop: 2 }}>
-          Giá: <b>{formatVnd(x.unit).replace('đ', '')} VND/Lượt</b>
+          Giá: <b>{formatVnd(x.unit).replace('đ', '')}</b>
+          {isOt ? ' VNĐ/Lượt' : <b> VND/Lượt</b>}
         </div>
         {isOt && x.cars > 1 && (
           <div style={{ fontSize: 15 }}>
@@ -136,30 +149,7 @@ export function ReceiptView({
         )}
         <div style={{ fontSize: 13, marginTop: 2 }}>{longDate.date}</div>
         <div style={{ fontSize: 13 }}>{longDate.time}</div>
-        {isOt && (
-          <>
-            <div style={{ fontSize: 14, marginTop: 4 }}>
-              Khách trễ: <b>{order.overtimeMin} phút</b>
-            </div>
-            <div style={{ fontSize: 13 }}>
-              Vé gốc {order.code}
-              {order.vehicleCodes ? ` · xe ${order.vehicleCodes}` : ''}
-            </div>
-            <div style={{ fontSize: 13 }}>
-              {x.paid ? `Đã thu: ${x.method}` : <b style={{ color: '#b91c1c' }}>CHƯA THU TIỀN</b>}
-            </div>
-          </>
-        )}
-        {!order.invoice && (
-          <div style={{ fontSize: 14, marginTop: 4 }}>
-            Khách hàng: <b>Khách hàng cá nhân</b>
-          </div>
-        )}
-        {order.phone && (
-          <div style={{ fontSize: 14, marginTop: 4 }}>
-            SĐT khách: <b>{order.phone}</b>
-          </div>
-        )}
+        {!isOt && customer}
         <div style={stars}>{'*'.repeat(48)}</div>
       </div>
       {order.invoice && (
@@ -210,19 +200,14 @@ export function ReceiptView({
           </div>
         )
       )}
-      {isOt && (
-        <div style={{ fontSize: 11, marginTop: 6, textAlign: 'center' }}>
-          <b>Vé này chỉ để thu tiền bù giờ, không dùng để lên xe.</b>
-          {order.slip?.cashier ? <div>Nhân viên thu: {order.slip.cashier}</div> : null}
-          {order.complaintPhone ? <div>Khiếu nại: {order.complaintPhone}</div> : null}
-        </div>
-      )}
       {inv && (
         <div style={{ fontSize: 10, marginTop: 8, textAlign: 'center' }}>
-          <div style={{ textAlign: 'left', color: '#555' }}>
-            Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link tra
-            cứu và mã số bí mật ở bên dưới.
-          </div>
+          {!isOt && (
+            <div style={{ textAlign: 'left', color: '#555' }}>
+              Vé đã xuất hoá đơn điện tử, quý khách cần hoá đơn giá trị gia tăng. Vui lòng truy cập vào link
+              tra cứu và mã số bí mật ở bên dưới.
+            </div>
+          )}
           <div style={{ textAlign: 'left', marginTop: 4 }}>
             Đơn vị cung cấp: Viettel (MST: 0100109106)
             <br />
@@ -234,6 +219,35 @@ export function ReceiptView({
               </>
             )}
           </div>
+        </div>
+      )}
+      {/* Vé bù giờ: mọi dòng phía trên giống phiếu máy POS / Viettel (đối chiếu tờ 32611); thông tin riêng của CRM ở đây */}
+      {isOt && (
+        <div
+          style={{
+            fontSize: 13,
+            marginTop: 8,
+            paddingTop: 6,
+            borderTop: '1px dashed #111',
+            textAlign: 'center',
+          }}
+        >
+          <div style={{ fontSize: 14 }}>
+            Khách trễ: <b>{order.overtimeMin} phút</b>
+          </div>
+          <div>
+            Vé gốc {order.code}
+            {order.vehicleCodes ? ` · xe ${order.vehicleCodes}` : ''}
+          </div>
+          <div>{x.paid ? `Đã thu: ${x.method}` : <b style={{ color: '#b91c1c' }}>CHƯA THU TIỀN</b>}</div>
+          {customer}
+        </div>
+      )}
+      {isOt && (
+        <div style={{ fontSize: 11, marginTop: 6, textAlign: 'center' }}>
+          <b>Vé này chỉ để thu tiền bù giờ, không dùng để lên xe.</b>
+          {order.slip?.cashier ? <div>Nhân viên thu: {order.slip.cashier}</div> : null}
+          {order.complaintPhone ? <div>Khiếu nại: {order.complaintPhone}</div> : null}
         </div>
       )}
       <div style={{ textAlign: 'center', fontWeight: 700, marginTop: 8 }}>
