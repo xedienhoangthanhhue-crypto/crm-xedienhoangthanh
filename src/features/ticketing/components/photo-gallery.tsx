@@ -75,7 +75,10 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
                 <div className="text-slate-600">
                   Xe {r.cars || '—'} · {r.guests} khách
                 </div>
-                <div className="font-semibold text-slate-800">Lái xe: {r.drivers || '—'}</div>
+                <div className="mt-1.5 px-2 py-1 rounded-md bg-amber-200 text-slate-900">
+                  <div className="text-[10px] leading-3 font-semibold">Lái xe</div>
+                  <div className="text-sm leading-5 font-extrabold">{r.drivers || '—'}</div>
+                </div>
                 {r.pickupPhotos[0] && (
                   <a
                     href={r.pickupPhotos[0]}
