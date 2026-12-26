@@ -42,6 +42,8 @@ export function QuickSell({
   data,
   canLookupLeads,
   waitEntry,
+  leadEntry,
+  leadGone = false,
   invoiceLinked = true,
   canCollect = false,
 }: {
@@ -50,6 +52,10 @@ export function QuickSell({
   /** false = chưa nối Viettel: bán vẫn được, hóa đơn làm bù sau */
   invoiceLinked?: boolean
   waitEntry?: WaitEntry | null
+  /** Bấm "Bán vé" ở bảng Khách CTV: điền sẵn gói, số xe, CTV */
+  leadEntry?: LeadMatch | null
+  /** Bấm "Bán vé" nhưng khách vừa được bán / đã vào hàng chờ: báo để quầy không bán nhầm thành khách lẻ */
+  leadGone?: boolean
   /** Được thu tiền: hiện ô BÙ GIỜ dưới các gói vé */
   canCollect?: boolean
 }) {
@@ -57,21 +63,21 @@ export function QuickSell({
   const toast = useToast()
   const [pending, start] = useTransition()
   // Quầy nhập SỐ XE (chủ chốt 19/12/2026); số khách của đơn = số xe × 7 (máy chủ vẫn tính số xe và tiền)
-  const initialCars = carsFor(waitEntry?.guests ?? 1)
+  const initialCars = carsFor(waitEntry?.guests ?? leadEntry?.guests ?? 1)
   const [carCount, setCarCount] = useState(initialCars)
   const [carText, setCarText] = useState(String(initialCars))
   const guests = clampGuests(carCount * SEATS_PER_CAR)
   const [routeCode, setRouteCode] = useState(
-    data.routes.find((r) => r.code === waitEntry?.routeCode)?.code ??
+    data.routes.find((r) => r.code === (waitEntry?.routeCode ?? leadEntry?.routeCode))?.code ??
       data.routes.find((r) => r.code === 'T02')?.code ??
       data.routes[0]?.code ??
       '',
   )
   const [payment, setPayment] = useState<Payment>('Tiền mặt')
   const [counter, setCounter] = useState<string>(COUNTERS[0].value)
-  const [source, setSource] = useState<string>('Khách tự đến')
-  const [ctvCode, setCtvCode] = useState('')
-  const [name, setName] = useState(waitEntry?.name ?? '')
+  const [source, setSource] = useState<string>(leadEntry ? 'CTV' : 'Khách tự đến')
+  const [ctvCode, setCtvCode] = useState(leadEntry?.ctvCode ?? '')
+  const [name, setName] = useState(waitEntry?.name ?? leadEntry?.customerName ?? '')
   const [waitId, setWaitId] = useState<string | null>(waitEntry?.id ?? null)
   const [phone, setPhone] = useState('')
   const [dups, setDups] = useState<DuplicateOrder[]>([])
@@ -79,7 +85,8 @@ export function QuickSell({
   const [inv, setInv] = useState({ company: '', tax: '', address: '', phone: '', email: '' })
   const [moreOpen, setMoreOpen] = useState(!!waitEntry?.name)
   const [error, setError] = useState('')
-  const [lead, setLead] = useState<LeadMatch | null>(null)
+  const [lead, setLead] = useState<LeadMatch | null>(leadEntry ?? null)
+  const [goneNote, setGoneNote] = useState(leadGone)
   const [qrOpen, setQrOpen] = useState(false)
   // Hộp "Đã in vé chưa?" sau khi bán: các mã vừa bán (0118)
   const [printAsk, setPrintAsk] = useState<string[] | null>(null)
@@ -142,6 +149,7 @@ export function QuickSell({
   }, [])
 
   function pickLead(m: LeadMatch) {
+    setGoneNote(false)
     setLead(m)
     setCarsTo(carsFor(m.guests))
     if (data.routes.some((r) => r.code === m.routeCode)) setRouteCode(m.routeCode)
@@ -252,6 +260,9 @@ export function QuickSell({
         setSource('Khách tự đến')
         setCtvCode('')
         setLead(null)
+        // Khách hàng chờ vừa bán xong: bỏ mã dòng chờ, không thì vé kế tiếp bị báo "đã rời hàng chờ"
+        setWaitId(null)
+        setGoneNote(false)
         setMoreOpen(false)
         router.refresh()
       } catch {
@@ -347,6 +358,23 @@ export function QuickSell({
             className="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"
           >
             Bỏ
+          </button>
+        </div>
+      )}
+      {goneNote && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 p-2.5 rounded-xl border border-rose-300 bg-rose-50 text-xs"
+        >
+          <span className="flex-1 font-semibold text-rose-800">
+            Khách CTV này vừa được bán hoặc đã vào hàng chờ. Xem lại bảng Khách CTV trước khi bán.
+          </span>
+          <button
+            type="button"
+            onClick={() => setGoneNote(false)}
+            className="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"
+          >
+            Đóng
           </button>
         </div>
       )}

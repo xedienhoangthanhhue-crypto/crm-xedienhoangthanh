@@ -525,6 +525,7 @@ export const workflows: WorkflowDiagram[] = [
           'Bảng liệt kê khách CTV đã giữ chỗ hôm nay: tên, SĐT, giờ, số khách, gói, CTV.',
           'Tra bằng 3 số cuối, số điện thoại đủ, tên khách hoặc tên CTV.',
           "Khách chưa mua có nút '⏳ Đưa vào hàng chờ': hàng chờ giữ luôn gói và CTV của khách.",
+          "Có xe đi ngay thì bấm '🎫 Bán vé': mở thẳng màn Bán nhanh, đã điền sẵn gói, số xe và CTV.",
           "Khách đã mua vé hiện 'Đã mua vé' kèm mã đơn.",
         ],
         caution:

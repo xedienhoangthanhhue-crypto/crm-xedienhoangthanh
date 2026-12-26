@@ -345,6 +345,7 @@ export const modules: ModuleGuide[] = [
         howTo: [
           'Tra bằng 3 số cuối, số điện thoại, tên khách hoặc tên CTV.',
           "Khách chưa mua: bấm '⏳ Đưa vào hàng chờ' (giữ cả gói và CTV).",
+          "Có xe đi ngay: bấm '🎫 Bán vé', màn Bán nhanh điền sẵn gói, số xe và CTV.",
           'Khách đã mua vé hiện mã đơn.',
         ],
         tips: 'Quầy thấy SĐT đủ ở bảng này, mỗi lần xem được ghi lại.',

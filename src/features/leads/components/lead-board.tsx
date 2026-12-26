@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
@@ -9,9 +10,9 @@ import type { BoardLead } from '../domain/lead'
 
 /**
  * Bảng khách CTV hôm nay cho quầy vé: CTV gửi SĐT → hiện ở đây (SĐT che).
- * Quầy tra theo 3 số cuối / số đủ / tên; khách chưa mua có nút đưa vào hàng chờ. Tự tải lại mỗi 20 giây.
+ * Quầy tra theo 3 số cuối / số đủ / tên; khách chưa mua có nút đưa vào hàng chờ và nút bán vé thẳng. Tự tải lại mỗi 20 giây.
  */
-export function LeadBoard({ canWaitlist }: { canWaitlist: boolean }) {
+export function LeadBoard({ canWaitlist, canSell }: { canWaitlist: boolean; canSell: boolean }) {
   const toast = useToast()
   const [q, setQ] = useState('')
   const [rows, setRows] = useState<BoardLead[] | null>(null)
@@ -124,10 +125,19 @@ export function LeadBoard({ canWaitlist }: { canWaitlist: boolean }) {
                       type="button"
                       disabled={busy === l.id}
                       onClick={() => toWaitlist(l)}
-                      className="px-3 py-1.5 rounded-lg bg-imperial-700 text-white font-bold disabled:opacity-60"
+                      className="w-full px-3 py-2.5 rounded-lg bg-imperial-700 text-white font-bold disabled:opacity-60"
                     >
                       ⏳ Đưa vào hàng chờ
                     </button>
+                  )}
+                  {canSell && (
+                    <Link
+                      href={`/ban-nhanh?ctv=${l.id}`}
+                      prefetch={false}
+                      className="w-full px-3 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-center"
+                    >
+                      🎫 Bán vé
+                    </Link>
                   )}
                 </>
               )}

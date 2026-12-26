@@ -7,7 +7,10 @@ export default async function KhachCtvPage() {
   const perms = access.permissions
   const isCounter =
     perms.includes('lead.lookup') || perms.includes('waitlist.manage') || perms.includes('ticket.sell')
-  if (isCounter) return <LeadBoard canWaitlist={perms.includes('waitlist.manage')} />
+  if (isCounter)
+    return (
+      <LeadBoard canWaitlist={perms.includes('waitlist.manage')} canSell={perms.includes('ticket.sell')} />
+    )
   if (!perms.includes('lead.create')) return null
   const { routes, leads } = await getLeadPageData()
   return (

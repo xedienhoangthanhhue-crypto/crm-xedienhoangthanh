@@ -863,3 +863,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Lái xe báo: gói 60 phút vừa quét vé đã hiện "Còn 59 phút". Nguyên nhân: màn hình làm tròn lên số phút đã chạy. Chỉ sai phần hiển thị, máy chủ vẫn tính đủ 60 phút.
 - `src/shared/lib/trip-clock.ts` dùng chung cho màn lái xe, giám sát lái xe, bản đồ xe, Bán nhanh, Bán vé, Điều xe (trước đây mỗi màn một cách). Trong gói: hết trọn phút mới trừ. Quá gói: làm tròn lên đúng như máy chủ tính bù giờ, để số phút khớp số tiền. Không đổi tiền, không đổi database.
 - Màn lái xe và màn giám sát lái xe: đồng hồ hiện cả giây ("Còn 59:45", "Quá 5:05"), nhảy từng giây. Quá giờ thì ghi thêm "Tính trễ N phút" (lẻ giây tính tròn phút như máy chủ) để lái xe tra đúng bảng giá. Các màn của quầy vẫn hiện phút.
+
+## Nút "Bán vé" ở bảng Khách CTV (26/12/2026)
+- Màn Khách CTV của quầy: khách chưa tới quầy có thêm nút "🎫 Bán vé" ngay dưới nút "Đưa vào hàng chờ". Bấm là mở Bán nhanh (`/ban-nhanh?ctv=<mã giữ chỗ>`), điền sẵn gói, số xe, tên khách, nguồn CTV. Địa chỉ trang chỉ có mã giữ chỗ, không có SĐT; lúc bán máy chủ tự lấy SĐT + CTV từ giữ chỗ (đường bán có sẵn, không đổi database).
+- Chỉ người có quyền bán vé mới thấy nút. Khách vừa được quầy khác bán hoặc đã vào hàng chờ thì Bán nhanh báo đỏ, để không bán nhầm thành khách lẻ.
+- Sửa kèm: bán xong khách ở Hàng chờ rồi bán tiếp vé khác ngay trên màn đó thì bị báo "Khách này vừa được bán hoặc đã rời hàng chờ". Nay bán xong là bỏ mã dòng chờ cũ.

@@ -80,3 +80,8 @@ export type BoardLead = LeadMatch & {
   note: string
   inWaitlist: boolean
 }
+
+/** Khách CTV còn bán thẳng được từ bảng quầy: chưa mua vé và chưa nằm trong hàng chờ (đã vào hàng chờ thì bán ở màn Hàng chờ). */
+export function canSellDirect(l: Pick<BoardLead, 'status' | 'inWaitlist'>): boolean {
+  return l.status === 'moi' && !l.inWaitlist
+}
