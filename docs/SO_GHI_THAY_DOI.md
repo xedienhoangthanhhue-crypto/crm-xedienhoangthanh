@@ -914,3 +914,10 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Tín hiệu có trước lúc trả khách không được tính là đã về. Ngoài đường mà mất tín hiệu quá 5 phút thì báo mất tín hiệu. GPS lỗi thì quay về giờ dự kiến như cũ, không bịa vị trí.
 - Chỉ hiển thị, chưa ghi vào database; nút "ĐÃ VỀ BÃI" của lái xe giữ nguyên. Danh sách bãi chuyển sang `fleet/domain/places.ts`, phần lấy GPS gom vào `use-gps.ts` (bản đồ dùng chung).
 - Lái xe cũng xem được (chủ yêu cầu cùng ngày): màn "Xem xe đang chạy, xe về bãi & chuyến trong ngày" có mục "Xe vừa trả khách" (60 phút gần nhất, bỏ xe đang chở khách), xe đã về bãi đứng đầu. Dữ liệu lấy từ `/api/gps/ve-bai`: máy chủ tính sẵn câu trạng thái và khoảng cách, KHÔNG trả tọa độ; tọa độ vẫn chỉ ở `/api/gps` với quyền `fleet.gps`. Điều xe dùng chung đường này. Không đổi database, không đổi quyền.
+
+## GPS tự ghi xe về bãi, lái xe khỏi bấm (0134, 26/12/2026)
+- Chủ hỏi "xe nào về em tự biết luôn". Lái xe ít bấm nút: lúc kiểm tra có 14 xe còn nhãn "Đang về bãi", có xe trả khách từ 11:44.
+- GPS thấy xe đứng yên trong 200 m quanh bãi Thái Hòa, tín hiệu sau lúc trả khách ít nhất 1 phút → vị trí xe thành "Bãi xe · GPS báo lúc HH:mm dd/mm". Chỉ đổi xe "Sẵn sàng" còn nhãn "Đang về bãi".
+- Không có máy chủ chạy nền: máy quầy / điều hành / giám đốc đang mở CRM (trang nào cũng được) kiểm 30 giây/lần cho mọi xe; điện thoại lái xe đang mở màn lái xe thì kiểm xe của mình. Không ai mở thì khi có người mở lại mới ghi.
+- `/api/gps/ve-bai` chỉ đọc, trả thêm `arrived`; ghi qua `gpsArrivedAction` → RPC `cars_arrived_by_gps` (có `fleet.gps`: mọi xe; lái xe: chỉ xe đang giữ). GPS lỗi thì không ghi. Nút "ĐÃ VỀ BÃI" giữ lại để dùng khi GPS mất tín hiệu.
+- Chạy migration TRƯỚC khi đưa app lên.

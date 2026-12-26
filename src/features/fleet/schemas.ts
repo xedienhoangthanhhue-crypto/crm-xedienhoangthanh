@@ -90,3 +90,12 @@ export const importSchema = z.object({
     .min(1, 'Chưa có dòng nào để nhập')
     .max(200, 'Mỗi lần nhập tối đa 200 xe'),
 })
+
+/** Xe GPS thấy đã về bãi (số xe + lúc GPS báo, mili giây). Máy chủ kiểm lại nhãn, giờ và quyền trong RPC. */
+export const arrivedSchema = z.object({
+  cars: z
+    .array(z.object({ code: z.string().min(1).max(20), at: z.number().int().positive() }))
+    .min(1)
+    .max(200),
+})
+export const arrivedResult = z.object({ cars: z.array(z.string()) })

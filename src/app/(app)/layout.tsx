@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { logoutAction } from '@/features/auth'
 import { RequestBell } from '@/features/dispatch'
 import { getWaivePending } from '@/features/dispatch/server'
+import { GpsArrival } from '@/features/fleet'
 import { CheckinButton } from '@/features/hr'
 import { getMyAttendance } from '@/features/hr/server'
 import { NotificationBell } from '@/features/leads'
@@ -38,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </>
       }
     >
+      {access.permissions.includes('fleet.gps') ? <GpsArrival /> : null}
       {children}
     </AppShell>
   )

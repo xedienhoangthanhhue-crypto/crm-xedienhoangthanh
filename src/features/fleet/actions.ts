@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
-import { importSchema, retireSchema, saveSchema, statusSchema } from './schemas'
+import { arrivedResult, arrivedSchema, importSchema, retireSchema, saveSchema, statusSchema } from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
@@ -90,4 +90,24 @@ export async function importVehiclesAction(
   done()
   const r = (data ?? {}) as { added?: number; skipped?: number }
   return ok({ added: r.added ?? 0, skipped: r.skipped ?? 0 })
+}
+
+/** GPS thấy xe đã đứng ở bãi Thái Hòa → ghi xe về bãi. Quầy / điều hành / giám đốc: mọi xe; lái xe: chỉ xe đang giữ. */
+export async function gpsArrivedAction(input: unknown): Promise<ActionResult<{ cars: string[] }>> {
+  const parsed = arrivedSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
+  const allowed = await requirePermission(['fleet.gps', 'queue.self'])
+  if (!allowed.ok) return allowed
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('cars_arrived_by_gps', {
+    p_cars: parsed.data.cars.map((c) => ({ code: c.code, at: new Date(c.at).toISOString() })),
+  })
+  if (error) return fail(mapError(error.code, error.message))
+  const res = arrivedResult.safeParse(data)
+  const cars = res.success ? res.data.cars : []
+  if (cars.length > 0) {
+    done()
+    revalidatePath('/lai-xe')
+  }
+  return ok({ cars })
 }

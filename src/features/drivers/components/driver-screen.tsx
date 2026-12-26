@@ -264,14 +264,19 @@ export function DriverScreen({
             </div>
           )}
           {carReturning && state !== 'tam_nghi' && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={arrived}
-              className={`${big} bg-amber-400 text-slate-900`}
-            >
-              🅿️ ĐÃ VỀ BÃI THÁI HÒA
-            </button>
+            <div>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={arrived}
+                className={`${big} bg-amber-400 text-slate-900`}
+              >
+                🅿️ ĐÃ VỀ BÃI THÁI HÒA
+              </button>
+              <p className="mt-1 text-center text-sm font-semibold text-slate-600">
+                Xe về tới bãi, GPS tự ghi. Tới nơi 2 phút mà nút còn đây thì bấm giúp.
+              </p>
+            </div>
           )}
           {state === 'tam_nghi' ? (
             <button

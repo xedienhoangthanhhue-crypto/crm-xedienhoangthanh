@@ -9,6 +9,7 @@ import {
   getOvertimeDue,
   getWaitingTickets,
 } from '@/features/drivers/server'
+import { GpsArrival } from '@/features/fleet'
 import { getMyAttendance } from '@/features/hr/server'
 import { requireView } from '@/features/shell'
 import { todayVn } from '@/shared/lib/today-vn'
@@ -36,6 +37,8 @@ export default async function LaiXePage() {
   return (
     <>
       <SwRegister />
+      {/* người có fleet.gps đã được khung chung của trang canh hết mọi xe */}
+      {carReturning && home.me?.carCode && !has('fleet.gps') ? <GpsArrival myCar={home.me.carCode} /> : null}
       <Link
         href="/lai-xe/giam-sat"
         className="block text-center rounded-2xl bg-slate-800 text-white font-bold py-3 mb-3"

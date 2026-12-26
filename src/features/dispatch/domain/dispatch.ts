@@ -159,6 +159,16 @@ export function returningMinutes(location: string, nowMs: number): number | null
   return mins >= 0 && mins <= RETURNING_MAX_MIN ? mins : null
 }
 
+/** "Bãi xe · GPS báo lúc 09:15 26/12" (hệ thống tự ghi khi GPS thấy xe về bãi) → số phút từ lúc đó; null nếu khác ngày hoặc đã quá lâu. */
+export function gpsArrivedMinutes(location: string, nowMs: number): number | null {
+  const m = /^Bãi xe · GPS báo lúc (\d{2}):(\d{2}) (\d{2})\/(\d{2})$/.exec(location)
+  if (!m) return null
+  const vn = new Date(nowMs + 7 * 3600000)
+  if (Number(m[3]) !== vn.getUTCDate() || Number(m[4]) !== vn.getUTCMonth() + 1) return null
+  const mins = Math.max(0, vn.getUTCHours() * 60 + vn.getUTCMinutes() - (Number(m[1]) * 60 + Number(m[2])))
+  return mins <= RETURNING_MAX_MIN ? mins : null
+}
+
 /** "… · về bãi 09:15" (máy chủ tính theo điểm trả khách) → giờ dự kiến và số phút còn lại (0 = sắp tới / đã tới). Null nếu không có. */
 export function returnEta(
   location: string | null | undefined,

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { carWhere, getGps } from '@/features/fleet/server'
+import { carWhere, getArrived, getGps } from '@/features/fleet/server'
 import { createClient } from '@/lib/supabase/server'
 
 /** Lái xe, quầy, điều hành, giám đốc (chủ chốt 26/12/2026). */
@@ -19,8 +19,11 @@ export async function GET() {
   const r = await getGps()
   if ('error' in r.body) return NextResponse.json(r.body, { status: r.status, headers: noStore })
   const now = Date.now()
+  const cars = r.body.cars.map((c) => carWhere(c, now))
+  // GPS đang lỗi (dữ liệu cũ) thì không tự ghi xe về bãi
+  const arrived = r.body.stale ? [] : await getArrived(cars)
   return NextResponse.json(
-    { at: r.body.at, stale: r.body.stale, cars: r.body.cars.map((c) => carWhere(c, now)) },
+    { at: r.body.at, stale: r.body.stale, cars, arrived },
     { status: r.status, headers: noStore },
   )
 }

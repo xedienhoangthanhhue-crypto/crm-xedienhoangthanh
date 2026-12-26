@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { whereSince } from '@/shared/lib/car-where'
 import type { GpsCar } from './fleet'
-import { carWhere, distanceText } from './places'
+import { arrivedCars, carWhere, distanceText } from './places'
 
 const NOW = Date.parse('2026-12-26T09:00:00Z')
 const MIN = 60_000
@@ -57,5 +57,21 @@ describe('GPS: xe đã về bãi chưa', () => {
     expect(distanceText(3)).toBe('10\u00a0m')
     expect(distanceText(846)).toBe('850\u00a0m')
     expect(distanceText(1240)).toBe('1,2\u00a0km')
+  })
+})
+
+describe('GPS tự ghi xe đã về bãi', () => {
+  const home = (code: string, at: number) => carWhere(xe({ code, at }), NOW)
+  const since = (code: string, min: number) => ({ code, sinceMs: NOW - min * MIN })
+  it('chỉ lấy xe đang về mà GPS thấy ở bãi sau lúc trả khách ít nhất 1 phút', () => {
+    const cars = [
+      home('20', NOW - MIN),
+      home('35', NOW - 15 * MIN), // tín hiệu có trước lúc trả khách
+      home('53', NOW), // vừa trả khách chưa đầy 1 phút
+      home('72', NOW), // không phải xe đang về
+      carWhere(xe({ code: '78', lat: 16.4783 }), NOW), // còn ngoài đường
+    ]
+    const back = [since('20', 10), since('35', 10), since('53', 0.5), since('78', 10)]
+    expect(arrivedCars(back, cars)).toEqual([{ code: '20', at: NOW - MIN }])
   })
 })

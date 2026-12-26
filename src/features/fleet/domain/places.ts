@@ -1,4 +1,4 @@
-import { type CarWhere, silentText } from '@/shared/lib/car-where'
+import { type ArrivedCar, type CarWhere, silentText } from '@/shared/lib/car-where'
 import { cleanVehicleCode, type GpsCar, metersBetween, parkedAt } from './fleet'
 
 /**
@@ -73,4 +73,18 @@ export function carWhere(g: GpsCar, nowMs: number): CarWhere {
     }
   const moving = g.speed > 3 ? `đang chạy ${Math.round(g.speed)}\u00a0km/h` : 'đang đứng yên'
   return { ...base, kind: 'away', text: `Còn cách bãi ${distanceText(meters)} · ${moving}` }
+}
+
+/** Trả khách ngay gần bãi thì chờ thêm 1 phút mới coi là đã về. Máy chủ kiểm lại đúng mốc này (RPC `cars_arrived_by_gps`). */
+const ARRIVE_AFTER_MS = 60_000
+
+/** Xe đang về (`sinceMs` = lúc trả khách) mà GPS sau đó thấy đứng ở bãi Thái Hòa. */
+export function arrivedCars(
+  returning: readonly { code: string; sinceMs: number }[],
+  cars: readonly CarWhere[],
+): ArrivedCar[] {
+  const since = new Map(returning.map((r) => [r.code, r.sinceMs]))
+  return cars
+    .filter((c) => c.kind === 'home' && c.at >= (since.get(c.code) ?? Number.NaN) + ARRIVE_AFTER_MS)
+    .map((c) => ({ code: c.code, at: c.at }))
 }

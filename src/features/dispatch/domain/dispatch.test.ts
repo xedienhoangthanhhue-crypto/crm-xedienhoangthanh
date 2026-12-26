@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   type ActiveOrder,
   carList,
+  gpsArrivedMinutes,
   hhmmVn,
   isWaiveOutlier,
   minutesSince,
@@ -112,6 +113,20 @@ describe('returningMinutes', () => {
   it('XE VỀ ở quầy cũng tính', () => expect(returningMinutes('Đang về bãi · xe về 08:50', NOW)).toBe(10))
   it('quá 30 phút → bỏ nhãn', () => expect(returningMinutes('Đang về bãi · trả khách 08:00', NOW)).toBeNull())
   it('vị trí khác → null', () => expect(returningMinutes('Sau Điện Thái Hòa', NOW)).toBeNull())
+})
+
+describe('gpsArrivedMinutes', () => {
+  it('GPS báo về 5 phút trước', () =>
+    expect(gpsArrivedMinutes('Bãi xe · GPS báo lúc 08:55 04/12', NOW)).toBe(5))
+  it('hôm qua, quá 30 phút hoặc vị trí khác → null', () => {
+    expect(gpsArrivedMinutes('Bãi xe · GPS báo lúc 08:55 03/12', NOW)).toBeNull()
+    expect(gpsArrivedMinutes('Bãi xe · GPS báo lúc 08:20 04/12', NOW)).toBeNull()
+    expect(gpsArrivedMinutes('Bãi xe', NOW)).toBeNull()
+  })
+  it('không lẫn với xe đang về hay giờ dự kiến', () => {
+    expect(returningMinutes('Bãi xe · GPS báo lúc 08:55 04/12', NOW)).toBeNull()
+    expect(returnEta('Bãi xe · GPS báo lúc 08:55 04/12', NOW)).toBeNull()
+  })
 })
 
 describe('carList', () => {

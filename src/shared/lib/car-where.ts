@@ -9,7 +9,9 @@ export type CarWhere = {
   /** Khoảng cách tới bãi đón khách (mét) */
   meters: number
 }
-export type CarWherePayload = { at: number; stale: boolean; cars: CarWhere[] }
+/** Xe vừa về tới bãi mà hệ thống chưa ghi; `at` = lúc GPS báo. */
+export type ArrivedCar = { code: string; at: number }
+export type CarWherePayload = { at: number; stale: boolean; cars: CarWhere[]; arrived?: ArrivedCar[] }
 
 /** GPS coi là mất kết nối khi dữ liệu cũ quá 2 phút. */
 export const GPS_LOST_MS = 120_000
