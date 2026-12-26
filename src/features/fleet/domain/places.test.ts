@@ -8,8 +8,8 @@ const MIN = 60_000
 const xe = (over: Partial<GpsCar> = {}): GpsCar => ({
   code: '20',
   plate: '',
-  lat: 16.4693,
-  lng: 107.5777,
+  lat: 16.468472,
+  lng: 107.577792,
   speed: 0,
   status: '',
   statusSec: 0,
@@ -26,6 +26,12 @@ describe('GPS: xe đã về bãi chưa', () => {
     expect(w?.kind).toBe('home')
     expect(w?.text).toBe('Đã về bãi Thái Hòa')
   })
+  it('đỗ dọc đường đất vào bãi vẫn là ở bãi; đứng ở điểm trả khách Kiến Trung, Chương Đức thì chưa về', () => {
+    const at = (lat: number, lng: number) => gpsWhere(xe({ lat, lng }), NOW - 5 * MIN, NOW)?.kind
+    expect(at(16.4681, 107.57701)).toBe('home')
+    expect(at(16.47108, 107.57653)).toBe('away')
+    expect(at(16.46802, 107.575)).toBe('away')
+  })
   it('đỗ ở bãi, tắt máy nên tín hiệu thưa → vẫn tính đã về', () =>
     expect(gpsWhere(xe({ at: NOW - 15 * MIN }), NOW - 20 * MIN, NOW)?.kind).toBe('home'))
   it('tín hiệu có TRƯỚC lúc trả khách → chưa biết, không báo đã về', () =>
@@ -38,12 +44,12 @@ describe('GPS: xe đã về bãi chưa', () => {
   it('đứng ở bãi khác → nói rõ bãi nào', () => {
     const w = gpsWhere(xe({ lat: 16.471338, lng: 107.581577 }), NOW - 5 * MIN, NOW)
     expect(w?.kind).toBe('place')
-    expect(w?.text).toMatch(/^Đang ở bãi Dịch vụ \(cách Thái Hòa 4\d0\u00a0m\)$/)
+    expect(w?.text).toMatch(/^Đang ở bãi Dịch vụ \(cách Thái Hòa 5\d0\u00a0m\)$/)
   })
   it('đang trên đường: khoảng cách + tốc độ', () => {
     const w = gpsWhere(xe({ lat: 16.4783, speed: 14.4 }), NOW - 5 * MIN, NOW)
     expect(w?.kind).toBe('away')
-    expect(w?.text).toBe('Còn cách bãi 1,0\u00a0km · đang chạy 14\u00a0km/h')
+    expect(w?.text).toBe('Còn cách bãi 1,1\u00a0km · đang chạy 14\u00a0km/h')
   })
   it('ngoài đường mà mất tín hiệu quá 5 phút → báo mất tín hiệu', () =>
     expect(gpsWhere(xe({ lat: 16.4783, at: NOW - 8 * MIN }), NOW - 20 * MIN, NOW)?.kind).toBe('lost'))

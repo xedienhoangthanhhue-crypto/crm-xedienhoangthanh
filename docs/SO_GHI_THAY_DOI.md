@@ -921,3 +921,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Không có máy chủ chạy nền: máy quầy / điều hành / giám đốc đang mở CRM (trang nào cũng được) kiểm 30 giây/lần cho mọi xe; điện thoại lái xe đang mở màn lái xe thì kiểm xe của mình. Không ai mở thì khi có người mở lại mới ghi.
 - `/api/gps/ve-bai` chỉ đọc, trả thêm `arrived`; ghi qua `gpsArrivedAction` → RPC `cars_arrived_by_gps` (có `fleet.gps`: mọi xe; lái xe: chỉ xe đang giữ). GPS lỗi thì không ghi. Nút "ĐÃ VỀ BÃI" giữ lại để dùng khi GPS mất tín hiệu.
 - Chạy migration TRƯỚC khi đưa app lên.
+- Sửa điểm bãi Thái Hòa cùng ngày: chủ gửi ảnh vệ tinh chỉ đúng sân xe. Điểm mới (16.468472, 107.577792) cách điểm cũ 93 m, trùng nơi điểm danh thứ ba. Vòng nhận vẫn 200 m; các điểm trả khách khác đều nằm ngoài vòng này. Không đổi database (`depot_lat/lng` là của kiểm tra vị trí cũ, đang tắt).

@@ -10,8 +10,9 @@ export const PLACES = [
     id: 'th',
     name: '🅿️ BÃI XE ĐIỆN THÁI HÒA',
     short: 'bãi Thái Hòa',
-    lat: 16.4693,
-    lng: 107.5777,
+    // sân xe giữa nhà mái nâu và mái xanh, chủ chỉ trên ảnh vệ tinh 26/12/2026 (điểm cũ lệch 93 m)
+    lat: 16.468472,
+    lng: 107.577792,
     dir: 'left',
   },
   {
