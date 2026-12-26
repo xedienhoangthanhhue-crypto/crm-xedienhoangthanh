@@ -40,7 +40,7 @@ select ok((select status = 'Đang chạy' and pickup_scanned_at is not null and 
 -- trả khách trễ: máy chủ tính bù giờ
 select set_config('request.jwt.claims', '', true);
 update public.orders set started_at = now() - interval '120 minutes' where code = 'HD-990170-0001';
-update public.orders set status = 'Hoàn tất' where code = 'HD-990170-0001';
+update public.orders set status = 'Hoàn tất', ended_at = now() where code = 'HD-990170-0001';
 update public.orders set overtime_amount = 100000, amount = 400000 where code = 'HD-990170-0001';
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a12","role":"authenticated"}', true);

@@ -886,3 +886,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Trang mới `/yeu-cau-nhan-vien` cho người có quyền `dispatch.overtime_waive` (anh Thạnh, điều hành, giám đốc): yêu cầu đang chờ, 7 ngày đã trả lời. Có yêu cầu thì đầu mọi trang hiện nút đỏ "🙋 1 yêu cầu", hỏi lại mỗi 20 giây và khi mở lại app.
 - Quầy thấy câu trả lời ngay trong khung BÙ GIỜ (`waive_history`, quầy chỉ xem của hôm nay). Bị từ chối thì thu đủ, không xin lại.
 - Chạy migration TRƯỚC khi đưa app lên. CRM không tự nhắn Zalo / điện thoại được.
+
+## Màn lái xe chỉ báo trễ của chuyến hôm nay (26/12/2026, migration 0131)
+- Chủ báo: chuyến trễ hôm qua (HD-25122026-0009) hôm nay vẫn hiện "KHÁCH ĐÃ TRỄ GIỜ". Nguyên nhân: khung hiện tới khi có người bấm "đã thu", không lọc theo ngày. `driver_ot_due` nay chỉ trả chuyến trả khách trong ngày (giờ Việt Nam).
+- Khoản cũ chưa thu vẫn nằm ở Đối soát, không đổi tiền. App không đổi, chỉ đổi hàm trong database.
