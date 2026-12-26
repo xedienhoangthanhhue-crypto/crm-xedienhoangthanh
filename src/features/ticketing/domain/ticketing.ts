@@ -76,8 +76,3 @@ export const STATUS_TONE: Record<string, string> = {
   'Hoàn tất': 'bg-emerald-100 text-emerald-800',
   Hủy: 'bg-slate-200 text-slate-600',
 }
-
-/** Số phút xe đã chạy kể từ lúc đón (làm tròn lên như cách máy chủ tính bù giờ). Chỉ để xem; tiền do máy chủ tính. */
-export function elapsedMin(startedAt: string, now: number): number {
-  return Math.max(0, Math.ceil((now - new Date(startedAt).getTime()) / 60000))
-}

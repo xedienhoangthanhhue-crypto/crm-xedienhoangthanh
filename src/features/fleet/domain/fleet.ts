@@ -1,3 +1,5 @@
+import { tripClock } from '@/shared/lib/trip-clock'
+
 /** Luật hiển thị Đội xe. Thuần (không next/react/supabase) — AGENTS 3. */
 
 export const STATUSES = ['Sẵn sàng', 'Đang chạy', 'Đang sạc', 'Bảo trì', 'Ngừng'] as const
@@ -77,8 +79,7 @@ export const batteryColor = (b: number | null): string =>
 
 /** Số phút còn lại (âm = quá giờ) của chuyến đang chạy; null nếu gói không tính giờ. */
 export function tripMinutesLeft(trip: FleetTrip | null, nowMs: number): number | null {
-  if (!trip?.startedAt || !trip.durationMin) return null
-  return trip.durationMin - Math.ceil((nowMs - Date.parse(trip.startedAt)) / 60000)
+  return trip ? tripClock(trip.startedAt, trip.durationMin, nowMs).left : null
 }
 
 const SOON_MIN = 10

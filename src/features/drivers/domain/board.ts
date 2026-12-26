@@ -1,3 +1,5 @@
+import { tripClock } from '@/shared/lib/trip-clock'
+
 /** Bảng giám sát chéo giữa lái xe (thuần, không SĐT / tiền / toạ độ). */
 export type RunningTrip = {
   staffCode: string
@@ -29,15 +31,12 @@ export type DayTrip = {
 
 export type DriverBoard = { now: string; me: string; running: RunningTrip[]; trips: DayTrip[] }
 
-/** Đã chạy bao nhiêu phút (làm tròn lên như máy chủ tính bù giờ) và còn bao nhiêu phút theo gói (âm = quá giờ). */
+/** Đã chạy bao nhiêu phút và còn bao nhiêu phút theo gói (âm = quá giờ). */
 export function progress(
   t: Pick<RunningTrip, 'startedAt' | 'durationMin'>,
   nowMs: number,
 ): { ran: number; left: number | null } {
-  const s = t.startedAt ? Date.parse(t.startedAt) : Number.NaN
-  if (Number.isNaN(s)) return { ran: 0, left: null }
-  const ran = Math.max(0, Math.ceil((nowMs - s) / 60000))
-  return { ran, left: t.durationMin ? t.durationMin - ran : null }
+  return tripClock(t.startedAt, t.durationMin, nowMs)
 }
 
 /** Giờ xe dự kiến về bãi = giờ hết gói (hoặc bây giờ nếu đã quá) + thời gian đi từ điểm trả về bãi. Null nếu chưa biết điểm. */

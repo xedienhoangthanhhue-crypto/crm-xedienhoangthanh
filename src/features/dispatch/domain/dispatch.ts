@@ -1,3 +1,5 @@
+import { tripClock } from '@/shared/lib/trip-clock'
+
 /** Điều xe: hàm thuần (không React / Next / Supabase). Số tiền do máy chủ tính, ở đây chỉ hiển thị và ước giờ. */
 
 export const WAIT_ALERT_MIN = 10
@@ -87,11 +89,10 @@ export const minutesSince = (iso: string | null, nowMs: number): number =>
 
 /** Số phút còn lại của chuyến (âm = quá giờ). Gói không tính giờ → dùng thời gian ước tính; không có → null. */
 export function tripLeft(o: ActiveOrder, nowMs: number): { left: number; exact: boolean } | null {
-  if (!o.startedAt) return null
-  const elapsed = Math.floor((nowMs - new Date(o.startedAt).getTime()) / 60000)
-  if (o.durationMin && o.durationMin > 0) return { left: o.durationMin - elapsed, exact: true }
-  const est = ROUTE_EST_MINUTES[o.routeCode]
-  return est ? { left: est - elapsed, exact: false } : null
+  const exact = Boolean(o.durationMin && o.durationMin > 0)
+  const minutes = exact ? o.durationMin : (ROUTE_EST_MINUTES[o.routeCode] ?? null)
+  const { left } = tripClock(o.startedAt, minutes, nowMs)
+  return left === null ? null : { left, exact }
 }
 
 export const carList = (cars: string): string[] =>

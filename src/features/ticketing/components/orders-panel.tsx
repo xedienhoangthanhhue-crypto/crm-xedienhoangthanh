@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
+import { tripClock } from '@/shared/lib/trip-clock'
 import { useShowMore } from '@/shared/lib/use-show-more'
 import { Modal } from '@/shared/ui/modal'
 import { ShowMore } from '@/shared/ui/show-more'
@@ -19,7 +20,6 @@ import {
 import {
   canCancelStatus,
   canChangeStatus,
-  elapsedMin,
   FILTERS,
   type OrderFilter,
   type OrderItem,
@@ -61,8 +61,8 @@ function RunningClock({
     const t = setInterval(() => setNow(Date.now()), 30_000)
     return () => clearInterval(t)
   }, [])
-  const ran = elapsedMin(startedAt, now)
-  const over = durationMin ? ran - durationMin : 0
+  const { ran, left } = tripClock(startedAt, durationMin, now)
+  const over = left === null ? 0 : -left
   return (
     <div
       className={`mt-1 rounded-lg border p-2 font-semibold ${
@@ -78,7 +78,7 @@ function RunningClock({
         ) : (
           <span>
             {' '}
-            / {durationMin} phút · còn {Math.max(0, durationMin - ran)} phút
+            / {durationMin} phút · còn {left} phút
           </span>
         )
       ) : null}

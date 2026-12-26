@@ -858,3 +858,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Khung BÙ GIỜ thu gọn (26/12/2026)
 - Bình thường còn 1 dòng "BÙ GIỜ · Chưa có xe nào cần thu", bấm Mở mới hiện 6 mức và nút "Xem tất cả / In lại". Có xe cần thu thì tự mở và chuyển đỏ, thu xong tự gọn lại. Quầy tự bấm Mở / Thu gọn được. Không đổi cách thu, không đổi database.
+
+## Đồng hồ chuyến chạy đúng số phút của gói (26/12/2026)
+- Lái xe báo: gói 60 phút vừa quét vé đã hiện "Còn 59 phút". Nguyên nhân: màn hình làm tròn lên số phút đã chạy. Chỉ sai phần hiển thị, máy chủ vẫn tính đủ 60 phút.
+- `src/shared/lib/trip-clock.ts` dùng chung cho màn lái xe, giám sát lái xe, bản đồ xe, Bán nhanh, Bán vé, Điều xe (trước đây mỗi màn một cách). Trong gói: hết trọn phút mới trừ. Quá gói: làm tròn lên đúng như máy chủ tính bù giờ, để số phút khớp số tiền. Không đổi tiền, không đổi database.

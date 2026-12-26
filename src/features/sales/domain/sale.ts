@@ -1,3 +1,5 @@
+import { tripClock } from '@/shared/lib/trip-clock'
+
 /** Số khách tối đa trên mỗi xe (AGENTS 16). */
 export const SEATS_PER_CAR = 7
 
@@ -72,9 +74,7 @@ export function minutesLeft(
   durationMin: number | null,
   now: number,
 ): number | null {
-  if (!startedAt || !durationMin) return null
-  const elapsed = Math.ceil((now - new Date(startedAt).getTime()) / 60000)
-  return durationMin - elapsed
+  return tripClock(startedAt, durationMin, now).left
 }
 
 export function minutesSince(iso: string, now: number): number {

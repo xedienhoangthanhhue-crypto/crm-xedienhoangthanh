@@ -1,3 +1,5 @@
+import { tripClock } from '@/shared/lib/trip-clock'
+
 /** Luật hiển thị màn lái xe & hàng lượt. Thuần (không next/react/supabase). */
 
 export type DriverState = 'nghi' | 'cho' | 'toi_luot' | 'dang_chay' | 'tam_nghi' | 'tan_ca'
@@ -90,11 +92,7 @@ export function isLate(row: DriverRow, nowMs: number): boolean {
 
 /** Số phút còn lại của gói (âm = quá giờ). Gói không có thời lượng → null. */
 export function minutesLeft(order: MyOrder, nowMs: number): number | null {
-  if (!order.durationMin || !order.startedAt) return null
-  const t = Date.parse(order.startedAt)
-  if (Number.isNaN(t)) return null
-  // Làm tròn LÊN như cách máy chủ tính bù giờ, để màn quầy và màn lái xe cùng một số
-  return order.durationMin - Math.max(0, Math.ceil((nowMs - t) / 60000))
+  return tripClock(order.startedAt, order.durationMin, nowMs).left
 }
 
 export function countdownText(left: number | null): string {
