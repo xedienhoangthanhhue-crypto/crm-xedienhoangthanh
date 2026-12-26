@@ -280,6 +280,7 @@ export const workflows: WorkflowDiagram[] = [
         details: [
           'Quầy KHÔNG bấm hoàn tất chuyến (tránh bấm nhầm khi xe còn đang chạy). Chỉ lái xe bấm Đã trả khách.',
           "Quầy KHÔNG tự miễn. Bất khả kháng (mưa ngập, cấm đường, xe hỏng…): khung BÙ GIỜ, bấm vào xe → '🙏 Bất khả kháng: nhắn anh Thạnh xin hủy' → ghi lý do → gửi.",
+          "Theo dõi ở menu 'Yêu cầu anh Thạnh duyệt': Chưa gửi, Đã gửi chờ duyệt, Đã trả lời.",
           'Chỉ miễn được khi quầy chưa thu tiền khách, và mỗi đơn chỉ miễn một lần.',
         ],
         caution:

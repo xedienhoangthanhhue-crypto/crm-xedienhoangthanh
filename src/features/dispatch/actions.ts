@@ -26,6 +26,7 @@ const first = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? 
 const done = () => {
   revalidatePath('/dieu-xe')
   revalidatePath('/yeu-cau-nhan-vien')
+  revalidatePath('/xin-duyet')
   revalidatePath('/lai-xe')
   revalidatePath('/ban-nhanh')
 }

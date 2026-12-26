@@ -47,7 +47,9 @@ select throws_ok($$select public.overtime_cancel_request('XH-0001', 'Mưa ngập
 select throws_ok($$select public.ot_receive('XH-0001', 'Tiền mặt', 'Sau Điện Thái Hòa')$$, 'P0001', null, 'Đang chờ duyệt thì chưa thu');
 select throws_ok($$select public.overtime_waive_decide('XH-0001', true)$$, '42501', null, 'Quầy KHÔNG tự duyệt được');
 select throws_ok($$select public.waive_pending()$$, '42501', null, 'Quầy không vào được danh sách duyệt');
-select is((select count(*)::int from jsonb_array_elements(public.waive_history(31)) x where x ->> 'code' like 'XH-%'), 3, 'Quầy thấy các yêu cầu hôm nay');
+select is((select count(*)::int from jsonb_array_elements(public.waive_history(31)) x where x ->> 'code' like 'XH-%'), 3, 'Quầy thấy các yêu cầu đã gửi');
+select ok((select bool_and(x ->> 'requested_at' is not null) from jsonb_array_elements(public.waive_history()) x where x ->> 'code' like 'XH-%'), 'Có giờ gửi (0132)');
+select is((select jsonb_agg((x ->> 'code') || '/' || (x ->> 'cars')) from jsonb_array_elements(public.ot_waive_candidates()) x where x ->> 'code' like 'XH-%'), '["XH-0004/51"]'::jsonb, 'Chưa gửi: chỉ còn chuyến hôm nay chưa thu, chưa xin, có số xe (0132)');
 reset role;
 select is((select overtime_amount from public.orders where code = 'XH-0001'), 30000, 'Gửi yêu cầu không đổi tiền');
 select is((select ot_waive_amount from public.orders where code = 'XH-0001'), 30000, 'Xin hủy đúng toàn bộ số bù giờ, máy chủ tự lấy');
@@ -94,6 +96,24 @@ select ok(exists (select 1 from jsonb_array_elements(public.waive_history(7)) x 
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a11","role":"authenticated"}', true);
 set local role authenticated;
-select ok(not exists (select 1 from jsonb_array_elements(public.waive_history(31)) x where x ->> 'code' = 'XH-0006'), 'Quầy chỉ xem của hôm nay');
+select ok(exists (select 1 from jsonb_array_elements(public.waive_history(7)) x where x ->> 'code' = 'XH-0006'), 'Quầy xem lại 7 ngày (0132)');
+select ok(not exists (select 1 from jsonb_array_elements(public.waive_history(1)) x where x ->> 'code' = 'XH-0006'), 'Chỉ hỏi hôm nay thì không ra ngày cũ');
+reset role;
+-- quầy hỏi 31 ngày cũng chỉ được 7 ngày; nhưng yêu cầu còn chờ thì ngày nào cũng hiện
+select set_config('request.jwt.claims', '', true);
+select set_config('app.queue_sys', '1', true);
+update public.orders set ended_at = now() - interval '20 days' where code = 'XH-0006';
+select set_config('app.queue_sys', '0', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a11","role":"authenticated"}', true);
+set local role authenticated;
+select ok(not exists (select 1 from jsonb_array_elements(public.waive_history(31)) x where x ->> 'code' = 'XH-0006'), 'Quầy không xem quá 7 ngày');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select set_config('app.queue_sys', '1', true);
+update public.orders set ot_waive_status = 'cho_duyet', ot_waive_decided_by = null, ot_waive_decided_at = null where code = 'XH-0006';
+select set_config('app.queue_sys', '0', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a11","role":"authenticated"}', true);
+set local role authenticated;
+select ok(exists (select 1 from jsonb_array_elements(public.waive_history(1)) x where x ->> 'code' = 'XH-0006'), 'Còn chờ duyệt thì luôn hiện');
 select * from finish();
 rollback;

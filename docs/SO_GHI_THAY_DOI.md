@@ -890,3 +890,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Màn lái xe chỉ báo trễ của chuyến hôm nay (26/12/2026, migration 0131)
 - Chủ báo: chuyến trễ hôm qua (HD-25122026-0009) hôm nay vẫn hiện "KHÁCH ĐÃ TRỄ GIỜ". Nguyên nhân: khung hiện tới khi có người bấm "đã thu", không lọc theo ngày. `driver_ot_due` nay chỉ trả chuyến trả khách trong ngày (giờ Việt Nam).
 - Khoản cũ chưa thu vẫn nằm ở Đối soát, không đổi tiền. App không đổi, chỉ đổi hàm trong database.
+
+## Trang "Yêu cầu anh Thạnh duyệt" của quầy (26/12/2026, migration 0132)
+- Menu quầy có trang con `/xin-duyet`, 3 cột: Chưa gửi (xe trễ hôm nay, chưa thu), Đã gửi chờ duyệt (ai gửi, lúc nào, lý do), Đã trả lời (7 ngày). Gửi và rút yêu cầu được ngay tại đây; thu tiền vẫn ở Bán nhanh. Tự tải lại mỗi 15 giây.
+- Người có quyền duyệt (giám đốc có cả hai quyền) chỉ thấy "Yêu cầu nhân viên".
+- `waive_history` thêm giờ gửi, quầy xem tối đa 7 ngày, yêu cầu còn chờ thì luôn hiện (còn chờ là chưa chốt ca được). `ot_waive_candidates` thêm số xe. Không đổi quyền, không đổi tiền. Chạy migration TRƯỚC khi đưa app lên.

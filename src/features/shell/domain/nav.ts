@@ -8,6 +8,7 @@ export type ViewKey =
   | 'ticketing'
   | 'dispatch'
   | 'requests'
+  | 'ask'
   | 'fleet'
   | 'shift'
   | 'team'
@@ -41,6 +42,8 @@ export type NavItem = {
   group: NavGroup
   /** Có MỘT trong các quyền này thì thấy mục (ẩn nút không phải bảo mật — trang và RPC vẫn kiểm lại, AGENTS 6). */
   anyOf: readonly PermissionKey[]
+  /** Có quyền này thì thôi, vì đã có màn khác đủ hơn (vd người duyệt không cần màn xin duyệt). */
+  notIf?: PermissionKey
 }
 
 /** Thứ tự và câu chữ theo sidebar legacy (03_GIAO_DIEN §2). "Khách CTV" là mục mới, cạnh CTV & Hoa hồng. */
@@ -100,6 +103,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
     emoji: '🙋',
     group: 'van-hanh',
     anyOf: ['dispatch.overtime_waive'],
+  },
+  {
+    key: 'ask',
+    href: '/xin-duyet',
+    label: 'Yêu cầu anh Thạnh duyệt',
+    emoji: '🙏',
+    group: 'van-hanh',
+    anyOf: ['dispatch.overtime_request'],
+    notIf: 'dispatch.overtime_waive',
   },
   {
     key: 'fleet',
@@ -240,6 +252,11 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
     title: 'Yêu cầu nhân viên',
     subtitle: 'Quầy xin hủy tiền bù giờ khi bất khả kháng: đồng ý hoặc không, có ghi lại',
   },
+  ask: {
+    badge: 'Quầy vé',
+    title: 'Yêu cầu anh Thạnh duyệt',
+    subtitle: 'Xin hủy tiền bù giờ khi bất khả kháng: chưa gửi, đã gửi chờ duyệt, đã trả lời',
+  },
   fleet: {
     badge: 'Mục 4/7',
     title: 'Đội xe',
@@ -291,7 +308,9 @@ export function hasSidebar(role: string): boolean {
 
 export function visibleNav(permissions: readonly string[]): NavItem[] {
   const has = new Set(permissions)
-  return NAV_ITEMS.filter((item) => item.anyOf.some((p) => has.has(p)))
+  return NAV_ITEMS.filter(
+    (item) => item.anyOf.some((p) => has.has(p)) && !(item.notIf && has.has(item.notIf)),
+  )
 }
 
 export function findNav(key: ViewKey): NavItem {

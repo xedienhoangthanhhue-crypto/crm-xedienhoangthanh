@@ -191,6 +191,7 @@ export const cancelRequestSchema = waiveRequestSchema.omit({ amount: true })
 export const waiveCandidateRows = z.array(
   z.object({
     code: z.string(),
+    cars: z.string().nullish(),
     ended_at: z.string().nullable(),
     minutes: z.number(),
     amount: z.number(),
@@ -342,6 +343,7 @@ const waiveRequestRows = z.array(
     reason: z.string(),
     status: z.enum(['cho_duyet', 'da_duyet', 'tu_choi']),
     by: z.string().nullable(),
+    requested_at: z.string().nullish(),
     decided_by: z.string().nullable(),
     decided_at: z.string().nullable(),
     note: z.string().nullable(),
@@ -361,6 +363,7 @@ export function mapWaiveRequests(raw: unknown): WaiveRequest[] {
     reason: r.reason,
     status: r.status,
     by: r.by ?? '',
+    requestedAt: r.requested_at ?? null,
     decidedBy: r.decided_by ?? '',
     decidedAt: r.decided_at,
     note: r.note ?? '',

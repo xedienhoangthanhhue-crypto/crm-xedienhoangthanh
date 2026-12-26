@@ -15,6 +15,7 @@ const BAN_VE = [
   'fleet.view',
   'fleet.gps',
   'waitlist.manage',
+  'dispatch.overtime_request',
 ]
 const LAI_XE = ['queue.self']
 const CTV = ['lead.create', 'commission.view_own']
@@ -40,6 +41,7 @@ describe('sidebar theo quyền', () => {
       'dashboard',
       'ticketing',
       'dispatch',
+      'ask',
       'fleet',
       'finance',
       'ctv-khach',
@@ -59,9 +61,11 @@ describe('sidebar theo quyền', () => {
     expect(keys([...LAI_XE, 'team.view'])).toContain('team')
     expect(keys(LAI_XE)).not.toContain('team')
   })
-  it('chỉ người có quyền miễn bù giờ thấy Yêu cầu nhân viên; quầy chỉ xin nên không thấy', () => {
+  it('người duyệt thấy Yêu cầu nhân viên; quầy chỉ xin nên thấy màn xin duyệt', () => {
     expect(keys(['dispatch.overtime_waive'])).toEqual(['requests'])
-    expect(keys([...BAN_VE, 'dispatch.overtime_request'])).not.toContain('requests')
+    expect(keys(BAN_VE)).not.toContain('requests')
+    // Giám đốc có cả hai quyền: chỉ hiện màn duyệt cho gọn
+    expect(keys(['dispatch.overtime_waive', 'dispatch.overtime_request'])).toEqual(['requests'])
   })
   it('không có quyền nào → không có mục nào', () => {
     expect(visibleNav([])).toEqual([])
@@ -75,6 +79,7 @@ describe('sidebar theo quyền', () => {
       'ticketing',
       'dispatch',
       'requests',
+      'ask',
       'fleet',
       'shift',
       'team',

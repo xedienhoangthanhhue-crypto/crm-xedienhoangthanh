@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import {
+  AskCancelForm,
   askCancelOvertimeAction,
   WAIVE_APPROVER,
   type WaiveRequest,
@@ -18,7 +19,7 @@ import { useToast } from '@/shared/ui/toast'
 import { type Bank, vietQrUrl } from '../domain/receipt'
 import { COUNTER_KEY, COUNTERS, overtimeLevel, PAYMENTS, type Payment } from '../domain/sale'
 import type { OvertimeDone, OvertimeDue, OvertimeRate } from '../domain/types'
-import { OvertimeAnswers, OvertimeAskForm } from './overtime-ask'
+import { OvertimeAnswers } from './overtime-answers'
 
 type Counter = (typeof COUNTERS)[number]['value']
 const slipUrl = (code: string) => `/in/ve/${encodeURIComponent(code)}?mode=bugio&print=1`
@@ -313,7 +314,7 @@ export function OvertimeCollectPanel({
         size="max-w-md"
       >
         {target && asking ? (
-          <OvertimeAskForm
+          <AskCancelForm
             target={target}
             pending={pending}
             error={error}

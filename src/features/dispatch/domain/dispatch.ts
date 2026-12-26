@@ -181,6 +181,7 @@ export const hhmmVn = (ms: number): string => {
 /** Bù giờ hôm nay còn miễn / giảm được (lái xe chưa thu tiền khách) */
 export type WaiveCandidate = {
   code: string
+  cars: string
   endedAt: string | null
   minutes: number
   amount: number
@@ -324,6 +325,7 @@ export type WaiveRequest = {
   reason: string
   status: 'cho_duyet' | 'da_duyet' | 'tu_choi'
   by: string
+  requestedAt: string | null
   decidedBy: string
   decidedAt: string | null
   /** Lý do không đồng ý */

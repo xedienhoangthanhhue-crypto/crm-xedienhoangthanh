@@ -60,6 +60,7 @@ export async function getWaiveCandidates(): Promise<WaiveCandidate[]> {
   if (!p.success) return []
   return p.data.map((r) => ({
     code: r.code,
+    cars: r.cars ?? '',
     endedAt: r.ended_at,
     minutes: r.minutes,
     amount: r.amount,
@@ -175,7 +176,7 @@ export async function getWaivePending(): Promise<WaivePending[]> {
   return mapPending(data)
 }
 
-/** Yêu cầu hủy bù giờ đã gửi và câu trả lời (0130). Người duyệt xem `days` ngày; quầy chỉ nhận của hôm nay. */
+/** Yêu cầu hủy bù giờ đã gửi và câu trả lời (0130). Quầy xem tối đa 7 ngày; yêu cầu còn chờ thì ngày nào cũng có. */
 export async function getWaiveRequests(days = 7): Promise<WaiveRequest[]> {
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('waive_history', { p_days: days })
