@@ -874,3 +874,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Mỗi ô ghi thêm "Đúng giờ" (xanh) / "Trễ N phút" (đỏ), lấy số phút trễ máy chủ đã chốt (`orders.overtime_min`) nên khớp tiền bù giờ. Gói ra bến xe và gói không có số phút ghi "Không tính giờ".
 - Khung vàng "Thiếu ảnh vé" (lái xe quét QR, không còn chụp vé nên luôn trống) đổi thành 3 mốc: Xuất vé (`created_at`), Quét vé (`started_at`), Trả khách (`dropoff_at`). Bỏ dòng "Trả …" bên dưới vì trùng. Giờ Quét vé (nền xanh) và Trả khách (nền tím) in chữ to cho nổi. Đơn nào có ảnh vé thì vẫn có dòng "Xem ảnh vé".
 - Đọc `orders` + tên nhân viên theo quyền người xem (RLS), không đổi database.
+
+## Gửi ẢNH vé qua Zalo (26/12/2026)
+- Trang in vé (vé xe và vé bù giờ): nút "Copy gửi Zalo" (chép chữ) đổi thành "📤 Gửi ảnh vé qua Zalo". Máy tính: copy ảnh tờ vé, qua Zalo nhấn Ctrl + V. Điện thoại: mở bảng chia sẻ của máy, chọn Zalo. Máy không cho copy ảnh thì chép chữ như trước.
+- Ảnh chụp ngay trong trình duyệt (`src/shared/lib/element-to-png.ts`), không gửi lên máy chủ hay dịch vụ ngoài, không thêm thư viện. Đoàn nhiều xe: mỗi vé một nút, mỗi vé một ảnh.
+- Bản in giấy không đổi.
