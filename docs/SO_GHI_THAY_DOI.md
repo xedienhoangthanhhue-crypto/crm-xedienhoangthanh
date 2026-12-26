@@ -870,6 +870,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Sửa kèm: bán xong khách ở Hàng chờ rồi bán tiếp vé khác ngay trên màn đó thì bị báo "Khách này vừa được bán hoặc đã rời hàng chờ". Nay bán xong là bỏ mã dòng chờ cũ.
 
 ## Kho ảnh trả khách có tên lái xe và 3 mốc giờ (26/12/2026)
-- Mỗi ô ảnh ở màn Bán vé hiện thêm tên lái xe dưới dòng số xe, chữ đậm trên nền vàng.
+- Mỗi ô ảnh ở màn Bán vé hiện thêm tên lái xe dưới dòng số xe, chữ đậm trên nền vàng. Dòng số xe ghi tên gói thay cho số khách. Các ô chia nhau bằng đường kẻ ngang dọc.
 - Khung vàng "Thiếu ảnh vé" (lái xe quét QR, không còn chụp vé nên luôn trống) đổi thành 3 mốc: Xuất vé (`created_at`), Quét vé (`started_at`), Trả khách (`dropoff_at`). Bỏ dòng "Trả …" bên dưới vì trùng. Giờ Quét vé (nền xanh) và Trả khách (nền tím) in chữ to cho nổi. Đơn nào có ảnh vé thì vẫn có dòng "Xem ảnh vé".
 - Đọc `orders` + tên nhân viên theo quyền người xem (RLS), không đổi database.

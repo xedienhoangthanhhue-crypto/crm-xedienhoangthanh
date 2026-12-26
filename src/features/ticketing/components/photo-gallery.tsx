@@ -28,10 +28,14 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
           Chưa có ảnh trả khách trong ngày này.
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        // Đường kẻ ngang dọc chia ô như bảng: khung kẻ trên + trái, mỗi ô kẻ phải + dưới (không bị kẻ đôi)
+        <div className="grid grid-cols-2 md:grid-cols-4 border-t-2 border-l-2 border-slate-400">
           {rows.map((r) => (
-            <div key={r.code} className="rounded-lg border border-slate-200 overflow-hidden text-[11px]">
-              <div className="grid grid-cols-2">
+            <div
+              key={r.code}
+              className="flex flex-col p-1 md:p-2 border-r-2 border-b-2 border-slate-400 text-[11px]"
+            >
+              <div className="grid grid-cols-2 rounded-lg overflow-hidden">
                 <dl className="h-28 p-1 flex flex-col gap-1 bg-amber-50">
                   <div className="flex justify-center gap-1 whitespace-nowrap text-[10px] leading-4 text-slate-600">
                     <dt>Xuất vé</dt>
@@ -62,7 +66,9 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
                       loading="lazy"
                       className="h-28 w-full object-cover"
                     />
-                    <span className="absolute left-0 bottom-0 bg-black/60 text-white px-1">📷 Xuống xe</span>
+                    <span className="absolute left-0 bottom-0 bg-black/60 text-white px-1 text-[10px] whitespace-nowrap">
+                      📷 Xuống xe
+                    </span>
                   </a>
                 ) : (
                   <div className="h-28 flex items-center justify-center bg-slate-50 text-slate-500 text-center px-1">
@@ -70,12 +76,12 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
                   </div>
                 )}
               </div>
-              <div className="p-2">
+              <div className="flex-1 flex flex-col pt-2">
                 <div className="font-bold text-imperial-800">{r.code}</div>
-                <div className="text-slate-600">
-                  Xe {r.cars || '—'} · {r.guests} khách
+                <div className="mb-1.5 text-slate-700">
+                  Xe <b>{r.cars || '—'}</b> · <b>{r.routeName || 'Chưa rõ gói'}</b>
                 </div>
-                <div className="mt-1.5 px-2 py-1 rounded-md bg-amber-200 text-slate-900">
+                <div className="mt-auto px-2 py-1 rounded-md bg-amber-200 text-slate-900">
                   <div className="text-[10px] leading-3 font-semibold">Lái xe</div>
                   <div className="text-sm leading-5 font-extrabold">{r.drivers || '—'}</div>
                 </div>
