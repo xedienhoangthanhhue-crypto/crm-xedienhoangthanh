@@ -1,4 +1,5 @@
 import type { WaiveRequest } from '@/features/dispatch'
+import type { OvertimeRate } from '@/shared/lib/overtime-rate'
 import type { Bank } from './receipt'
 
 export type RouteOption = { code: string; name: string; price: number; durationMin: number | null }
@@ -62,8 +63,6 @@ export type OvertimeDone = {
   /** Hóa đơn vé đã gồm bù giờ nên không cần hóa đơn riêng */
   inTicketInvoice: boolean
 }
-/** Một mức trong bảng giá bù giờ */
-export type OvertimeRate = { fromMin: number; amount: number }
 export type CtvOption = { code: string; name: string }
 
 export type QuickSaleData = {

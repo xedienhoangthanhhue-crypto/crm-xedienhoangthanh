@@ -1,4 +1,6 @@
-export type Bank = { bankCode: string; bankAcc: string; bankName: string }
+import { type Bank, vietQrUrl } from '@/shared/lib/viet-qr'
+
+export { type Bank, vietQrUrl }
 
 export type InvoiceNo = {
   template: string
@@ -121,13 +123,6 @@ export function vndInWords(input: number): string {
   }
   const s = `${parts.join(' ')} đồng`
   return s.charAt(0).toUpperCase() + s.slice(1)
-}
-
-/** QR VietQR (M03). Trả '' nếu chưa cài tài khoản. */
-export function vietQrUrl(bank: Bank | null, amount: number, ref: string): string {
-  if (!bank?.bankCode || !bank.bankAcc) return ''
-  const q = new URLSearchParams({ amount: String(amount), addInfo: ref, accountName: bank.bankName })
-  return `https://img.vietqr.io/image/${encodeURIComponent(bank.bankCode)}-${encodeURIComponent(bank.bankAcc)}-compact2.png?${q}`
 }
 
 export function receiptView(o: ReceiptOrder, mode: ReceiptMode, bank: Bank | null) {

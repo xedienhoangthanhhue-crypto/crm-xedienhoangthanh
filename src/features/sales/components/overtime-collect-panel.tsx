@@ -14,21 +14,18 @@ import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { optionalInvoiceEmail } from '@/shared/lib/invoice-email'
+import { type OvertimeRate, rangeLabel } from '@/shared/lib/overtime-rate'
+import { overtimeRef, vietQrUrl } from '@/shared/lib/viet-qr'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
-import { type Bank, vietQrUrl } from '../domain/receipt'
+import type { Bank } from '../domain/receipt'
 import { COUNTER_KEY, COUNTERS, overtimeLevel, PAYMENTS, type Payment } from '../domain/sale'
-import type { OvertimeDone, OvertimeDue, OvertimeRate } from '../domain/types'
+import type { OvertimeDone, OvertimeDue } from '../domain/types'
 import { OvertimeAnswers } from './overtime-answers'
 
 type Counter = (typeof COUNTERS)[number]['value']
 const slipUrl = (code: string) => `/in/ve/${encodeURIComponent(code)}?mode=bugio&print=1`
 const POPUP = 'width=420,height=700'
-const rangeLabel = (rates: OvertimeRate[], i: number) => {
-  const from = rates[i]?.fromMin
-  const next = rates[i + 1]?.fromMin
-  return next ? `Trễ ${from}–${next - 1} phút` : `Trễ từ ${from} phút`
-}
 const missingInvoice = (d: OvertimeDone) => !d.invoiceNo && !d.inTicketInvoice
 
 /**
@@ -227,7 +224,7 @@ export function OvertimeCollectPanel({
     })
   }
 
-  const qr = target ? vietQrUrl(bank, target.amount, `${target.code} tien bu gio`) : ''
+  const qr = target ? vietQrUrl(bank, target.amount, overtimeRef(target.code)) : ''
   const hot = due.length > 0
   const expanded = manual?.count === due.length ? manual.open : hot
   const shown = level === null ? due : due.filter((d) => overtimeLevel(rates, d.minutes) === level)

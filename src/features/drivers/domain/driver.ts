@@ -1,4 +1,5 @@
 import { tripClock } from '@/shared/lib/trip-clock'
+import type { Bank } from '@/shared/lib/viet-qr'
 
 /** Luật hiển thị màn lái xe & hàng lượt. Thuần (không next/react/supabase). */
 
@@ -106,19 +107,6 @@ export function countdownText(leftSec: number): string {
 /** Số phút trễ dùng để tính tiền: lẻ giây tính tròn phút, đúng như máy chủ. Chưa quá giờ → 0. */
 export function lateMinutes(leftSec: number): number {
   return leftSec < 0 ? Math.ceil(-leftSec / 60) : 0
-}
-
-/** Một mức trong bảng giá bù giờ của máy chủ (`overtime_rates`): trễ từ `fromMin` phút thì thu `amount` mỗi xe. */
-export type OvertimeRate = { fromMin: number; amount: number }
-
-/**
- * Tiền bù giờ TẠM TÍNH để lái xe báo khách, tra đúng bảng giá máy chủ. Không gửi lên server:
- * số thu thật do máy chủ chốt lúc trả khách (`private.ot_max`). Chưa tải được bảng giá → null.
- */
-export function overtimeFee(late: number, rates: readonly OvertimeRate[], cars: number): number | null {
-  if (rates.length === 0) return null
-  const hit = rates.filter((r) => r.fromMin <= late).sort((a, b) => b.fromMin - a.fromMin)[0]
-  return hit ? hit.amount * Math.max(1, cars) : 0
 }
 
 const TZ = 'Asia/Ho_Chi_Minh'
@@ -229,7 +217,7 @@ export function describeEvent(e: DriverEvent): string {
 export type OvertimeDue = {
   rows: { code: string; routeName: string; minutes: number; amount: number; pendingApproval: boolean }[]
   /** Tài khoản công ty; null = chưa cài, không hiện QR. */
-  bank: { code: string; account: string; name: string } | null
+  bank: Bank | null
 }
 
 /** Khách đang chờ xe (mỗi vé một xe). SĐT luôn che: lái xe không xem được số đủ của khách đang chờ (chủ chốt 10/12/2026). */

@@ -1,14 +1,8 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
+import type { OvertimeRate } from '@/shared/lib/overtime-rate'
 import type { DriverBoard } from '../domain/board'
-import type {
-  DriverEvent,
-  DriverHome,
-  OvertimeDue,
-  OvertimeRate,
-  RoadRoute,
-  WaitingTicket,
-} from '../domain/driver'
+import type { DriverEvent, DriverHome, OvertimeDue, RoadRoute, WaitingTicket } from '../domain/driver'
 import { EMPTY_GROUP_PANEL, type GroupPanel } from '../domain/group-panel'
 import {
   boardPayload,
@@ -46,7 +40,9 @@ export async function getOvertimeDue(canSelf: boolean): Promise<OvertimeDue> {
       pendingApproval: r.pending_approval,
     })),
     bank:
-      b?.bank_code && b.bank_acc ? { code: b.bank_code, account: b.bank_acc, name: b.bank_name ?? '' } : null,
+      b?.bank_code && b.bank_acc
+        ? { bankCode: b.bank_code, bankAcc: b.bank_acc, bankName: b.bank_name ?? '' }
+        : null,
   }
 }
 

@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from 'react'
 import { CheckinInline } from '@/features/hr'
 import { safeAction } from '@/shared/errors'
 import { formatVnd } from '@/shared/lib/format-vnd'
+import { type OvertimeRate, overtimeFee } from '@/shared/lib/overtime-rate'
 import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
@@ -17,8 +18,6 @@ import {
   type DriverHome,
   lateMinutes,
   type OvertimeDue,
-  type OvertimeRate,
-  overtimeFee,
   type RoadRoute,
   STATE_LABEL,
   secondsLeft,
@@ -191,7 +190,7 @@ export function DriverScreen({
         </div>
       ) : null}
       {canSelf && <GroupPanel panel={groupPanel} />}
-      {canSelf && <OvertimeDuePanel due={overtime} />}
+      {canSelf && <OvertimeDuePanel due={overtime} rates={rates} />}
       {canSelf && (
         <div className="rounded-2xl royal-gradient text-white p-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">
