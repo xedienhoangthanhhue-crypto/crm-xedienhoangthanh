@@ -518,15 +518,14 @@ export function OrdersPanel({
                 </div>
               ) : (
                 urls.map((u) => (
-                  // biome-ignore lint/performance/noImgElement: ảnh riêng tư ký ngắn hạn, không qua tối ưu ảnh của Next
+                  // biome-ignore lint/performance/noImgElement: ảnh riêng tư, không qua tối ưu ảnh của Next
                   <img key={u} src={u} alt={title} className="w-full rounded-lg border border-slate-200" />
                 ))
               )}
             </div>
           ))}
           <p className="sm:col-span-2 text-[11px] text-slate-500">
-            Đối chiếu: mã vé ở ảnh đầu phải khớp mã đơn; số khách và xe ở hai ảnh phải giống nhau. Link xem
-            chỉ có hiệu lực vài phút.
+            Đối chiếu: mã vé ở ảnh đầu phải khớp mã đơn; số khách và xe ở hai ảnh phải giống nhau.
           </p>
         </div>
       </Modal>

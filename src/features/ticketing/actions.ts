@@ -5,9 +5,9 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
-import { getOrders, signPhotos } from './data/orders'
+import { getOrders } from './data/orders'
 import type { OrderItem, OrderPhotos } from './domain/ticketing'
-import { splitPhotos } from './domain/ticketing'
+import { photoUrls, splitPhotos } from './domain/ticketing'
 import { cancelSchema, changeSchema, listQuery, orderCode } from './schemas'
 
 function mapError(code: string | undefined, message: string): string {
@@ -63,7 +63,7 @@ export async function cancelOrderAction(
   return ok({ paid: r.paid ?? false, amount: r.amount ?? 0 })
 }
 
-/** Link ảnh hai đầu của một đơn (vé lúc đón + khách xuống xe), ký 5 phút. Quyền xem theo chính sách kho (RLS). */
+/** Link ảnh hai đầu của một đơn (vé lúc đón + khách xuống xe). Quyền xem theo chính sách kho (RLS). */
 export async function orderPhotosAction(code: unknown): Promise<ActionResult<OrderPhotos>> {
   const parsed = orderCode.safeParse(code)
   if (!parsed.success) return fail(first(parsed.error))
@@ -77,10 +77,8 @@ export async function orderPhotosAction(code: unknown): Promise<ActionResult<Ord
     .maybeSingle()
   if (error || !data) return fail('Không tìm thấy đơn')
   const row = data as { dropoff_photos: string | null; pickup_photos: string | null }
-  const [pickup, dropoff] = await Promise.all([
-    signPhotos(splitPhotos(row.pickup_photos)),
-    signPhotos(splitPhotos(row.dropoff_photos)),
-  ])
+  const pickup = photoUrls(splitPhotos(row.pickup_photos))
+  const dropoff = photoUrls(splitPhotos(row.dropoff_photos))
   return pickup.length + dropoff.length > 0 ? ok({ pickup, dropoff }) : fail('Đơn này chưa có ảnh')
 }
 

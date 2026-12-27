@@ -65,7 +65,7 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
                 </dl>
                 {r.photos[0] ? (
                   <a href={r.photos[0]} target="_blank" rel="noreferrer" className="relative block">
-                    {/* biome-ignore lint/performance/noImgElement: ảnh riêng tư ký ngắn hạn */}
+                    {/* biome-ignore lint/performance/noImgElement: ảnh riêng tư, trình duyệt giữ 1 ngày */}
                     <img
                       src={r.photos[0]}
                       alt={`Khách xuống xe ${r.code}`}

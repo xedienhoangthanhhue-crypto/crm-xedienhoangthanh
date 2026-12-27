@@ -935,3 +935,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chủ chốt cùng ngày: màn lái xe hiện thêm SỐ TIỀN bù giờ (trước đó, từ 21/12, chỉ hiện số phút). Đang chạy quá giờ: "Bù giờ tạm tính" tra từ bảng `overtime_rates`; trả khách xong: số máy chủ đã chốt. Lái xe vẫn không có nút thu tiền, quầy thu như cũ. Trang khách quét QR không đổi.
 - Khung đỏ "Khách đã trễ giờ" của lái xe có hai nút bấm mới mở: "Bảng giá" (tô vàng mức của khách này) và "QR công ty" (điền sẵn số tiền, nội dung giống QR ở quầy). Bình thường thu gọn. Quầy đang xin hủy thì ẩn QR. Hàm tạo QR và bảng mức chuyển vào `src/shared/lib` để quầy và lái xe dùng chung.
 - Chủ bảo để trống mã QR trước khi lên web: nút "QR công ty" mở ra chỉ ghi "Chưa có mã QR." (chủ bảo bỏ câu mời khách ra quầy). Khi chủ cho hiện: đổi `SHOW_COMPANY_QR` trong `overtime-due.tsx`. QR ở quầy không đổi.
+
+## Kho ảnh trả khách khỏi tải lại liên tục (27/12/2026)
+- Supabase báo ngày 26/12 dùng 2,55 GB lưu lượng kho ảnh (gói miễn phí 5 GB/kỳ) trong khi cả kho chỉ có 71 MB. Nhật ký: hơn 6.200 lượt tải cho khoảng 50 ảnh, ba máy mở trang Bán vé cả ngày chiếm gần hết.
+- Nguyên nhân: form bán vé nằm sẵn trong trang Bán vé nên trang tự làm mới mỗi 15 giây; mỗi lần lại ký link ảnh mới, trình duyệt coi là ảnh khác và tải lại toàn bộ.
+- Sửa: ảnh xem qua link cố định `/api/anh/<đường dẫn>`, kiểm đăng nhập + `ticket.view` + RLS kho như cũ; trình duyệt người xem giữ 1 ngày. Bỏ hẳn việc ký link (khoảng 10.000 lượt gọi/ngày). Trang vẫn tự làm mới 15 giây, chất lượng ảnh không đổi, không đổi database.

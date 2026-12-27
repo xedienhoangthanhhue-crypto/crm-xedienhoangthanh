@@ -3,6 +3,8 @@ import {
   canCancelStatus,
   canChangeStatus,
   driverNames,
+  isPhotoPath,
+  photoUrls,
   previewChange,
   punctuality,
   splitPhotos,
@@ -10,6 +12,25 @@ import {
 
 describe('ticketing', () => {
   it('tách danh sách ảnh', () => expect(splitPhotos('a.jpg, b.jpg,,')).toEqual(['a.jpg', 'b.jpg']))
+  it('link ảnh cố định, nhận cả ảnh vé và ảnh png cũ', () =>
+    expect(
+      photoUrls(['2026-12-26/HD-1_NS-1_1.jpg', '2026-12-01/ve/HD-1.jpg', '2026-12-01/HD-2.png']),
+    ).toEqual([
+      '/api/anh/2026-12-26/HD-1_NS-1_1.jpg',
+      '/api/anh/2026-12-01/ve/HD-1.jpg',
+      '/api/anh/2026-12-01/HD-2.png',
+    ]))
+  it('đường dẫn lạ thì từ chối', () => {
+    for (const p of [
+      '',
+      'a.jpg',
+      '../2026-12-26/a.jpg',
+      '2026-12-26/../a.jpg',
+      '2026-12-26/a.svg',
+      '2026-12-26/a.jpg?x=1',
+    ])
+      expect(isPhotoPath(p)).toBe(false)
+  })
   it('rỗng', () => expect(splitPhotos(null)).toEqual([]))
   it('tên lái xe theo mã, mã lạ thì giữ mã', () => {
     const names = new Map([['NS-01', 'Lái A']])

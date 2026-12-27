@@ -86,6 +86,12 @@ export const splitPhotos = (s: string | null | undefined): string[] =>
     .map((x) => x.trim())
     .filter(Boolean)
 
+const PHOTO_PATH = /^\d{4}-\d{2}-\d{2}\/(ve\/)?[\w-]+\.(jpg|png)$/
+export const isPhotoPath = (path: string): boolean => PHOTO_PATH.test(path)
+
+/** Link xem ảnh cố định (không ký, không đổi giữa các lần tải trang) để trình duyệt khỏi tải lại; quyền kiểm ở /api/anh. */
+export const photoUrls = (paths: string[]): string[] => paths.filter(isPhotoPath).map((p) => `/api/anh/${p}`)
+
 /** Chỉ hủy được khi xe chưa chạy; khách đã lên xe thì không hủy chuyến (máy chủ kiểm lại). */
 export const canCancelStatus = (status: string): boolean => status === 'Chờ điều xe'
 

@@ -1,10 +1,17 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import { driverNames, type GalleryItem, type OrderItem, punctuality, splitPhotos } from '../domain/ticketing'
+import {
+  driverNames,
+  type GalleryItem,
+  isPhotoPath,
+  type OrderItem,
+  photoUrls,
+  punctuality,
+  splitPhotos,
+} from '../domain/ticketing'
 import { galleryPayload, type ListQuery, listQuery, mapGallery, mapOrders } from '../schemas'
 
 const BUCKET = 'tra-khach'
-const TTL = 300 // giây — link ký ngắn hạn, ảnh trả khách không công khai
 const MAX_GALLERY = 60
 
 /** Danh sách đơn qua RPC (SĐT đã che). Lỗi quyền / mạng → null. */
@@ -23,12 +30,12 @@ export async function getOrders(query: Partial<ListQuery>): Promise<OrderItem[] 
   return mapOrders(data)
 }
 
-/** Ký link ngắn hạn cho danh sách đường dẫn ảnh; ảnh nào không ký được thì bỏ. */
-export async function signPhotos(paths: string[]): Promise<string[]> {
-  if (paths.length === 0) return []
+/** Tải một ảnh từ kho riêng tư bằng phiên của người xem (RLS kho quyết định). Không được xem / không có → null. */
+export async function downloadPhoto(path: string): Promise<Blob | null> {
+  if (!isPhotoPath(path)) return null
   const supabase = await createClient()
-  const { data } = await supabase.storage.from(BUCKET).createSignedUrls(paths, TTL)
-  return (data ?? []).flatMap((d) => (d.signedUrl ? [d.signedUrl] : []))
+  const { data } = await supabase.storage.from(BUCKET).download(path)
+  return data
 }
 
 type TripInfo = Pick<GalleryItem, 'drivers' | 'soldAt' | 'punctuality'>
@@ -97,19 +104,15 @@ export async function getGallery(day?: string): Promise<{ day: string; rows: Gal
   const p = galleryPayload.safeParse(data)
   if (!p.success) return null
   const rows = mapGallery(p.data.rows).slice(0, MAX_GALLERY)
-  const [info, withUrls] = await Promise.all([
-    tripInfo(rows.map((r) => r.code)),
-    Promise.all(
-      rows.map(async ({ rawPhotos, rawPickup, ...r }) => ({
-        ...r,
-        photos: await signPhotos(rawPhotos),
-        pickupPhotos: await signPhotos(rawPickup),
-      })),
-    ),
-  ])
+  const info = await tripInfo(rows.map((r) => r.code))
   return {
     day: p.data.day,
-    rows: withUrls.map((r) => ({ ...r, ...(info.get(r.code) ?? NO_INFO) })),
+    rows: rows.map(({ rawPhotos, rawPickup, ...r }) => ({
+      ...r,
+      photos: photoUrls(rawPhotos),
+      pickupPhotos: photoUrls(rawPickup),
+      ...(info.get(r.code) ?? NO_INFO),
+    })),
   }
 }
 
