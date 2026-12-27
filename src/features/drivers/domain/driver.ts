@@ -107,6 +107,20 @@ export function countdownText(leftSec: number): string {
 export function lateMinutes(leftSec: number): number {
   return leftSec < 0 ? Math.ceil(-leftSec / 60) : 0
 }
+
+/** Một mức trong bảng giá bù giờ của máy chủ (`overtime_rates`): trễ từ `fromMin` phút thì thu `amount` mỗi xe. */
+export type OvertimeRate = { fromMin: number; amount: number }
+
+/**
+ * Tiền bù giờ TẠM TÍNH để lái xe báo khách, tra đúng bảng giá máy chủ. Không gửi lên server:
+ * số thu thật do máy chủ chốt lúc trả khách (`private.ot_max`). Chưa tải được bảng giá → null.
+ */
+export function overtimeFee(late: number, rates: readonly OvertimeRate[], cars: number): number | null {
+  if (rates.length === 0) return null
+  const hit = rates.filter((r) => r.fromMin <= late).sort((a, b) => b.fromMin - a.fromMin)[0]
+  return hit ? hit.amount * Math.max(1, cars) : 0
+}
+
 const TZ = 'Asia/Ho_Chi_Minh'
 
 function vnParts(d: Date) {

@@ -1,7 +1,14 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import type { DriverBoard } from '../domain/board'
-import type { DriverEvent, DriverHome, OvertimeDue, RoadRoute, WaitingTicket } from '../domain/driver'
+import type {
+  DriverEvent,
+  DriverHome,
+  OvertimeDue,
+  OvertimeRate,
+  RoadRoute,
+  WaitingTicket,
+} from '../domain/driver'
 import { EMPTY_GROUP_PANEL, type GroupPanel } from '../domain/group-panel'
 import {
   boardPayload,
@@ -41,6 +48,16 @@ export async function getOvertimeDue(canSelf: boolean): Promise<OvertimeDue> {
     bank:
       b?.bank_code && b.bank_acc ? { code: b.bank_code, account: b.bank_acc, name: b.bank_name ?? '' } : null,
   }
+}
+
+/** Bảng giá bù giờ để máy lái xe hiện số tiền tạm tính. Lỗi → rỗng, màn hình chỉ hiện số phút. */
+export async function getOvertimeRates(): Promise<OvertimeRate[]> {
+  const supabase = await createClient()
+  const { data } = await supabase.from('overtime_rates').select('from_min,amount').order('from_min')
+  return ((data ?? []) as { from_min: number; amount: number }[]).map((r) => ({
+    fromMin: r.from_min,
+    amount: r.amount,
+  }))
 }
 
 /** Công tắc kiểm tra vị trí điểm danh (app_settings.depot_check). Mặc định bật khi chưa cài. */

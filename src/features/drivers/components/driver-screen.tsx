@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from 'react'
 import { CheckinInline } from '@/features/hr'
 import { safeAction } from '@/shared/errors'
+import { formatVnd } from '@/shared/lib/format-vnd'
 import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
@@ -14,7 +15,10 @@ import {
 import {
   type DriverEvent,
   type DriverHome,
+  lateMinutes,
   type OvertimeDue,
+  type OvertimeRate,
+  overtimeFee,
   type RoadRoute,
   STATE_LABEL,
   secondsLeft,
@@ -54,6 +58,8 @@ type Props = {
   roster: { code: string; name: string }[]
   routes: RoadRoute[]
   overtime: OvertimeDue
+  /** Bảng giá bù giờ của máy chủ, để hiện tiền tạm tính lúc đang chạy quá giờ. */
+  rates: OvertimeRate[]
   waitingTickets: WaitingTicket[]
   groupPanel: GroupPanelData
   /** Xe của tôi đang mang nhãn "Đang về bãi" (đã trả khách, chưa báo tới bãi). */
@@ -76,6 +82,7 @@ export function DriverScreen({
   roster,
   routes,
   overtime,
+  rates,
   waitingTickets,
   groupPanel,
   carReturning,
@@ -145,7 +152,10 @@ export function DriverScreen({
     if (!done) return
     setPlace('')
     if (done.overtimeAmount > 0) {
-      toast(`⏱️ Khách đi trễ giờ ${done.overtimeMin} phút — báo khách ra quầy vé để xử lý bù giờ`, 'warning')
+      toast(
+        `⏱️ Khách đi trễ ${done.overtimeMin} phút, bù giờ ${formatVnd(done.overtimeAmount)}. Báo khách ra quầy vé`,
+        'warning',
+      )
     }
     const msg = done.busy
       ? '🔥 Khách đang đợi — về bãi quét QR trên vé để nhận chuyến tiếp'
@@ -313,7 +323,13 @@ export function DriverScreen({
             <div className="text-sm text-slate-700">
               👥 {order.guests} khách · Mã đơn {order.code}
             </div>
-            {left !== null && <TripCountdown seconds={left} className="text-4xl" />}
+            {left !== null && (
+              <TripCountdown
+                seconds={left}
+                className="text-4xl"
+                fee={overtimeFee(lateMinutes(left), rates, order.vehicles)}
+              />
+            )}
           </div>
           <CustomerPhone />
           <DropoffStatus

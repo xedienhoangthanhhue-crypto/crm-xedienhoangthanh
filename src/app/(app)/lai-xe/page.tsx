@@ -7,6 +7,7 @@ import {
   getGroupPanel,
   getNeedCheckin,
   getOvertimeDue,
+  getOvertimeRates,
   getWaitingTickets,
 } from '@/features/drivers/server'
 import { GpsArrival } from '@/features/fleet'
@@ -25,15 +26,17 @@ export default async function LaiXePage() {
     )
   }
   const has = (k: string) => access.permissions.includes(k)
-  const [extras, overtime, waitingTickets, mine, needCheckin, groupPanel, carReturning] = await Promise.all([
-    getDriverExtras(has('queue.self')),
-    getOvertimeDue(has('queue.self')),
-    getWaitingTickets(has('queue.self')),
-    getMyAttendance(),
-    getNeedCheckin(),
-    getGroupPanel(has('queue.self')),
-    has('queue.self') ? getCarReturning(home.me?.carCode ?? null) : Promise.resolve(false),
-  ])
+  const [extras, overtime, rates, waitingTickets, mine, needCheckin, groupPanel, carReturning] =
+    await Promise.all([
+      getDriverExtras(has('queue.self')),
+      getOvertimeDue(has('queue.self')),
+      getOvertimeRates(),
+      getWaitingTickets(has('queue.self')),
+      getMyAttendance(),
+      getNeedCheckin(),
+      getGroupPanel(has('queue.self')),
+      has('queue.self') ? getCarReturning(home.me?.carCode ?? null) : Promise.resolve(false),
+    ])
   return (
     <>
       <SwRegister />
@@ -62,6 +65,7 @@ export default async function LaiXePage() {
         roster={extras.roster}
         routes={extras.routes}
         overtime={overtime}
+        rates={rates}
         waitingTickets={waitingTickets}
         groupPanel={groupPanel}
         carReturning={carReturning}

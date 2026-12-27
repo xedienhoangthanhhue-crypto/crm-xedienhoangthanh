@@ -247,7 +247,7 @@ export const workflows: WorkflowDiagram[] = [
         action: 'App báo khách trễ bao nhiêu phút thì mời khách ra quầy vé trả tiền bù giờ.',
         screen: '/lai-xe',
         details: [
-          'Màn lái xe chỉ hiện số phút trễ, không hiện số tiền.',
+          'Màn lái xe hiện số phút trễ và số tiền bù giờ để báo khách.',
           'Quầy vé thu tiền và in vé bù giờ cho khách.',
         ],
         caution: 'Lái xe không thu tiền bù giờ, không nhận chuyển khoản vào tài khoản cá nhân.',

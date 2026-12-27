@@ -7,5 +7,6 @@ export {
   getLocationCheck,
   getNeedCheckin,
   getOvertimeDue,
+  getOvertimeRates,
   getWaitingTickets,
 } from './data/driver-home'
