@@ -78,7 +78,8 @@ body {
   summary {
     min-height: 44px;
   }
-  button:not([data-compact]):not(.grid) {
+  /* Nút chính (py-4, py-5) giữ nguyên cỡ to, không bị ép còn 44px */
+  button:not([data-compact]):not(.grid):not(.py-4):not(.py-5) {
     padding-block: 0.5rem;
   }
 }

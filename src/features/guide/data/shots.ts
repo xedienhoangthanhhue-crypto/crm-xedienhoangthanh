@@ -29,7 +29,7 @@ export const SHOTS = {
   lxNghiTanCa: s('lx-nghi-tan-ca', 'Nút Tạm nghỉ và Tan ca', 780, 224),
   lxQuetQr: s('lx-quet-qr', 'Quét QR: đưa mã trên vé vào khung', 780, 1688),
   lxTrenDuong: s('lx-tren-duong', 'Đang chạy: xem SĐT khách, đồng hồ đếm ngược', 780, 1000),
-  lxDangChay: s('lx-dang-chay', 'Trả khách: chọn điểm trả rồi bấm CHỤP ẢNH ĐỂ TRẢ KHÁCH', 780, 1028),
+  lxDangChay: s('lx-dang-chay', 'Trả khách: chọn điểm trả rồi bấm CHỤP ẢNH ĐỂ TRẢ KHÁCH', 780, 1076),
   lxChupAnh: s('lx-chup-anh', 'Chụp khách vừa xuống xe', 780, 1688),
   lxGuiAnh: s('lx-gui-anh', 'Xem lại ảnh rồi gửi', 780, 1688),
   lxDocDuong: s('lx-doc-duong', 'Khách dọc đường: tạo vé ngay trên điện thoại', 780, 715),
