@@ -94,7 +94,7 @@ function DueCard({
       )}
       {open === 'qr' && canPay && !qr && (
         <p className="mt-2 rounded-xl bg-white p-4 text-center text-sm font-semibold text-slate-700">
-          Chưa có mã QR. Khách muốn chuyển khoản thì mời ra quầy vé.
+          Chưa có mã QR.
         </p>
       )}
       {open === 'qr' && qr && (
