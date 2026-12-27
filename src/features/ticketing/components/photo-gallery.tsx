@@ -1,3 +1,6 @@
+'use client'
+
+import { useState } from 'react'
 import { formatTime } from '@/shared/lib/format-datetime'
 import type { GalleryItem, Punctuality } from '../domain/ticketing'
 
@@ -7,12 +10,24 @@ const PUNCTUAL_TONE: Record<Punctuality['kind'], string> = {
   khong_tinh: 'bg-slate-100 text-slate-600',
 }
 
-/** 📷 Kho ảnh trả khách theo ngày: chỉ xem, không đổi số liệu; đơn Hủy đã bị bỏ ở máy chủ. */
+/** 📷 Kho ảnh trả khách theo ngày: chỉ xem, không đổi số liệu; đơn Hủy đã bị bỏ ở máy chủ. Ảnh chỉ tải khi bấm (đỡ tốn lưu lượng, 27/12/2026). */
 export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }) {
+  const [all, setAll] = useState(false)
+  const [shown, setShown] = useState<string[]>([])
+  const hasPhoto = rows.some((r) => r.photos[0])
   return (
     <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <h3 className="text-sm font-bold text-slate-900 mr-auto">📷 Kho ảnh trả khách</h3>
+        {hasPhoto && !all && (
+          <button
+            type="button"
+            onClick={() => setAll(true)}
+            className="px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold"
+          >
+            Hiện tất cả ảnh
+          </button>
+        )}
         <form method="get" className="flex items-center gap-2 text-xs">
           <label htmlFor="gallery-day" className="text-slate-500">
             Ngày
@@ -63,7 +78,19 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
                     </div>
                   ))}
                 </dl>
-                {r.photos[0] ? (
+                {r.photos[0] && !all && !shown.includes(r.code) ? (
+                  <button
+                    type="button"
+                    aria-label={`Xem ảnh khách xuống xe ${r.code}`}
+                    onClick={() => setShown((s) => [...s, r.code])}
+                    className="h-28 flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-700 font-bold hover:bg-slate-200"
+                  >
+                    <span aria-hidden="true" className="text-2xl">
+                      📷
+                    </span>
+                    Xem ảnh
+                  </button>
+                ) : r.photos[0] ? (
                   <a href={r.photos[0]} target="_blank" rel="noreferrer" className="relative block">
                     {/* biome-ignore lint/performance/noImgElement: ảnh riêng tư, trình duyệt giữ 1 ngày */}
                     <img

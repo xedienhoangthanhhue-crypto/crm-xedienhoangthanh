@@ -940,3 +940,5 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Supabase báo ngày 26/12 dùng 2,55 GB lưu lượng kho ảnh (gói miễn phí 5 GB/kỳ) trong khi cả kho chỉ có 71 MB. Nhật ký: hơn 6.200 lượt tải cho khoảng 50 ảnh, ba máy mở trang Bán vé cả ngày chiếm gần hết.
 - Nguyên nhân: form bán vé nằm sẵn trong trang Bán vé nên trang tự làm mới mỗi 15 giây; mỗi lần lại ký link ảnh mới, trình duyệt coi là ảnh khác và tải lại toàn bộ.
 - Sửa: ảnh xem qua link cố định `/api/anh/<đường dẫn>`, kiểm đăng nhập + `ticket.view` + RLS kho như cũ; trình duyệt người xem giữ 1 ngày. Bỏ hẳn việc ký link (khoảng 10.000 lượt gọi/ngày). Trang vẫn tự làm mới 15 giây, chất lượng ảnh không đổi, không đổi database.
+- Kỳ Supabase tới 12/01/2027, còn 0,67 GB cho 16 ngày (khoảng 42 MB/ngày) nên giảm thêm: kho ảnh chỉ tải ảnh khi bấm "Xem ảnh" ở từng chuyến hoặc "Hiện tất cả ảnh"; giờ, gói, lái xe, đúng giờ / trễ vẫn hiện sẵn.
+- Màn bán vé (Bán nhanh, Bán vé) hỏi lại máy chủ mỗi 45 giây thay cho 15 giây, thêm tín hiệu `orders-pulse` nên vé mới và vé vừa quét vẫn hiện sau vài giây. Trả khách và trả lời xin hủy bù giờ hiện chậm nhất khoảng 45 giây.

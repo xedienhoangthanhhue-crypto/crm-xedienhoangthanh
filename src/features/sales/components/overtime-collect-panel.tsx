@@ -75,7 +75,7 @@ export function OvertimeCollectPanel({
   const total = payable.reduce((s, r) => s + r.amount, 0)
   const requestOf = (code: string) => requests.find((r) => r.code === code)
 
-  // Màn hình tự tải lại mỗi 15 giây: yêu cầu nào vừa được trả lời thì báo quầy ngay
+  // Màn hình tự tải lại mỗi 45 giây: yêu cầu nào vừa được trả lời thì báo quầy ngay
   const known = useRef(new Map(requests.map((r) => [r.code, r.status])))
   useEffect(() => {
     for (const r of requests) {

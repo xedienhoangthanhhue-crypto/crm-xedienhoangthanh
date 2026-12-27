@@ -120,8 +120,9 @@ export function QuickSell({
     if (saved && COUNTERS.some((c) => c.value === saved)) setCounter(saved)
   }, [])
 
-  // Cập nhật danh sách đơn đang chạy/chờ mỗi 15 giây (bỏ qua khi tab ẩn / mất mạng)
-  useLiveRefresh(15000)
+  // Vé mới / vé vừa quét: có tín hiệu báo ngay. Việc khác (trả khách, trả lời xin hủy): hỏi lại mỗi 45 giây.
+  // Không hỏi dày hơn: 15 giây/lần làm tốn phần lớn lưu lượng Supabase (27/12/2026)
+  useLiveRefresh(45000, { pulse: true })
 
   const cars = carsFor(guests)
   const route = data.routes.find((r) => r.code === routeCode)

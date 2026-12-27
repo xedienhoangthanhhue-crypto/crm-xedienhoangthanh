@@ -94,7 +94,10 @@ export const modules: ModuleGuide[] = [
       {
         name: 'Ảnh vé và ảnh trả khách',
         description: 'Bằng chứng khi khách khiếu nại.',
-        howTo: ["Bấm '📷 Ảnh vé & ảnh trả khách' ở đơn.", "Xem cả ngày ở '📷 Kho ảnh trả khách'."],
+        howTo: [
+          "Bấm '📷 Ảnh vé & ảnh trả khách' ở đơn.",
+          "Xem cả ngày ở '📷 Kho ảnh trả khách': bấm 'Xem ảnh' ở từng chuyến hoặc 'Hiện tất cả ảnh'.",
+        ],
         tips: 'Link xem ảnh chỉ có hiệu lực vài phút.',
         shots: [SHOTS.bvAnh],
       },
