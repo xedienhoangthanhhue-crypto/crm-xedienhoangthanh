@@ -1,8 +1,7 @@
 export {
   ackNoticeAction,
-  attachPhotoAction,
   customerPhoneAction,
-  dropoffAction,
+  finishTripAction,
   setStateAction,
   startTripAction,
   takeCarAction,

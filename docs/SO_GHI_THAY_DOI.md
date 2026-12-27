@@ -923,3 +923,9 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chạy migration TRƯỚC khi đưa app lên.
 - Sửa điểm bãi Thái Hòa cùng ngày: chủ gửi ảnh vệ tinh chỉ đúng sân xe. Điểm mới (16.468472, 107.577792) cách điểm cũ 93 m, trùng nơi điểm danh thứ ba. Vòng nhận vẫn 200 m; các điểm trả khách khác đều nằm ngoài vòng này. Không đổi database (`depot_lat/lng` là của kiểm tra vị trí cũ, đang tắt).
 - Ghi rõ hơn cùng ngày (chủ gửi ảnh màn Điều xe): xe không có trong danh sách GPS thì ghi "Không thấy xe này trên GPS" (trước để trống, vd xe 51); xe mất tín hiệu thì hiện rõ mất bao lâu; xe đã rời bãi thì không còn chữ "Bãi xe" (vd xe 88) mà ghi "Không ở bãi Thái Hòa" kèm khoảng cách.
+
+## Lái xe báo trả khách trong một bước (0135, 27/12/2026)
+- Chủ hỏi vì sao vé HD-26122026-0045 (gói 60 phút) lái xe chụp ảnh trả khách 15:47 mà hệ thống ghi 16:14, trễ 6 phút. Nhật ký: ảnh tới máy chủ 15:47:24 (chậm 7,5 giây, các xe khác khoảng 0,6 giây) nhưng lần gọi thứ hai để đóng chuyến không tới. Chuyến vẫn "Đang chạy", lái xe chụp lại lúc 16:14 thì giờ trả bị ghi theo ảnh sau. Trong 154 vé có ảnh, chỉ vé này bị.
+- Sửa: `driver_finish_trip` gắn ảnh và đóng chuyến trong một giao dịch. Gửi lại cùng ảnh thì nhận lại kết quả cũ, không cộng thêm chuyến. Giờ trả vẫn là giờ máy chủ lúc đóng chuyến, cách tính bù giờ không đổi.
+- Màn lái xe: báo "Đang gửi ảnh, đừng tắt máy"; rớt mạng thì tự gửi lại 3 lần; vẫn không được thì khung đỏ "CHƯA GỬI ĐƯỢC, CHUYẾN VẪN ĐANG TÍNH GIỜ" kèm nút gửi lại đúng ảnh vừa chụp.
+- Hai hàm cũ (`order_add_dropoff_photo`, `driver_dropoff`) giữ lại. Chạy migration TRƯỚC khi đưa app lên.

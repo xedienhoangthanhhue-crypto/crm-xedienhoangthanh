@@ -106,11 +106,6 @@ export const duePayload = z.object({
   bank: z.record(z.string(), z.string().nullable()).nullable(),
 })
 
-export const photoSchema = z.object({
-  orderCode: z.string().min(1).max(60),
-  path: z.string().regex(/^[A-Za-z0-9._/-]{5,200}$/, 'Đường dẫn ảnh không hợp lệ'),
-})
-
 const eventRow = z.object({
   id: z.number(),
   at: z.string(),
@@ -149,6 +144,12 @@ export const placeSchema = z
   .trim()
   .min(2, 'Chọn hoặc gõ điểm trả khách')
   .max(60, 'Điểm trả tối đa 60 ký tự')
+
+export const finishTripSchema = z.object({
+  orderCode: z.string().min(1).max(60),
+  path: z.string().regex(/^[A-Za-z0-9._/-]{5,200}$/, 'Đường dẫn ảnh không hợp lệ'),
+  place: placeSchema,
+})
 
 export const groupPanelPayload = z.object({
   pick: z

@@ -12,12 +12,11 @@ import {
   coverSchema,
   eventIdSchema,
   faultSchema,
+  finishTripSchema,
   groupAnswerSchema,
   groupInviteSchema,
   lookupPayload,
   lookupQuery,
-  photoSchema,
-  placeSchema,
   roadSchema,
   setStateSchema,
   takeCarSchema,
@@ -117,21 +116,6 @@ export async function collectOvertimeAction(input: unknown): Promise<ActionResul
   return ok(undefined)
 }
 
-/** Sau khi ảnh đã nằm trong kho riêng tư: gắn vào đơn (máy chủ NỐI THÊM, không ghi đè). */
-export async function attachPhotoAction(input: unknown): Promise<ActionResult> {
-  const parsed = photoSchema.safeParse(input)
-  if (!parsed.success) return fail(first(parsed.error))
-  const allowed = await requirePermission('queue.self')
-  if (!allowed.ok) return allowed
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('order_add_dropoff_photo', {
-    p_code: parsed.data.orderCode,
-    p_path: parsed.data.path,
-  })
-  if (error) return fail(mapError(error.code, error.message))
-  return ok(undefined)
-}
-
 /**
  * Lái xe xem SĐT của đơn mình ĐANG GIỮ (chủ chốt 04/12/2026). Mỗi lần bấm là một lần gọi, máy chủ giới hạn
  * tần suất và ghi nhật ký. Số chỉ nằm trong kết quả này: không vào URL, log hay cache (AGENTS 9).
@@ -153,13 +137,21 @@ export type DropoffResult = {
   overtimeAmount: number
 }
 
-export async function dropoffAction(place: unknown): Promise<ActionResult<DropoffResult>> {
-  const parsedPlace = placeSchema.safeParse(place)
-  if (!parsedPlace.success) return fail(first(parsedPlace.error))
+/**
+ * Lái xe báo trả khách: ảnh đã nằm trong kho riêng tư → máy chủ gắn ảnh và đóng chuyến trong MỘT giao dịch.
+ * Gửi lại cùng ảnh (mạng yếu) thì nhận lại kết quả cũ, không đóng hai lần.
+ */
+export async function finishTripAction(input: unknown): Promise<ActionResult<DropoffResult>> {
+  const parsed = finishTripSchema.safeParse(input)
+  if (!parsed.success) return fail(first(parsed.error))
   const allowed = await requirePermission('queue.self')
   if (!allowed.ok) return allowed
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('driver_dropoff', { p_place: parsedPlace.data })
+  const { data, error } = await supabase.rpc('driver_finish_trip', {
+    p_code: parsed.data.orderCode,
+    p_path: parsed.data.path,
+    p_place: parsed.data.place,
+  })
   if (error) return fail(mapError(error.code, error.message))
   const r = (data ?? {}) as Record<string, unknown>
   done()

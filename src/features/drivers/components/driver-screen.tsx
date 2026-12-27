@@ -2,14 +2,12 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import { CheckinInline } from '@/features/hr'
-import { createClient } from '@/lib/supabase/browser'
 import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import {
   ackNoticeAction,
   arrivedAction,
-  attachPhotoAction,
-  dropoffAction,
+  type DropoffResult,
   setStateAction,
   startTripAction,
 } from '../actions'
@@ -17,7 +15,6 @@ import {
   type DriverEvent,
   type DriverHome,
   type OvertimeDue,
-  photoPath,
   type RoadRoute,
   STATE_LABEL,
   secondsLeft,
@@ -27,6 +24,7 @@ import type { GroupPanel as GroupPanelData } from '../domain/group-panel'
 import { CameraCapture } from './camera-capture'
 import { CarForm } from './car-form'
 import { CustomerPhone } from './customer-phone'
+import { DropoffStatus } from './dropoff-status'
 import { EventsPanel } from './events-panel'
 import { CoverForm, FaultForm } from './fault-form'
 import { GroupPanel } from './group-panel'
@@ -36,6 +34,7 @@ import { QrScanner } from './qr-scanner'
 import { RoadForm } from './road-form'
 import { TripCountdown } from './trip-countdown'
 import { useDriverLive, useNow, useWakeLock } from './use-driver-live'
+import { useDropoff } from './use-dropoff'
 import { WaitingList } from './waiting-list'
 
 type Props = {
@@ -97,7 +96,8 @@ export function DriverScreen({
   const me = home.me
   const state = me?.state ?? null
   const ready = state === 'nghi' || state === 'cho'
-  useWakeLock(canSelf && ready)
+  const dropoff = useDropoff(home.myCode)
+  useWakeLock((canSelf && ready) || dropoff.sending)
 
   /** Quét QR trên vé nào thì NHẬN chuyến đó: máy chủ ghi tên lái xe + số xe, bắt đầu tính giờ. */
   function startTrip(token: string, viaGallery = false) {
@@ -132,52 +132,26 @@ export function DriverScreen({
     })
   }
 
-  /** Ảnh vào kho riêng tư (ngoại lệ duy nhất cho phép client ghi Storage) → gắn vào đơn → báo trả khách. */
-  function sendDropoff(blob: Blob) {
+  // Không bọc trong start(): trạng thái "đang gửi" phải hiện ngay, transition sẽ giữ lại tới khi gửi xong
+  async function sendDropoff(blob: Blob) {
     if (!me?.orderCode || !me.carCode) return
+    const orderCode = me.orderCode
     setCamera(false)
     setPhotoFile(null)
-    const orderCode = me.orderCode
-    start(async () => {
-      toast('📷 Đang gửi ảnh trả khách…', 'warning')
-      const path = photoPath(orderCode, home.myCode, new Date())
-      let upError = false
-      try {
-        const up = await createClient().storage.from('tra-khach').upload(path, blob, {
-          contentType: 'image/jpeg',
-          upsert: false,
-        })
-        upError = Boolean(up.error)
-      } catch {
-        upError = true
-      }
-      if (upError) {
-        toast('Chưa gửi được ảnh. Kiểm tra mạng rồi bấm ĐÃ TRẢ KHÁCH chụp lại.', 'error')
-        return
-      }
-      const attached = await safeAction(attachPhotoAction({ orderCode, path }))
-      if (!attached.ok) {
-        toast(`Đã lưu ảnh nhưng chưa gắn vào đơn: ${attached.error}`, 'error')
-        return
-      }
-      const res = await safeAction(dropoffAction(place))
-      if (!res.ok) {
-        toast(res.error, 'error')
-        return
-      }
-      setPlace('')
-      if (res.data.overtimeAmount > 0) {
-        toast(
-          `⏱️ Khách đi trễ giờ ${res.data.overtimeMin} phút — báo khách ra quầy vé để xử lý bù giờ`,
-          'warning',
-        )
-      }
-      const msg = res.data.busy
-        ? '🔥 Khách đang đợi — về bãi quét QR trên vé để nhận chuyến tiếp'
-        : 'Đã trả khách. Về bãi chờ khách mới'
-      setBusyMsg(msg)
-      toast(msg)
-    })
+    showDropoff(await dropoff.sendNew(orderCode, place, blob))
+  }
+
+  function showDropoff(done: DropoffResult | null) {
+    if (!done) return
+    setPlace('')
+    if (done.overtimeAmount > 0) {
+      toast(`⏱️ Khách đi trễ giờ ${done.overtimeMin} phút — báo khách ra quầy vé để xử lý bù giờ`, 'warning')
+    }
+    const msg = done.busy
+      ? '🔥 Khách đang đợi — về bãi quét QR trên vé để nhận chuyến tiếp'
+      : 'Đã trả khách. Về bãi chờ khách mới'
+    setBusyMsg(msg)
+    toast(msg)
   }
 
   const order = home.order
@@ -342,6 +316,11 @@ export function DriverScreen({
             {left !== null && <TripCountdown seconds={left} className="text-4xl" />}
           </div>
           <CustomerPhone />
+          <DropoffStatus
+            sending={dropoff.sending}
+            unsent={dropoff.unsent?.shot.orderCode === order.code ? dropoff.unsent : null}
+            onResend={async (shot) => showDropoff(await dropoff.send(shot))}
+          />
           <PlacePicker places={home.places} value={place} onChange={setPlace} />
           {native ? (
             <label
@@ -352,7 +331,7 @@ export function DriverScreen({
                 type="file"
                 accept="image/*"
                 capture="environment"
-                disabled={pending || place.trim().length < 2}
+                disabled={pending || dropoff.sending || place.trim().length < 2}
                 className="sr-only"
                 onChange={(e) => {
                   const f = e.target.files?.[0]
@@ -367,7 +346,7 @@ export function DriverScreen({
           ) : (
             <button
               type="button"
-              disabled={pending || place.trim().length < 2}
+              disabled={pending || dropoff.sending || place.trim().length < 2}
               onClick={() => setCamera(true)}
               className={`${big} bg-blue-600 text-white`}
             >
