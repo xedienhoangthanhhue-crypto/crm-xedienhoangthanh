@@ -8,6 +8,9 @@ import type { OvertimeDue } from '../domain/driver'
 
 type Props = { due: OvertimeDue; rates: OvertimeRate[] }
 
+/** Chủ bảo để trống mã QR (27/12/2026). Chỉ đổi thành true khi chủ cho hiện. */
+const SHOW_COMPANY_QR: boolean = false
+
 /**
  * Báo lái xe chuyến đã trễ mấy phút và số tiền bù giờ máy chủ đã chốt (chủ chốt 27/12/2026, thay quyết định 21/12
  * chỉ hiện số phút). Bảng giá và mã QR công ty thu gọn, cần cho khách xem thì bấm mở.
@@ -35,7 +38,8 @@ function DueCard({
 }) {
   const [open, setOpen] = useState<'gia' | 'qr' | null>(null)
   // Quầy đang xin hủy khoản này thì chưa mời khách chuyển tiền
-  const qr = r.pendingApproval ? '' : vietQrUrl(bank, r.amount, overtimeRef(r.code))
+  const canPay = !r.pendingApproval
+  const qr = canPay && SHOW_COMPANY_QR ? vietQrUrl(bank, r.amount, overtimeRef(r.code)) : ''
   const level = overtimeLevel(rates, r.minutes)
   const tab = (key: 'gia' | 'qr', label: string) => (
     <button
@@ -60,10 +64,10 @@ function DueCard({
           ? 'Quầy đang xin hủy khoản này, chờ điều hành duyệt.'
           : 'Quầy vé sẽ xử lý bù giờ với khách.'}
       </p>
-      {(rates.length > 0 || qr) && (
+      {(rates.length > 0 || canPay) && (
         <div className="flex gap-2 pt-2">
           {rates.length > 0 && tab('gia', '📋 Bảng giá')}
-          {qr && tab('qr', '🏦 QR công ty')}
+          {canPay && tab('qr', '🏦 QR công ty')}
         </div>
       )}
       {open === 'gia' && (
@@ -87,6 +91,11 @@ function DueCard({
             ))}
           </tbody>
         </table>
+      )}
+      {open === 'qr' && canPay && !qr && (
+        <p className="mt-2 rounded-xl bg-white p-4 text-center text-sm font-semibold text-slate-700">
+          Chưa có mã QR. Khách muốn chuyển khoản thì mời ra quầy vé.
+        </p>
       )}
       {open === 'qr' && qr && (
         <div className="mt-2 rounded-xl bg-white p-3 text-center">
