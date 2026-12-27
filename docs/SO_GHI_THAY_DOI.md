@@ -929,3 +929,4 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Sửa: `driver_finish_trip` gắn ảnh và đóng chuyến trong một giao dịch. Gửi lại cùng ảnh thì nhận lại kết quả cũ, không cộng thêm chuyến. Giờ trả vẫn là giờ máy chủ lúc đóng chuyến, cách tính bù giờ không đổi.
 - Màn lái xe: báo "Đang gửi ảnh, đừng tắt máy"; rớt mạng thì tự gửi lại 3 lần; vẫn không được thì khung đỏ "CHƯA GỬI ĐƯỢC, CHUYẾN VẪN ĐANG TÍNH GIỜ" kèm nút gửi lại đúng ảnh vừa chụp.
 - Hai hàm cũ (`order_add_dropoff_photo`, `driver_dropoff`) giữ lại. Chạy migration TRƯỚC khi đưa app lên.
+- Chủ yêu cầu cùng ngày: nút "ĐÃ TRẢ KHÁCH" trên màn lái xe đổi chữ thành "CHỤP ẢNH ĐỂ TRẢ KHÁCH" (bấm là mở camera, chưa phải đã xong). Đổi theo ở Hướng dẫn, chụp lại ảnh minh họa.

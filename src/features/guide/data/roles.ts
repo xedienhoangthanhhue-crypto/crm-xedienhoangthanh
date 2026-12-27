@@ -90,7 +90,7 @@ export const roles: RoleGuide[] = [
       "Đầu ca: '📍 Điểm danh' → 'Vào ca' (/lai-xe)",
       "Đầu ca: '🚗 NHẬN XE' sau khi kiểm đủ 5 mục (/lai-xe)",
       "Mỗi chuyến: thống nhất thứ tự với anh em, rồi '📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN' (/lai-xe)",
-      "Mỗi chuyến: '📷 ĐÃ TRẢ KHÁCH', khách trễ giờ thì mời ra quầy vé (/lai-xe)",
+      "Mỗi chuyến: '📷 CHỤP ẢNH ĐỂ TRẢ KHÁCH', khách trễ giờ thì mời ra quầy vé (/lai-xe)",
       'Cuối ca: nộp đủ tiền mặt dọc đường cho quầy (/lai-xe)',
       "Cuối ca: '📍 Điểm danh' → 'Ra ca', cắm sạc xe (/lai-xe)",
     ],

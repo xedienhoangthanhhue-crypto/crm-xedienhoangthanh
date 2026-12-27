@@ -230,10 +230,10 @@ export const workflows: WorkflowDiagram[] = [
       {
         title: 'Trả khách',
         role: 'Lái xe',
-        action: "Chọn điểm trả rồi bấm '📷 ĐÃ TRẢ KHÁCH' và chụp khách vừa xuống xe.",
+        action: "Chọn điểm trả rồi bấm '📷 CHỤP ẢNH ĐỂ TRẢ KHÁCH' và chụp khách vừa xuống xe.",
         screen: '/lai-xe',
         details: [
-          "Chọn ở '📍 Trả khách ở đâu?' (hoặc 'Khác…' rồi gõ nơi khách xuống), bấm '📷 ĐÃ TRẢ KHÁCH', bấm '📸 CHỤP'.",
+          "Chọn ở '📍 Trả khách ở đâu?' (hoặc 'Khác…' rồi gõ nơi khách xuống), bấm '📷 CHỤP ẢNH ĐỂ TRẢ KHÁCH', bấm '📸 CHỤP'.",
           "Xem lại ảnh cho rõ rồi bấm '✅ GỬI ẢNH · XONG CHUYẾN'.",
           'Xe cuối cùng của đoàn trả khách thì đơn tự chuyển Hoàn tất.',
         ],
@@ -340,7 +340,7 @@ export const workflows: WorkflowDiagram[] = [
         role: 'Lái xe',
         action: 'Thu đúng tiền gói, trả khách như chuyến thường.',
         screen: '/lai-xe',
-        details: ["Trả khách bấm '📷 ĐÃ TRẢ KHÁCH' và chụp ảnh."],
+        details: ["Trả khách bấm '📷 CHỤP ẢNH ĐỂ TRẢ KHÁCH' và chụp ảnh."],
       },
       {
         title: 'Nộp tiền tại quầy',

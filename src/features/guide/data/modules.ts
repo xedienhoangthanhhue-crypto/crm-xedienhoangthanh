@@ -171,7 +171,7 @@ export const modules: ModuleGuide[] = [
         description: 'Quét vé, trả khách.',
         howTo: [
           "'📷 QUÉT QR TRÊN VÉ — NHẬN CHUYẾN'.",
-          "'📷 ĐÃ TRẢ KHÁCH' kèm ảnh.",
+          "'📷 CHỤP ẢNH ĐỂ TRẢ KHÁCH', xem lại rồi gửi ảnh.",
           'Khách trễ giờ: mời khách ra quầy vé trả tiền bù giờ, lái xe không thu.',
         ],
       },

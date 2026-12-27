@@ -326,7 +326,7 @@ export function DriverScreen({
             <label
               className={`${big} bg-blue-600 text-white text-center block ${place.trim().length < 2 ? 'opacity-50' : ''}`}
             >
-              📷 ĐÃ TRẢ KHÁCH
+              📷 CHỤP ẢNH ĐỂ TRẢ KHÁCH
               <input
                 type="file"
                 accept="image/*"
@@ -350,7 +350,7 @@ export function DriverScreen({
               onClick={() => setCamera(true)}
               className={`${big} bg-blue-600 text-white`}
             >
-              📷 ĐÃ TRẢ KHÁCH
+              📷 CHỤP ẢNH ĐỂ TRẢ KHÁCH
             </button>
           )}
           <p className="text-center text-xs text-slate-500">
