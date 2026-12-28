@@ -203,9 +203,9 @@ export function EinvoiceScreen({
       <section className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
         <h3 className="font-extrabold text-slate-900">Chờ xuất hóa đơn ({data.eligible.length})</h3>
         <p className="text-xs text-slate-500">
-          Đoàn đã Hoàn tất, đã thu tiền, có thông tin công ty, 31 ngày gần nhất.
+          Vé đã Hoàn tất, đã thu tiền, có thông tin công ty, 31 ngày gần nhất. Mỗi vé một hóa đơn.
         </p>
-        {data.eligible.length === 0 && <p className="text-sm text-slate-500">Không có đoàn nào đang chờ.</p>}
+        {data.eligible.length === 0 && <p className="text-sm text-slate-500">Không có vé nào đang chờ.</p>}
         {data.eligible.map((g) => (
           <div
             key={g.group_key}

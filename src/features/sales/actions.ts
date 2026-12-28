@@ -59,10 +59,10 @@ export async function sellAction(input: unknown): Promise<ActionResult<SellResul
   if (!res.success) return fail(mapError(undefined, ''))
   const r = res.data
   // Xuất hóa đơn ngay sau khi đơn đã lưu (khách lẻ chỉ khi công tắc bật). Bán trùng (bấm đúp) không xuất lần hai.
-  // Khách công ty: một hóa đơn cho cả đoàn (gọi 1 lần). Khách lẻ: MỖI VÉ MỘT HÓA ĐƠN.
+  // MỖI VÉ MỘT HÓA ĐƠN, cả khách lẻ lẫn khách công ty (0136).
   let invoice: SaleInvoice | undefined
   if (!r.duplicate) {
-    const codes = v.invoice ? [r.code] : r.codes.length ? r.codes : [r.code]
+    const codes = r.codes.length ? r.codes : [r.code]
     const outs: SaleInvoice[] = []
     for (const c of codes)
       outs.push(await issueInvoiceForSale(c, Boolean(v.invoice), v.invoice?.email || undefined))

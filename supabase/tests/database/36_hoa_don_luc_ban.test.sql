@@ -1,4 +1,4 @@
--- Hóa đơn xuất ngay lúc bán: quầy chỉ xuất cho đơn có thông tin công ty, ghi hóa đơn của chính mình; số in lên mọi vé của đoàn.
+-- Hóa đơn xuất ngay lúc bán: quầy chỉ xuất cho đơn có thông tin công ty, ghi hóa đơn của chính mình; mỗi vé một hóa đơn (0136).
 begin;
 select no_plan();
 update public.app_settings set value = '0' where key = 'einvoice_locked';
@@ -36,19 +36,23 @@ set local role authenticated;
 select is(public.einvoice_prepare_sale('EL-0003') ->> 'skip', 'true', 'Khách lẻ khi công tắc tự xuất TẮT thì bỏ qua, không xuất (0104)');
 select throws_ok($$select public.einvoice_prepare('EL-0001', 'X Y Z', '0100109106', 'A B C', null)$$, '42501', null, 'Quầy KHÔNG dùng hàm của kế toán');
 select throws_ok($$select public.einvoice_prepare_sale('EL-0001', 'khong-phai-email')$$, 'P0001', null, 'Email nhận hóa đơn sai định dạng bị từ chối (0115)');
-select is(jsonb_array_length(public.einvoice_prepare_sale('EL-0001', 'ketoan@thu.vn') -> 'lines'), 2, 'Hóa đơn một đoàn gồm cả 2 vé');
-select throws_ok($$select public.einvoice_prepare_sale('EL-0002')$$, 'P0001', null, 'Vé thứ 2 của đoàn không xuất thêm hóa đơn thứ hai');
+select is(jsonb_array_length(public.einvoice_prepare_sale('EL-0001', 'ketoan@thu.vn') -> 'lines'), 1, 'Vé 1 của đoàn công ty: hóa đơn chỉ 1 dòng (0136)');
+select throws_ok($$select public.einvoice_prepare_sale('EL-0001')$$, 'P0001', null, 'Cùng một vé không xuất hóa đơn lần hai');
+select is(public.einvoice_prepare_sale('EL-0002') -> 'lines' -> 0 ->> 'order_code', 'EL-0002', 'Vé 2 của đoàn: hóa đơn riêng (0136)');
 reset role;
-select set_config('el.id', (select id::text from public.einvoices where group_key = '00000000-0000-0000-0000-00000000aaaa'), false);
+select set_config('el.id', (select id::text from public.einvoices where group_key = 'EL-0001'), false);
+select is((select count(*)::int from public.einvoices where order_codes && array['EL-0001','EL-0002']), 2, 'Đoàn công ty 2 vé = 2 hóa đơn');
+select set_config('el.id2', (select id::text from public.einvoices where group_key = 'EL-0002'), false);
 select is((select buyer_email from public.einvoices where id = current_setting('el.id')::bigint), 'ketoan@thu.vn', 'Email quầy nhập lúc bán được chuyển vào hóa đơn (0115)');
 
 set local role authenticated;
 select lives_ok($$select public.einvoice_set_payload(current_setting('el.id')::bigint,
-  '{"summarizeInfo":{"totalAmountWithTax":600000},"generalInvoiceInfo":{"templateCode":"1/001","invoiceSeries":"C26GPA"}}'::jsonb, 555556, 44444, 600000)$$, 'Quầy lưu nội dung hóa đơn của mình');
+  '{"summarizeInfo":{"totalAmountWithTax":300000},"generalInvoiceInfo":{"templateCode":"1/001","invoiceSeries":"C26GPA"}}'::jsonb, 277778, 22222, 300000)$$, 'Quầy lưu nội dung hóa đơn của mình');
 select lives_ok($$select public.einvoice_record(current_setting('el.id')::bigint, '{"kind":"ok","invoice_no":"31858","reservation_code":"ABC123"}'::jsonb)$$, 'Quầy ghi số hóa đơn');
 select is(public.einvoice_for_order('EL-0001') ->> 'invoice_no', '31858', 'Vé 1 in số 31858');
-select is(public.einvoice_for_order('EL-0002') ->> 'invoice_no', '31858', 'Vé 2 của đoàn in CÙNG số');
-select is(public.einvoice_for_order('EL-0002') ->> 'series', 'C26GPA', 'Có ký hiệu để in');
+select lives_ok($$select public.einvoice_record(current_setting('el.id2')::bigint, '{"kind":"ok","invoice_no":"31859"}'::jsonb)$$, 'Ghi số cho vé 2');
+select is(public.einvoice_for_order('EL-0002') ->> 'invoice_no', '31859', 'Vé 2 của đoàn in số RIÊNG');
+select is(public.einvoice_for_order('EL-0001') ->> 'series', 'C26GPA', 'Có ký hiệu để in');
 select is(public.einvoice_for_order('EL-0003'), null::jsonb, 'Vé không hóa đơn thì không có số');
 reset role;
 

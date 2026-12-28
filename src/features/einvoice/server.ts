@@ -102,7 +102,7 @@ export type TicketInvoice = {
   lookupCode: string
 }
 
-/** Số hóa đơn in lên vé (mọi vé của đoàn cùng số) hoặc lên vé bù giờ. Không có hóa đơn / chưa có số → null. */
+/** Số hóa đơn in lên vé (mỗi vé một số; đoàn công ty trước 0136 dùng chung số) hoặc lên vé bù giờ. Không có hóa đơn / chưa có số → null. */
 export async function getTicketInvoice(
   orderCode: string,
   kind: 've' | 'bu_gio' = 've',

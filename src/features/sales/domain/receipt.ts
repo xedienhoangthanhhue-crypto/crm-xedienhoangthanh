@@ -45,7 +45,7 @@ export type ReceiptOrder = {
     tax: string
     address: string
     phone: string
-    /** Số hóa đơn Viettel (rỗng nếu chưa xuất được). Cả đoàn cùng một số. */
+    /** Số hóa đơn Viettel (rỗng nếu chưa xuất được). Mỗi vé một số. */
     no?: string
     series?: string
     lookupCode?: string
