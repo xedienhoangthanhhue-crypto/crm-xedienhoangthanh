@@ -74,14 +74,22 @@ insert into public.orders (code, route_code, guests, vehicles_needed, amount, st
   ('EI-0012', 'EI1', 7, 1, 300000, 'Hoàn tất', true, 'Tiền mặt', 'Cửa Hiển Nhơn', '00000000-0000-0000-0000-0000000000c1', 'Công ty Mới', '0100109106', '1 Lê Lợi, Huế'),
   ('EI-0021', 'EI1', 7, 1, 300000, 'Hoàn tất', true, 'Tiền mặt', 'Cửa Hiển Nhơn', '00000000-0000-0000-0000-0000000000c2', 'Công ty Cũ', '0100109106', '1 Lê Lợi, Huế'),
   ('EI-0022', 'EI1', 7, 1, 300000, 'Hoàn tất', true, 'Tiền mặt', 'Cửa Hiển Nhơn', '00000000-0000-0000-0000-0000000000c2', 'Công ty Cũ', '0100109106', '1 Lê Lợi, Huế');
-insert into public.einvoices (group_key, order_codes, transaction_uuid, buyer_company, buyer_address, vat_percent, status, invoice_no, total_with_tax, created_by)
-values ('00000000-0000-0000-0000-0000000000c2', array['EI-0021','EI-0022'], 'uuid-gop-cu-0136', 'Công ty Cũ', '1 Lê Lợi, Huế', 8, 'da_phat_hanh', 'C26THT9', 600000, 'EI-KT');
+insert into public.einvoices (group_key, order_codes, transaction_uuid, buyer_company, buyer_address, vat_percent, status, invoice_no, total_with_tax, created_by, created_at)
+values ('00000000-0000-0000-0000-0000000000c2', array['EI-0021','EI-0022'], 'uuid-gop-cu-0136', 'Công ty Cũ', '1 Lê Lợi, Huế', 8, 'da_phat_hanh', 'C26THT9', 600000, 'EI-KT', '2026-12-27 15:00+07');
 set local role authenticated;
 select is((select string_agg(x ->> 'group_key', ',' order by x ->> 'group_key') from jsonb_array_elements(public.einvoice_list() -> 'eligible') x
             where x ->> 'company' in ('Công ty Mới', 'Công ty Cũ')), 'EI-0011,EI-0012', 'Chờ xuất: mỗi vé một dòng, vé trong hóa đơn gộp cũ không hiện');
 select is(jsonb_array_length(public.einvoice_prepare('EI-0011', 'Công ty Mới', '0100109106', '1 Lê Lợi', null) -> 'lines'), 1, 'Kế toán xuất từng vé');
 select throws_ok($$select public.einvoice_prepare('EI-0022', 'Công ty Cũ', '0100109106', '1 Lê Lợi', null)$$, 'P0001', 'Vé EI-0022 đã nằm trong hóa đơn số C26THT9', 'Vé trong hóa đơn gộp cũ không xuất lần hai');
 reset role;
+
+-- 0137: khóa cuối ở bảng, mọi loại hóa đơn mới chỉ được đúng một vé
+select throws_ok($$insert into public.einvoices (group_key, order_codes, transaction_uuid, buyer_company, buyer_address, vat_percent, status, created_by, kind) values ('GOP-1', array['EI-0011','EI-0012'], 'uuid-gop-moi-0137-a', 'Công ty Mới', '', 8, 'dang_gui', 'EI-KT', 've')$$, '23514', null, 'Hóa đơn mới gộp 2 vé bị từ chối');
+select throws_ok($$insert into public.einvoices (group_key, order_codes, transaction_uuid, buyer_company, buyer_address, vat_percent, status, created_by, kind) values ('GOP-2', array['EI-0011','EI-0012'], 'uuid-gop-moi-0137-b', 'Công ty Mới', '', 8, 'dang_gui', 'EI-KT', 'bu_gio')$$, '23514', null, 'Hóa đơn bù giờ gộp 2 vé bị từ chối');
+select throws_ok($$insert into public.einvoices (group_key, order_codes, transaction_uuid, buyer_company, buyer_address, vat_percent, status, created_by, kind) values ('GOP-3', array[]::text[], 'uuid-gop-moi-0137-c', 'Công ty Mới', '', 8, 'dang_gui', 'EI-KT', 've')$$, '23514', null, 'Hóa đơn không có vé bị từ chối');
+select throws_ok($$update public.einvoices set order_codes = array['EI-0011','EI-0012'] where group_key = 'EI-0011'$$, '23514', null, 'Không thêm vé vào hóa đơn mới được');
+select lives_ok($$insert into public.einvoices (group_key, order_codes, transaction_uuid, buyer_company, buyer_address, vat_percent, status, created_by, kind) values ('EI-0012', array['EI-0012'], 'uuid-mot-ve-0137', 'Công ty Mới', '', 8, 'dang_gui', 'EI-KT', 've')$$, 'Hóa đơn một vé vẫn tạo được');
+select lives_ok($$update public.einvoices set buyer_email = 'a@b.vn' where transaction_uuid = 'uuid-gop-cu-0136'$$, 'Hóa đơn gộp cũ vẫn cập nhật được');
 
 select * from finish();
 rollback;

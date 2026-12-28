@@ -947,3 +947,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Trước: đoàn công ty nhiều xe gộp một hóa đơn. Nay: mỗi vé một hóa đơn, một số riêng, như khách lẻ.
 - Hóa đơn gộp đã phát hành giữ nguyên; máy chủ chặn xuất lại cho vé nằm trong hóa đơn gộp cũ.
 - Màn Hóa đơn điện tử: danh sách chờ xuất hiện từng vé. Không đụng công tắc và khóa tổng hóa đơn.
+
+## 28/12/2026 — Khóa chặn hóa đơn gộp ở database (0137)
+- Bảng hóa đơn từ chối mọi hóa đơn mới có số vé khác 1, bất kể vé thường, bù giờ, khách lẻ hay công ty.
+- 9 hóa đơn gộp cũ (17–27/12) giữ nguyên. Không đổi giao diện, không đụng công tắc và khóa tổng hóa đơn.
