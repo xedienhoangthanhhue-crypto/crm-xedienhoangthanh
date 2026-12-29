@@ -196,6 +196,12 @@ export function EinvoiceScreen({
           <p className="text-sm text-slate-600">
             Thuế {s.einvoice_vat_percent ?? '—'}% · Mẫu {s.einvoice_template_code ?? '—'} · Ký hiệu{' '}
             {s.einvoice_series ?? '—'} · {s.einvoice_seller_name ?? '—'}
+            {s.einvoice_vat_next && s.einvoice_vat_next_from && (
+              <span className="block font-semibold text-amber-700">
+                Vé bán từ {s.einvoice_vat_next_from.split('-').reverse().join('/')} tự đổi sang thuế{' '}
+                {s.einvoice_vat_next}%
+              </span>
+            )}
           </p>
         )}
       </section>

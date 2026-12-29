@@ -86,3 +86,13 @@ describe('buildInvoice', () => {
     expect(r.before).toBe(300000)
   })
 })
+
+describe('thuế 10% từ 2027', () => {
+  it('giá vé giữ nguyên, tách thuế 10%, tổng đúng tiền đã thu', () => {
+    expect(splitGross(400_000, 10)).toEqual({ net: 363_636, tax: 36_364 })
+    for (const g of [200_000, 250_000, 400_000, 600_000, 800_000, 67_000]) {
+      const r = splitGross(g, 10)
+      expect(r.net + r.tax).toBe(g)
+    }
+  })
+})
