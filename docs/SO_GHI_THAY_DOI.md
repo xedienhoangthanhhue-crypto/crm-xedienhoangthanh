@@ -954,5 +954,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 
 ## Thuế GTGT 10% từ 01/01/2027 (29/12/2026)
 - `0138_thue_10_tu_2027.sql`: hóa đơn vé bán từ 0h 01/01/2027 (giờ VN) tự tách thuế 10%; vé bán trong 2026 vẫn 8% dù xuất muộn; bù giờ theo ngày thu. Giá vé không đổi (đã gồm thuế).
-- Màn Hóa đơn điện tử hiện dòng báo mức thuế sắp đổi; sau ngày đổi, ô thuế suất sửa mức mới.
+- Ký hiệu hóa đơn tự đổi C26GPA → C27GPA cùng lúc, theo ngày xuất (Viettel tự tạo ký hiệu mới).
+- Màn Hóa đơn điện tử hiện dòng báo thuế và ký hiệu sắp đổi; sau ngày đổi, ô thuế suất và ký hiệu sửa mức mới.
 - Không đụng công tắc / khóa tổng hóa đơn.

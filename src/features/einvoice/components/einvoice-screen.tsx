@@ -198,8 +198,8 @@ export function EinvoiceScreen({
             {s.einvoice_series ?? '—'} · {s.einvoice_seller_name ?? '—'}
             {s.einvoice_vat_next && s.einvoice_vat_next_from && (
               <span className="block font-semibold text-amber-700">
-                Vé bán từ {s.einvoice_vat_next_from.split('-').reverse().join('/')} tự đổi sang thuế{' '}
-                {s.einvoice_vat_next}%
+                Từ {s.einvoice_vat_next_from.split('-').reverse().join('/')} tự đổi sang thuế{' '}
+                {s.einvoice_vat_next}%{s.einvoice_series_next ? `, ký hiệu ${s.einvoice_series_next}` : ''}
               </span>
             )}
           </p>

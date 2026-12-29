@@ -1,8 +1,9 @@
 -- THUẾ GTGT 10% TỪ 01/01/2027 (chủ yêu cầu 29/12/2026): Nghị quyết 204/2025/QH15 giảm còn 8% chỉ đến hết 31/12/2026.
 -- Tự đổi đúng 0h ngày 01/01/2027 giờ Việt Nam. Vé bán trong năm 2026 vẫn 8% dù xuất hóa đơn muộn.
+-- Ký hiệu hóa đơn theo NĂM LẬP HÓA ĐƠN: C26GPA → C27GPA cùng lúc (Viettel tự tạo ký hiệu mới), tính theo ngày bấm xuất.
 -- Giá vé giữ nguyên (đã gồm thuế), chỉ đổi phần tách thuế. Không đụng công tắc / khóa tổng hóa đơn.
 insert into public.app_settings (key, value) values
-  ('einvoice_vat_next', '10'), ('einvoice_vat_next_from', '2027-01-01')
+  ('einvoice_vat_next', '10'), ('einvoice_vat_next_from', '2027-01-01'), ('einvoice_series_next', 'C27GPA')
 on conflict (key) do nothing;
 
 create or replace function private.einvoice_vat_next_on(p_day date) returns boolean
@@ -18,6 +19,16 @@ language sql stable security definer set search_path = '' as $$
    where key = case when private.einvoice_vat_next_on(p_day) then 'einvoice_vat_next' else 'einvoice_vat_percent' end
 $$;
 revoke execute on function private.einvoice_vat(date) from public, anon, authenticated;
+
+create or replace function private.einvoice_series(p_day date) returns text
+language sql stable security definer set search_path = '' as $$
+  select coalesce(
+    (select nullif(btrim(value), '') from public.app_settings
+      where key = 'einvoice_series_next'
+        and p_day >= (select nullif(value, '')::date from public.app_settings where key = 'einvoice_vat_next_from')),
+    (select nullif(btrim(value), '') from public.app_settings where key = 'einvoice_series'))
+$$;
+revoke execute on function private.einvoice_series(date) from public, anon, authenticated;
 
 -- Lưu cài đặt: từ ngày đổi thuế thì ô thuế suất ghi vào mức mới, mức của năm 2026 giữ nguyên.
 create or replace function public.einvoice_save_settings(p_vat numeric, p_template text, p_series text,
@@ -36,7 +47,8 @@ begin
     (case when private.einvoice_vat_next_on((now() at time zone 'Asia/Ho_Chi_Minh')::date)
           then 'einvoice_vat_next' else 'einvoice_vat_percent' end, p_vat::text, now()),
     ('einvoice_template_code', btrim(p_template), now()),
-    ('einvoice_series', btrim(p_series), now()),
+    (case when private.einvoice_vat_next_on((now() at time zone 'Asia/Ho_Chi_Minh')::date)
+          then 'einvoice_series_next' else 'einvoice_series' end, btrim(p_series), now()),
     ('einvoice_seller_name', btrim(p_seller_name), now()),
     ('einvoice_seller_address', btrim(p_seller_address), now())
   on conflict (key) do update set value = excluded.value, updated_at = excluded.updated_at;
@@ -137,7 +149,7 @@ begin
 
   return jsonb_build_object(
     'id', e.id, 'transaction_uuid', e.transaction_uuid, 'vat', v_vat,
-    'template_code', v_set ->> 'einvoice_template_code', 'series', v_set ->> 'einvoice_series',
+    'template_code', v_set ->> 'einvoice_template_code', 'series', private.einvoice_series((now() at time zone 'Asia/Ho_Chi_Minh')::date),
     'invoice_type', coalesce(v_set ->> 'einvoice_invoice_type', '1'),
     'seller_name', v_set ->> 'einvoice_seller_name', 'seller_address', v_set ->> 'einvoice_seller_address',
     'buyer', jsonb_build_object('retail', p_retail, 'company', e.buyer_company, 'tax_code', e.buyer_tax_code, 'address', e.buyer_address, 'email', e.buyer_email),
@@ -166,8 +178,9 @@ begin
     'settings', (select coalesce(jsonb_object_agg(s.key, s.value), '{}'::jsonb) from public.app_settings s where s.key like 'einvoice\_%')
       || case when private.einvoice_vat((now() at time zone 'Asia/Ho_Chi_Minh')::date) is null then '{}'::jsonb
               else jsonb_build_object('einvoice_vat_percent', private.einvoice_vat((now() at time zone 'Asia/Ho_Chi_Minh')::date)::text) end
+      || jsonb_build_object('einvoice_series', private.einvoice_series((now() at time zone 'Asia/Ho_Chi_Minh')::date))
       || case when private.einvoice_vat_next_on((now() at time zone 'Asia/Ho_Chi_Minh')::date)
-              then '{"einvoice_vat_next": null, "einvoice_vat_next_from": null}'::jsonb else '{}'::jsonb end,
+              then '{"einvoice_vat_next": null, "einvoice_vat_next_from": null, "einvoice_series_next": null}'::jsonb else '{}'::jsonb end,
     'eligible', coalesce((
       select jsonb_agg(x order by x.day desc, x.group_key)
         from (
