@@ -1,10 +1,8 @@
 import 'server-only'
-import { getWaiveRequests } from '@/features/dispatch/server'
 import { createClient } from '@/lib/supabase/server'
 import { todayVn } from '@/shared/lib/today-vn'
-import type { Bank } from '../domain/receipt'
 import type { QuickSaleData } from '../domain/types'
-import { mapOvertimeDone, mapOvertimeDue } from '../schemas'
+import { getOvertimeData } from './overtime'
 
 type RouteRow = { code: string; name: string; price: number; duration_min: number | null }
 type RunningRow = {
@@ -28,20 +26,7 @@ type WaitingRow = {
 export async function getQuickSaleData(): Promise<QuickSaleData> {
   const supabase = await createClient()
   const day = todayVn()
-  const [
-    routes,
-    running,
-    waiting,
-    ready,
-    queue,
-    ctvs,
-    settings,
-    unprintedRes,
-    otDue,
-    otDone,
-    otRates,
-    waiveRequests,
-  ] = await Promise.all([
+  const [routes, running, waiting, ready, queue, ctvs, unprintedRes, overtime] = await Promise.all([
     supabase.from('routes').select('code,name,price,duration_min').eq('active', true).order('code'),
     supabase
       .from('orders')
@@ -63,25 +48,13 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       .eq('active', true)
       .in('role', ['ctv', 'kinh_doanh'])
       .order('code'),
-    supabase.from('app_settings').select('key,value').in('key', ['bank_code', 'bank_acc', 'bank_name']),
     supabase.rpc('tickets_unprinted'),
-    supabase.rpc('ot_pending'),
-    supabase.rpc('ot_collected_today'),
-    supabase.from('overtime_rates').select('from_min,amount').order('from_min'),
-    getWaiveRequests(1),
+    getOvertimeData(),
   ])
 
   const routeRows = (routes.data ?? []) as RouteRow[]
   const routeByCode = new Map(routeRows.map((r) => [r.code, r]))
   const queueRows = (queue.data ?? []) as { staff_code: string; state: string; car_code: string | null }[]
-  const set = new Map(
-    ((settings.data ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]),
-  )
-  const bankCode = set.get('bank_code') ?? ''
-  const bankAcc = set.get('bank_acc') ?? ''
-  const bank: Bank | null =
-    bankCode && bankAcc ? { bankCode, bankAcc, bankName: set.get('bank_name') ?? '' } : null
-
   // Tên lái xe theo ngày: ưu tiên người đang giữ đơn; không có thì lấy người nhận xe đó trong ngày (driver_status)
   const carDriver = new Map(
     queueRows.filter((r) => r.car_code).map((r) => [r.car_code as string, r.staff_code]),
@@ -152,7 +125,7 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       code: c.code,
       name: c.full_name,
     })),
-    bank,
+    ...overtime,
     unprinted: (
       (unprintedRes.data ?? []) as {
         code: string
@@ -167,13 +140,6 @@ export async function getQuickSaleData(): Promise<QuickSaleData> {
       routeName: u.route_name ?? '',
       guests: u.guests,
       status: u.status,
-    })),
-    overtimeDue: mapOvertimeDue(otDue.data),
-    overtimeDone: mapOvertimeDone(otDone.data),
-    waiveRequests,
-    overtimeRates: ((otRates.data ?? []) as { from_min: number; amount: number }[]).map((r) => ({
-      fromMin: r.from_min,
-      amount: r.amount,
     })),
   }
 }

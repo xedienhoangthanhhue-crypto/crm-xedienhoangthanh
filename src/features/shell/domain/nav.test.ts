@@ -36,6 +36,7 @@ describe('sidebar theo quyền', () => {
   it('quầy bán vé thấy Bán nhanh, Lái xe (sắp hàng), Bán vé, Điều xe, Đội xe, Đối soát, Khách CTV; không thấy Nhân sự', () => {
     expect(keys(BAN_VE)).toEqual([
       'quick',
+      'overtime',
       'waitlist',
       'drivers',
       'dashboard',
@@ -73,6 +74,7 @@ describe('sidebar theo quyền', () => {
   it('thứ tự các mục giữ như sidebar legacy', () => {
     expect(NAV_ITEMS.map((i) => i.key)).toEqual([
       'quick',
+      'overtime',
       'waitlist',
       'drivers',
       'dashboard',

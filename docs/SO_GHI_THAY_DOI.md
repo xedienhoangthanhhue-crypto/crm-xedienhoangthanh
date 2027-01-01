@@ -974,4 +974,5 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Vé bù giờ đã thu: dễ thấy, in lại được mọi ngày (01/01/2027)
 - Bán vé: đơn có bù giờ hiện khung riêng (số phút, tiền, đã thu / chưa thu, số hóa đơn) và nút "In vé bù giờ"; dòng tiền tách "vé + bù giờ = tổng".
 - Bán nhanh, khung BÙ GIỜ: dòng đầu ghi đã thu mấy vé; mở khung là thấy ngay danh sách đã thu kèm nút In lại.
+- Mục "Bù giờ" riêng (/bu-gio) ở cột trái cho ai có quyền thu tiền: cần thu, đã thu, in lại, bảng giá. Khung ở Bán nhanh vẫn giữ.
 - Chỉ đọc dữ liệu sẵn có, không có migration.

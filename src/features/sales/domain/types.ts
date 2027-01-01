@@ -63,6 +63,11 @@ export type OvertimeDone = {
   /** Hóa đơn vé đã gồm bù giờ nên không cần hóa đơn riêng */
   inTicketInvoice: boolean
 }
+/** Dữ liệu bù giờ hôm nay, dùng chung cho màn Bù giờ và khung ở Bán nhanh */
+export type OvertimeData = Pick<
+  QuickSaleData,
+  'bank' | 'overtimeDue' | 'overtimeDone' | 'overtimeRates' | 'waiveRequests'
+>
 export type CtvOption = { code: string; name: string }
 
 export type QuickSaleData = {

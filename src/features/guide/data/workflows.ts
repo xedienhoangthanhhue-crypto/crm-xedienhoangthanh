@@ -309,7 +309,8 @@ export const workflows: WorkflowDiagram[] = [
         details: [
           "Chọn 'Tiền mặt' hoặc 'Chuyển khoản' (khách quét mã công ty), xem đúng quầy đang thu.",
           "Cầm đủ tiền rồi mới bấm '✅ ĐÃ THU TIỀN & IN VÉ BÙ GIỜ'. Máy lưu, xuất hóa đơn riêng rồi in vé.",
-          "In hỏng hoặc hết giấy: mở khung BÙ GIỜ, mục 'ĐÃ THU HÔM NAY' → 'In lại'.",
+          "Có mục 'Bù giờ' riêng ở cột bên trái: xe cần thu ở trên, vé đã thu ở dưới. Thu ở đó hay ở Bán nhanh đều như nhau.",
+          "In hỏng hoặc hết giấy: vào 'Bù giờ', mục 'ĐÃ THU HÔM NAY' → 'In lại'.",
           "Vé bù giờ ngày trước: vào '2. Bán vé', tìm đơn rồi bấm 'In vé bù giờ'.",
           'Khoản của ngày trước chưa thu: xử lý ở Đối soát.',
         ],

@@ -2,6 +2,7 @@ import type { PermissionKey } from '@/shared/auth/permission-keys'
 
 export type ViewKey =
   | 'quick'
+  | 'overtime'
   | 'waitlist'
   | 'drivers'
   | 'dashboard'
@@ -55,6 +56,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'zap',
     group: 'top',
     anyOf: ['ticket.sell'],
+  },
+  {
+    key: 'overtime',
+    href: '/bu-gio',
+    label: 'Bù giờ',
+    emoji: '⏱️',
+    group: 'top',
+    anyOf: ['finance.mark_paid'],
   },
   {
     key: 'waitlist',
@@ -206,6 +215,11 @@ export const VIEW_META: Record<ViewKey, { badge: string; title: string; subtitle
     badge: 'Quầy vé',
     title: 'Bán nhanh',
     subtitle: 'Chọn số khách → gói → thanh toán → BÁN. Lái xe quét QR trên vé để nhận chuyến',
+  },
+  overtime: {
+    badge: 'Quầy vé',
+    title: 'Bù giờ',
+    subtitle: 'Xe trễ giờ cần thu tiền, vé bù giờ đã thu hôm nay và in lại',
   },
   shift: {
     badge: 'Quản lý xe',

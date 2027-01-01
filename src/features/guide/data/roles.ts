@@ -3,6 +3,7 @@ import type { RoleGuide } from '../types'
 /** `key` trùng khoá vai trò trong DB. Màn hình liệt kê đúng theo quyền mặc định của vai trò (test kiểm). */
 const R = {
   quick: { path: '/ban-nhanh', label: 'Bán nhanh (Quầy)', desc: 'Bán vé, in vé, xem xe đang chạy' },
+  overtime: { path: '/bu-gio', label: 'Bù giờ', desc: 'Thu tiền xe trễ giờ, in lại vé bù giờ' },
   drivers: { path: '/lai-xe', label: 'Lái xe & Hàng lượt', desc: 'Ca lái, hàng sẵn sàng, nhật ký lái xe' },
   dashboard: { path: '/tong-quan', label: 'Tổng quan', desc: 'Doanh thu, khách, hàng chờ, cảnh báo' },
   ticketing: { path: '/ban-ve', label: 'Bán vé', desc: 'Danh sách đơn, tra cứu, đổi / hủy, ảnh' },
@@ -34,6 +35,7 @@ export const roles: RoleGuide[] = [
     ],
     allowedRoutes: [
       R.quick,
+      R.overtime,
       R.waitlist,
       R.dashboard,
       R.ticketing,
@@ -199,6 +201,8 @@ export const roles: RoleGuide[] = [
     ],
     allowedRoutes: [
       R.quick,
+      R.overtime,
+      R.overtime,
       R.waitlist,
       R.dashboard,
       R.ticketing,

@@ -42,6 +42,7 @@ export function OvertimeCollectPanel({
   bank,
   requests,
   canAsk,
+  page = false,
 }: {
   due: OvertimeDue[]
   done: OvertimeDone[]
@@ -49,6 +50,8 @@ export function OvertimeCollectPanel({
   bank: Bank | null
   requests: WaiveRequest[]
   canAsk: boolean
+  /** true = màn Bù giờ riêng: danh sách nằm thẳng trên trang, hộp thoại chỉ mở lúc thu */
+  page?: boolean
 }) {
   const done = collected.filter((d) => d.todayTrip)
   const old = collected.filter((d) => !d.todayTrip)
@@ -239,82 +242,188 @@ export function OvertimeCollectPanel({
     />
   )
 
-  return (
-    <div data-no-sell-key className="mt-2">
-      <div
-        className={`rounded-xl border-2 border-dashed ${hot ? 'border-rose-500 bg-rose-50/60' : 'border-amber-400 bg-amber-50/60'}`}
-      >
+  const listView = (
+    <div className="space-y-3 text-sm">
+      <div>
+        <div className="text-xs font-bold text-slate-500 mb-1.5">CẦN THU ({shown.length})</div>
+        {shown.length === 0 && (
+          <p className="p-3 rounded-xl bg-slate-50 text-xs text-slate-600">
+            Chưa có xe nào{level === null ? '' : ' trễ mức này'}. Nhắc lái xe bấm TRẢ KHÁCH, xe sẽ tự hiện ở
+            đây rồi mới thu.
+          </p>
+        )}
+        <div className="space-y-2">
+          {shown.map((r) => (
+            <div
+              key={r.code}
+              className="flex items-center gap-3 p-3 rounded-xl border border-rose-300 bg-rose-50"
+            >
+              <div className="flex-1 min-w-0 text-xs text-slate-600">
+                <div className="font-extrabold text-sm text-slate-900">
+                  Xe {r.cars || '—'}
+                  {r.drivers ? ` · ${r.drivers}` : ''}
+                </div>
+                <div className="font-bold text-rose-700">
+                  Trễ {r.minutes} phút · tính {r.billedMin} phút
+                </div>
+                <div className="truncate">
+                  {r.code} · về lúc {formatTimeDate(r.endedAt).split(' ')[0]}
+                </div>
+              </div>
+              {r.pendingApproval ? (
+                <div className="text-center text-xs font-bold text-amber-800">
+                  ⏳ Chờ {WAIVE_APPROVER} duyệt
+                  {canAsk && (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => withdraw(r)}
+                      className="mt-1.5 block w-full min-h-11 px-2.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 disabled:opacity-60"
+                    >
+                      Khách trả tiền, thu luôn
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => pick(r)}
+                  className="px-3 py-3 rounded-xl bg-emerald-600 text-white text-sm font-extrabold whitespace-nowrap disabled:opacity-60"
+                >
+                  THU {formatVnd(r.amount)}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      {level !== null && (
         <button
           type="button"
-          aria-expanded={expanded}
-          onClick={() => setManual({ count: due.length, open: !expanded })}
-          className="w-full flex items-center gap-2 px-3 py-2.5 text-left"
+          onClick={() => setLevel(null)}
+          className="w-full py-2 text-xs font-bold text-slate-600 underline"
         >
-          <span className="flex-1 min-w-0 text-xs font-bold">
-            <span className="font-extrabold text-slate-900">⏱️ BÙ GIỜ</span>
-            <span className={hot ? 'text-rose-700' : 'text-slate-600'}>
-              {' · '}
-              {payable.length > 0
-                ? `${payable.length} xe cần thu · ${formatVnd(total)}`
-                : waiting === 0 && 'Chưa có xe nào cần thu'}
-              {payable.length > 0 && waiting > 0 && ' · '}
-              {waiting > 0 && `${waiting} xe chờ trả lời xin hủy`}
-            </span>
-            {done.length > 0 && (
-              <span className="block text-emerald-800">
-                ✅ Đã thu hôm nay {done.length} vé · {formatVnd(done.reduce((s, d) => s + d.amount, 0))}
-              </span>
-            )}
-            {noInvoice > 0 && (
-              <span className="block text-rose-700">⚠️ {noInvoice} khoản chưa có hóa đơn</span>
-            )}
-          </span>
-          <span className="text-xs font-bold whitespace-nowrap text-slate-700">
-            {expanded ? 'Thu gọn ▲' : 'Mở ▼'}
-          </span>
+          Xem tất cả xe trễ giờ hôm nay
         </button>
-        {expanded && (
-          <div className="px-3 pb-3">
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {rates.map((r, i) => {
-                const cars = due.filter((d) => overtimeLevel(rates, d.minutes) === r.fromMin)
-                const on = cars.length > 0
-                return (
-                  <button
-                    key={r.fromMin}
-                    type="button"
-                    onClick={() => openLevel(r.fromMin)}
-                    className={`p-2.5 rounded-xl border-2 text-left bg-white ${on ? 'border-rose-600 ring-2 ring-rose-300' : 'border-amber-200 hover:border-amber-500'}`}
-                  >
-                    <div className="text-xs font-bold text-slate-900 leading-tight">
-                      (Bù giờ) {rangeLabel(rates, i)}
-                    </div>
-                    <div className={`text-sm font-extrabold mt-1 ${on ? 'text-rose-700' : 'text-amber-800'}`}>
-                      {formatVnd(r.amount)}
-                    </div>
-                    {on && (
-                      <div className="text-[11px] font-bold text-rose-700">
-                        👉 Xe {cars.map((d) => d.cars || '—').join(', ')}
-                      </div>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-            {done.length > 0 && <div className="mt-3">{doneList}</div>}
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="mt-2 w-full px-3 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700"
-            >
-              Xem tất cả
-            </button>
+      )}
+      {level === null && <OvertimeAnswers requests={requests} />}
+      {level === null && doneList}
+      {level === null && old.length > 0 && (
+        <p className="p-2 rounded-lg bg-slate-50 text-[11px] text-slate-600">
+          Ngoài ra có {old.length} khoản của chuyến ngày trước, hôm nay mới ghi nhận (
+          {formatVnd(old.reduce((s, d) => s + d.amount, 0))}). Kế toán xử lý, quầy không cần bấm gì.
+        </p>
+      )}
+      {level === null && rates.length > 0 && (
+        <div>
+          <div className="text-xs font-bold text-slate-500 mb-1.5">BẢNG GIÁ (mỗi xe)</div>
+          <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
+            {rates.map((r, i) => {
+              const next = rates[i + 1]
+              return (
+                <div key={r.fromMin} className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-600">
+                    {next ? `Trễ ${r.fromMin}–${next.fromMin - 1}'` : `Trễ từ ${r.fromMin}'`}
+                  </div>
+                  <div className="font-extrabold text-slate-900">{formatVnd(r.amount)}</div>
+                </div>
+              )
+            })}
           </div>
-        )}
-      </div>
+          {rates[0] && (
+            <p className="mt-1.5 text-[11px] text-slate-500">
+              Trễ tới {rates[0].fromMin - 1} phút không thu. Quầy không tự miễn; bất khả kháng thì bấm vào xe,
+              chọn gửi {WAIVE_APPROVER} duyệt hủy.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <div data-no-sell-key className={page ? '' : 'mt-2'}>
+      {page ? (
+        <div className="bg-white rounded-xl border border-slate-200 p-4">{listView}</div>
+      ) : (
+        <div
+          className={`rounded-xl border-2 border-dashed ${hot ? 'border-rose-500 bg-rose-50/60' : 'border-amber-400 bg-amber-50/60'}`}
+        >
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setManual({ count: due.length, open: !expanded })}
+            className="w-full flex items-center gap-2 px-3 py-2.5 text-left"
+          >
+            <span className="flex-1 min-w-0 text-xs font-bold">
+              <span className="font-extrabold text-slate-900">⏱️ BÙ GIỜ</span>
+              <span className={hot ? 'text-rose-700' : 'text-slate-600'}>
+                {' · '}
+                {payable.length > 0
+                  ? `${payable.length} xe cần thu · ${formatVnd(total)}`
+                  : waiting === 0 && 'Chưa có xe nào cần thu'}
+                {payable.length > 0 && waiting > 0 && ' · '}
+                {waiting > 0 && `${waiting} xe chờ trả lời xin hủy`}
+              </span>
+              {done.length > 0 && (
+                <span className="block text-emerald-800">
+                  ✅ Đã thu hôm nay {done.length} vé · {formatVnd(done.reduce((s, d) => s + d.amount, 0))}
+                </span>
+              )}
+              {noInvoice > 0 && (
+                <span className="block text-rose-700">⚠️ {noInvoice} khoản chưa có hóa đơn</span>
+              )}
+            </span>
+            <span className="text-xs font-bold whitespace-nowrap text-slate-700">
+              {expanded ? 'Thu gọn ▲' : 'Mở ▼'}
+            </span>
+          </button>
+          {expanded && (
+            <div className="px-3 pb-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                {rates.map((r, i) => {
+                  const cars = due.filter((d) => overtimeLevel(rates, d.minutes) === r.fromMin)
+                  const on = cars.length > 0
+                  return (
+                    <button
+                      key={r.fromMin}
+                      type="button"
+                      onClick={() => openLevel(r.fromMin)}
+                      className={`p-2.5 rounded-xl border-2 text-left bg-white ${on ? 'border-rose-600 ring-2 ring-rose-300' : 'border-amber-200 hover:border-amber-500'}`}
+                    >
+                      <div className="text-xs font-bold text-slate-900 leading-tight">
+                        (Bù giờ) {rangeLabel(rates, i)}
+                      </div>
+                      <div
+                        className={`text-sm font-extrabold mt-1 ${on ? 'text-rose-700' : 'text-amber-800'}`}
+                      >
+                        {formatVnd(r.amount)}
+                      </div>
+                      {on && (
+                        <div className="text-[11px] font-bold text-rose-700">
+                          👉 Xe {cars.map((d) => d.cars || '—').join(', ')}
+                        </div>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+              {done.length > 0 && <div className="mt-3">{doneList}</div>}
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="mt-2 w-full px-3 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700"
+              >
+                Xem tất cả
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       <Modal
-        open={open}
+        open={page ? target !== null : open}
         onClose={close}
         title={
           target
@@ -455,103 +564,7 @@ export function OvertimeCollectPanel({
             </button>
           </div>
         ) : (
-          <div className="space-y-3 text-sm">
-            <div>
-              <div className="text-xs font-bold text-slate-500 mb-1.5">CẦN THU ({shown.length})</div>
-              {shown.length === 0 && (
-                <p className="p-3 rounded-xl bg-slate-50 text-xs text-slate-600">
-                  Chưa có xe nào{level === null ? '' : ' trễ mức này'}. Nhắc lái xe bấm TRẢ KHÁCH, xe sẽ tự
-                  hiện ở đây rồi mới thu.
-                </p>
-              )}
-              <div className="space-y-2">
-                {shown.map((r) => (
-                  <div
-                    key={r.code}
-                    className="flex items-center gap-3 p-3 rounded-xl border border-rose-300 bg-rose-50"
-                  >
-                    <div className="flex-1 min-w-0 text-xs text-slate-600">
-                      <div className="font-extrabold text-sm text-slate-900">
-                        Xe {r.cars || '—'}
-                        {r.drivers ? ` · ${r.drivers}` : ''}
-                      </div>
-                      <div className="font-bold text-rose-700">
-                        Trễ {r.minutes} phút · tính {r.billedMin} phút
-                      </div>
-                      <div className="truncate">
-                        {r.code} · về lúc {formatTimeDate(r.endedAt).split(' ')[0]}
-                      </div>
-                    </div>
-                    {r.pendingApproval ? (
-                      <div className="text-center text-xs font-bold text-amber-800">
-                        ⏳ Chờ {WAIVE_APPROVER} duyệt
-                        {canAsk && (
-                          <button
-                            type="button"
-                            disabled={pending}
-                            onClick={() => withdraw(r)}
-                            className="mt-1.5 block w-full min-h-11 px-2.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 disabled:opacity-60"
-                          >
-                            Khách trả tiền, thu luôn
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() => pick(r)}
-                        className="px-3 py-3 rounded-xl bg-emerald-600 text-white text-sm font-extrabold whitespace-nowrap disabled:opacity-60"
-                      >
-                        THU {formatVnd(r.amount)}
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-            {level !== null && (
-              <button
-                type="button"
-                onClick={() => setLevel(null)}
-                className="w-full py-2 text-xs font-bold text-slate-600 underline"
-              >
-                Xem tất cả xe trễ giờ hôm nay
-              </button>
-            )}
-            {level === null && <OvertimeAnswers requests={requests} />}
-            {level === null && doneList}
-            {level === null && old.length > 0 && (
-              <p className="p-2 rounded-lg bg-slate-50 text-[11px] text-slate-600">
-                Ngoài ra có {old.length} khoản của chuyến ngày trước, hôm nay mới ghi nhận (
-                {formatVnd(old.reduce((s, d) => s + d.amount, 0))}). Kế toán xử lý, quầy không cần bấm gì.
-              </p>
-            )}
-            {level === null && rates.length > 0 && (
-              <div>
-                <div className="text-xs font-bold text-slate-500 mb-1.5">BẢNG GIÁ (mỗi xe)</div>
-                <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
-                  {rates.map((r, i) => {
-                    const next = rates[i + 1]
-                    return (
-                      <div key={r.fromMin} className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="text-slate-600">
-                          {next ? `Trễ ${r.fromMin}–${next.fromMin - 1}'` : `Trễ từ ${r.fromMin}'`}
-                        </div>
-                        <div className="font-extrabold text-slate-900">{formatVnd(r.amount)}</div>
-                      </div>
-                    )
-                  })}
-                </div>
-                {rates[0] && (
-                  <p className="mt-1.5 text-[11px] text-slate-500">
-                    Trễ tới {rates[0].fromMin - 1} phút không thu. Quầy không tự miễn; bất khả kháng thì bấm
-                    vào xe, chọn gửi {WAIVE_APPROVER} duyệt hủy.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+          listView
         )}
       </Modal>
     </div>
