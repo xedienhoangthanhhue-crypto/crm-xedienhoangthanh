@@ -1,38 +1,55 @@
 'use client'
 
-import { MAX_WAIT_CARS } from '../domain/waitlist'
+import { guestsForCars, MAX_WAIT_CARS } from '../domain/waitlist'
 
-/** Ô chọn số xe khách cần (mỗi xe 7 khách), bấm nhanh 1–4 hoặc gõ số. */
+const btn =
+  'size-14 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-3xl font-bold disabled:opacity-40'
+
+/** Ô chọn số xe, nút − / + giống màn Bán nhanh (chủ yêu cầu 01/01/2027). Mỗi xe 7 khách. */
 export function CarsField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const n = Number(value) || 0
+  const set = (v: number) => onChange(String(Math.min(MAX_WAIT_CARS, Math.max(1, v))))
   return (
     <div>
       <label htmlFor="wl-cars" className="block text-xs font-bold text-slate-600">
-        Số xe <span className="font-normal text-slate-500">(mỗi xe 7 khách)</span>
+        Số xe
       </label>
-      <div className="mt-1 flex gap-1.5">
+      <div className="mt-1 flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Giảm số xe"
+          disabled={n <= 1}
+          onClick={() => set(n - 1)}
+          className={btn}
+        >
+          −
+        </button>
         <input
           id="wl-cars"
           inputMode="numeric"
           value={value}
           onChange={(e) => {
             const d = e.target.value.replace(/\D/g, '').slice(0, 2)
-            onChange(Number(d) > MAX_WAIT_CARS ? String(MAX_WAIT_CARS) : d)
+            onChange(d === '' ? '' : String(Math.min(MAX_WAIT_CARS, Number(d))))
           }}
-          className="w-16 px-2 py-2 rounded-lg border-2 border-imperial-600 text-center text-xl font-extrabold"
+          onBlur={() => set(n)}
+          className="w-16 h-14 text-center text-3xl font-extrabold rounded-xl border-2 border-imperial-600"
         />
-        {[1, 2, 3, 4].map((n) => (
-          <button
-            key={n}
-            type="button"
-            aria-label={`${n} xe`}
-            aria-pressed={value === String(n)}
-            onClick={() => onChange(String(n))}
-            className={`flex-1 min-h-11 rounded-lg border font-bold ${value === String(n) ? 'border-imperial-700 bg-purple-50 text-imperial-800' : 'border-slate-300 text-slate-700'}`}
-          >
-            {n}
-          </button>
-        ))}
+        <button
+          type="button"
+          aria-label="Tăng số xe"
+          disabled={n >= MAX_WAIT_CARS}
+          onClick={() => set(n + 1)}
+          className={btn}
+        >
+          +
+        </button>
+        <div className="text-sm whitespace-nowrap">
+          → <b className="text-imperial-700 text-lg">{n} xe</b>
+          <div className="text-xs text-slate-500">{guestsForCars(n)} khách</div>
+        </div>
       </div>
+      <p className="text-[11px] text-slate-500 mt-1">Mỗi xe tính 7 khách.</p>
     </div>
   )
 }
