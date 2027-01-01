@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Portal } from '@/shared/ui/portal'
-import { clockText, PHOTO_MAX_EDGE, photoStamp, scaleToFit } from '../domain/driver'
+import { clockText, PHOTO_MAX_EDGE, PHOTO_QUALITY, photoStamp, scaleToFit } from '../domain/driver'
 
 type Props = {
   orderCode: string
@@ -19,7 +19,7 @@ type Props = {
   onSend: (blob: Blob) => void
 }
 
-/** Vẽ ảnh + đóng dấu "mã đơn · lái xe · xe · ngày giờ", nén cạnh dài 1280 px JPEG q0.7. */
+/** Vẽ ảnh + đóng dấu "mã đơn · lái xe · xe · ngày giờ", nén cạnh dài PHOTO_MAX_EDGE, JPEG PHOTO_QUALITY. */
 async function stampToBlob(
   source: CanvasImageSource,
   srcW: number,
@@ -43,7 +43,7 @@ async function stampToBlob(
   g.fillRect(0, height - fs * 1.8, width, fs * 1.8)
   g.fillStyle = '#fff'
   g.fillText(text, fs * 0.5, height - fs * 0.55)
-  return new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.7))
+  return new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', PHOTO_QUALITY))
 }
 
 /**

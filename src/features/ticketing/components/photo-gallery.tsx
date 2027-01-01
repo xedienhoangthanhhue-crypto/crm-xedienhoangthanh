@@ -1,6 +1,3 @@
-'use client'
-
-import { useState } from 'react'
 import { formatTime } from '@/shared/lib/format-datetime'
 import type { GalleryItem, Punctuality } from '../domain/ticketing'
 
@@ -10,24 +7,12 @@ const PUNCTUAL_TONE: Record<Punctuality['kind'], string> = {
   khong_tinh: 'bg-slate-100 text-slate-600',
 }
 
-/** 📷 Kho ảnh trả khách theo ngày: chỉ xem, không đổi số liệu; đơn Hủy đã bị bỏ ở máy chủ. Ảnh chỉ tải khi bấm (đỡ tốn lưu lượng, 27/12/2026). */
+/** 📷 Kho ảnh trả khách theo ngày: chỉ xem, không đổi số liệu; đơn Hủy đã bị bỏ ở máy chủ. Ảnh hiện sẵn (chủ chốt 01/01/2027, đã có gói Supabase Pro); kéo tới đâu tải tới đó, trình duyệt giữ 1 ngày. */
 export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }) {
-  const [all, setAll] = useState(false)
-  const [shown, setShown] = useState<string[]>([])
-  const hasPhoto = rows.some((r) => r.photos[0])
   return (
     <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <h3 className="text-sm font-bold text-slate-900 mr-auto">📷 Kho ảnh trả khách</h3>
-        {hasPhoto && !all && (
-          <button
-            type="button"
-            onClick={() => setAll(true)}
-            className="px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold"
-          >
-            Hiện tất cả ảnh
-          </button>
-        )}
         <form method="get" className="flex items-center gap-2 text-xs">
           <label htmlFor="gallery-day" className="text-slate-500">
             Ngày
@@ -57,7 +42,7 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
               className="flex flex-col p-1 md:p-2 border-r-2 border-b-2 border-slate-400 text-[11px]"
             >
               <div className="grid grid-cols-2 rounded-lg overflow-hidden">
-                <dl className="h-28 p-1 flex flex-col gap-1 bg-amber-50">
+                <dl className="h-40 p-1 flex flex-col gap-1 bg-amber-50">
                   <div className="flex justify-center gap-1 whitespace-nowrap text-[10px] leading-4 text-slate-600">
                     <dt>Xuất vé</dt>
                     <dd className="font-bold">{formatTime(r.soldAt) || '—'}</dd>
@@ -78,33 +63,21 @@ export function PhotoGallery({ day, rows }: { day: string; rows: GalleryItem[] }
                     </div>
                   ))}
                 </dl>
-                {r.photos[0] && !all && !shown.includes(r.code) ? (
-                  <button
-                    type="button"
-                    aria-label={`Xem ảnh khách xuống xe ${r.code}`}
-                    onClick={() => setShown((s) => [...s, r.code])}
-                    className="h-28 flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-700 font-bold hover:bg-slate-200"
-                  >
-                    <span aria-hidden="true" className="text-2xl">
-                      📷
-                    </span>
-                    Xem ảnh
-                  </button>
-                ) : r.photos[0] ? (
+                {r.photos[0] ? (
                   <a href={r.photos[0]} target="_blank" rel="noreferrer" className="relative block">
                     {/* biome-ignore lint/performance/noImgElement: ảnh riêng tư, trình duyệt giữ 1 ngày */}
                     <img
                       src={r.photos[0]}
                       alt={`Khách xuống xe ${r.code}`}
                       loading="lazy"
-                      className="h-28 w-full object-cover"
+                      className="h-40 w-full object-cover"
                     />
                     <span className="absolute left-0 bottom-0 bg-black/60 text-white px-1 text-[10px] whitespace-nowrap">
                       📷 Xuống xe
                     </span>
                   </a>
                 ) : (
-                  <div className="h-28 flex items-center justify-center bg-slate-50 text-slate-500 text-center px-1">
+                  <div className="h-40 flex items-center justify-center bg-slate-50 text-slate-500 text-center px-1">
                     Thiếu ảnh xuống xe
                   </div>
                 )}

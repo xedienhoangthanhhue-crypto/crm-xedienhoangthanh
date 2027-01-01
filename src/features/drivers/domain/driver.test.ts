@@ -101,8 +101,8 @@ describe('ảnh trả khách', () => {
   it('dấu chữ trên ảnh', () => {
     expect(photoStamp('HD-1', 'NS-14', '07', t)).toBe('HD-1 · NS-14 · xe 07 · 03/12/2026 10:04:05')
   })
-  it('nén về cạnh dài 1280', () => {
-    expect(scaleToFit(1920, 1080)).toEqual({ width: 1280, height: 720 })
+  it('nén về cạnh dài 1600', () => {
+    expect(scaleToFit(1920, 1080)).toEqual({ width: 1600, height: 900 })
     expect(scaleToFit(800, 600)).toEqual({ width: 800, height: 600 })
   })
 })

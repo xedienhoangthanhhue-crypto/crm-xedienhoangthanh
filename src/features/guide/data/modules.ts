@@ -96,9 +96,9 @@ export const modules: ModuleGuide[] = [
         description: 'Bằng chứng khi khách khiếu nại.',
         howTo: [
           "Bấm '📷 Ảnh vé & ảnh trả khách' ở đơn.",
-          "Xem cả ngày ở '📷 Kho ảnh trả khách': bấm 'Xem ảnh' ở từng chuyến hoặc 'Hiện tất cả ảnh'.",
+          "Xem cả ngày ở '📷 Kho ảnh trả khách': ảnh hiện sẵn, bấm vào ảnh để xem lớn.",
         ],
-        tips: 'Link xem ảnh chỉ có hiệu lực vài phút.',
+        tips: 'Phải đăng nhập CRM mới mở được ảnh.',
         shots: [SHOTS.bvAnh],
       },
     ],

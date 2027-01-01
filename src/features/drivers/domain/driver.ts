@@ -146,8 +146,9 @@ export function clockText(now: Date): string {
   return `${p.d}/${p.mo}/${p.y} · ${p.h}:${p.mi}:${p.s}`
 }
 
-/** Cạnh dài tối đa của ảnh sau khi nén (legacy: 1280 px). */
-export const PHOTO_MAX_EDGE = 1280
+/** Cạnh dài tối đa của ảnh sau khi nén (chủ cho ảnh rõ hơn 01/01/2027; trước đó 1280 px, chất lượng 0.7). Kho ảnh nhận tối đa 3 MB. */
+export const PHOTO_MAX_EDGE = 1600
+export const PHOTO_QUALITY = 0.8
 export function scaleToFit(
   w: number,
   h: number,
