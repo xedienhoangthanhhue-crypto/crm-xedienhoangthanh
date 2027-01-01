@@ -256,7 +256,7 @@ export const modules: ModuleGuide[] = [
         description: 'Các khoản còn treo.',
         howTo: [
           "'Hoàn tiền cho khách' → 'Đã hoàn'.",
-          "'Tiền bù giờ chưa thu' → 'Đã nhận tiền mặt' / 'Đã nhận CK'.",
+          "'Tiền bù giờ chưa thu' → 'Thu tiền…' → chọn cách trả → xác nhận (ra hóa đơn ngay; đã xuất tay bên Viettel thì đừng bấm).",
         ],
         shots: [SHOTS.ktHoanTien],
       },

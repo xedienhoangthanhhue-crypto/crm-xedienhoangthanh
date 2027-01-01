@@ -524,13 +524,17 @@ export function OvertimeCollectPanel({
                 ⚠️ {error}
               </p>
             )}
+            <p className="p-3 rounded-lg bg-rose-50 text-rose-800 text-xs font-bold">
+              ⚠️ Bấm xong là ra hóa đơn thuế ngay, không xóa được. Đã xuất tay bên Viettel rồi thì ĐỪNG bấm,
+              báo kế toán.
+            </p>
             <button
               type="button"
               disabled={pending}
               onClick={collect}
               className="w-full py-4 rounded-xl bg-emerald-600 text-white text-base font-extrabold disabled:opacity-60"
             >
-              {pending ? 'ĐANG LƯU…' : '✅ ĐÃ THU TIỀN & IN VÉ BÙ GIỜ'}
+              {pending ? 'ĐANG LƯU…' : '✅ ĐÃ THU TIỀN, XUẤT HÓA ĐƠN & IN VÉ'}
             </button>
             {canAsk && !requestOf(target.code) && (
               <button

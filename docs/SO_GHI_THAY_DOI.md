@@ -980,3 +980,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Hàng chờ: nhập số xe và tên, nhận ngay khách CTV (0140, 01/01/2027)
 - Ô "Số khách" đổi thành "Số xe" (số khách = số xe × 7, giống Bán nhanh); dòng chờ hiện số xe và tên, không hiện số khách.
 - Gõ đủ SĐT trùng khách CTV giữ chỗ hôm nay: hiện khung CTV nhanh hơn, và `waitlist_add` ghi luôn CTV + gói vào dòng chờ. Không có tên thì lấy tên CTV đã ghi.
+
+## Thu bù giờ: hỏi lại trước khi ra hóa đơn (01/01/2027)
+- Màn Đối soát, "Tiền bù giờ chưa thu": bỏ nút chạm một lần là thu và ra hóa đơn; nay bấm "Thu tiền…" mở hộp hỏi lại, phải chọn cách trả.
+- Cả hai nơi thu đều cảnh báo: ra hóa đơn thuế ngay, đã xuất tay bên Viettel thì đừng bấm. Danh sách đã thu có giờ thu.
+- Bảng giao dịch ở Đối soát ghi rõ "vé + bù giờ" dưới số tiền. Không có migration, không đổi cách tính tiền và cách xuất hóa đơn.

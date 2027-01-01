@@ -299,7 +299,14 @@ export function FinanceScreen({
                   <td className="p-2 font-mono">{o.code}</td>
                   <td className="p-2">{o.routeName}</td>
                   <td className="p-2">{o.method}</td>
-                  <td className="p-2 text-right font-semibold">{formatVnd(o.amount)}</td>
+                  <td className="p-2 text-right font-semibold">
+                    {formatVnd(o.amount)}
+                    {o.overtime > 0 && (
+                      <span className="block whitespace-nowrap text-[11px] font-normal text-slate-500">
+                        vé {formatVnd(o.amount - o.overtime)} + bù giờ {formatVnd(o.overtime)}
+                      </span>
+                    )}
+                  </td>
                   <td className="p-2">
                     {o.reconciled ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-300">

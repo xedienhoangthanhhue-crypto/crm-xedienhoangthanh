@@ -1,5 +1,6 @@
 'use client'
 
+import { formatTime } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import type { OvertimeDone } from '../domain/types'
 
@@ -33,7 +34,9 @@ export function OvertimeDoneList({
               <span className="block text-slate-900">
                 Xe <b>{d.cars || '—'}</b> · <b>{formatVnd(d.amount)}</b>
               </span>
-              <span className="block text-slate-500">{d.code}</span>
+              <span className="block text-slate-500">
+                {d.code} · thu lúc {formatTime(d.at)}
+              </span>
               {missingInvoice(d) ? (
                 <span className="block font-bold text-rose-700">⚠️ CHƯA CÓ HÓA ĐƠN</span>
               ) : (
