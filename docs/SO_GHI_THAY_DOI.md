@@ -970,3 +970,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Chủ chốt: không giữ số cố định trong ngày nữa. Số hiện ở Hàng chờ, tivi, /luot, Bán nhanh = vị trí đang đứng (1, 2, 3…), người trước mua vé / hủy thì người sau lên một số.
 - Chỉ đổi phần hiển thị, `waitlist.seq` trong DB giữ nguyên để xếp thứ tự và tra nhật ký. Không có migration.
 - /luot ghim khách theo khoá cố định (giờ đăng ký + số DB) nên số dồn lên vẫn theo đúng người.
+
+## Vé bù giờ đã thu: dễ thấy, in lại được mọi ngày (01/01/2027)
+- Bán vé: đơn có bù giờ hiện khung riêng (số phút, tiền, đã thu / chưa thu, số hóa đơn) và nút "In vé bù giờ"; dòng tiền tách "vé + bù giờ = tổng".
+- Bán nhanh, khung BÙ GIỜ: dòng đầu ghi đã thu mấy vé; mở khung là thấy ngay danh sách đã thu kèm nút In lại.
+- Chỉ đọc dữ liệu sẵn có, không có migration.

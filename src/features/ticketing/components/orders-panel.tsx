@@ -28,6 +28,8 @@ import {
   STATUS_TONE,
 } from '../domain/ticketing'
 
+import { OvertimeLine } from './overtime-line'
+
 type Props = {
   orders: OrderItem[]
   filter: OrderFilter
@@ -407,10 +409,14 @@ export function OrdersPanel({
                 </div>
               )}
               <div className="mt-0.5 text-slate-500">
-                {formatVnd(o.amount)} · {o.paymentMethod || '—'} · {o.source || '—'}
+                {o.overtime
+                  ? `Vé ${formatVnd(o.amount - o.overtime.amount)} + bù giờ ${formatVnd(o.overtime.amount)} = ${formatVnd(o.amount)}`
+                  : formatVnd(o.amount)}{' '}
+                · {o.paymentMethod || '—'} · {o.source || '—'}
                 {o.ctvCode ? ` · CTV ${o.ctvCode}` : ''}
                 {o.counter ? ` · ${o.counter}` : ''}
               </div>
+              {o.overtime && <OvertimeLine code={o.code} overtime={o.overtime} />}
               <div className="mt-2 flex flex-wrap gap-2">
                 <button
                   type="button"

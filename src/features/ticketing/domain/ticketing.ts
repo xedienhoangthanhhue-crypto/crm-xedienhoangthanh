@@ -7,6 +7,15 @@ export const FILTERS: { value: OrderFilter; label: string }[] = [
   { value: 'tat_ca', label: 'Tất cả' },
 ]
 
+/** Bù giờ của đơn: đã thu thì có giờ thu, cách trả và số hóa đơn riêng. */
+export type OrderOvertime = {
+  minutes: number
+  amount: number
+  collected: boolean
+  method: string
+  invoiceNo: string
+}
+
 export type OrderItem = {
   code: string
   createdAt: string
@@ -30,6 +39,8 @@ export type OrderItem = {
   counter: string
   hasPhoto: boolean
   waiveStatus: string | null
+  /** null = đơn không có tiền bù giờ */
+  overtime: OrderOvertime | null
 }
 
 export type Punctuality = { kind: 'dung_gio' | 'tre' | 'khong_tinh'; label: string }

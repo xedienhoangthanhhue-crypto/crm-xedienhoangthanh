@@ -22,11 +22,11 @@ import type { Bank } from '../domain/receipt'
 import { COUNTER_KEY, COUNTERS, overtimeLevel, PAYMENTS, type Payment } from '../domain/sale'
 import type { OvertimeDone, OvertimeDue } from '../domain/types'
 import { OvertimeAnswers } from './overtime-answers'
+import { missingInvoice, OvertimeDoneList } from './overtime-done-list'
 
 type Counter = (typeof COUNTERS)[number]['value']
 const slipUrl = (code: string) => `/in/ve/${encodeURIComponent(code)}?mode=bugio&print=1`
 const POPUP = 'width=420,height=700'
-const missingInvoice = (d: OvertimeDone) => !d.invoiceNo && !d.inTicketInvoice
 
 /**
  * Khung "BÙ GIỜ" dưới các gói vé (chủ chốt 25/12/2026): mỗi mức trễ là một ô như ô vé, nằm khung riêng để khỏi nhầm.
@@ -230,6 +230,15 @@ export function OvertimeCollectPanel({
   const shown = level === null ? due : due.filter((d) => overtimeLevel(rates, d.minutes) === level)
   const levelIndex = rates.findIndex((r) => r.fromMin === level)
 
+  const doneList = (
+    <OvertimeDoneList
+      done={done}
+      pending={pending}
+      onRetry={retryInvoice}
+      onPrint={(code) => window.open(slipUrl(code), '_blank', POPUP)}
+    />
+  )
+
   return (
     <div data-no-sell-key className="mt-2">
       <div
@@ -251,6 +260,11 @@ export function OvertimeCollectPanel({
               {payable.length > 0 && waiting > 0 && ' · '}
               {waiting > 0 && `${waiting} xe chờ trả lời xin hủy`}
             </span>
+            {done.length > 0 && (
+              <span className="block text-emerald-800">
+                ✅ Đã thu hôm nay {done.length} vé · {formatVnd(done.reduce((s, d) => s + d.amount, 0))}
+              </span>
+            )}
             {noInvoice > 0 && (
               <span className="block text-rose-700">⚠️ {noInvoice} khoản chưa có hóa đơn</span>
             )}
@@ -287,12 +301,13 @@ export function OvertimeCollectPanel({
                 )
               })}
             </div>
+            {done.length > 0 && <div className="mt-3">{doneList}</div>}
             <button
               type="button"
               onClick={() => setOpen(true)}
               className="mt-2 w-full px-3 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700"
             >
-              Xem tất cả / In lại
+              Xem tất cả
             </button>
           </div>
         )}
@@ -505,52 +520,7 @@ export function OvertimeCollectPanel({
               </button>
             )}
             {level === null && <OvertimeAnswers requests={requests} />}
-            {level === null && done.length > 0 && (
-              <div>
-                <div className="text-xs font-bold text-slate-500 mb-1.5">
-                  ĐÃ THU HÔM NAY ({done.length}) · {formatVnd(done.reduce((s, d) => s + d.amount, 0))}
-                </div>
-                <div className="space-y-1.5">
-                  {done.map((d) => (
-                    <div
-                      key={d.code}
-                      className="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 text-xs"
-                    >
-                      <span className="flex-1 min-w-0">
-                        <span className="block">
-                          Xe {d.cars || '—'} · <b>{formatVnd(d.amount)}</b>
-                        </span>
-                        <span className="block text-slate-500">{d.code}</span>
-                        {missingInvoice(d) ? (
-                          <span className="block font-bold text-rose-700">⚠️ CHƯA CÓ HÓA ĐƠN</span>
-                        ) : (
-                          <span className="block text-slate-500">
-                            {d.invoiceNo ? `Hóa đơn ${d.invoiceNo}` : 'Đã gồm trong hóa đơn vé'}
-                          </span>
-                        )}
-                      </span>
-                      {missingInvoice(d) && d.canInvoice && (
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() => retryInvoice(d.code)}
-                          className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-bold disabled:opacity-60"
-                        >
-                          Xuất hóa đơn
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => window.open(slipUrl(d.code), '_blank', POPUP)}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold"
-                      >
-                        In lại
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            {level === null && doneList}
             {level === null && old.length > 0 && (
               <p className="p-2 rounded-lg bg-slate-50 text-[11px] text-slate-600">
                 Ngoài ra có {old.length} khoản của chuyến ngày trước, hôm nay mới ghi nhận (

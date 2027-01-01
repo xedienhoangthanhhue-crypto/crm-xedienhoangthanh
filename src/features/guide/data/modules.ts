@@ -78,7 +78,11 @@ export const modules: ModuleGuide[] = [
       {
         name: 'In vé / tạo đơn',
         description: 'In lại vé hoặc bán thêm ngay trong màn.',
-        howTo: ["Bấm '🖨️ In vé' ở dòng đơn.", "Bán mới: '➕ Tạo khách hàng & xuất vé'."],
+        howTo: [
+          "Bấm '🖨️ In vé' ở dòng đơn.",
+          "Đơn có bù giờ đã thu: bấm '🖨️ In vé bù giờ' ở khung xanh của đơn.",
+          "Bán mới: '➕ Tạo khách hàng & xuất vé'.",
+        ],
         shots: [SHOTS.bvInTao],
       },
       {

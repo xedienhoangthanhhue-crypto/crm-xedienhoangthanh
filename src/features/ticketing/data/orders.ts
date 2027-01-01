@@ -1,10 +1,12 @@
 import 'server-only'
+import { getTicketInvoice } from '@/features/einvoice/server'
 import { createClient } from '@/lib/supabase/server'
 import {
   driverNames,
   type GalleryItem,
   isPhotoPath,
   type OrderItem,
+  type OrderOvertime,
   photoUrls,
   punctuality,
   splitPhotos,
@@ -13,6 +15,49 @@ import { galleryPayload, type ListQuery, listQuery, mapGallery, mapOrders } from
 
 const BUCKET = 'tra-khach'
 const MAX_GALLERY = 60
+/** Tra số hóa đơn bù giờ cho tối đa chừng này đơn mỗi lần tải; đơn cũ hơn vẫn in được, số nằm trên vé in ra. */
+const MAX_OT_INVOICE = 30
+
+type OvertimeRow = {
+  code: string
+  overtime_min: number | null
+  overtime_amount: number
+  ot_received_at: string | null
+  ot_method: string | null
+}
+
+/** Tiền bù giờ của các đơn trong danh sách (đọc theo RLS của người xem). Không đọc được → danh sách vẫn hiện như cũ. */
+async function overtimeInfo(codes: string[]): Promise<Map<string, OrderOvertime>> {
+  if (codes.length === 0) return new Map()
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('orders')
+    .select('code,overtime_min,overtime_amount,ot_received_at,ot_method')
+    .in('code', codes)
+    .gt('overtime_amount', 0)
+    .order('created_at', { ascending: false })
+  const rows = (data ?? []) as OvertimeRow[]
+  const collected = rows.filter((r) => r.ot_received_at !== null).slice(0, MAX_OT_INVOICE)
+  const numbers = new Map(
+    await Promise.all(
+      collected.map(
+        async (r) => [r.code, (await getTicketInvoice(r.code, 'bu_gio'))?.invoiceNo ?? ''] as const,
+      ),
+    ),
+  )
+  return new Map(
+    rows.map((r) => [
+      r.code,
+      {
+        minutes: r.overtime_min ?? 0,
+        amount: r.overtime_amount,
+        collected: r.ot_received_at !== null,
+        method: r.ot_method ?? '',
+        invoiceNo: numbers.get(r.code) ?? '',
+      },
+    ]),
+  )
+}
 
 /** Danh sách đơn qua RPC (SĐT đã che). Lỗi quyền / mạng → null. */
 export async function getOrders(query: Partial<ListQuery>): Promise<OrderItem[] | null> {
@@ -27,7 +72,10 @@ export async function getOrders(query: Partial<ListQuery>): Promise<OrderItem[] 
     ...(q.data.q ? { p_q: q.data.q } : {}),
   })
   if (error) return null
-  return mapOrders(data)
+  const rows = mapOrders(data)
+  if (!rows) return null
+  const ot = await overtimeInfo(rows.map((r) => r.code))
+  return rows.map((r) => ({ ...r, overtime: ot.get(r.code) ?? null }))
 }
 
 /** Tải một ảnh từ kho riêng tư bằng phiên của người xem (RLS kho quyết định). Không được xem / không có → null. */

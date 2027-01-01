@@ -86,6 +86,7 @@ export function mapOrders(raw: unknown): OrderItem[] | null {
     counter: r.counter ?? '',
     hasPhoto: r.has_photo,
     waiveStatus: r.waive_status,
+    overtime: null,
   }))
 }
 
