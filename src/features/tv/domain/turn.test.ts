@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findMatches, freeCarsFor, nextUp } from './turn'
+import { findMatches, freeCarsFor, nextUp, pick, resolvePicked } from './turn'
 
 describe('lượt chờ tivi', () => {
   it('xe trống trừ vé đã mua đang chờ', () => {
@@ -15,6 +15,32 @@ describe('lượt chờ tivi', () => {
     expect([...nextUp(rows, 2)]).toEqual([2])
     expect([...nextUp(rows, 1)]).toEqual([])
     expect([...nextUp(rows, 3)]).toEqual([2, 3])
+  })
+})
+
+describe('số thứ tự tự dồn lên, khách đã chọn vẫn theo đúng người', () => {
+  const before = [
+    { seq: 1, key: 'a', last3: '268', mask: '0379***268' },
+    { seq: 2, key: 'b', last3: '907', mask: '0839***907' },
+    { seq: 3, key: 'c', last3: '', mask: '' },
+  ]
+  const after = [
+    { ...before[1], seq: 1, key: 'b', last3: '907', mask: '0839***907' },
+    { ...before[2], seq: 2, key: 'c', last3: '', mask: '' },
+  ]
+  it('gõ số 2, người số 1 đi rồi thì thành số 1, không nhảy sang người khác', () => {
+    const p = pick(before, '2')
+    expect(p).toEqual({ text: '2', key: 'b', byNumber: true })
+    expect(resolvePicked(after, p).map((r) => [r.key, r.seq])).toEqual([['b', 1]])
+  })
+  it('người đã mua vé thì không còn trong hàng, không lấy nhầm người mang số đó', () => {
+    expect(resolvePicked(after, pick(before, '1'))).toEqual([])
+  })
+  it('số gõ chưa có ai thì không tự nhận người sau này', () => {
+    expect(resolvePicked(before, pick([], '2'))).toEqual([])
+  })
+  it('gõ số điện thoại trước khi đăng ký thì vẫn ra khi đã vào hàng', () => {
+    expect(resolvePicked(before, pick([], '907')).map((r) => r.key)).toEqual(['b'])
   })
 })
 

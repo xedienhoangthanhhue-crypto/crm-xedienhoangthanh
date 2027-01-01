@@ -32,8 +32,7 @@ export function QueueLookup({ data }: { data: WaitData }) {
           className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm text-slate-900"
         >
           <div className="font-extrabold">
-            Khách số #{f.row.seq} ·{' '}
-            {f.position === 1 ? 'đứng ĐẦU hàng chờ' : `đứng thứ ${f.position} trong hàng chờ`}
+            {f.position === 1 ? 'Số 1 · đứng ĐẦU hàng chờ' : `Số ${f.position} trong hàng chờ`}
           </div>
           <div className="text-xs text-slate-700 mt-0.5">
             {f.row.phone || f.row.name || 'Khách không có SĐT'} · {f.row.guests} khách · {f.row.vehicles} xe ·

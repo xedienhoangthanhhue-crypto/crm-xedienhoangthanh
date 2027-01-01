@@ -24,6 +24,22 @@ export function nextUp(rows: readonly TurnRow[], free: number): Set<number> {
 
 type Findable = { seq: number; last3: string; mask: string }
 
+/** Khách đã chọn dòng nào trên trang /luot: `key` cố định của dòng đó, `byNumber` = gõ bằng số thứ tự. */
+export type Picked = { text: string; key: string; byNumber: boolean }
+
+/** Gõ xong mà chỉ ra đúng một người thì ghim người đó, số có dồn lên vẫn theo đúng người. */
+export function pick<T extends Findable & { key: string }>(rows: readonly T[], text: string): Picked {
+  const found = findMatches(rows, text)
+  const one = found.length === 1 ? found[0] : undefined
+  return { text, key: one?.key ?? '', byNumber: one !== undefined && String(one.seq) === text.trim() }
+}
+
+/** Những dòng hiện cho khách. Số thứ tự đổi liên tục nên số gõ cũ không ghim được ai thì không đoán. */
+export function resolvePicked<T extends Findable & { key: string }>(rows: readonly T[], p: Picked): T[] {
+  if (p.key) return rows.filter((w) => w.key === p.key)
+  return p.text.replace(/\D/g, '').length >= 3 ? findMatches(rows, p.text) : []
+}
+
 /**
  * Khách gõ kiểu nào cũng ra: số thứ tự, 3 số cuối, số che "0352***727", hoặc đủ 10 số.
  * Trang công khai chỉ có SĐT che (4 số đầu + 3 số cuối) nên so khớp ngay trên máy khách, không cần số đầy đủ ở máy chủ.

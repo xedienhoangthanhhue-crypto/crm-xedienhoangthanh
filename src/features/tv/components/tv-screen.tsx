@@ -84,7 +84,7 @@ export function TvScreen({ data }: { data: TvData | null }) {
                 const hot = w.called || up.has(w.seq)
                 return (
                   <li
-                    key={w.seq}
+                    key={w.key}
                     className={`flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-5 rounded-3xl border px-4 sm:px-5 py-3 ${
                       w.called
                         ? 'bg-amber-400 border-amber-200 text-slate-900'
@@ -99,7 +99,7 @@ export function TvScreen({ data }: { data: TvData | null }) {
                       #{w.seq}
                     </span>
                     <span
-                      className={`font-bold flex-1 min-w-0 ${w.mask ? 'text-2xl sm:text-4xl lg:text-5xl tracking-wider sm:tracking-widest' : 'text-xl sm:text-3xl lg:text-4xl'}`}
+                      className={`font-bold flex-auto min-w-0 ${w.mask ? 'text-2xl sm:text-4xl lg:text-5xl tracking-wider sm:tracking-widest' : 'text-xl sm:text-3xl lg:text-4xl'}`}
                     >
                       {tag(w)}
                       <span
@@ -173,8 +173,8 @@ export function TvScreen({ data }: { data: TvData | null }) {
                 <Qr url={`${origin}/luot`} />
               </div>
               <div className="text-xl lg:text-2xl leading-snug">
-                <b className="text-amber-300">Quét mã QR</b> để xem lượt của mình trên điện thoại, gõ SỐ THỨ
-                TỰ quầy vé đã báo. Quý khách cứ ngồi nghỉ.
+                <b className="text-amber-300">Quét mã QR</b> để xem lượt của mình trên điện thoại, gõ SỐ ĐIỆN
+                THOẠI hoặc số thứ tự. Quý khách cứ ngồi nghỉ.
               </div>
             </div>
           )}

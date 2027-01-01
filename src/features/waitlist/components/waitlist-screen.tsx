@@ -236,7 +236,8 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
       <Modal open={registered !== null} onClose={() => setRegistered(null)} title="Đã đăng ký chờ">
         <div className="space-y-3 text-center">
           <div className="text-sm text-slate-600">
-            Đọc số này cho khách. Khách quét QR trên tivi rồi gõ số (hoặc số điện thoại) để xem lượt:
+            Khách đang đứng thứ (số tự dồn lên khi người trước đã đi). Khách quét QR trên tivi rồi gõ số điện
+            thoại để xem lượt:
           </div>
           <div className="text-8xl font-extrabold text-amber-600 leading-none">{registered}</div>
           <button

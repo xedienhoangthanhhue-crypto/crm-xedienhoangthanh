@@ -6,6 +6,7 @@ import { requirePermission } from '@/shared/auth/require-permission'
 import type { ActionResult } from '@/shared/errors'
 import { fail, ok } from '@/shared/errors'
 import { addSchema, closeSchema, idSchema } from './schemas'
+import { getWaitlist } from './server'
 
 function mapError(code: string | undefined, message: string): string {
   if (code === '42501') return 'Bạn không có quyền thực hiện thao tác này'
@@ -29,8 +30,10 @@ export async function addWaitAction(input: unknown): Promise<ActionResult<{ seq:
   })
   if (error) return fail(mapError(error.code, error.message))
   revalidatePath('/hang-cho')
-  const seq = (data as { seq?: number } | null)?.seq ?? 0
-  return ok({ seq })
+  // Báo khách đang đứng thứ mấy lúc này, không phải số cấp trong ngày
+  const id = (data as { id?: string } | null)?.id
+  const { rows } = await getWaitlist()
+  return ok({ seq: rows.find((r) => r.id === id)?.seq ?? rows.length })
 }
 
 /** Gọi khách: máy chủ trả SĐT đầy đủ MỘT lần (có giới hạn tần suất + nhật ký). Không lưu, không đưa vào URL. */

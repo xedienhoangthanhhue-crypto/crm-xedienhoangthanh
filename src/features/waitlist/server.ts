@@ -14,9 +14,10 @@ export async function getWaitlist(): Promise<WaitData> {
     now: p.data.now,
     freeCars: p.data.free_cars,
     ready: p.data.ready,
-    rows: p.data.rows.map((r) => ({
+    // Số thứ tự = vị trí đang đứng (1, 2, 3…), tự dồn lên khi có người mua vé / hủy (chủ chốt 01/01/2027)
+    rows: p.data.rows.map((r, i) => ({
       id: r.id,
-      seq: r.seq,
+      seq: i + 1,
       name: r.name ?? '',
       phone: r.phone,
       guests: r.guests,
@@ -40,12 +41,12 @@ export async function getWaitlist(): Promise<WaitData> {
 export async function getWaitEntry(id: string | undefined): Promise<WaitEntry | null> {
   if (!id || !idSchema.safeParse(id).success) return null
   const supabase = await createClient()
-  const { data } = await supabase.rpc('waitlist_get', { p_id: id })
+  const [{ data }, queue] = await Promise.all([supabase.rpc('waitlist_get', { p_id: id }), getWaitlist()])
   const p = entrySchema.safeParse(data)
   return p.success
     ? {
         id: p.data.id,
-        seq: p.data.seq,
+        seq: queue.rows.find((r) => r.id === p.data.id)?.seq ?? 0,
         name: p.data.name ?? '',
         phone: p.data.phone,
         guests: p.data.guests,

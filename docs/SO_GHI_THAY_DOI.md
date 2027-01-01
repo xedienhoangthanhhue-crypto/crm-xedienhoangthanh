@@ -965,3 +965,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Bảng Đội xe hôm nay ở màn Điều xe (01/01/2027)
 - `0139_doi_xe_kem_lai_xe.sql`: `dispatch_board().fleet` trả tên lái xe nhận xe hôm nay (xe đang chạy: lái xe của chuyến) và `worked_today`.
 - Xe sẵn sàng ở trên, đang chạy ở giữa, tạm nghỉ / tan ca ở dưới; xe hôm nay không ai nhận và không chạy chuyến nào thì ẩn, có dòng đếm số xe ẩn.
+
+## Số thứ tự hàng chờ tự dồn lên (01/01/2027)
+- Chủ chốt: không giữ số cố định trong ngày nữa. Số hiện ở Hàng chờ, tivi, /luot, Bán nhanh = vị trí đang đứng (1, 2, 3…), người trước mua vé / hủy thì người sau lên một số.
+- Chỉ đổi phần hiển thị, `waitlist.seq` trong DB giữ nguyên để xếp thứ tự và tra nhật ký. Không có migration.
+- /luot ghim khách theo khoá cố định (giờ đăng ký + số DB) nên số dồn lên vẫn theo đúng người.

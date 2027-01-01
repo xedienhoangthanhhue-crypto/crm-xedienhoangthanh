@@ -38,11 +38,17 @@ const schema = z.object({
   returning: z.array(z.object({ car: z.string(), location: z.string().nullable() })),
   running: z.array(z.object({ car: z.string(), started_at: z.string().nullable() })),
 })
-export type TvData = z.infer<typeof schema>
+type Board = z.infer<typeof schema>
+export type TvData = Omit<Board, 'waitlist'> & { waitlist: (Board['waitlist'][number] & { key: string })[] }
 
 export async function getTvBoard(): Promise<TvData | null> {
   const supabase = await createClient()
   const { data } = await supabase.rpc('tv_board')
   const p = schema.safeParse(data)
-  return p.success ? p.data : null
+  if (!p.success) return null
+  // Số thứ tự = vị trí đang đứng, tự dồn lên. `key` cố định theo từng khách để trang /luot không nhảy sang người khác.
+  return {
+    ...p.data,
+    waitlist: p.data.waitlist.map((w, i) => ({ ...w, seq: i + 1, key: `${w.created_at}|${w.seq}` })),
+  }
 }

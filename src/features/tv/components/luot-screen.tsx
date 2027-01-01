@@ -2,34 +2,45 @@
 
 import { useEffect, useState } from 'react'
 import { useLiveRefresh } from '@/shared/lib/live-refresh'
-import { findMatches, freeCarsFor, nextUp } from '../domain/turn'
+import { freeCarsFor, nextUp, type Picked, pick, resolvePicked } from '../domain/turn'
 import type { TvData } from '../server'
 import { CarsPanel } from './cars-panel'
 
-const KEY = 'ht_luot_seq'
+const KEY = 'ht_luot'
+const NONE: Picked = { text: '', key: '', byNumber: false }
+
+function readSaved(): Picked {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Picked> | null
+    return v ? { text: String(v.text ?? ''), key: String(v.key ?? ''), byNumber: v.byNumber === true } : NONE
+  } catch {
+    return NONE
+  }
+}
 const mins = (from: string, now: number) => Math.max(0, Math.floor((now - new Date(from).getTime()) / 60000))
 
 /**
- * Khách quét QR trên tivi: gõ SỐ THỨ TỰ quầy đã báo khi đăng ký (mỗi khách một số trong ngày, không trùng).
+ * Khách quét QR trên tivi: gõ số điện thoại hoặc số thứ tự đang đứng (số tự dồn lên khi người trước đã mua vé).
  * Dữ liệu chỉ có số thứ tự + 3 số cuối SĐT, lọc ngay trên máy khách.
  */
 export function LuotScreen({ data }: { data: TvData | null }) {
   useLiveRefresh(15000)
-  const [text, setText] = useState('')
+  const [saved, setSaved] = useState<Picked>(NONE)
   useEffect(() => {
-    setText(localStorage.getItem(KEY) ?? '')
+    setSaved(readSaved())
   }, [])
-  const set = (v: string) => {
-    const d = v.replace(/[^\d*+ ]/g, '').slice(0, 16)
-    setText(d)
-    localStorage.setItem(KEY, d)
+  const keep = (p: Picked) => {
+    setSaved(p)
+    localStorage.setItem(KEY, JSON.stringify(p))
   }
   const now = data ? new Date(data.now).getTime() : Date.now()
   const rows = data?.waitlist ?? []
   // Gõ số thứ tự, 3 số cuối, số che hoặc đủ số: kiểu nào cũng ra. Trùng thì khách bấm vào dòng của mình.
-  const matches = findMatches(rows, text)
+  const matches = resolvePicked(rows, saved)
   const mine = matches.length === 1 ? matches[0] : null
-  const idx = mine ? rows.findIndex((w) => w.seq === mine.seq) : -1
+  const idx = mine ? rows.findIndex((w) => w.key === mine.key) : -1
+  const text = saved.byNumber && mine ? String(mine.seq) : saved.text
+  const set = (v: string) => keep(pick(rows, v.replace(/[^\d*+ ]/g, '').slice(0, 16)))
   const up = data ? nextUp(rows, freeCarsFor(data.ready, data.tickets.length)) : new Set<number>()
 
   return (
@@ -42,7 +53,7 @@ export function LuotScreen({ data }: { data: TvData | null }) {
         </div>
         <label className="block rounded-2xl bg-white/10 border border-white/15 p-4">
           <span className="text-sm text-slate-200">
-            Nhập số điện thoại (đủ số hay 3 số cuối đều được) hoặc số thứ tự quầy đã báo
+            Nhập số điện thoại (đủ số hay 3 số cuối đều được) hoặc số thứ tự đang đứng
           </span>
           <input
             inputMode="numeric"
@@ -55,8 +66,8 @@ export function LuotScreen({ data }: { data: TvData | null }) {
 
         {text && matches.length === 0 && (
           <div className="rounded-2xl bg-white/10 p-5 text-center text-lg">
-            Không thấy "{text}" trong hàng chờ. Có thể quý khách đã được gọi mua vé, hoặc nhập nhầm. Quý khách
-            hỏi quầy vé giúp nhé.
+            {saved.key ? 'Quý khách không còn' : `Không thấy "${text}"`} trong hàng chờ. Có thể quý khách đã
+            được gọi mua vé, hoặc nhập nhầm. Quý khách hỏi quầy vé giúp nhé.
           </div>
         )}
         {matches.length > 1 && (
@@ -67,7 +78,7 @@ export function LuotScreen({ data }: { data: TvData | null }) {
         )}
         {mine && (
           <div className="rounded-3xl bg-linear-to-br from-amber-300 to-amber-500 text-slate-900 p-6 text-center shadow-xl">
-            <div className="text-sm font-bold">SỐ {mine.seq} · QUÝ KHÁCH ĐỨNG THỨ</div>
+            <div className="text-sm font-bold">QUÝ KHÁCH ĐỨNG THỨ</div>
             <div className="text-8xl font-extrabold leading-none my-2">{idx + 1}</div>
             <div className="text-lg font-semibold">
               {mine.called
@@ -88,13 +99,13 @@ export function LuotScreen({ data }: { data: TvData | null }) {
           ) : (
             <ol className="space-y-1.5">
               {rows.slice(0, 30).map((w) => {
-                const me = w.seq === mine?.seq
-                const hit = matches.some((m) => m.seq === w.seq)
+                const me = w.key === mine?.key
+                const hit = matches.some((m) => m.key === w.key)
                 return (
-                  <li key={w.seq}>
+                  <li key={w.key}>
                     <button
                       type="button"
-                      onClick={() => set(String(w.seq))}
+                      onClick={() => keep({ text: String(w.seq), key: w.key, byNumber: true })}
                       className={`w-full text-left flex items-center gap-3 rounded-xl px-3 py-2 ${me ? 'bg-amber-400 text-slate-900 font-bold' : hit ? 'bg-amber-400/30 ring-2 ring-amber-300' : 'bg-white/10'}`}
                     >
                       <span className="w-10 text-center font-extrabold">#{w.seq}</span>

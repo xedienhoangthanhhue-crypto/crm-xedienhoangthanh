@@ -554,6 +554,7 @@ export const workflows: WorkflowDiagram[] = [
         details: [
           'Gõ số thứ tự, 3 số cuối SĐT, số điện thoại hoặc tên khách.',
           'Máy báo đứng thứ mấy, có bao nhiêu khách và bao nhiêu xe đứng trước.',
+          'Số thứ tự tự dồn lên: người trước mua vé hoặc hủy thì người sau lên một số.',
         ],
         shots: [SHOTS.hcTraThuTu],
       },
