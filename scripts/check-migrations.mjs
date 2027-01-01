@@ -100,6 +100,8 @@ for (const f of list('tests/database/', '.test.sql')) {
   } catch (e) {
     failed = true
     console.log(`LỖI   tests/${f}: ${e.message}`)
+    // file lỗi giữa chừng không kéo các file sau lỗi theo
+    await db.exec('rollback; reset role;').catch(() => undefined)
   }
 }
 console.log(`Tổng: ${totalOk} đạt, ${totalBad} lỗi`)

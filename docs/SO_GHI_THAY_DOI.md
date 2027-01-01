@@ -961,3 +961,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Ảnh trả khách rõ hơn, kho ảnh hiện sẵn (01/01/2027)
 - Ảnh lái xe chụp từ nay: cạnh dài 1600 px, chất lượng 0.8 (trước 1280 px, 0.7). Ảnh cũ giữ nguyên.
 - Kho ảnh trả khách hiện ảnh luôn, khung ảnh cao hơn; bỏ nút "Xem ảnh" / "Hiện tất cả ảnh". Kéo tới đâu tải tới đó, trình duyệt giữ 1 ngày.
+
+## Bảng Đội xe hôm nay ở màn Điều xe (01/01/2027)
+- `0139_doi_xe_kem_lai_xe.sql`: `dispatch_board().fleet` trả tên lái xe nhận xe hôm nay (xe đang chạy: lái xe của chuyến) và `worked_today`.
+- Xe sẵn sàng ở trên, đang chạy ở giữa, tạm nghỉ / tan ca ở dưới; xe hôm nay không ai nhận và không chạy chuyến nào thì ẩn, có dòng đếm số xe ẩn.

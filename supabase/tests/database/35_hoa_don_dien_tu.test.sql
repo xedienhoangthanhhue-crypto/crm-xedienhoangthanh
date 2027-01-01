@@ -1,5 +1,7 @@
 -- Hóa đơn điện tử: chỉ kế toán / giám đốc xuất; chặn trùng; tổng khớp tiền thu; khóa đơn đã xuất hóa đơn.
 begin;
+-- Bài này kiểm với cấu hình năm 2026 (8%, C26…); đổi thuế năm 2027 đã có bài 81
+update public.app_settings set value = '2999-01-01' where key = 'einvoice_vat_next_from';
 select no_plan();
 update public.app_settings set value = '0' where key = 'einvoice_locked';
 

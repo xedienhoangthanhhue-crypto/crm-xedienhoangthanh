@@ -1,5 +1,7 @@
 -- Hóa đơn xuất ngay lúc bán: quầy chỉ xuất cho đơn có thông tin công ty, ghi hóa đơn của chính mình; mỗi vé một hóa đơn (0136).
 begin;
+-- Bài này kiểm với cấu hình năm 2026 (8%, C26…); đổi thuế năm 2027 đã có bài 81
+update public.app_settings set value = '2999-01-01' where key = 'einvoice_vat_next_from';
 select no_plan();
 update public.app_settings set value = '0' where key = 'einvoice_locked';
 

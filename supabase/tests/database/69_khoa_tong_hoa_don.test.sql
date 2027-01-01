@@ -1,5 +1,7 @@
 -- 0111: công tắc tổng khóa hóa đơn: mặc định KHÓA; khóa thì cả quầy lẫn kế toán đều không tạo / gửi lại được.
 begin;
+-- Bài này kiểm với cấu hình năm 2026 (8%, C26…); đổi thuế năm 2027 đã có bài 81
+update public.app_settings set value = '2999-01-01' where key = 'einvoice_vat_next_from';
 select no_plan();
 insert into public.staff (code, full_name, phone, dept, role, activation_code, is_leader) values
   ('KH-BV', 'KH Quầy', '0994000001', 'Bán vé', 'ban_ve', '1', false);

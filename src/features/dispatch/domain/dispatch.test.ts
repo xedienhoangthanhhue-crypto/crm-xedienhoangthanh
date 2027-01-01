@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   type ActiveOrder,
   carList,
+  fleetGroup,
   gpsArrivedMinutes,
   hhmmVn,
   isWaiveOutlier,
@@ -265,4 +266,21 @@ describe('returnEta', () => {
   it('quá giờ hẹn → 0', () =>
     expect(returnEta('Đang về bãi · trả khách 08:40 · về bãi 08:50', NOW)?.left).toBe(0))
   it('không có điểm trả → null', () => expect(returnEta('Đang về bãi · trả khách 08:55', NOW)).toBeNull())
+})
+
+describe('bảng đội xe (01/01/2027)', () => {
+  const car = (status: string, driverState: string | null, workedToday = true) =>
+    fleetGroup({ status, driverState, workedToday })
+  it('sẵn sàng trên, đang chạy giữa, tạm nghỉ / tan ca dưới', () => {
+    expect(car('Sẵn sàng', 'nghi')).toBe(0)
+    expect(car('Sẵn sàng', 'cho')).toBe(0)
+    expect(car('Đang chạy', 'dang_chay')).toBe(1)
+    expect(car('Sẵn sàng', 'tam_nghi')).toBe(2)
+    expect(car('Đang sạc', 'tan_ca')).toBe(2)
+  })
+  it('xe hôm nay không hoạt động thì không đưa vào, xe đang chạy thì luôn hiện', () => {
+    expect(car('Sẵn sàng', null, false)).toBeNull()
+    expect(car('Đang sạc', null, false)).toBeNull()
+    expect(car('Đang chạy', null, false)).toBe(1)
+  })
 })

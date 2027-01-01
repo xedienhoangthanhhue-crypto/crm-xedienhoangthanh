@@ -1,5 +1,7 @@
 -- 0126: ô BÙ GIỜ — quầy thu + tính vào chốt ca, hóa đơn riêng, khoản chưa có hóa đơn thấy ngay.
 begin;
+-- Bài này kiểm với cấu hình năm 2026 (8%, C26…); đổi thuế năm 2027 đã có bài 81
+update public.app_settings set value = '2999-01-01' where key = 'einvoice_vat_next_from';
 select no_plan();
 insert into public.staff (code, full_name, phone, dept, role, activation_code) values
   ('BG-BV', 'BG Quầy', '0994000001', 'Bán vé', 'ban_ve', '1'),

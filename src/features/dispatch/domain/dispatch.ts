@@ -57,6 +57,18 @@ export type FleetCar = {
   driver: string
   /** Trạng thái lái xe đang giữ xe hôm nay (driver_status.state), null nếu chưa ai nhận */
   driverState: string | null
+  /** Hôm nay có lái xe nhận xe hoặc đã chạy chuyến */
+  workedToday: boolean
+}
+
+/** Nhóm trên bảng Đội xe, theo thứ tự hiện từ trên xuống (chủ chốt 01/01/2027). */
+export const FLEET_GROUPS = ['Sẵn sàng', 'Đang chạy', 'Tạm nghỉ / tan ca'] as const
+
+/** Xe thuộc nhóm nào (0, 1, 2); null = hôm nay không hoạt động, không đưa vào bảng. */
+export function fleetGroup(c: Pick<FleetCar, 'status' | 'driverState' | 'workedToday'>): 0 | 1 | 2 | null {
+  if (c.status === 'Đang chạy') return 1
+  if (!c.workedToday) return null
+  return c.status === 'Sẵn sàng' && c.driverState !== 'tam_nghi' && c.driverState !== 'tan_ca' ? 0 : 2
 }
 
 export type DispatchBoard = {

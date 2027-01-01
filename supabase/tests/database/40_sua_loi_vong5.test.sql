@@ -1,5 +1,7 @@
 -- Sửa lỗi vòng test 5: SĐT/MST kiểm chặt, hóa đơn kiểm quyền trước, app_settings ẩn toạ độ bãi + cấu hình hóa đơn.
 begin;
+-- Bài này kiểm với cấu hình năm 2026 (8%, C26…); đổi thuế năm 2027 đã có bài 81
+update public.app_settings set value = '2999-01-01' where key = 'einvoice_vat_next_from';
 -- 0102: quầy phải vào ca mới bán vé; test này không kiểm điều đó (xem test 65)
 insert into public.app_settings (key, value) values ('counter_need_checkin', '0') on conflict (key) do update set value = '0';
 select no_plan();

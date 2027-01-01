@@ -54,6 +54,7 @@ const fleetRow = z.object({
   location: z.string().nullable(),
   driver: z.string().nullable(),
   driver_state: z.string().nullable().optional(),
+  worked_today: z.boolean().optional(),
 })
 
 export const boardSchema = z.object({
@@ -118,6 +119,7 @@ export function mapBoard(raw: unknown): DispatchBoard | null {
       location: f.location ?? '',
       driver: f.driver ?? '',
       driverState: f.driver_state ?? null,
+      workedToday: f.worked_today ?? true,
     })),
   }
 }
