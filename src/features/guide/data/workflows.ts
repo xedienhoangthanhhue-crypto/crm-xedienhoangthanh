@@ -510,12 +510,12 @@ export const workflows: WorkflowDiagram[] = [
       {
         title: 'Đăng ký khách vào hàng chờ',
         role: 'Bán vé',
-        action: "Nhập SĐT, số khách, tên (không bắt buộc) rồi bấm 'ĐĂNG KÝ CHỜ'.",
+        action: "Nhập SĐT, số xe, tên (không bắt buộc) rồi bấm 'ĐĂNG KÝ CHỜ'.",
         screen: '/hang-cho',
         details: [
           'Chỉ dùng khi hết xe. Khách đăng ký trước, xe về thì gọi khách mua vé.',
           "Khách nước ngoài: tick 'Khách nước ngoài', không cần SĐT, ghi tên hoặc đặc điểm (VD: 2 khách áo đỏ).",
-          'Gõ đủ SĐT mà là khách CTV đã giữ chỗ hôm nay: khung xanh hiện tên CTV, tên khách, dịch vụ, số khách và máy điền sẵn số khách, tên.',
+          'Gõ đủ SĐT mà là khách CTV đã giữ chỗ hôm nay: khung xanh hiện tên CTV, tên khách, dịch vụ, số xe và máy điền sẵn số xe, tên. Dòng chờ cũng ghi tên CTV.',
           'Một SĐT chỉ đứng một chỗ trong hàng.',
         ],
         caution: 'Không hứa giờ với khách. Thứ tự gọi theo số thứ tự đăng ký.',

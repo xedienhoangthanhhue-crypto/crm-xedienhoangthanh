@@ -53,6 +53,14 @@ export function carsNeeded(guests: number): number {
   return Math.max(1, Math.ceil(guests / 7))
 }
 
+/** Tối đa 14 xe một lần đăng ký (máy chủ nhận tới 99 khách). */
+export const MAX_WAIT_CARS = 14
+
+/** Quầy nhập số xe; máy chủ vẫn nhận số khách. Sai / để trống → 0 để bị báo lỗi, không tự đoán. */
+export function guestsForCars(cars: number): number {
+  return Number.isInteger(cars) && cars >= 1 && cars <= MAX_WAIT_CARS ? cars * 7 : 0
+}
+
 /**
  * Gợi ý gọi khách theo đúng thứ tự đăng ký: lấy lần lượt tới khi hết xe trống.
  * Khách đã được gọi đang giữ xe riêng nên không tính vào gợi ý. Không nhảy cóc qua người đứng trước.

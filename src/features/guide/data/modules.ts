@@ -287,13 +287,13 @@ export const modules: ModuleGuide[] = [
     features: [
       {
         name: 'Đăng ký chờ',
-        description: 'Ghi SĐT, số khách, tên. Khách nước ngoài không cần SĐT.',
+        description: 'Ghi SĐT, số xe, tên. Khách nước ngoài không cần SĐT.',
         howTo: [
           "Nhập số điện thoại (hoặc tick 'Khách nước ngoài').",
-          'Nhập số khách: máy báo cần mấy xe (7 khách một xe).',
+          'Chọn số xe (7 khách một xe), ghi tên khách.',
           "Bấm 'ĐĂNG KÝ CHỜ'.",
         ],
-        tips: 'Khách CTV: gõ đủ SĐT, máy hiện CTV, tên, dịch vụ và điền sẵn số khách, tên.',
+        tips: 'Khách CTV: gõ đủ SĐT, máy hiện CTV, tên, dịch vụ và điền sẵn số xe, tên.',
       },
       {
         name: 'Tra khách đứng thứ mấy',

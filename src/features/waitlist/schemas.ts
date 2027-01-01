@@ -5,7 +5,7 @@ export const addSchema = z
   .object({
     phone: z.string().optional(),
     foreign: z.boolean().default(false),
-    guests: z.number().int().min(1, 'Số khách từ 1 đến 99').max(99, 'Số khách từ 1 đến 99'),
+    guests: z.number().int().min(1, 'Nhập số xe từ 1 đến 14').max(99, 'Nhập số xe từ 1 đến 14'),
     name: z.string().trim().max(120).optional(),
     note: z.string().trim().max(300).optional(),
   })

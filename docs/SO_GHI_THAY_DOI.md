@@ -976,3 +976,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Bán nhanh, khung BÙ GIỜ: dòng đầu ghi đã thu mấy vé; mở khung là thấy ngay danh sách đã thu kèm nút In lại.
 - Mục "Bù giờ" riêng (/bu-gio) ở cột trái cho ai có quyền thu tiền: cần thu, đã thu, in lại, bảng giá. Khung ở Bán nhanh vẫn giữ.
 - Chỉ đọc dữ liệu sẵn có, không có migration.
+
+## Hàng chờ: nhập số xe và tên, nhận ngay khách CTV (0140, 01/01/2027)
+- Ô "Số khách" đổi thành "Số xe" (số khách = số xe × 7, giống Bán nhanh); dòng chờ hiện số xe và tên, không hiện số khách.
+- Gõ đủ SĐT trùng khách CTV giữ chỗ hôm nay: hiện khung CTV nhanh hơn, và `waitlist_add` ghi luôn CTV + gói vào dòng chờ. Không có tên thì lấy tên CTV đã ghi.

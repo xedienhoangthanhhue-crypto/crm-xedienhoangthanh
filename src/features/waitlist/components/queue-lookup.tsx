@@ -35,15 +35,15 @@ export function QueueLookup({ data }: { data: WaitData }) {
             {f.position === 1 ? 'Số 1 · đứng ĐẦU hàng chờ' : `Số ${f.position} trong hàng chờ`}
           </div>
           <div className="text-xs text-slate-700 mt-0.5">
-            {f.row.phone || f.row.name || 'Khách không có SĐT'} · {f.row.guests} khách · {f.row.vehicles} xe ·
-            đã chờ {waitedMinutes(f.row.createdAt, data.now)} phút
+            {[f.row.phone, f.row.name].filter(Boolean).join(' · ') || 'Khách không có SĐT'} · {f.row.vehicles}{' '}
+            xe · đã chờ {waitedMinutes(f.row.createdAt, data.now)} phút
           </div>
           <div className="text-xs font-semibold mt-0.5">
             {f.row.status === 'da_goi'
               ? 'Đã được gọi, đang giữ chỗ — mời khách ra quầy mua vé.'
               : f.position === 1
                 ? 'Không còn ai đứng trước.'
-                : `Phía trước còn ${f.position - 1} đơn đăng ký (${f.aheadGuests} khách, ${f.aheadCars} xe).`}
+                : `Phía trước còn ${f.position - 1} đơn đăng ký (${f.aheadCars} xe).`}
           </div>
         </div>
       ))}

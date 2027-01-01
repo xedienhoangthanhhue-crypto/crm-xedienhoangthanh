@@ -353,7 +353,8 @@ export function QuickSell({
       {waitEntry && waitId && (
         <div className="flex items-center gap-2 p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs">
           <span className="flex-1 font-semibold text-amber-900">
-            Đang bán cho khách hàng chờ số {waitEntry.seq} ({waitEntry.phone}) · {waitEntry.guests} khách
+            Đang bán cho khách hàng chờ số {waitEntry.seq} ({waitEntry.phone}) · {carsFor(waitEntry.guests)}{' '}
+            xe
             {waitEntry.ctvName ? ` · CTV ${waitEntry.ctvName}` : ''}
           </span>
           <button

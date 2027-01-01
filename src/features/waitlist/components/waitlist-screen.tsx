@@ -11,6 +11,7 @@ import { useToast } from '@/shared/ui/toast'
 import { addWaitAction, callWaitAction, closeWaitAction } from '../actions'
 import {
   carsNeeded,
+  guestsForCars,
   holdSecondsLeft,
   suggestCalls,
   type WaitData,
@@ -19,6 +20,7 @@ import {
   waitedMinutes,
   waitGroups,
 } from '../domain/waitlist'
+import { CarsField } from './cars-field'
 import { QueueLookup } from './queue-lookup'
 
 const field = 'px-3 py-2 rounded-lg border border-slate-300'
@@ -28,7 +30,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
   const toast = useToast()
   const [pending, start] = useTransition()
   const [phone, setPhone] = useState('')
-  const [guests, setGuests] = useState('2')
+  const [cars, setCars] = useState('1')
   const [name, setName] = useState('')
   const [foreign, setForeign] = useState(false)
   const [registered, setRegistered] = useState<number | null>(null)
@@ -38,10 +40,10 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
   useLiveRefresh(20000, { pulse: false })
 
   const suggest = suggestCalls(data.freeCars, data.rows)
-  // Khách CTV đã đăng ký: điền sẵn số khách và tên (quầy vẫn sửa được)
+  // Khách CTV đã đăng ký: điền sẵn số xe và tên (quầy vẫn sửa được)
   const fillFromLead = (m: LeadMatch | null) => {
     if (!m) return
-    setGuests(String(m.guests))
+    setCars(String(carsNeeded(m.guests)))
     setName((n) => n || m.customerName)
   }
   const groups = waitGroups(data.rows)
@@ -56,7 +58,8 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
         addWaitAction({
           phone: asNote ? undefined : phone || undefined,
           foreign,
-          guests: Number(guests),
+          // Quầy nhập SỐ XE như màn Bán nhanh: số khách = số xe × 7
+          guests: guestsForCars(Number(cars)),
           name: [name.trim(), asNote ? phone.trim() : ''].filter(Boolean).join(' · ') || undefined,
         }),
       )
@@ -65,7 +68,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
       setPhone('')
       setName('')
       setForeign(false)
-      setGuests('2')
+      setCars('1')
       router.refresh()
     })
 
@@ -121,16 +124,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
                   className={`${field} w-full mt-1 text-base`}
                 />
               </label>
-              <label className="block text-xs font-bold text-slate-600">
-                Số khách
-                <input
-                  inputMode="numeric"
-                  value={guests}
-                  onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
-                  className={`${field} w-full mt-1 text-base`}
-                />
-                <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
-              </label>
+              <CarsField value={cars} onChange={setCars} />
               <label className="block text-xs font-bold text-slate-600">
                 {foreign ? 'SĐT / WhatsApp (nếu có, không bắt buộc)' : 'Số điện thoại'}
                 <input
@@ -156,16 +150,7 @@ export function WaitlistScreen({ data, canManage = true }: { data: WaitData; can
                 />
               </label>
               <LeadAutoMatch phone={phone} onMatch={fillFromLead} />
-              <label className="block text-xs font-bold text-slate-600">
-                Số khách
-                <input
-                  inputMode="numeric"
-                  value={guests}
-                  onChange={(e) => setGuests(e.target.value.replace(/\D/g, ''))}
-                  className={`${field} w-full mt-1 text-base`}
-                />
-                <span className="font-normal text-slate-500">Cần {carsNeeded(Number(guests) || 1)} xe</span>
-              </label>
+              <CarsField value={cars} onChange={setCars} />
               <label className="block text-xs font-bold text-slate-600">
                 Tên khách (không bắt buộc)
                 <input
@@ -386,9 +371,8 @@ function Row({
                 Đoàn {group.letter} · xe {r.groupSeq}/{r.groupSize}
               </span>
             )}
-            <span>{r.guests} khách</span>
             <span className="font-bold">{carsNeeded(r.guests)} xe</span>
-            {r.name && r.phone && <span>{r.name}</span>}
+            {r.name && r.phone && <span className="font-bold text-slate-900">👤 {r.name}</span>}
             {r.routeName && <span className="font-semibold text-imperial-700">🎫 {r.routeName}</span>}
             {r.ctvName && <span className="font-semibold text-emerald-700">🤝 CTV {r.ctvName}</span>}
             {isCalled &&

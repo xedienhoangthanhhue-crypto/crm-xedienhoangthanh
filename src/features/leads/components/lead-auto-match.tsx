@@ -35,7 +35,7 @@ export function LeadAutoMatch({
       const next = res.ok ? res.data : null
       setM(next)
       cb.current?.(next)
-    }, 500)
+    }, 200)
     return () => clearTimeout(t)
   }, [phone])
 
@@ -57,7 +57,9 @@ export function LeadAutoMatch({
             🎫 Dịch vụ đã đăng ký: <b>{m.routeName}</b>
           </div>
         )}
-        <div>👥 {m.guests} khách</div>
+        <div>
+          🚗 <b>{Math.max(1, Math.ceil(m.guests / 7))} xe</b>
+        </div>
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   carsNeeded,
   findInQueue,
+  guestsForCars,
   holdSecondsLeft,
   suggestCalls,
   type WaitRow,
@@ -95,5 +96,15 @@ describe('waitGroups', () => {
     expect(m.get('a')?.letter).toBe('A')
     expect(m.get('b')?.letter).toBe('B')
     expect(m.get('a')?.color).not.toBe(m.get('b')?.color)
+  })
+})
+
+describe('quầy nhập số xe', () => {
+  it('số khách = số xe × 7, khớp lại đúng số xe', () => {
+    expect(guestsForCars(1)).toBe(7)
+    expect(carsNeeded(guestsForCars(14))).toBe(14)
+  })
+  it('để trống hoặc quá 14 xe thì không tự đoán', () => {
+    for (const n of [0, 15, 1.5, Number.NaN]) expect(guestsForCars(n)).toBe(0)
   })
 })
