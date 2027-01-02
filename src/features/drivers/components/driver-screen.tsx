@@ -335,7 +335,7 @@ export function DriverScreen({
               <TripCountdown
                 seconds={left}
                 className="text-4xl"
-                fee={overtimeFee(lateMinutes(left), rates, order.vehicles, order.durationMin)}
+                fee={overtimeFee(lateMinutes(left), rates, order.vehicles)}
               />
             )}
           </div>

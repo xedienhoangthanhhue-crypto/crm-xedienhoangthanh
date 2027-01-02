@@ -400,8 +400,7 @@ export function SettingsScreen(p: Props) {
             />
           </label>
           <p className="text-[11px] text-slate-500">
-            Bù giờ tính theo bảng giá cố định (trễ tới 5 phút không thu, gói 30 phút tới 6 phút). Muốn đổi giá
-            thì báo kỹ thuật.
+            Bù giờ tính theo bảng giá cố định (trễ tới 6 phút không thu). Muốn đổi giá thì báo kỹ thuật.
           </p>
           <p className="text-[11px] text-slate-500">
             Giờ vào ca, cho phép trễ, bán kính điểm danh chỉnh ở Nhân sự → Chấm công → Cấu hình.

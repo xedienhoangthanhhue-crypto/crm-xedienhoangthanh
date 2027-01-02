@@ -1003,3 +1003,6 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Miễn 6 phút chỉ cho gói 30 phút (0144, 02/01/2027)
 - Chủ chốt lại: gói tham quan 30 phút trễ tới 6 phút không thu; gói 60 và 90 phút trở lại như cũ, tới 5 phút. Bảng mức về lại 6–9 phút: 30.000đ.
 - Màn lái xe hiện số tiền theo đúng gói đang chạy. Lúc 0143 còn chạy không có chuyến 60 / 90 phút nào trễ đúng 6 phút.
+
+## Miễn 6 phút cho mọi gói (0145, 02/01/2027)
+- Chủ chốt lại: cả gói 30, 60 và 90 phút trễ tới đúng 6 phút không thu, qua 6 phút mới thu. Mức đầu 7–9 phút: 30.000đ. Thay cho 0144.

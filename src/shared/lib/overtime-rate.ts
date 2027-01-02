@@ -8,9 +8,12 @@ export function overtimeLevel(rates: readonly { fromMin: number }[], minutes: nu
   return level
 }
 
-/** Gói 30 phút được trễ tới 6 phút không thu (chủ chốt 02/01/2027); gói khác theo mức đầu của bảng giá. */
-export const SHORT_TOUR_MIN = 30
-export const SHORT_TOUR_FREE_MIN = 6
+/** Mức của khoản ĐÃ chốt tiền: chốt theo bảng giá cũ mà nay dưới mức đầu thì xếp vào mức đầu, để quầy vẫn thấy mà thu. */
+export function chargedLevel(rates: readonly { fromMin: number }[], minutes: number): number | null {
+  const level = overtimeLevel(rates, minutes)
+  if (level !== null || rates.length === 0) return level
+  return Math.min(...rates.map((r) => r.fromMin))
+}
 
 /** Tên mức theo khoảng phút, vd "Trễ 10–14 phút"; mức cuối "Trễ từ 30 phút". */
 export function rangeLabel(rates: readonly OvertimeRate[], i: number): string {
@@ -23,14 +26,8 @@ export function rangeLabel(rates: readonly OvertimeRate[], i: number): string {
  * Tiền bù giờ TẠM TÍNH để lái xe báo khách, tra đúng bảng giá máy chủ. Không gửi lên server:
  * số thu thật do máy chủ chốt lúc trả khách (`private.ot_max`). Chưa tải được bảng giá → null.
  */
-export function overtimeFee(
-  late: number,
-  rates: readonly OvertimeRate[],
-  cars: number,
-  durationMin: number | null = null,
-): number | null {
+export function overtimeFee(late: number, rates: readonly OvertimeRate[], cars: number): number | null {
   if (rates.length === 0) return null
-  if (durationMin === SHORT_TOUR_MIN && late <= SHORT_TOUR_FREE_MIN) return 0
   const level = overtimeLevel(rates, late)
   const hit = rates.find((r) => r.fromMin === level)
   return hit ? hit.amount * Math.max(1, cars) : 0
