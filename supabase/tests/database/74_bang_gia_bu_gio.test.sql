@@ -10,14 +10,16 @@ insert into auth.users (id, email, raw_user_meta_data) values
 
 -- ===== từng ranh giới của bảng =====
 select is((select string_agg(m || '=' || private.ot_max(400000, 60, m, 1), ' ' order by m)
-             from unnest(array[0,5,6,9,10,14,15,19,20,24,25,29,30,59,60,90,300]) m),
-  '0=0 5=0 6=30000 9=30000 10=60000 14=60000 15=90000 19=90000 20=120000 24=120000 25=150000 29=150000 30=250000 59=250000 60=250000 90=250000 300=250000',
+             from unnest(array[0,5,6,7,9,10,14,15,19,20,24,25,29,30,59,60,90,300]) m),
+  '0=0 5=0 6=0 7=30000 9=30000 10=60000 14=60000 15=90000 19=90000 20=120000 24=120000 25=150000 29=150000 30=250000 59=250000 60=250000 90=250000 300=250000',
   'Đủ mọi ranh giới của bảng giá');
 select is(private.ot_max(250000, 30, 12, 1), 60000, 'Giá bù giờ không phụ thuộc gói');
 select is(private.ot_max(400000, 60, 12, 2), 120000, 'Hai xe: nhân đôi');
 select is(private.ot_max(200000, null, 40, 1), 0, 'Gói không có thời lượng: không bù giờ');
 select is(private.ot_billed(12), 10, 'Trễ 12 phút tính 10 phút');
-select is(private.ot_grace(), 5, 'Trễ tới 5 phút không thu');
+select is(private.ot_grace(), 6, 'Trễ tới 6 phút không thu');
+select is(private.ot_billed(6) || '|' || private.ot_label(6), '5|Phí phụ trội thời gian sử dụng xe điện (5 phút)', 'Đơn cũ trễ 6 phút đã chốt tiền vẫn có tên dòng hóa đơn');
+select is(private.ot_billed(0), 0, 'Không trễ: 0 phút tính tiền');
 
 -- ===== bảng giá: đọc được, không ghi được =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000f01","role":"authenticated"}', true);

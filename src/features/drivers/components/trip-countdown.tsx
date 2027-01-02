@@ -4,7 +4,7 @@ import { countdownText, lateMinutes } from '../domain/driver'
 type Props = {
   seconds: number
   className: string
-  /** Tiền bù giờ tạm tính theo bảng giá; không truyền hoặc null = không hiện tiền. */
+  /** Tiền bù giờ tạm tính theo bảng giá; không truyền, null hoặc 0 (còn trong mức miễn phí) = không hiện tiền. */
   fee?: number | null
 }
 
@@ -17,11 +17,9 @@ export function TripCountdown({ seconds, className, fee = null }: Props) {
       <div className={`font-extrabold tabular-nums ${className}`} suppressHydrationWarning>
         ⏱️ {countdownText(seconds)}
       </div>
-      {late > 0 && <div className="text-sm font-bold">Tính trễ {late} phút</div>}
-      {late > 0 && fee !== null && (
-        <div className={fee > 0 ? 'text-2xl font-extrabold' : 'text-sm font-bold'}>
-          {fee > 0 ? `Bù giờ tạm tính: ${formatVnd(fee)}` : 'Chưa phải trả bù giờ'}
-        </div>
+      {late > 0 && <div className="text-lg font-bold">Khách đã trễ giờ {late} phút</div>}
+      {fee !== null && fee > 0 && (
+        <div className="text-2xl font-extrabold">Bù giờ tạm tính: {formatVnd(fee)}</div>
       )}
     </div>
   )

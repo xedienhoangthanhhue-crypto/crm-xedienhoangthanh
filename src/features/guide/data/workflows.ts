@@ -248,7 +248,7 @@ export const workflows: WorkflowDiagram[] = [
         action: 'App báo khách trễ bao nhiêu phút thì mời khách ra quầy vé trả tiền bù giờ.',
         screen: '/lai-xe',
         details: [
-          'Màn lái xe hiện số phút trễ và số tiền bù giờ để báo khách.',
+          'Trễ tới 6 phút: màn lái xe chỉ báo khách trễ giờ, không thu tiền. Qua 6 phút mới hiện số tiền bù giờ để báo khách.',
           'Quầy vé thu tiền và in vé bù giờ cho khách.',
         ],
         caution: 'Lái xe không thu tiền bù giờ, không nhận chuyển khoản vào tài khoản cá nhân.',
@@ -268,9 +268,9 @@ export const workflows: WorkflowDiagram[] = [
         action: 'Tính phút quá và tiền ngay khi chuyến Hoàn tất.',
         screen: '/dieu-xe',
         details: [
-          'Trễ 6–9 phút: 30.000đ. 10–14 phút: 60.000đ. 15–19 phút: 90.000đ. 20–24 phút: 120.000đ. 25–29 phút: 150.000đ.',
+          'Trễ 7–9 phút: 30.000đ. 10–14 phút: 60.000đ. 15–19 phút: 90.000đ. 20–24 phút: 120.000đ. 25–29 phút: 150.000đ.',
           'Từ 30 phút: 250.000đ. Đoàn nhiều xe thì nhân số xe.',
-          'Trễ từ 5 phút trở xuống không thu. Gói theo tuyến và gói bến xe Nguyễn Hoàng không có bù giờ.',
+          'Trễ từ 6 phút trở xuống không thu. Gói theo tuyến và gói bến xe Nguyễn Hoàng không có bù giờ.',
         ],
       },
       {

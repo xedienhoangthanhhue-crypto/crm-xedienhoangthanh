@@ -16,7 +16,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 -- T1: nhân trước chia sau, không thu thừa 1.000đ
 insert into public.app_settings (key, value) values ('overtime_grace_min', '5')
   on conflict (key) do update set value = excluded.value;
-select is(private.ot_max(400000, 60, 6, 1), 30000, 'Quá 6 phút = 30.000đ, không theo giá gói (0124)');
+select is(private.ot_max(400000, 60, 7, 1), 30000, 'Quá 7 phút = 30.000đ, không theo giá gói (0124, 0143)');
 select is(private.ot_max(600000, 90, 15, 1), 90000, 'Quá 15 phút = 90.000đ');
 select is(private.ot_max(400000, 60, 40, 2), 500000, 'Quá 40 phút, 2 xe: 2 × 250.000đ');
 select is(private.ot_max(400000, null, 40, 1), 0, 'Gói không có thời lượng thì không bù giờ');

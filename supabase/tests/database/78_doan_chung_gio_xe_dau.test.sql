@@ -79,12 +79,12 @@ select ok((select x ->> 'group_accepted_at' is not null from _f where x ->> 'cod
 select ok((select x ->> 'group_accepted_at' is null and x ->> 'pickup_scanned_at' is not null from _f where x ->> 'code' = (select r -> 'codes' ->> 0 from _s)), 'Xe tự quét vé không ghi đi cùng đoàn');
 reset role;
 
--- Tiền: gói 30 phút, xe mời quét cách đây 36 phút → trễ 6 phút, 30.000đ (đúng bảng giá)
+-- Tiền: gói 30 phút, xe mời quét cách đây 37 phút → trễ 7 phút, 30.000đ (đúng bảng giá)
 select set_config('request.jwt.claims', '', true);
-update public.orders set started_at = now() - interval '36 minutes' where code = (select r ->> 'order_code' from _a2);
+update public.orders set started_at = now() - interval '37 minutes' where code = (select r ->> 'order_code' from _a2);
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000c22","role":"authenticated"}', true);
 update public.orders set status = 'Hoàn tất' where code = (select r ->> 'order_code' from _a2);
-select is((select array[overtime_min, overtime_amount] from public.orders where code = (select r ->> 'order_code' from _a2)), array[6, 30000], 'Trễ 6 phút tính theo giờ chung của đoàn');
+select is((select array[overtime_min, overtime_amount] from public.orders where code = (select r ->> 'order_code' from _a2)), array[7, 30000], 'Trễ 7 phút tính theo giờ chung của đoàn');
 
 select * from finish();
 rollback;

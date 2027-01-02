@@ -14,12 +14,12 @@ import { safeAction } from '@/shared/errors'
 import { formatTimeDate } from '@/shared/lib/format-datetime'
 import { formatVnd } from '@/shared/lib/format-vnd'
 import { optionalInvoiceEmail } from '@/shared/lib/invoice-email'
-import { type OvertimeRate, rangeLabel } from '@/shared/lib/overtime-rate'
+import { chargedLevel, type OvertimeRate, rangeLabel } from '@/shared/lib/overtime-rate'
 import { overtimeRef, vietQrUrl } from '@/shared/lib/viet-qr'
 import { Modal } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import type { Bank } from '../domain/receipt'
-import { COUNTER_KEY, COUNTERS, overtimeLevel, PAYMENTS, type Payment } from '../domain/sale'
+import { COUNTER_KEY, COUNTERS, PAYMENTS, type Payment } from '../domain/sale'
 import type { OvertimeDone, OvertimeDue } from '../domain/types'
 import { OvertimeAnswers } from './overtime-answers'
 import { missingInvoice, OvertimeDoneList } from './overtime-done-list'
@@ -98,7 +98,7 @@ export function OvertimeCollectPanel({
   }
 
   function openLevel(fromMin: number) {
-    const cars = due.filter((d) => overtimeLevel(rates, d.minutes) === fromMin)
+    const cars = due.filter((d) => chargedLevel(rates, d.minutes) === fromMin)
     const only = cars.length === 1 ? cars[0] : undefined
     setLevel(fromMin)
     if (only && !only.pendingApproval) pick(only)
@@ -230,7 +230,7 @@ export function OvertimeCollectPanel({
   const qr = target ? vietQrUrl(bank, target.amount, overtimeRef(target.code)) : ''
   const hot = due.length > 0
   const expanded = manual?.count === due.length ? manual.open : hot
-  const shown = level === null ? due : due.filter((d) => overtimeLevel(rates, d.minutes) === level)
+  const shown = level === null ? due : due.filter((d) => chargedLevel(rates, d.minutes) === level)
   const levelIndex = rates.findIndex((r) => r.fromMin === level)
 
   const doneList = (
@@ -383,7 +383,7 @@ export function OvertimeCollectPanel({
             <div className="px-3 pb-3">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                 {rates.map((r, i) => {
-                  const cars = due.filter((d) => overtimeLevel(rates, d.minutes) === r.fromMin)
+                  const cars = due.filter((d) => chargedLevel(rates, d.minutes) === r.fromMin)
                   const on = cars.length > 0
                   return (
                     <button

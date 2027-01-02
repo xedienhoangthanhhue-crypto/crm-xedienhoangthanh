@@ -8,6 +8,13 @@ export function overtimeLevel(rates: readonly { fromMin: number }[], minutes: nu
   return level
 }
 
+/** Mức của khoản ĐÃ chốt tiền: chốt theo bảng giá cũ mà nay dưới mức đầu thì xếp vào mức đầu, để quầy vẫn thấy mà thu. */
+export function chargedLevel(rates: readonly { fromMin: number }[], minutes: number): number | null {
+  const level = overtimeLevel(rates, minutes)
+  if (level !== null || rates.length === 0) return level
+  return Math.min(...rates.map((r) => r.fromMin))
+}
+
 /** Tên mức theo khoảng phút, vd "Trễ 10–14 phút"; mức cuối "Trễ từ 30 phút". */
 export function rangeLabel(rates: readonly OvertimeRate[], i: number): string {
   const from = rates[i]?.fromMin

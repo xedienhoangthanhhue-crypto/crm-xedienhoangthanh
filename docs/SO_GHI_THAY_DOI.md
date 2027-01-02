@@ -994,3 +994,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 ## Lái xe thấy đoàn đủ hay thiếu xe (0142, 02/01/2027)
 - Trang Lái xe, khi đang chạy vé của đoàn nhiều xe: dòng xanh "Đoàn đã đủ 2 xe: xe 22, xe 76", hoặc dòng vàng "Đoàn 3 xe, còn thiếu 1 xe. Đã có: …".
 - Quét vé nào của đoàn trước cũng mời được (có test 85). Không đổi cách mời, vé, tiền, hóa đơn.
+
+## Bù giờ miễn phí tới 6 phút (0143, 02/01/2027)
+- Mọi gói có bù giờ: trễ tới đúng 6 phút không thu, mức đầu là 7–9 phút 30.000đ (trước là 6–9). Các mức khác giữ nguyên. Chỉ áp cho chuyến trả khách từ lúc đổi.
+- Màn lái xe: trong 6 phút đầu chỉ báo "Khách đã trễ giờ N phút", không hiện tiền; qua 6 phút hiện số tiền tạm tính.
+- Đơn cũ trễ 6 phút đã chốt 30.000đ vẫn nằm ở mức đầu để quầy thu và ra hóa đơn đúng tên dòng.
