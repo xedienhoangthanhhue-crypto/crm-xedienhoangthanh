@@ -134,13 +134,13 @@ describe('vé / phiếu thu', () => {
 })
 
 describe('ô bù giờ', () => {
-  it('xếp số phút trễ vào đúng mức, tới 6 phút thì không có mức', () => {
-    const rates = [7, 10, 15, 20, 25, 30].map((fromMin) => ({ fromMin }))
-    expect([0, 6, 7, 9, 10, 14, 16, 24, 25, 29, 30, 130].map((m) => overtimeLevel(rates, m))).toEqual([
+  it('xếp số phút trễ vào đúng mức, tới 5 phút thì không có mức', () => {
+    const rates = [6, 10, 15, 20, 25, 30].map((fromMin) => ({ fromMin }))
+    expect([0, 5, 6, 9, 10, 14, 16, 24, 25, 29, 30, 130].map((m) => overtimeLevel(rates, m))).toEqual([
       null,
       null,
-      7,
-      7,
+      6,
+      6,
       10,
       10,
       15,

@@ -20,7 +20,7 @@ insert into public.app_settings (key, value) values ('complaint_phone', '0900000
   on conflict (key) do update set value = excluded.value;
 
 insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at) values
-  ('HD-990102-0001', 'WT1', 2, 1, 300000, 'Đang chạy', 'Nhỏ', true, now() - interval '67 minutes'),   -- quá 7 phút = 30.000đ
+  ('HD-990102-0001', 'WT1', 2, 1, 300000, 'Đang chạy', 'Nhỏ', true, now() - interval '66 minutes'),   -- quá 6 phút = 30.000đ
   ('HD-990102-0002', 'WT1', 10, 2, 600000, 'Đang chạy', 'Lớn', true, now() - interval '120 minutes'), -- quá 60 phút × 2 xe = 500.000đ
   ('HD-990102-0003', 'WT1', 10, 2, 600000, 'Đang chạy', 'Lớn 2', true, now() - interval '120 minutes'),
   ('HD-990102-0004', 'WT1', 2, 1, 300000, 'Đang chạy', 'Điều hành miễn', true, now() - interval '120 minutes');

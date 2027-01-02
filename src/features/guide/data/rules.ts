@@ -11,12 +11,13 @@ export const rules: RuleGroup[] = [
       {
         rule: 'Tiền bù giờ',
         detail:
-          'Trễ 7–9 phút: 30.000đ · 10–14: 60.000đ · 15–19: 90.000đ · 20–24: 120.000đ · 25–29: 150.000đ · từ 30: 250.000đ. Nhân số xe.',
+          'Trễ 6–9 phút: 30.000đ · 10–14: 60.000đ · 15–19: 90.000đ · 20–24: 120.000đ · 25–29: 150.000đ · từ 30: 250.000đ. Nhân số xe.',
         where: '/dieu-xe',
       },
       {
         rule: 'Không thu bù giờ',
-        detail: 'Trễ từ 6 phút trở xuống, và các gói đón trả tại bến xe Nguyễn Hoàng.',
+        detail:
+          'Trễ từ 5 phút trở xuống (gói 30 phút: từ 6 phút trở xuống), và các gói đón trả tại bến xe Nguyễn Hoàng.',
         where: '/dieu-xe',
       },
       {

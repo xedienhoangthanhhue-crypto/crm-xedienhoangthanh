@@ -999,3 +999,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Mọi gói có bù giờ: trễ tới đúng 6 phút không thu, mức đầu là 7–9 phút 30.000đ (trước là 6–9). Các mức khác giữ nguyên. Chỉ áp cho chuyến trả khách từ lúc đổi.
 - Màn lái xe: trong 6 phút đầu chỉ báo "Khách đã trễ giờ N phút", không hiện tiền; qua 6 phút hiện số tiền tạm tính.
 - Đơn cũ trễ 6 phút đã chốt 30.000đ vẫn nằm ở mức đầu để quầy thu và ra hóa đơn đúng tên dòng.
+
+## Miễn 6 phút chỉ cho gói 30 phút (0144, 02/01/2027)
+- Chủ chốt lại: gói tham quan 30 phút trễ tới 6 phút không thu; gói 60 và 90 phút trở lại như cũ, tới 5 phút. Bảng mức về lại 6–9 phút: 30.000đ.
+- Màn lái xe hiện số tiền theo đúng gói đang chạy. Lúc 0143 còn chạy không có chuyến 60 / 90 phút nào trễ đúng 6 phút.

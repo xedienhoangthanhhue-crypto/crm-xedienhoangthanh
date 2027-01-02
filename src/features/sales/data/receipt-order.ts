@@ -2,7 +2,6 @@ import 'server-only'
 import { headers } from 'next/headers'
 import { getTicketInvoice, type TicketInvoice } from '@/features/einvoice/server'
 import { createClient } from '@/lib/supabase/server'
-import { chargedLevel } from '@/shared/lib/overtime-rate'
 import { qrPath } from '@/shared/lib/qr-path'
 import type { Bank, InvoiceNo, OvertimeSlip, ReceiptOrder } from '../domain/receipt'
 
@@ -118,18 +117,19 @@ async function getOvertimeSlip(
   o: Row,
 ): Promise<OvertimeSlip> {
   const [rate, staff, einvoice] = await Promise.all([
-    supabase.from('overtime_rates').select('from_min,label,billed_min'),
+    supabase
+      .from('overtime_rates')
+      .select('label,billed_min')
+      .lte('from_min', o.overtime_min)
+      .order('from_min', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
     o.ot_received_by
       ? supabase.from('staff').select('full_name').eq('code', o.ot_received_by).maybeSingle()
       : Promise.resolve({ data: null }),
     getTicketInvoice(o.code, 'bu_gio'),
   ])
-  const levels = (rate.data ?? []) as { from_min: number; label: string; billed_min: number }[]
-  const level = chargedLevel(
-    levels.map((x) => ({ fromMin: x.from_min })),
-    o.overtime_min,
-  )
-  const r = levels.find((x) => x.from_min === level)
+  const r = rate.data as { label: string; billed_min: number } | null
   return {
     label: r?.label ?? 'Phí phụ trội thời gian sử dụng xe điện',
     billedMin: r?.billed_min ?? o.overtime_min,

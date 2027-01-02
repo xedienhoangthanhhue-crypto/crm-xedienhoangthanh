@@ -184,7 +184,7 @@ select set_config('app.queue_sys', '0', true);
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
 set local role authenticated;
 select is((select (public.trip_preview('HD-990101-0005') ->> 'max_amount')::int), 30000, 'Quá 8 phút: tính 5 phút = 30.000đ');
-select is((select (public.trip_preview('HD-990101-0005') ->> 'grace_min')::int), 6, 'Trễ tới 6 phút không thu');
+select is((select (public.trip_preview('HD-990101-0005') ->> 'grace_min')::int), 5, 'Trễ tới 5 phút không thu');
 select lives_ok($$select public.complete_trip('HD-990101-0005')$$, 'Thu đủ: hoàn tất, không cần lý do');
 select is((select (public.trip_preview('HD-990101-0006') ->> 'overtime_min')::int), 15, 'Bấm trễ: vẫn tính đến giờ lái xe gửi ảnh (quá 15 phút)');
 select is((select (public.trip_preview('HD-990101-0006') ->> 'max_amount')::int), 90000, 'Trần theo giờ ảnh: 90.000đ');
@@ -227,16 +227,16 @@ select ok((select (x ->> 'trips')::int >= 3 from _w, jsonb_array_elements(w -> '
 select ok((select (x ->> 'trips')::int >= 3 from _w, jsonb_array_elements(w -> 'drivers') x where x ->> 'code' = 'DX-L1'), 'Thống kê theo lái xe');
 reset role;
 
--- ===== Bảng mức 25/12/2026 (0124, 0143): trễ tới 6 phút không thu, sau đó theo bậc 5 phút =====
+-- ===== Bảng mức 25/12/2026 (0124): trễ tới 5 phút không thu, sau đó theo bậc 5 phút =====
 select set_config('request.jwt.claims', '{}', true);
 insert into public.orders (code, route_code, guests, vehicles_needed, amount, status, customer_name, paid, started_at) values
-  ('HD-990101-0013', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 6 phút', true, now() - interval '66 minutes'),
-  ('HD-990101-0014', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 7 phút', true, now() - interval '67 minutes'),
+  ('HD-990101-0013', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 5 phút', true, now() - interval '65 minutes'),
+  ('HD-990101-0014', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 6 phút', true, now() - interval '66 minutes'),
   ('HD-990101-0015', 'ZT1', 2, 1, 300000, 'Đang chạy', 'Quá 25 phút', true, now() - interval '85 minutes');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
 set local role authenticated;
-select is((select (public.trip_preview('HD-990101-0013') ->> 'max_amount')::int), 0, 'Quá 6 phút: không thu');
-select is((select (public.trip_preview('HD-990101-0014') ->> 'max_amount')::int), 30000, 'Quá 7 phút: tính 5 phút = 30.000đ');
+select is((select (public.trip_preview('HD-990101-0013') ->> 'max_amount')::int), 0, 'Quá 5 phút: không thu');
+select is((select (public.trip_preview('HD-990101-0014') ->> 'max_amount')::int), 30000, 'Quá 6 phút: tính 5 phút = 30.000đ');
 select is((select (public.trip_preview('HD-990101-0015') ->> 'max_amount')::int), 150000, 'Quá 25 phút: 150.000đ');
 select lives_ok($$select public.complete_trip('HD-990101-0015')$$, 'Hoàn tất chuyến quá 25 phút');
 reset role;

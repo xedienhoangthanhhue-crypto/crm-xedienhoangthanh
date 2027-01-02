@@ -2,7 +2,13 @@
 
 import { useState } from 'react'
 import { formatVnd } from '@/shared/lib/format-vnd'
-import { type OvertimeRate, overtimeLevel, rangeLabel } from '@/shared/lib/overtime-rate'
+import {
+  type OvertimeRate,
+  overtimeLevel,
+  rangeLabel,
+  SHORT_TOUR_FREE_MIN,
+  SHORT_TOUR_MIN,
+} from '@/shared/lib/overtime-rate'
 import { overtimeRef, vietQrUrl } from '@/shared/lib/viet-qr'
 import type { OvertimeDue } from '../domain/driver'
 
@@ -89,6 +95,11 @@ function DueCard({
                 <td className="px-3 py-2 text-right font-bold">{formatVnd(x.amount)}</td>
               </tr>
             ))}
+            <tr className="border-t border-slate-200">
+              <td colSpan={2} className="px-3 py-2 text-sm font-semibold text-slate-700">
+                Riêng gói {SHORT_TOUR_MIN} phút: trễ tới {SHORT_TOUR_FREE_MIN} phút không thu.
+              </td>
+            </tr>
           </tbody>
         </table>
       )}
