@@ -24,11 +24,16 @@ end $$;
 select pg_temp.la(1); set local role authenticated;
 select lives_ok($$select public.driver_start(pg_temp.tok((select r -> 'codes' ->> 2 from _a)))$$, 'Quét vé thứ 3 trước');
 select is(public.driver_group_panel() -> 'pick' ->> 'free', '2', 'Quét vé cuối vẫn mời được 2 xe');
+select is(public.driver_group_panel() -> 'team', '{"size":3,"remaining":2,"cars":["QVX1"]}'::jsonb, 'Ghi đoàn 3 xe, thiếu 2, đã có xe 1');
 select is(public.driver_group_invite(array['QV-L2', 'QV-L3']) ->> 'invited', '2', 'Gửi 2 lời mời'); reset role;
 select pg_temp.la(2); set local role authenticated;
 select is(public.driver_group_answer((public.driver_group_panel() -> 'incoming' -> 0 ->> 'id')::bigint, true) ->> 'order_code', (select r -> 'codes' ->> 0 from _a), 'Người đồng ý trước nhận vé 1'); reset role;
 select pg_temp.la(3); set local role authenticated;
 select is(public.driver_group_answer((public.driver_group_panel() -> 'incoming' -> 0 ->> 'id')::bigint, true) ->> 'order_code', (select r -> 'codes' ->> 1 from _a), 'Người đồng ý sau nhận vé 2'); reset role;
+select pg_temp.la(1); set local role authenticated;
+select is(public.driver_group_panel() -> 'team', '{"size":3,"remaining":0,"cars":["QVX2","QVX3","QVX1"]}'::jsonb, 'Đủ 3 xe thì ghi đủ, kể tên xe theo thứ tự vé'); reset role;
+select pg_temp.la(7); set local role authenticated;
+select ok(public.driver_group_panel() -> 'team' = 'null'::jsonb, 'Lái xe không chạy đoàn thì không thấy thông tin đoàn'); reset role;
 select is((select count(distinct started_at)::int from public.orders where code in (select jsonb_array_elements_text(r -> 'codes') from _a)), 1, 'Cả đoàn chung giờ');
 
 -- Đoàn 2 vé: quét vé DƯỚI trước

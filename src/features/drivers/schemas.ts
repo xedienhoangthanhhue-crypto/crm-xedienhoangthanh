@@ -191,6 +191,10 @@ export const groupPanelPayload = z.object({
       status: z.enum(['pending', 'accepted', 'declined', 'expired']),
     }),
   ),
+  team: z
+    .object({ size: z.number(), remaining: z.number(), cars: z.array(z.string()) })
+    .nullable()
+    .default(null),
 })
 export const groupInviteSchema = z
   .array(z.string().trim().min(2).max(20))

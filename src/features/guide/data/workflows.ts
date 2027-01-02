@@ -122,6 +122,7 @@ export const workflows: WorkflowDiagram[] = [
           'Đưa mã QR cuối vé vào khung xanh, máy tự nhận, không cần bấm chụp. Máy ghi tên lái xe, số xe và bắt đầu tính giờ của riêng xe đó.',
           'Quầy thấy ngay tên lái xe và số xe trên vé trong Điều xe.',
           'Phải điểm danh Vào ca và chọn xe trước. Đang chở khách thì chưa nhận thêm vé.',
+          'Đoàn nhiều xe: quét vé nào trước cũng được. Màn hình ghi đoàn đã đủ xe hay còn thiếu mấy xe; còn thiếu thì chọn lái xe để mời.',
         ],
         shots: [SHOTS.lxQuetQr],
       },

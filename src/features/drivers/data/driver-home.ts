@@ -159,6 +159,7 @@ export async function getGroupPanel(canSelf: boolean): Promise<GroupPanel> {
       routeName: i.route_name ?? '',
       expiresAt: i.expires_at,
     })),
+    team: d.team,
     outgoing: d.outgoing.map((o) => ({ id: o.id, toName: o.to_name, status: o.status })),
   }
 }

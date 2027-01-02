@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import { safeAction } from '@/shared/errors'
 import { useToast } from '@/shared/ui/toast'
 import { groupAnswerAction, groupInviteAction } from '../actions'
-import { OUTGOING_LABEL, type GroupPanel as Panel, toggleCandidate } from '../domain/group-panel'
+import { OUTGOING_LABEL, type GroupPanel as Panel, teamStatus, toggleCandidate } from '../domain/group-panel'
 
 const btn = 'rounded-xl font-extrabold py-3 disabled:opacity-60'
 
@@ -17,6 +17,7 @@ export function GroupPanel({ panel }: { panel: Panel }) {
   const [pending, start] = useTransition()
   const [picked, setPicked] = useState<string[]>([])
   const pick = panel.pick
+  const team = teamStatus(panel.team)
 
   function invite() {
     start(async () => {
@@ -45,7 +46,7 @@ export function GroupPanel({ panel }: { panel: Panel }) {
     })
   }
 
-  if (!pick && panel.incoming.length === 0) return null
+  if (!pick && !team && panel.incoming.length === 0) return null
 
   return (
     <div className="space-y-3">
@@ -80,6 +81,19 @@ export function GroupPanel({ panel }: { panel: Panel }) {
           </div>
         </div>
       ))}
+
+      {team && (
+        <p
+          role="status"
+          className={`rounded-2xl border-2 p-3 font-bold ${
+            team.full
+              ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+              : 'border-amber-500 bg-amber-50 text-amber-900'
+          }`}
+        >
+          {team.full ? '✅' : '⚠'} {team.text}
+        </p>
+      )}
 
       {pick && (
         <div className="rounded-2xl border-2 border-violet-400 bg-white p-4 space-y-3">

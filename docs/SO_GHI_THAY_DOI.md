@@ -990,3 +990,7 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Ô Đổi xe hiện mọi xe đang dùng (`driver_cars()`), ghi rõ ai giữ. Xe người khác giữ mà đang rảnh thì chọn được: hai người đổi xe cho nhau, người kia nhận thông báo. Xe hỏng / hết pin thì không đưa cho người kia.
 - Đang chở khách vẫn đổi được: vé sang xe mới; giờ chạy, tiền, hóa đơn giữ nguyên. Xe cũ: hỏng → Bảo trì, hết pin → Đang sạc, còn lại → đang về bãi.
 - Một xe vẫn không chạy 2 vé. Nhật ký op CAR_SWAP.
+
+## Lái xe thấy đoàn đủ hay thiếu xe (0142, 02/01/2027)
+- Trang Lái xe, khi đang chạy vé của đoàn nhiều xe: dòng xanh "Đoàn đã đủ 2 xe: xe 22, xe 76", hoặc dòng vàng "Đoàn 3 xe, còn thiếu 1 xe. Đã có: …".
+- Quét vé nào của đoàn trước cũng mời được (có test 85). Không đổi cách mời, vé, tiền, hóa đơn.
