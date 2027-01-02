@@ -14,6 +14,7 @@ import {
   startTripAction,
 } from '../actions'
 import {
+  type CarChoice,
   type DriverEvent,
   type DriverHome,
   lateMinutes,
@@ -42,6 +43,8 @@ import { WaitingList } from './waiting-list'
 
 type Props = {
   home: DriverHome
+  /** Đủ xe đang dùng, kể cả xe người khác giữ (0141) */
+  cars: CarChoice[]
   /** Đã điểm danh vào ca hôm nay (lần điểm danh gần nhất là "vào ca"). */
   checkedIn: boolean
   /** Lần điểm danh gần nhất hôm nay, dùng cho khối VÀO CA. */
@@ -70,6 +73,7 @@ const big = 'w-full py-5 rounded-2xl text-xl font-extrabold shadow-md disabled:o
 /** Màn Lái xe & Hàng lượt: nút TO, dùng một tay. Mọi bước đi qua Server Action → RPC (máy chủ giữ luật). */
 export function DriverScreen({
   home,
+  cars,
   checkedIn,
   lastCheckin,
   skipLocation,
@@ -224,7 +228,12 @@ export function DriverScreen({
           )}
           {checkedIn ? (
             <>
-              <CarForm cars={home.cars} currentCar={me?.carCode ?? null} rejoin={state === 'tan_ca'} />
+              <CarForm
+                key={me?.carCode ?? ''}
+                cars={cars}
+                currentCar={me?.carCode ?? null}
+                rejoin={state === 'tan_ca'}
+              />
               {state !== 'tan_ca' && <CoverForm roster={roster} />}
             </>
           ) : (
@@ -309,7 +318,7 @@ export function DriverScreen({
           <CoverForm roster={roster} />
           <details className="rounded-xl border border-slate-200 bg-white p-1">
             <summary className="cursor-pointer p-2 text-sm font-semibold text-slate-700">🔁 Đổi xe</summary>
-            <CarForm cars={home.cars} currentCar={me.carCode} rejoin={false} />
+            <CarForm key={me.carCode} cars={cars} currentCar={me.carCode} rejoin={false} />
           </details>
         </div>
       )}
@@ -371,6 +380,14 @@ export function DriverScreen({
           <p className="text-center text-xs text-slate-500">
             Chọn điểm trả và chụp ảnh khách xuống xe mới báo xong chuyến được.
           </p>
+          {me?.carCode && !dropoff.sending && (
+            <details className="rounded-xl border border-slate-200 bg-white p-1">
+              <summary className="cursor-pointer p-3 text-sm font-semibold text-slate-700">
+                🔁 Đổi xe giữa chuyến (xe hỏng, hết pin…)
+              </summary>
+              <CarForm key={me.carCode} cars={cars} currentCar={me.carCode} rejoin={false} running />
+            </details>
+          )}
         </div>
       )}
 

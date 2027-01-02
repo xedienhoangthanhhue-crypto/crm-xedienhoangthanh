@@ -183,6 +183,15 @@ export const modules: ModuleGuide[] = [
         ],
       },
       {
+        name: 'Đổi xe',
+        description: 'Đổi được cả lúc rảnh và lúc đang chở khách. Danh sách hiện đủ xe, ghi rõ ai đang giữ.',
+        howTo: [
+          "'🔁 Đổi xe' → chọn xe → chọn lý do → bấm đổi.",
+          'Xe người khác đang giữ: hai người tự đổi xe cho nhau, nhớ báo trước. Xe đang chở khách thì không lấy được.',
+          'Đổi giữa chuyến: giờ chạy vẫn tính từ lúc đầu. Xe hỏng chuyển sang Bảo trì, hết pin chuyển sang Đang sạc.',
+        ],
+      },
+      {
         name: 'Xác nhận đổi xe, làm thay ca',
         description: 'Dành cho người có quyền. Thứ tự đón do lái xe tự thống nhất, hệ thống không xếp.',
         howTo: ["'Xác nhận' mục đổi xe, làm thay ca trong nhật ký."],

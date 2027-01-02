@@ -2,10 +2,18 @@ import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import type { OvertimeRate } from '@/shared/lib/overtime-rate'
 import type { DriverBoard } from '../domain/board'
-import type { DriverEvent, DriverHome, OvertimeDue, RoadRoute, WaitingTicket } from '../domain/driver'
+import type {
+  CarChoice,
+  DriverEvent,
+  DriverHome,
+  OvertimeDue,
+  RoadRoute,
+  WaitingTicket,
+} from '../domain/driver'
 import { EMPTY_GROUP_PANEL, type GroupPanel } from '../domain/group-panel'
 import {
   boardPayload,
+  carRows,
   duePayload,
   eventRows,
   groupPanelPayload,
@@ -20,6 +28,23 @@ export async function getDriverHome(): Promise<DriverHome | null> {
   const { data, error } = await supabase.rpc('driver_home')
   if (error) return null
   return mapHome(data)
+}
+
+/** Đủ xe đang dùng cho ô chọn xe, ghi rõ ai giữ. Lỗi → chỉ còn xe trống như trước. */
+export async function getCarChoices(canSelf: boolean, home: DriverHome): Promise<CarChoice[]> {
+  if (!canSelf) return []
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('driver_cars')
+  const p = carRows.safeParse(data)
+  if (error || !p.success)
+    return home.cars.map((code) => ({
+      code,
+      mine: code === home.me?.carCode,
+      holder: '',
+      busy: false,
+      repair: false,
+    }))
+  return p.data.map((c) => ({ ...c, holder: c.holder ?? '' }))
 }
 
 /** Tiền bù giờ lái xe còn phải thu. Không có quyền / lỗi → danh sách rỗng. */

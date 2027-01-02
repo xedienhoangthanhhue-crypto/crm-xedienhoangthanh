@@ -53,6 +53,32 @@ export type DriverHome = {
   serverNow: string
 }
 
+/** Một xe trong ô chọn xe (0141): đủ xe đang dùng, không chỉ xe trống. */
+export type CarChoice = {
+  code: string
+  mine: boolean
+  /** Tên lái xe khác đang giữ; rỗng = không ai giữ */
+  holder: string
+  /** Đang chở khách */
+  busy: boolean
+  repair: boolean
+}
+
+/** Xếp xe thành từng nhóm cho dễ tìm. canSwap = đang giữ xe nên được đổi chéo với người khác. */
+export function carGroups(cars: readonly CarChoice[], canSwap: boolean) {
+  const held = (c: CarChoice) => c.holder !== '' && !c.mine
+  return [
+    { label: 'Xe trống', can: true, cars: cars.filter((c) => !c.busy && !c.repair && !held(c)) },
+    {
+      label: canSwap ? 'Người khác đang giữ (chọn là đổi xe cho nhau)' : 'Người khác đang giữ',
+      can: canSwap,
+      cars: cars.filter((c) => !c.busy && !c.repair && held(c)),
+    },
+    { label: 'Đang chở khách', can: false, cars: cars.filter((c) => c.busy && !c.repair) },
+    { label: 'Đang bảo trì', can: false, cars: cars.filter((c) => c.repair) },
+  ].filter((g) => g.cars.length > 0)
+}
+
 export const SWAP_REASONS = ['Xe hỏng', 'Hết pin', 'Đổi theo điều hành', 'Khác'] as const
 
 /** Tới lượt quá 3 phút chưa đón → tô vàng cho tổ trưởng/quầy (legacy DQ_LATE_MIN). */
@@ -207,7 +233,7 @@ export function describeEvent(e: DriverEvent): string {
           ? `Nhận xe ${e.carCode}`
           : `Nhận xe ${e.carCode} · pin ${String(d.battery)}%`
     case 'doi_xe':
-      return `Đổi ${String(d.tu_xe ?? '?')} → ${e.carCode} · ${String(d.ly_do ?? '')}`
+      return `Đổi ${String(d.tu_xe ?? '?')} → ${e.carCode}${d.giua_chuyen ? ' giữa chuyến' : ''}${d.doi_voi ? ` với ${String(d.doi_voi)}` : ''} · ${String(d.ly_do ?? '')}`
     case 'lam_thay':
       return `Làm thay ca cho ${String(d.ten ?? d.thay_cho ?? '')}`
     case 'doc_duong':

@@ -1,4 +1,5 @@
 export {
+  getCarChoices,
   getCarReturning,
   getDriverBoard,
   getDriverExtras,

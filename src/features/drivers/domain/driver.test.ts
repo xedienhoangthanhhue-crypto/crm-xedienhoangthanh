@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  type CarChoice,
+  carGroups,
   countdownText,
   type DriverRow,
   isLate,
@@ -113,5 +115,35 @@ describe('khách chờ xe (10/12/2026)', () => {
     expect(waitedMinutes(t, Date.parse('2026-12-10T02:09:59Z'))).toBe(9)
     expect(waitedMinutes(t, Date.parse('2026-12-10T02:10:00Z'))).toBe(WAIT_ALERT_MIN)
     expect(waitedMinutes(t, Date.parse('2026-12-10T01:59:00Z'))).toBe(0)
+  })
+})
+
+describe('carGroups', () => {
+  const car = (code: string, x: Partial<CarChoice> = {}): CarChoice => ({
+    code,
+    mine: false,
+    holder: '',
+    busy: false,
+    repair: false,
+    ...x,
+  })
+  const cars = [
+    car('09'),
+    car('22', { mine: true }),
+    car('34', { holder: 'A' }),
+    car('78', { holder: 'B', busy: true }),
+    car('86', { repair: true }),
+  ]
+  it('hiện đủ xe, chỉ xe trống và xe người khác đang rảnh là chọn được', () => {
+    const g = carGroups(cars, true)
+    expect(g.flatMap((x) => x.cars.map((c) => c.code)).sort()).toEqual(['09', '22', '34', '78', '86'])
+    expect(g.filter((x) => x.can).flatMap((x) => x.cars.map((c) => c.code))).toEqual(['09', '22', '34'])
+  })
+  it('chưa giữ xe nào thì không lấy được xe người khác', () => {
+    expect(
+      carGroups(cars, false)
+        .filter((x) => x.can)
+        .flatMap((x) => x.cars.map((c) => c.code)),
+    ).toEqual(['09', '22'])
   })
 })

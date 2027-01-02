@@ -82,6 +82,21 @@ export function mapHome(raw: unknown): DriverHome | null {
   }
 }
 
+export const carRows = z.array(
+  z.object({
+    code: z.string(),
+    mine: z.boolean(),
+    holder: z.string().nullable(),
+    busy: z.boolean(),
+    repair: z.boolean(),
+  }),
+)
+export const takeCarResult = z.object({
+  running: z.boolean().optional(),
+  with: z.string().nullable().optional(),
+  with_car: z.string().nullable().optional(),
+})
+
 export const takeCarSchema = z.object({
   car: z.string().min(1, 'Chọn xe bạn lái hôm nay'),
   reason: z.string().trim().max(200).optional(),

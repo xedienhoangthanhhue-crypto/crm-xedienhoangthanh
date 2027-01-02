@@ -985,3 +985,8 @@ Hai AI kiểm thử độc lập (báo cáo trong bản sao `test crm`, nhánh `
 - Màn Đối soát, "Tiền bù giờ chưa thu": bỏ nút chạm một lần là thu và ra hóa đơn; nay bấm "Thu tiền…" mở hộp hỏi lại, phải chọn cách trả.
 - Cả hai nơi thu đều cảnh báo: ra hóa đơn thuế ngay, đã xuất tay bên Viettel thì đừng bấm. Danh sách đã thu có giờ thu.
 - Bảng giao dịch ở Đối soát ghi rõ "vé + bù giờ" dưới số tiền. Không có migration, không đổi cách tính tiền và cách xuất hóa đơn.
+
+## Lái xe đổi xe: hiện đủ xe, đổi chéo, đổi giữa chuyến (0141, 02/01/2027)
+- Ô Đổi xe hiện mọi xe đang dùng (`driver_cars()`), ghi rõ ai giữ. Xe người khác giữ mà đang rảnh thì chọn được: hai người đổi xe cho nhau, người kia nhận thông báo. Xe hỏng / hết pin thì không đưa cho người kia.
+- Đang chở khách vẫn đổi được: vé sang xe mới; giờ chạy, tiền, hóa đơn giữ nguyên. Xe cũ: hỏng → Bảo trì, hết pin → Đang sạc, còn lại → đang về bãi.
+- Một xe vẫn không chạy 2 vé. Nhật ký op CAR_SWAP.

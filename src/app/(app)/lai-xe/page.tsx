@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { DriverScreen, SwRegister } from '@/features/drivers'
 import {
+  getCarChoices,
   getCarReturning,
   getDriverExtras,
   getDriverHome,
@@ -26,7 +27,7 @@ export default async function LaiXePage() {
     )
   }
   const has = (k: string) => access.permissions.includes(k)
-  const [extras, overtime, rates, waitingTickets, mine, needCheckin, groupPanel, carReturning] =
+  const [extras, overtime, rates, waitingTickets, mine, needCheckin, groupPanel, carReturning, cars] =
     await Promise.all([
       getDriverExtras(has('queue.self')),
       getOvertimeDue(has('queue.self')),
@@ -36,6 +37,7 @@ export default async function LaiXePage() {
       getNeedCheckin(),
       getGroupPanel(has('queue.self')),
       has('queue.self') ? getCarReturning(home.me?.carCode ?? null) : Promise.resolve(false),
+      getCarChoices(has('queue.self'), home),
     ])
   return (
     <>
@@ -50,6 +52,7 @@ export default async function LaiXePage() {
       </Link>
       <DriverScreen
         home={home}
+        cars={cars}
         checkedIn={mine?.lastKind === 'vao' || !needCheckin}
         lastCheckin={{ kind: mine?.lastKind ?? null, at: mine?.lastAt ?? null }}
         skipLocation={mine?.skipLocation ?? false}

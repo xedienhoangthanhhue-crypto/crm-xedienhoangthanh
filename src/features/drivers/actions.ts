@@ -19,6 +19,7 @@ import {
   lookupQuery,
   roadSchema,
   setStateSchema,
+  takeCarResult,
   takeCarSchema,
   tokenSchema,
 } from './schemas'
@@ -32,20 +33,23 @@ function mapError(code: string | undefined, message: string): string {
 const first = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? 'Dữ liệu chưa đúng'
 const done = () => revalidatePath('/lai-xe')
 
-export async function takeCarAction(input: unknown): Promise<ActionResult> {
+export async function takeCarAction(
+  input: unknown,
+): Promise<ActionResult<{ withName: string; withCar: string }>> {
   const parsed = takeCarSchema.safeParse(input)
   if (!parsed.success) return fail(first(parsed.error))
   const allowed = await requirePermission('queue.self')
   if (!allowed.ok) return allowed
   const v = parsed.data
   const supabase = await createClient()
-  const { error } = await supabase.rpc('driver_take_car', {
+  const { data, error } = await supabase.rpc('driver_take_car', {
     p_car: v.car,
     p_reason: v.reason ?? null,
   })
   if (error) return fail(mapError(error.code, error.message))
   done()
-  return ok(undefined)
+  const r = takeCarResult.safeParse(data)
+  return ok({ withName: (r.success && r.data.with) || '', withCar: (r.success && r.data.with_car) || '' })
 }
 
 /** Nhận chuyến: lái xe quét mã QR trên vé. Máy chủ kiểm xe đã nhận, vé còn chờ, chưa xe nào nhận (AGENTS 21). */
